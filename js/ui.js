@@ -2241,9 +2241,9 @@ function renderInfo(m) {
 // PLACEHOLDERY PUSTYCH SLOTÓW: wyszarzona, przygaszona ikona typowego przedmiotu danego slotu (strona 1 – walka, strona 2 – łowienie)
 const SLOT_PH = {
   1: { weapon: 'weapon/weapon_sword.png', helm: 'helm/helm_helmet.png', armor: 'armor/armor_chainmail.png', shield: 'shield/shield_wood.png', gloves: 'gloves/gloves_leather.png',
-       ring: 'ring/ring_ring.png', amulet: 'amulet/amulet_emerald.png', boots: 'boots/boots_leather.png', trinket: 'trinket/trinket_chalice.png' },
+       ring: 'ring/ring_ring.png', ring2: 'ring/ring_band.png', amulet: 'amulet/amulet_emerald.png', boots: 'boots/boots_leather.png', trinket: 'trinket/trinket_chalice.png' },
   2: { weapon: 'fishing_rods/rod1.png', helm: 'fishing_gear/helm_boonie.png', armor: 'fishing_gear/armor_parka.png', lantern: 'fishing_gear/lantern.png', hook: 'fishing_hook/fhook1.png',
-       ring: 'fishing_gear/ring_whisker.png', amulet: 'fishing_gear/amulet_whisker.png', boots: 'fishing_gear/boots_wellies.png', trinket: 'fishing_gear/trinket_whisker_charm.png' }
+       ring: 'fishing_gear/ring_whisker.png', ring2: 'fishing_gear/ring_whisker.png', amulet: 'fishing_gear/amulet_whisker.png', boots: 'fishing_gear/boots_wellies.png', trinket: 'fishing_gear/trinket_whisker_charm.png' }
 };
 const slotPh = k => { const f = (SLOT_PH[equipPage] || {})[k]; return f ? `<img class="slph" src="${ASSETS_DIR}/${f}" alt="" draggable="false" onerror="this.remove()">` : ''; };
 function renderSlots() {
@@ -2251,12 +2251,21 @@ function renderSlots() {
   const fpVal = fishPower();
   const fpTip = `<b>FP</b>Fishing power. Comes from fishing gear on page 2 and the Fishing Skill Tree. Each fish requires a minimum amount of FP to be caught.<br>Now: ${fpVal} FP`;
   // na stronie 2 (rybak) slot pod wędką to slot haczyka zamiast rękawic
-  const slotNames = { hook: 'Hook', lantern: 'Lantern' };
-  $('slots').innerHTML = ['', 'helm', 'amulet', 'weapon', 'armor', equipPage === 2 ? 'lantern' : 'shield', equipPage === 2 ? 'hook' : 'gloves', 'ring', '', 'boots', 'trinket'].map((k, idx) => {   // prawa kolumna: amulet, tarcza/latarnia, pierścień, talizman (prawy dolny)
-    if (!k) return (idx === 0 && equipPage === 2) ? `<div class="ph fpbox"><span class="lb" data-tip="${fpTip}">FP: ${fpVal}</span></div>` : '<div class="ph"></div>';
-    const i = currentEq[k];
-    return `<div class="slot${k == 'armor' ? ' tall' : ''}${i ? ' r' + i.r : ''}"${i ? '' : ` title="${slotNames[k] || SL[k][1]}${equipPage === 2 ? ' (Fishing)' : ''}"`} data-t="${k}" data-slot="${k}"${i ? ` draggable="true" data-it="eq:${k}"` : ''}>${i ? slotIco(i) : slotPh(k)}</div>`;   // przedmioty w slotach: 64 px
-  }).join('');
+  const slotNames = { hook: 'Hook', lantern: 'Lantern', ring2: 'Ring' };
+  const slotHtml = (k, tall) => { const i = currentEq[k];
+    return `<div class="slot${tall ? ' tall' : ''}${i ? ' r' + i.r : ''}"${i ? '' : ` title="${slotNames[k] || SL[k][1]}${equipPage === 2 ? ' (Fishing)' : ''}"`} data-t="${k}" data-slot="${k}"${i ? ` draggable="true" data-it="eq:${k}"` : ''}>${i ? slotIco(i) : slotPh(k)}</div>`; };   // przedmiot albo szary placeholder slotu
+  const fpBox = `<div class="ph fpbox"><span class="lb" data-tip="${fpTip}">FP: ${fpVal}</span></div>`;
+  const shieldK = equipPage === 2 ? 'lantern' : 'shield', glovesK = equipPage === 2 ? 'hook' : 'gloves';   // strona 2 (rybak): latarnia zamiast tarczy, haczyk zamiast rękawic
+  if (LAY_NEW) {
+    // UKŁAD NEW – PANEL BOHATERA: po lewej hełm, amulet, rękawice, buty; po prawej 2 pierścienie, talizman, tarcza; w środku postać, pod nią broń i zbroja obok siebie
+    $('slots').innerHTML = `<div class="eqside">${['helm', 'amulet', glovesK, 'boots'].map(k => slotHtml(k)).join('')}</div>`
+      + `<div class="eqmid"><div class="eqhero">${equipPage === 2 ? fpBox : ''}${heroIco(192)}</div><div class="eqbot">${slotHtml('weapon')}${slotHtml('armor')}</div></div>`
+      + `<div class="eqside">${['ring', 'ring2', 'trinket', shieldK].map(k => slotHtml(k)).join('')}</div>`;
+  } else {
+    // CLASSIC: siatka 3 kolumny – lewa: (FP) / broń / rękawice / 2. pierścień; środek: hełm / zbroja (wysoka) / buty; prawa: amulet / tarcza / pierścień / talizman
+    $('slots').innerHTML = ['', 'helm', 'amulet', 'weapon', 'armor', shieldK, glovesK, 'ring', 'ring2', 'boots', 'trinket'].map((k, idx) =>
+      !k ? (idx === 0 && equipPage === 2 ? fpBox : '<div class="ph"></div>') : slotHtml(k, k === 'armor')).join('');
+  }
 
   document.querySelectorAll('.eq-page-btn').forEach((btn, idx) => { btn.classList.toggle('on', equipPage === idx + 1); btn.disabled = busy; });
 }
@@ -2336,8 +2345,11 @@ function render() {
     // przycisk (+) owinięty w <span data-tip>, żeby dymek działał też na wyłączonym przycisku
     return `<div class="sr${k ? ' at' : ''}"><span class="lb" data-tip="<b>${n}</b>${tips[n]}">${n}</span><i class="sdot"></i><b class="sv">${v}</b>${k ? `<span class="plusw" data-tip="${ok ? 'Cost: ' + c : 'Missing ' + (c - G0) + ' (cost: ' + c + ')'}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>` : ''}</div>`;
   };
-  $('stats').innerHTML = '<h6 class="sth">ATTRIBUTES</h6>' + [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('')
-    + '<h6 class="sth">COMBAT</h6>' + [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp], [0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('');
+  { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
+    const cb = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp], [0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('');
+    // układ New: Attributes i Combat obok siebie (2 kolumny); Classic – jedna pod drugą
+    $('stats').innerHTML = LAY_NEW ? `<div class="stcol"><h6 class="sth">ATTRIBUTES</h6>${at}</div><div class="stcol"><h6 class="sth">COMBAT</h6>${cb}</div>`
+      : '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
   // skill pointy nad złotem – widoczne tylko, gdy gracz ma co najmniej 1
   const spEl = $('sp');
   { const spShow = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl));   // punkty z poziomów jeszcze niepokazanych (XP leci / opóźnienie level-upu) dochodzą razem z animacją
@@ -3040,11 +3052,16 @@ function toggleFishing() {
   render();
 }
 
-// nowy przedmiot trafia do slotu, a stary wraca w to samo miejsce plecaka
-function swapIn(n, eqObj, i) {
+// DWA PIERŚCIENIE: przedmioty mają sl 'ring', a ekwipunek ma sloty 'ring' i 'ring2' (oba na stronie 1 i 2).
+// slotFits – czy przedmiot pasuje do slotu (pierścień także do ring2); ringSlot – kliknięty pierścień idzie do pierwszego wolnego slotu, gdy oba zajęte – podmienia pierwszy
+const slotFits = (i, s) => !!i && (s === i.sl || (i.sl === 'ring' && s === 'ring2'));
+const ringSlot = e => !e.ring ? 'ring' : !e.ring2 ? 'ring2' : 'ring';
+// nowy przedmiot trafia do slotu, a stary wraca w to samo miejsce plecaka; slot = docelowy slot przy przeciąganiu (pierścień: ring / ring2)
+function swapIn(n, eqObj, i, slot) {
   if (i.req && me.lvl < i.req) { say(`<b class="t${i.r}">${i.name}</b> requires level ${i.req}.`, 'miss'); render(); return; }   // wymagany poziom postaci
-  const old = eqObj[i.sl];
-  eqObj[i.sl] = i;
+  const sl = slot || (i.sl === 'ring' ? ringSlot(eqObj) : i.sl);
+  const old = eqObj[sl];
+  eqObj[sl] = i;
   if (old) inv.splice(n, 1, old); else inv.splice(n, 1);
   render();
 }
@@ -3905,7 +3922,7 @@ document.addEventListener('dragstart', e => {
   }
   if (item && !item.mat && !item.isScroll && !item.isRecipe && !item.isDesign && !item.isGuide && !item.isFood && !item.isChest && !item.isBanner && !item.isBag) {
     document.querySelectorAll('.slot[data-slot]').forEach(s => {
-      if (s.dataset.slot === item.sl) s.classList.add('ok'); else s.classList.add('no');
+      if (slotFits(item, s.dataset.slot)) s.classList.add('ok'); else s.classList.add('no');   // pierścień pasuje do obu slotów
     });
     // slot ulepszania wędki: podświetla się tak samo jak slot wędki, gdy trzymamy wędkę (inne przedmioty – przygaszony)
     const us = document.querySelector('.upgrade-drop-slot');
@@ -4016,14 +4033,14 @@ document.addEventListener('drop', e => {
             setDrag(null);
             return;
           }
-          if (i.isFishGear && targetSlot === i.sl) {   // wędka → slot broni, haczyk → slot haczyka
+          if (i.isFishGear && slotFits(i, targetSlot)) {   // wędka → slot broni, haczyk → slot haczyka, pierścień → ring / ring2
             delete i.fresh;
-            swapIn(idx, eq2, i);
+            swapIn(idx, eq2, i, targetSlot);
           }
         } else {
-          if (i.sl === targetSlot && !i.isFishGear) {
+          if (slotFits(i, targetSlot) && !i.isFishGear) {
             delete i.fresh;
-            swapIn(idx, eq1, i);
+            swapIn(idx, eq1, i, targetSlot);
           }
         }
       }
