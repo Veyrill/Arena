@@ -338,7 +338,7 @@ function recipeRow(o) {
   return `<div class="rrow${enough ? '' : ' lack'}${isNew ? ' rnew' : ''}" data-tip="${tip}">`
     + `<div class="cell r${o.r}" style="width:52px;height:52px;flex:none;display:flex;align-items:center;justify-content:center">${o.ico}</div>`
     + `<div style="min-width:0"><b class="${enough ? 't' + o.r : ''}" style="${enough ? '' : 'color:#e53935'}">${o.name}</b>`
-    + `<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:12px">`
+    + `<div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:14px">`
     + o.mats.map(m => `<span style="display:inline-flex;align-items:center;gap:3px;${m.have >= m.need ? '' : 'color:#e53935'}">${m.ico}${Math.min(m.have, m.need)}/${m.need}</span>`).join('')
     + (o.gold ? `<span style="${window.G_GLOBAL >= o.gold ? '' : 'color:#e53935'}">${goldIco(16)} ${o.gold}</span>` : '') + `</div></div>`
     + `<button data-btn="${o.key}" onclick="${o.onclick}"${o.can && !busy ? '' : ' disabled'}>${o.btn}</button></div>`;
@@ -415,7 +415,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>'
   + '#cook-head .clv{font-size:15px;white-space:nowrap}'
   + '#cook-head .cbar{position:relative;flex:1;height:20px;border-radius:10px;background:color-mix(in srgb,var(--bd) 55%,transparent);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bd) 80%,#000)}'
   + '#cook-head .cbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fdc3f,#a8e05f);border-radius:10px;box-shadow:0 0 8px #3fdc3f66}'
-  + '#cook-head .ctxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--tx);text-shadow:0 0 3px var(--card),0 0 3px var(--card)}'
+  + '#cook-head .ctxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--tx);text-shadow:0 0 3px var(--card),0 0 3px var(--card)}'
   + '#cook-head .cbar.lvup{animation:cbarup .7s ease-out}@keyframes cbarup{0%{box-shadow:0 0 0 0 #f2c200}40%{box-shadow:0 0 14px 4px #f2c200}100%{box-shadow:0 0 0 0 #f2c20000}}'
   // kliknięcie „Cook”: lekkie wciśnięcie i odbicie z zieloną poświatą
   + '.rrow button.cookpress{animation:cookpress .35s ease-out}@keyframes cookpress{0%{transform:scale(1)}35%{transform:scale(.88)}70%{transform:scale(1.08);box-shadow:0 0 10px 2px #3fdc3f88}100%{transform:scale(1)}}'
@@ -525,10 +525,10 @@ window.clickFishAvatar = () => {
   render();
 };
 document.head.insertAdjacentHTML('beforeend', '<style>'
-  + '.fdrops-lbl{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 4px}'
+  + '.fdrops-lbl{font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 4px}'
   + '.fdrops{display:flex;flex-wrap:wrap;gap:8px}.fdrop{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:help}'
   + '.fdrop .cell{width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:help}.fdrop .cell.undisc{border-style:dashed}'
-  + '.fdrop small{font-size:11px;font-weight:700;color:var(--c2)}'
+  + '.fdrop small{font-size:14px;font-weight:700;color:var(--c2)}'
   + '</style>');
 document.head.insertAdjacentHTML('beforeend', '<style>@keyframes fishpulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #f2c20000)}50%{transform:scale(1.12);filter:drop-shadow(0 0 10px #f2c200)}}'
   + '#fish-avatar{display:flex;justify-content:center;width:100%;padding:6px 0;user-select:none}#fish-avatar img,#fish-avatar .ic{transition:opacity .2s}'
@@ -731,7 +731,7 @@ function playFx() {
       if ((e.it.r || 0) >= 3 && !e.it.mat) rareBanner(e.it);
       else if (a) floatText(`<span style="color:${e.it.r ? RCOL(e.it.r) : '#fff'}">+${e.qty} ${e.it.name}</span>`, a.left + a.width / 2, a.top - 8, false, 300 * k++);
     } else if (e.k === 'pedia' && a) {
-      floatText(`<span style="color:#f2c200">${e.txt}</span><br><span style="font-size:13px;color:#fff">${e.sub}</span>`, a.left + a.width / 2, a.top + a.height / 2, false, 300 * k++);
+      floatText(`<span style="color:#f2c200">${e.txt}</span><br><span style="font-size:14px;color:#fff">${e.sub}</span>`, a.left + a.width / 2, a.top + a.height / 2, false, 300 * k++);
     }
   });
 }
@@ -850,7 +850,7 @@ const FUPG = [
   //   góra (Tide):     Double Catch (+0.5%/r, maks. 1.5%) → Triple Catch (+0.2%/r, maks. 0.6%) → AFK Time (+20 min/r, maks. +1 h)
   //   dół (Treasure):  Double Catch (+0.5%/r, maks. 1.5%) → Triple Catch (+0.2%/r, maks. 0.6%) → Sunken Chest (+0.33%/r, maks. 1%)
   const ftImg = (f, e, badge) => `<span style="position:relative;display:inline-flex"><img src="${ASSETS_DIR}/ui/${f}.png" alt="" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span class=\\'ic\\'>${e}</span>'">`
-    + (badge ? `<b style="position:absolute;right:-8px;top:-8px;font-size:10px;line-height:12px;padding:0 3px;border-radius:5px;background:#120d08;color:#f2c200">${badge}</b>` : '') + `</span>`;
+    + (badge ? `<b style="position:absolute;right:-8px;top:-8px;font-size:14px;line-height:12px;padding:0 3px;border-radius:5px;background:#120d08;color:#f2c200">${badge}</b>` : '') + `</span>`;
   const fx2 = x => +x.toFixed(2);
   const NODES = {
     dbl: { n: 'Double Catch', ic: ftImg('ft_double', '🐟', '×2'), d: r => `+${fx2(0.5 * r)}% chance to catch two fish`, eff: { dbl: 0.5 } },
@@ -967,8 +967,8 @@ function placeTut() {
 }
 (function tutLoop() { placeTut(); requestAnimationFrame(tutLoop); })();
 document.head.insertAdjacentHTML('beforeend', `<style>
-#tutbub{position:fixed;z-index:60;max-width:220px;padding:8px 26px 8px 11px;border-radius:9px;background:var(--ac);color:var(--on-ac);font-size:13px;line-height:1.35;box-shadow:0 4px 14px #0006;pointer-events:none}
-#tutbub button{pointer-events:auto;position:absolute;top:3px;right:3px;padding:0 5px;min-width:0;border:0;background:none;color:inherit;font-size:12px;line-height:18px;cursor:pointer;opacity:.75}
+#tutbub{position:fixed;z-index:60;max-width:220px;padding:8px 26px 8px 11px;border-radius:9px;background:var(--ac);color:var(--on-ac);font-size:14px;line-height:1.35;box-shadow:0 4px 14px #0006;pointer-events:none}
+#tutbub button{pointer-events:auto;position:absolute;top:3px;right:3px;padding:0 5px;min-width:0;border:0;background:none;color:inherit;font-size:14px;line-height:18px;cursor:pointer;opacity:.75}
 #tutbub::before{content:"";position:absolute;border:8px solid transparent}
 #tutbub.tb-right::before{right:100%;top:50%;margin-top:-8px;border-right-color:var(--ac)}
 #tutbub.tb-left::before{left:100%;top:50%;margin-top:-8px;border-left-color:var(--ac)}
@@ -998,8 +998,8 @@ function pediaLine(f) {
   const c = pediaCount(f.id), st = pediaStep(f.id), t = PEDIA_TIERS[st], prev = st ? PEDIA_TIERS[st - 1].n : 0;
   const tip = `<b>Fishpedia: ${f.name}</b>Caught: ${c}` + PEDIA_TIERS.map((x, i) => `<br>${i < st ? '<span style=\'color:#3fdc3f\'>✔</span>' : '<span style=\'color:var(--mut)\'>○</span>'} ${x.n} caught: ${rewardTxt(x)}`).join('');
   return `<div data-tip="${tip}" style="cursor:help;margin-top:3px;width:120px">`
-    + (t ? `<div class="xpbar" style="height:5px;margin:0"><i style="width:${Math.min(100, (c - prev) / (t.n - prev) * 100)}%;background:var(--ac)"></i></div><small style="color:var(--mut);font-size:11px">📖 ${c} / ${t.n}</small>`
-         : `<small style="color:#f2c200;font-weight:700;font-size:11px">📖 ${c} · Complete</small>`) + `</div>`;
+    + (t ? `<div class="xpbar" style="height:5px;margin:0"><i style="width:${Math.min(100, (c - prev) / (t.n - prev) * 100)}%;background:var(--ac)"></i></div><small style="color:var(--mut);font-size:14px">📖 ${c} / ${t.n}</small>`
+         : `<small style="color:#f2c200;font-weight:700;font-size:14px">📖 ${c} · Complete</small>`) + `</div>`;
 }
 window.toggleFishBonuses = v => { fbOpen = v === undefined ? !fbOpen : v; if (fbOpen) sdOpen = false; render(); };
 // CZAS ŁOWIENIA: losowo w zakresie ryby (FISH[].t, np. Carp 10–20 s, Leviathan 25–35 s) × (1 − % skrócenia z drzewka i setów); min. MIN_CATCH s.
@@ -1160,7 +1160,7 @@ function renderFishTree() {
     const X = F_OX, Y = F_OY;
     const nodes = FUPG.map(n => `<div class="${fNodeCls(n)}" data-fid="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px"><span class="ic">${n.ic}</span>`
       // licznik rang przy Basic Training i węzłach do kupienia (zapowiedzi i kręgosłup bez licznika)
-      + (n.k === 's' || (n.ph && n.k !== 'key') ? '</div>' : `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid #a39880;color:#a39880;font-size:12px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1"></div></div>`)).join('');
+      + (n.k === 's' || (n.ph && n.k !== 'key') ? '</div>' : `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid #a39880;color:#a39880;font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1"></div></div>`)).join('');
     // linie: prosto od węzła wymaganego (req) do węzła; wszystkie w jednym kolorze (jak w zwykłych Skills)
     const lines = FUPG.filter(n => n.req).map(n => { const q = FUPG.find(x => x.id === n.req);
       return `<line data-fln="${q.id}|${n.id}" x1="${X + q.x}" y1="${Y + q.y}" x2="${X + n.x}" y2="${Y + n.y}" class="upg-line off"></line>`; }).join('');
@@ -1236,7 +1236,7 @@ function renderAuras(id, list) {
   const pos = k => { const i = ORD.indexOf(k); return i < 0 ? 99 : i; };
   el.innerHTML = Object.entries(list || {}).sort((a, b) => pos(a[0]) - pos(b[0])).map(([k, v]) => `<div data-tip="<b>${DEBUFFS[k][1]}</b>${v.tip}" style="position:relative;box-sizing:content-box;width:32px;height:32px;border:2px solid ${bc};border-radius:4px;overflow:hidden;box-shadow:0 0 4px #0008">`
     + `<img src="${ASSETS_DIR}/skills/curses/${DEBUFFS[k][0]}.png" alt="" style="display:block;width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span style=&quot;display:flex;align-items:center;justify-content:center;height:100%;font-size:18px&quot;>${DEBUFFS[k][2] || '✨'}</span>'">`
-    + (v.st ? `<span style="position:absolute;right:2px;bottom:0;font-size:11px;font-weight:800;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,1px 1px 0 #000">${v.st}</span>` : '') + `</div>`).join('');
+    + (v.st ? `<span style="position:absolute;right:2px;bottom:0;font-size:14px;font-weight:800;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,1px 1px 0 #000">${v.st}</span>` : '') + `</div>`).join('');
   refreshTip();   // jeśli kursor stoi na ikonie, dymek od razu pokazuje nowe wartości (bez ruszania myszką)
 }
 const renderDebuffs = deb => renderAuras('debuffs', deb);
@@ -2015,7 +2015,7 @@ const invIco = i => sizeIco(i, 48);
 document.head.insertAdjacentHTML('beforeend', '<style>#lvl{display:inline-block;transform-origin:left center}#lvl.lvlpop{animation:lvlpop 1.3s ease-out}@keyframes lvlpop{0%{transform:scale(1)}15%{transform:scale(1.18);color:#f2c200;text-shadow:0 0 10px #f2c200aa}55%{transform:scale(1.05);color:#f2c200;text-shadow:0 0 6px #f2c20077}100%{transform:scale(1)}}</style>');
 document.head.insertAdjacentHTML('beforeend', '<style>.cell.new::after{top:3px;right:3px;width:8px;height:8px}</style>');
 // poziom przeciwnika w prawym górnym rogu kafelka (wyprawa, loch) i panelu przeciwnika w oknie walki; boss – czerwony
-document.head.insertAdjacentHTML('beforeend', '<style>.tile{position:relative}.arena>div:last-child{position:relative}.mlvl{position:absolute;top:4px;right:6px;font-size:11px;font-weight:700;color:var(--mut);line-height:1}.mlvl.b{color:#e0524a}.tile.mlock{filter:grayscale(1);opacity:.45;cursor:default}.mwin{position:absolute;bottom:4px;right:6px;font-size:11px;font-weight:800;line-height:1}.arena .mlvl{top:-2px;right:0}.dunwrap{display:flex;gap:12px;align-items:stretch;margin-top:8px}.dundrops{flex:1;min-width:0;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;min-height:200px;display:flex;flex-direction:column}.dunlore{margin:12px 0 10px;padding-top:10px;border-top:1px solid var(--bd);font-size:13px;line-height:1.5;font-style:italic;color:#b08d57}.bkac{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}.dunmobs{display:flex;flex-direction:column;gap:8px;width:190px;flex:none}.tile.dmob{min-height:96px}.tile.dmob .ic{font-size:40px}.tile.dmob.dlock{filter:grayscale(1);opacity:.45}.tile.dmob.dcool{opacity:.7}.tile.dmob.dcool small{color:var(--ac);font-weight:700}.cell.noreq::before{content:"";position:absolute;inset:0;border-radius:6px;background:rgba(217,75,75,.38);box-shadow:inset 0 0 10px rgba(217,75,75,.8);pointer-events:none;z-index:1}.dfbtn{display:block;margin:auto auto 0;flex:none;min-width:96px;padding:5px 14px;font-weight:800;font-size:13px;background:var(--ac);color:var(--on-ac);border-color:var(--ac)}.dfbtn:disabled{opacity:.55}#dunfight-slot{margin-top:8px}#dunfight-slot #fightbox{border:0;box-shadow:none;padding:0;margin:0;background:none}.dunline{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--bd);font-size:13px}@media(max-width:600px){.dunwrap{flex-direction:column}.dunmobs{width:100%}}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>.tile{position:relative}.arena>div:last-child{position:relative}.mlvl{position:absolute;top:4px;right:6px;font-size:14px;font-weight:700;color:var(--mut);line-height:1}.mlvl.b{color:#e0524a}.tile.mlock{filter:grayscale(1);opacity:.45;cursor:default}.mwin{position:absolute;bottom:4px;right:6px;font-size:14px;font-weight:800;line-height:1}.arena .mlvl{top:-2px;right:0}.dunwrap{display:flex;gap:12px;align-items:stretch;margin-top:8px}.dundrops{flex:1;min-width:0;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;min-height:200px;display:flex;flex-direction:column}.dunlore{margin:12px 0 10px;padding-top:10px;border-top:1px solid var(--bd);font-size:14px;line-height:1.5;font-style:italic;color:#b08d57}.bkac{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}.dunmobs{display:flex;flex-direction:column;gap:8px;width:190px;flex:none}.tile.dmob{min-height:96px}.tile.dmob .ic{font-size:40px}.tile.dmob.dlock{filter:grayscale(1);opacity:.45}.tile.dmob.dcool{opacity:.7}.tile.dmob.dcool small{color:var(--ac);font-weight:700}.cell.noreq::before{content:"";position:absolute;inset:0;border-radius:6px;background:rgba(217,75,75,.38);box-shadow:inset 0 0 10px rgba(217,75,75,.8);pointer-events:none;z-index:1}.dfbtn{display:block;margin:auto auto 0;flex:none;min-width:96px;padding:5px 14px;font-weight:800;font-size:14px;background:var(--ac);color:var(--on-ac);border-color:var(--ac)}.dfbtn:disabled{opacity:.55}#dunfight-slot{margin-top:8px}#dunfight-slot #fightbox{border:0;box-shadow:none;padding:0;margin:0;background:none}.dunline{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--bd);font-size:14px}@media(max-width:600px){.dunwrap{flex-direction:column}.dunmobs{width:100%}}</style>');
 // poziom przeciwnika w rogu kafelka i okna walki – w kolorze trudności (diffColor); boss rozpoznawalny po czerwonej ramce kafelka
 const lvlTag = (m, boss) => `<span class="mlvl" style="color:${diffColor(m)}">Lv ${m.l}</span>`;
 
@@ -2160,11 +2160,11 @@ function renderBuffs() {
   const now = Date.now(), fmt = end => { const t = Math.max(0, Math.ceil((end - now) / 1000)), m = Math.floor(t / 60), sc = t % 60; return `${m}:${sc < 10 ? '0' : ''}${sc}`; };
   const row = (k, end) => {
     const d = SCROLLS[k];
-    return `<div data-tip="<b>${d.name}</b>Increases ${d.stat} by 10%" style="background:color-mix(in srgb,var(--c2) 15%,var(--card));border:1px solid var(--bd);border-radius:6px;padding:4px 8px;font-size:12px;display:flex;align-items:center;gap:6px;margin-bottom:4px;white-space:nowrap;cursor:help">${scrollIco(k, 24)}<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${d.name}</b><span class="t2 buff-t" data-end="${end}">${fmt(end)}</span></div>`;
+    return `<div data-tip="<b>${d.name}</b>Increases ${d.stat} by 10%" style="background:color-mix(in srgb,var(--c2) 15%,var(--card));border:1px solid var(--bd);border-radius:6px;padding:4px 8px;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:4px;white-space:nowrap;cursor:help">${scrollIco(k, 24)}<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${d.name}</b><span class="t2 buff-t" data-end="${end}">${fmt(end)}</span></div>`;
   };
   // buff z jedzenia: ikona dania (32 px = dokładnie ×2 siatki 16×16 – ostry pixel art) + nazwa + czas; dymek: +% maks. HP
   const food = () => { const d = DISHES[foodBuff.kind];
-    return `<div data-tip="<b>${d.name}</b>Increases maximum Health by ${foodBuff.pct}%" style="background:color-mix(in srgb,#3fdc3f 12%,var(--card));border:1px solid var(--bd);border-radius:6px;padding:2px 8px;font-size:12px;display:flex;align-items:center;gap:6px;margin-bottom:4px;white-space:nowrap;cursor:help">${dishIco(foodBuff.kind, 32)}<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${d.name}</b><span class="t2 buff-t" data-end="${foodBuff.end}">${fmt(foodBuff.end)}</span></div>`; };
+    return `<div data-tip="<b>${d.name}</b>Increases maximum Health by ${foodBuff.pct}%" style="background:color-mix(in srgb,#3fdc3f 12%,var(--card));border:1px solid var(--bd);border-radius:6px;padding:2px 8px;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:4px;white-space:nowrap;cursor:help">${dishIco(foodBuff.kind, 32)}<b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${d.name}</b><span class="t2 buff-t" data-end="${foodBuff.end}">${fmt(foodBuff.end)}</span></div>`; };
   const strOn = now < buffStrEnd, dexOn = now < buffDexEnd, foodOn = now < foodBuff.end && DISHES[foodBuff.kind];
   const key = [strOn ? buffStrEnd : 0, dexOn ? buffDexEnd : 0, foodOn ? foodBuff.kind + ':' + foodBuff.end : 0].join('|');
   const box = $('buffs-container');
@@ -2535,13 +2535,13 @@ function render() {
     + (() => { const f = FISH.find(x => x.id === fishing.sel);
       return `<div data-tip="${catchTimeTip(f)}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:8px;border-radius:8px;background:color-mix(in srgb,var(--bd) 35%,var(--card));cursor:help">`
         + `<span style="font-size:18px">⏱</span><div style="flex:1;line-height:1.25"><small style="color:var(--mut)">Time per catch · ${f ? f.name : ''}</small><br><b style="font-size:15px">${catchRange(f)}</b></div></div>`; })()
-    + `<div style="font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">Bonuses</div>`
-    + `<table style="width:100%;border-collapse:collapse;font-size:12px">` + fishBonusRows().map(([n, v, tip]) => `<tr data-tip="${tip}" style="border-top:1px solid var(--bd);cursor:help"><td style="padding:4px 6px 4px 0"><b>${n}</b></td><td style="padding:4px 0;text-align:right;font-weight:700;color:#e69500;white-space:nowrap">${v}</td></tr>`).join('') + `</table></div>` : '';
+    + `<div style="font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px">Bonuses</div>`
+    + `<table style="width:100%;border-collapse:collapse;font-size:14px">` + fishBonusRows().map(([n, v, tip]) => `<tr data-tip="${tip}" style="border-top:1px solid var(--bd);cursor:help"><td style="padding:4px 6px 4px 0"><b>${n}</b></td><td style="padding:4px 0;text-align:right;font-weight:700;color:#e69500;white-space:nowrap">${v}</td></tr>`).join('') + `</table></div>` : '';
   // zakładka Skill tree: nagłówek z punktami, łączną szansą na podwójny połów i resetem; plansza w renderFishTree()
   // przycisk „Back to fishing” jest w rzędzie ikon (obok „i”) – patrz sdTab
   const treeHead = `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-right:330px"><div><b>Fishing Skill Tree</b></div>`
     + `<div><b>Fishing Skill Points:</b> <b class="t2" style="display:inline">${fishing.sp || 0}</b></div>`
-    + `<span data-tip="<b>Reset fishing skills</b>Refunds all purchased skills.<br>Refund: ${fSpent()} Fishing Skill Point${fSpent() === 1 ? '' : 's'}" style="display:inline-flex"><button onclick="window.resetFishTree()"${fSpent() ? '' : ' disabled'} style="font-size:12px">↺ Reset</button></span></div>`;
+    + `<span data-tip="<b>Reset fishing skills</b>Refunds all purchased skills.<br>Refund: ${fSpent()} Fishing Skill Point${fSpent() === 1 ? '' : 's'}" style="display:inline-flex"><button onclick="window.resetFishTree()"${fSpent() ? '' : ' disabled'} style="font-size:14px">↺ Reset</button></span></div>`;
   if (ftOpen) $('body-fish').innerHTML = sdTab + fbBox + treeHead; else
   // blok z tekstem ma min. wysokość pod ikonami (i / drzewko / haczyk), żeby „Go fishing” (100% szerokości) zawsze zaczynał się PONIŻEJ nich
   $('body-fish').innerHTML = sdTab + fbBox + `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:8px;${fishTabsOn() ? 'min-height:44px' : ''}"><div><span class="lb" data-tip="<b>Fishing Skill Points</b>Spend them in the Fishing Skill Tree.<br>Gained by reading a Fishing Guide."><b>Fishing Skill Points:</b></span> <b class="t2" style="display:inline">${fishing.sp || 0}</b></div>${fub().glowUnlock ? `<div><span class="lb" data-tip="<b>Fishing Guides</b>Click the fish when it glows to get a Fishing Guide.<br>Each fish gives a limited number."><b>${selFish ? guidesGot(selFish.id) : 0} / ${selFish ? guideCap(selFish.id) : 0}</b> Fishing Guides</span></div>` : ''}</div><button id="fish-toggle-btn" style="background:${fishing.active ? 'var(--ac)' : 'var(--card)'};color:${fishing.active ? '#fff' : 'var(--tx)'};border-color:${fishing.active ? 'var(--ac)' : 'var(--bd)'};font-weight:700;width:100%">${fishing.active ? 'Fishing...' : 'Go fishing'}</button></div>`;
@@ -2665,7 +2665,7 @@ function render() {
     // licznik rang (np. 1/3, 1/1) w prawym dolnym rogu każdego dużego noda: ciemne tło, wyraźna obwódka;
     // złoty = wymaksowany, biały = częściowo kupiony, szary = nic nie kupione
     const rk = rankOf(n.id), mx = n.max || 1, bcol = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880';
-    const badge = n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:12px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
+    const badge = n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
     return `<div class="upg-node${n.k == 's' ? ' small' : ''} ${st}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph ? '' : n.ic}</span>${badge}</div>`;
   }).join('') + corners.map(([x, y]) => `<div class="upg-node disabled" style="left:${X + x}px;top:${Y + y}px" data-tip="${lockTip}"><span class="ic"></span></div>`).join('');
   const centerState = isBought ? 'bought' : (me.sp < SKILL_COST || busy ? 'disabled' : 'avail');
@@ -3726,7 +3726,7 @@ $('go').onclick = async ev => {
       if (expB) { const B = me.mobB = me.mobB || {}, o = B[mob.n] = B[mob.n] || {}, nw = [];
         if (!o.x && Math.random() < MOB_B_CH) { o.x = 1; nw.push(`+${MOB_B_PCT}% XP`); }
         if (!o.g && Math.random() < MOB_B_CH) { o.g = 1; nw.push(`+${MOB_B_PCT}% gold`); }
-        if (nw.length) { say(`<b>${mob.n}</b> bonus unlocked: ${nw.join(', ')}`, 'crit'); { const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bonus unlocked!</span><br><span style="font-size:13px;color:#fff">${nw.join(' · ')}</span>`, r.left + r.width / 2, r.top + 10, false, 700); } } }
+        if (nw.length) { say(`<b>${mob.n}</b> bonus unlocked: ${nw.join(', ')}`, 'crit'); { const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bonus unlocked!</span><br><span style="font-size:14px;color:#fff">${nw.join(' · ')}</span>`, r.left + r.width / 2, r.top + 10, false, 700); } } }
       const gainXp = me.lvl >= MAX_LVL ? 0 : xp;   // na 80 poziomie XP już się nie zbiera
       holdGold = window.G_GLOBAL; holdXp = { lvl: me.lvl, xp: me.xp };   // panel Gold i pasek XP czekają na animację
       rwXp = gainXp; rwGold = rewardGold;
@@ -3861,7 +3861,7 @@ const card = (i, hint) => moveVal(cardRaw(i), hint);
 // PORÓWNYWARKA: dwa dymki obok siebie – po LEWEJ nowy przedmiot (każda statystyka z różnicą względem założonego: zielone +, czerwone −),
 // po PRAWEJ założony przedmiot z napisem „Equipped” (bojowy → ekwipunek strona 1, wędkarski → strona 2). Broń: różnica średnich obrażeń.
 const tip2 = document.createElement('div'); tip2.id = 'tip2'; document.body.appendChild(tip2);
-document.head.insertAdjacentHTML('beforeend', '<style>#tip2{position:fixed;display:none;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:18px;line-height:1.35;max-width:315px;pointer-events:none;box-shadow:0 4px 14px #0006}#tip2 b{display:block;font-size:19px}.cmpd{font-weight:800;margin-left:6px}.cmphint{font-size:12px;color:var(--mut);font-style:italic}.tfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:6px}.tval{margin-left:auto;white-space:nowrap}.eqlbl{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>#tip2{position:fixed;display:none;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:18px;line-height:1.35;max-width:315px;pointer-events:none;box-shadow:0 4px 14px #0006}#tip2 b{display:block;font-size:19px}.cmpd{font-weight:800;margin-left:6px}.cmphint{font-size:14px;color:var(--mut);font-style:italic}.tfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:6px}.tval{margin-left:auto;white-space:nowrap}.eqlbl{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}</style>');
 // LEPSZY PRZEDMIOT (zielona strzałka w rogu komórki plecaka): suma wszystkich statystyk przedmiotu BEZ pancerza
 // (Strength, Dexterity, Vitality, … + średnie obrażenia broni) większa niż przedmiotu założonego w tym slocie; pusty slot = lepszy.
 // Pierścień porównujemy ze słabszym z dwóch założonych. Sprzęt wędkarski (strona 2) – porównanie FP.
@@ -4320,7 +4320,7 @@ function spawnItem(id, r = 0, qty = 1) {
 // ===== PANEL (DEV i zwykła gra) =====
 // Przycisk „🧪 Panel” obok „DEV: ON”: przewijanie czasu, eksport / import zapisu, przełączniki przeciwników, ustawianie statystyk.
 {
-  document.head.insertAdjacentHTML('beforeend', '<style>#devpbtn{position:fixed;left:126px;bottom:12px;z-index:60;font-weight:700;font-size:12px}#devpanel{position:fixed;left:12px;bottom:52px;z-index:61;width:300px;max-height:calc(100vh - 70px);overflow:auto;background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0007;font-size:12px}#devpanel h4{margin:10px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ac)}#devpanel .dvrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#devpanel button{font-size:12px;padding:3px 8px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}#devpanel button:disabled{opacity:.5}#devpanel label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}#devpanel .dvgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}#devpanel input[type=number],#devpanel select{width:100%;box-sizing:border-box;padding:2px 4px;font:inherit}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>#devpbtn{position:fixed;left:126px;bottom:12px;z-index:60;font-weight:700;font-size:14px}#devpanel{position:fixed;left:12px;bottom:52px;z-index:61;width:300px;max-height:calc(100vh - 70px);overflow:auto;background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0007;font-size:14px}#devpanel h4{margin:10px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--ac)}#devpanel .dvrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#devpanel button{font-size:14px;padding:3px 8px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}#devpanel button:disabled{opacity:.5}#devpanel label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}#devpanel .dvgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}#devpanel input[type=number],#devpanel select{width:100%;box-sizing:border-box;padding:2px 4px;font:inherit}</style>');
   const pb = document.createElement('button'); pb.id = 'devpbtn'; pb.textContent = '🧪 Panel'; document.body.appendChild(pb);
   let open = false;
   const setFlag = (k, v) => { try { localStorage.setItem(PANEL_KEY + k, v ? '1' : '0'); } catch (e) {} };
@@ -4492,7 +4492,7 @@ startAutosave();
 // NEW GAME: kasuje zapis bieżącego trybu (DEV i zwykła gra mają osobne zapisy) i zaczyna od nowa
 const newBtn = document.createElement('button');
 newBtn.id = 'newgamebtn'; newBtn.textContent = '↺ New game'; newBtn.title = 'Deletes the save of this mode and starts over';
-newBtn.style.cssText = 'position:fixed;left:12px;bottom:46px;z-index:60;font-weight:700;font-size:12px;opacity:.85';
+newBtn.style.cssText = 'position:fixed;left:12px;bottom:46px;z-index:60;font-weight:700;font-size:14px;opacity:.85';
 newBtn.onclick = () => { if (confirm(`Start a new ${DEV ? 'DEV ' : ''}game? Your current ${DEV ? 'DEV ' : ''}save will be deleted.`)) resetSave(); };
 document.body.appendChild(newBtn);
 // niezebrany łup z wyprawy (strona odświeżona przed Collect) → plecak
@@ -4516,10 +4516,10 @@ function showClassPick() {
     + '.clsc{position:relative;width:170px;min-height:260px;padding:14px 12px;box-sizing:border-box;border:4px solid #111;border-radius:8px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}'
     + '.clsc:not(.lock):hover{transform:translateY(-3px)}'
     + '.clsc.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac),0 0 18px var(--ac)}'
-    + '.clsc b{font-size:18px}.clsc small{color:var(--mut);font-size:12px;line-height:1.35}'
+    + '.clsc b{font-size:18px}.clsc small{color:var(--mut);font-size:14px;line-height:1.35}'
     + '.clsc.lock{cursor:not-allowed;transform:scale(.92)}.clsc.lock>*{opacity:.45}.clsc.lock>img{opacity:.6;filter:grayscale(1)}'   // zablokowana klasa: szara, mniejsza, przygaszona
-    + '.clsc .clk{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;padding:4px 10px;font-size:12px;font-weight:800;letter-spacing:.1em;color:#fff;background:#2a2430;border:2px solid #111;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.4);opacity:1}'   // pieczątka COMING SOON na środku karty
-    + '.clsname{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 18px}.clsname label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}'
+    + '.clsc .clk{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;padding:4px 10px;font-size:14px;font-weight:800;letter-spacing:.1em;color:#fff;background:#2a2430;border:2px solid #111;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.4);opacity:1}'   // pieczątka COMING SOON na środku karty
+    + '.clsname{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 18px}.clsname label{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}'
     + '#clsnm{width:260px;padding:8px 12px;font:700 18px inherit;font-family:inherit;text-align:center;color:var(--tx);background:var(--bg);border:3px solid #111;border-radius:8px;outline:none}#clsnm:focus{border-color:#111;box-shadow:none}'
     + '#clsok{font-size:16px;font-weight:700;padding:6px 26px;background:var(--ac);color:var(--on-ac);border-color:var(--ac)}#clsok:disabled{opacity:.4;cursor:default}'
     + '</style>');
