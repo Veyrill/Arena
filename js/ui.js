@@ -49,24 +49,26 @@ if (LAY_NEW) {
     main.id = 'mcol';
     const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; return e; };
     // A – górny pasek: logo, poziom / XP (tekst), buffy, Skill Points, złoto
+    // A – górny pasek: logo, głowa, poziom + pasek XP pod nim, złoto (buffy i Skill Points schowane – SP widać w Passives)
     const top = mk('header', 'topbar', '<div class="tlogo">ARENA</div><i class="hd tbhead"></i><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>');
     w.prepend(top);
     $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
-    // C – lewa kolumna: Quests, Training (licznik umiejętności), wybór aktu i wybór ryby
-    const l = mk('div', 'lcol'); eqCard.before(l); l.append($('quest-side'), $('xp-side'), $('act-side'), $('fish-side'));
-    // F – prawa kolumna: okno postaci (ekwipunek + statystyki), pod nim plecak (4 rzędy, torby jako zakładki)
-    const r = mk('div', 'rcol'); w.appendChild(r); r.append(eqCard, $('invcard'));
+    { const xp = eqCard.querySelector('.xpbar'); if (xp) $('tb-who').append(xp); }   // pasek XP pod poziomem (bez osobnego paska na dole okna)
+    // C – lewa kolumna: okno postaci (ekwipunek + statystyki), plecak, a pod nim przyciski Character / Quests – Quests podmienia okno postaci i plecak na listę questów
+    const l = mk('div', 'lcol'); eqCard.before(l);
+    l.append(eqCard, $('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
+      mk('div', 'lpbtns', '<button id="lpc" class="on" data-lp="char">Character</button><button id="lpq" data-lp="quests">Quests<i></i></button>'));
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // nagłówek „Character” + przyciski stron 1 / 2
     $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
-    // D – walka: damage meter w prawym dolnym rogu areny; ramki postaci (głowa, imię, HP, Rage) w górnych rogach areny
-    const fb = $('fightbox'); fb.appendChild($('dps-side'));
+    // F – prawa kolumna: wybór aktu / ryby, damage meter (w walce), Training (licznik umiejętności)
+    const r = mk('div', 'rcol'); w.appendChild(r); r.append($('act-side'), $('fish-side'), $('dps-side'), $('xp-side'));
+    // D – walka: ramki postaci (głowa, imię, HP, Rage) w górnych rogach areny
+    const fb = $('fightbox');
     const sides = fb.querySelectorAll('.arena>div');
     // .ufb ma też klasę arena – paski HP / Rage zachowują swoje style (.arena .bar); querySelector('.arena') nadal znajduje właściwą arenę (jest wcześniej w DOM)
     const uf = (id, side) => { const f = mk('div', id, '<div class="ufpf"><i class="hd"></i></div><div class="ufb arena"></div>'); f.className = 'uf'; fb.appendChild(f);
       const b = f.querySelector('.ufb'), d = sides[side]; if (d) [...d.children].filter(e => !e.classList.contains('fig')).forEach(e => b.appendChild(e)); return f; };
     uf('uf1', 0); uf('uf2', 2);   // 0 = gracz, 2 = przeciwnik (1 = napis VS)
-    // G – pasek XP przez całą szerokość okna
-    const xp = eqCard.querySelector('.xpbar'); if (xp) { const row = mk('div', 'xprow'); row.append(xp); w.appendChild(row); }
   }
 }
 // PORTRET Z GŁOWĄ (układ New): tło = sprite ×k, przesunięte tak, żeby środek głowy (js/heads.js) był w środku kółka o promieniu R
@@ -74,7 +76,10 @@ const setHead = (el, path, k, R) => { if (!el || !path) return; const p = String
   const bg = `url(${ASSETS_DIR}/${p}.png)`; if (el.dataset.hp === p) return; el.dataset.hp = p;
   el.style.backgroundImage = bg; el.style.backgroundSize = `${32 * k}px ${32 * k}px`;
   el.style.backgroundPosition = `${Math.round(R - (cx + .5) * k)}px ${Math.round(R - (cy + .5) * k)}px`; };
-// PLECAK W UKŁADZIE NEW: torba = 4 rzędy × 9 = 36 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
+// LEWY PANEL (układ New): Character = okno postaci + plecak; Quests = lista questów w tym samym miejscu
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lpbtns [data-lp]'); if (!b) return;
+  $('lcol').classList.toggle('lp-q', b.dataset.lp === 'quests'); document.querySelectorAll('#lpbtns button').forEach(x => x.classList.toggle('on', x === b)); });
+// PLECAK W UKŁADZIE NEW: torba = 6 rzędów × 6 = 36 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
 const BAG_SLOTS = 36;
 let bagPage = 0;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#bagtabs [data-bag]'); if (!b) return; bagPage = +b.dataset.bag; render(); });
@@ -1832,7 +1837,7 @@ function questEv(k, n = 1, fish) {
 }
 function renderQuestSide() {
   const side = $('quest-side'); if (!side) return;
-  side.hidden = view !== 'exp' || me.lvl < QUEST_LVL; if (side.hidden) return;   // od 5 poziomu
+  side.hidden = (!LAY_NEW && view !== 'exp') || me.lvl < QUEST_LVL; if (side.hidden) return;   // od 5 poziomu; w układzie New na każdej zakładce (panel Quests po lewej)
   ensureQuests();
   placeQuestSide();
   const Q = me.quests, cd = side.querySelector('[data-questcd]'), left = questsLeft();
@@ -1846,6 +1851,7 @@ function renderQuestSide() {
   }).join('');
   // brak questów do zrobienia: lekko wyszarzone okienko z samym przyciskiem Reroll (aktywny dopiero po upływie czasu, wcześniej odlicza)
   $('body-quest-side').innerHTML = rows || `<div class="qempty"><small>All quests completed</small>${qRerollBtn()}</div>`;
+  if (LAY_NEW) { const b = $('lpq'); if (b) b.classList.toggle('dot', left.some(q => q.got >= q.need)); }   // czerwona kropka: jest quest do odebrania
 }
 // questy do pokazania: nieukończone + ukończone, ale nieodebrane (przycisk Collect); odebrane znikają
 const questsLeft = () => me.quests.list.filter(q => QUEST_KINDS[q.k] && (q.got < q.need || q.col === 0));
@@ -2276,9 +2282,9 @@ function renderSlots() {
   const shieldK = equipPage === 2 ? 'lantern' : 'shield', glovesK = equipPage === 2 ? 'hook' : 'gloves';   // strona 2 (rybak): latarnia zamiast tarczy, haczyk zamiast rękawic
   if (LAY_NEW) {
     // UKŁAD NEW – OKNO POSTACI: po lewej hełm, zbroja, rękawice, buty; po prawej amulet, 2 pierścienie, talizman (kolumny od górnej do dolnej krawędzi portretu);
-    // w środku bohater w pełnej postaci (32 px ×8), pod nim broń i tarcza obok siebie (strona 2: haczyk, latarnia, FP w rogu portretu)
+    // w środku bohater w pełnej postaci (32 px ×6, portret dopasowany do sylwetki), pod nim broń i tarcza obok siebie (strona 2: haczyk, latarnia, FP w rogu portretu)
     $('slots').innerHTML = `<div class="eqside eql">${['helm', 'armor', glovesK, 'boots'].map(k => slotHtml(k)).join('')}</div>`
-      + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${heroIco(256)}</div>`
+      + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${heroIco(192)}</div>`
       + `<div class="eqbot">${slotHtml('weapon')}${slotHtml(shieldK)}</div>`
       + `<div class="eqside eqr">${['amulet', 'ring', 'ring2', 'trinket'].map(k => slotHtml(k)).join('')}</div>`;
   } else {
