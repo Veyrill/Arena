@@ -1,0 +1,182 @@
+// ===== ANIMACJE UMIEJĘTNOŚCI I DŹWIĘK W WALCE =====
+// Ruch bohatera (Web Animations API), efekty (cięcia, iskry, fale, ikony) i dźwięki generowane w przeglądarce (Web Audio, bez plików).
+// playSkill(nazwa, fp, fm) uruchamia animację i zwraca czasy (ms, już z tempem walki): hits = chwile trafień, end = koniec animacji.
+// Rdzeń walki (ui.js, fightGen) czeka do chwili trafienia i dopiero wtedy liczy obrażenia – liczba pojawia się razem z uderzeniem.
+// Tempo: window.FIGHT_TEMPO (1 = walka ręczna, 0.7 = Auto). Głośność: Settings → Sound volume (localStorage 'arena_vol', 0–100).
+const A = 'assets/';
+
+// ---------- GŁOŚNOŚĆ ----------
+let VOL = 0.7;
+try { const v = localStorage.getItem('arena_vol'); if (v !== null && v !== '' && !isNaN(+v)) VOL = Math.max(0, Math.min(1, +v / 100)); } catch (e) {}
+export const getVol = () => Math.round(VOL * 100);
+export function setVol(p) { VOL = Math.max(0, Math.min(100, +p || 0)) / 100; try { localStorage.setItem('arena_vol', Math.round(VOL * 100)); } catch (e) {} if (MG) MG.gain.value = VOL; }
+
+// ---------- DŹWIĘK (Web Audio) ----------
+let AC = null, MG = null;   // MG = główna głośność (wszystkie dźwięki przechodzą przez nią)
+const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = VOL; MG.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; };
+const on = () => VOL > 0;
+const noise = (c, dur) => { const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
+const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
+const tone = (type, f0, f1, dur, vol, at = 0, filt) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, .01, vol, dur);
+  let n = o; if (filt) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; } n.connect(g).connect(MG); o.start(t); o.stop(t + dur + .05); };
+const hiss = (dur, vol, f0, f1, type = 'bandpass', q = 1.2, at = 0) => { if (!on()) return; const c = ac(), t = c.currentTime + at, n = noise(c, dur), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, dur * .35, vol, dur); n.connect(f).connect(g).connect(MG); n.start(t); n.stop(t + dur); };
+// ryk wojownika: piła z vibrato i opadającą wysokością + szum gardła (Battlecry)
+const roar = (at, dur) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t); o.frequency.linearRampToValueAtTime(190, t + dur * .3); o.frequency.exponentialRampToValueAtTime(110, t + dur);
+  lfo.frequency.value = 28; lg.gain.value = 9; lfo.connect(lg).connect(o.frequency); f.type = 'bandpass'; f.frequency.value = 800; f.Q.value = 1.5;
+  env(g, t, .05, .45, dur); o.connect(f).connect(g).connect(MG); o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
+  hiss(dur, .25, 1200, 600, 'bandpass', 2, at); };
+export const SFX = {
+  whoosh: (v = .35, d = .22) => hiss(d, v, 400, 3200),
+  swish: () => hiss(.12, .25, 900, 4000),
+  hit: () => { tone('triangle', 220, 90, .15, .5); hiss(.07, .3, 2000, 3000, 'highpass') },
+  heavy: () => { tone('triangle', 140, 45, .3, .9); hiss(.09, .5, 1500, 2500, 'highpass') },
+  thud: () => { tone('sine', 110, 50, .16, .9); tone('square', 70, 40, .08, .25, 0, 400) },
+  crit: () => { tone('triangle', 160, 40, .35, 1); hiss(.12, .6, 1200, 4000, 'highpass'); tone('sine', 1400, 900, .25, .15, .02) },
+  horn: () => { tone('sawtooth', 110, 0, .7, .22, 0, 900); tone('sawtooth', 165, 0, .7, .16, .05, 900); tone('sawtooth', 220, 0, .5, .1, .25, 1200) },
+  // Battlecry: dwa uderzenia bębna wojennego + ryk + niski róg (kwinta)
+  cry: () => { tone('sine', 90, 40, .25, 1); hiss(.08, .4, 300, 150, 'lowpass', .7); tone('sine', 90, 40, .25, 1, .18); hiss(.08, .4, 300, 150, 'lowpass', .7, .18);
+    roar(.32, .7); tone('sawtooth', 73, 0, .9, .22, .3, 700); tone('sawtooth', 110, 0, .9, .18, .3, 700); tone('sawtooth', 146, 0, .7, .1, .45, 900) },
+  rally: () => { tone('triangle', 523, 0, .18, .3); tone('triangle', 659, 0, .18, .3, .12); tone('triangle', 784, 0, .3, .3, .24) },
+  charge: () => { tone('sawtooth', 55, 110, .5, .25, 0, 500); hiss(.5, .2, 200, 900, 'bandpass', 2) },
+  slam: () => { tone('sine', 70, 28, .7, 1); hiss(.6, .5, 300, 80, 'lowpass', .7) },
+  drip: () => tone('sine', 900, 380, .09, .25),
+  heal: () => { tone('sine', 880, 0, .25, .2); tone('sine', 1320, 0, .3, .15, .08) },
+  mark: () => { tone('sine', 300, 600, .25, .3); tone('sine', 450, 900, .25, .2, .05) },
+  chain: () => { for (let k = 0; k < 4; k++) tone('square', 1800 - k * 200, 900, .05, .12, k * .05, 3000) },
+  rageUp: () => tone('square', 330, 660, .12, .12, 0, 1500),
+  exec: () => { tone('sine', 55, 30, .8, 1); tone('sine', 1250, 1150, .9, .18, .05); hiss(.2, .5, 2500, 600, 'bandpass', .8) },
+  stun: () => { for (let k = 0; k < 3; k++) tone('sine', 1500 + k * 300, 0, .12, .12, k * .08) }
+};
+// zwykły atak: świst + trafienie (krytyk – mocniejszy dźwięk)
+export function attackSnd(crit) { try { SFX.whoosh(.2, .12); crit ? SFX.crit() : SFX.hit(); } catch (e) {} }
+
+// ---------- WARSTWA EFEKTÓW ----------
+const layer = () => { let l = document.getElementById('sfx-layer'); if (!l) { l = document.createElement('div'); l.id = 'sfx-layer'; l.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:69;overflow:hidden'; document.body.appendChild(l); } return l; };
+const add = (css, html = '') => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;pointer-events:none;' + css; d.innerHTML = html; layer().appendChild(d); return d; };
+const sprite = f => (f && (f.querySelector('img, .ic') || f)) || null;
+const ctr = el => { const r = sprite(el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+
+// ---------- ODTWARZANIE ----------
+// Każda umiejętność: funkcja (k) planująca efekty w czasie; zwraca { hits: [ms], end: ms } w czasie bazowym (tempo 1).
+// k.at(ms, fn) – zaplanuj; k.X – odległość skoku do wroga; k.s – skala (sprite 224 px = 1).
+// o.gain = ile Rage daje umiejętność (napis „+25 Rage” przy Pommel Strike)
+export function playSkill(name, fp, fm, o = {}) {
+  const run = SK[name]; if (!run || !fp || !fm || !fp.offsetParent || !fm.offsetParent) return null;
+  const T = window.FIGHT_TEMPO || 1, hc = ctr(fp), fc = ctr(fm), s = hc.w / 224;
+  const k = { T, s, fp, fm, o, X: Math.max(40, fc.x - hc.x - 136 * s), home: hc, arena: fp.closest('.arena') || fp.parentElement, box: fp.closest('#fightbox') || fp.closest('.arena'),
+    at: (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * T) };
+  let r; try { r = run(k); } catch (e) { console.error(e); return null; }
+  return { hits: r.hits.map(v => v * T), end: r.end * T };
+}
+
+// ruch bohatera: klatki [x, y, skalaX, skalaY, offset]; x/y w px (y skalowane), dur w ms (tempo 1)
+const move = (k, frames, dur, easing = 'cubic-bezier(.3,0,.3,1)') => k.fp.animate(frames.map(f => ({ transform: `translate(${f[0]}px,${f[1] * k.s}px) scale(${f[2] || 1},${f[3] || 1})`, offset: f[4] })), { duration: dur * k.T, easing });
+const shake = (k, p = 6, dur = 280) => k.arena && k.arena.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: i === 5 ? 'none' : `translate(${(i % 2 ? -1 : 1) * p * (1 - i / 5)}px,${(i % 3 - 1) * p / 2}px)` })), { duration: dur * k.T, easing: 'steps(6)' });
+const knock = (k, d = 26) => k.fm.animate([{ transform: 'none' }, { transform: `translateX(${d * k.s}px)`, offset: .25 }, { transform: 'none' }], { duration: 360 * k.T, easing: 'ease-out' });
+function slash(k, { color = '#fff8e0', glow = '#ffe08a', size = 220, from = -70, to = 80, dx = -10, dy = -10, dur = 260, thick = 14, flat = 1 } = {}) {
+  const c = ctr(k.fm), S = size * k.s, d = add(`left:${c.x + dx * k.s - S / 2}px;top:${c.y + dy * k.s - S * flat / 2}px;width:${S}px;height:${S * flat}px`,
+    `<i style="position:absolute;inset:0;border-radius:50%;border-top:${thick * k.s}px solid ${color};border-right:${thick * k.s / 2}px solid ${glow};filter:drop-shadow(0 0 6px ${glow})"></i>`);
+  d.animate([{ opacity: 0, transform: `rotate(${from}deg) scale(.6)` }, { opacity: 1, offset: .25 }, { opacity: 0, transform: `rotate(${to}deg) scale(1.1)` }], { duration: dur * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); }
+function ring(k, el, color, size = 260, dur = 600, dy = 30, flat = .35, width = 6) {
+  const c = ctr(el), S = size * k.s, d = add(`left:${c.x - S / 2}px;top:${c.y + dy * k.s - S * flat / 2}px;width:${S}px;height:${S * flat}px`, `<i style="position:absolute;inset:0;border-radius:50%;border:${width}px solid ${color};box-shadow:0 0 14px ${color}"></i>`);
+  d.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: dur * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); }
+function sparks(k, color = '#ffe08a', n = 10, spread = 1.4, dist = 70) {
+  const c = ctr(k.fm); for (let i = 0; i < n; i++) { const d = add(`left:${c.x - 20 * k.s}px;top:${c.y - 10 * k.s}px;width:8px;height:8px;background:${color};box-shadow:0 0 6px ${color}`);
+    const a = Math.random() * Math.PI * spread - Math.PI * (spread / 2 + .5), r = dist * k.s * (.5 + Math.random());
+    d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px)`, opacity: 0 }], { duration: 380 * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); } }
+// napis nad postacią (np. „+25 Rage”) – bez nazw umiejętności pod liczbami obrażeń
+function text(k, el, t, color, size = 22) { const c = ctr(el), d = add(`left:${c.x}px;top:${c.y - c.h * .75}px;transform:translateX(-50%);z-index:2;color:${color};font-weight:700;font-size:${size}px;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 4px #000,1px 0 0 #000,-1px 0 0 #000`, t);
+  d.animate([{ transform: 'translate(-50%,8px)', opacity: 0 }, { transform: 'translate(-50%,-6px)', opacity: 1, offset: .15 }, { opacity: 1, offset: .7 }, { transform: 'translate(-50%,-40px)', opacity: 0 }], { duration: 1100 * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); }
+// ikona efektu wyskakuje nad postacią (buff nad bohaterem, klątwa nad wrogiem)
+function icon(k, el, src, hold = 900) { const c = ctr(el), S = 64, d = add(`left:${c.x - S / 2}px;top:${c.y - c.h * .5 - S - 26}px;width:${S}px;height:${S}px`, `<img src="${A}${src}.png" alt="" style="width:${S}px;height:${S}px;image-rendering:pixelated;display:block">`);
+  d.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: .2 }, { transform: 'scale(1)', offset: .35 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'translateY(-16px)' }], { duration: hold * k.T }).finished.then(() => d.remove()); }
+function aura(k, color, dur = 900) { const h = sprite(k.fp); if (!h || !h.animate) return; const f0 = getComputedStyle(h).filter, base = f0 && f0 !== 'none' ? f0 : '';
+  h.animate([{ filter: base || 'none' }, { filter: `drop-shadow(0 0 10px ${color}) drop-shadow(0 0 22px ${color}) ${base}`, offset: .3 }, { filter: base || 'none' }], { duration: dur * k.T }); }
+// Siphoning Strike: zielone cząstki lecą prosto od wroga do miejsca, gdzie bohater stoi na starcie
+function drain(k) { const a = ctr(k.fm), b = k.home; for (let i = 0; i < 8; i++) { const oy = Math.random() * 60 - 30, d = add(`left:${a.x - 20 * k.s}px;top:${a.y - 20 * k.s + oy}px;width:8px;height:8px;background:#7fe08a;box-shadow:0 0 8px #7fe08a`);
+    const dx = b.x - a.x + 20 * k.s, dy = b.y - a.y + 10 * k.s - oy;
+    d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px)`, opacity: 1, offset: .9 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }], { duration: (420 + i * 50) * k.T, easing: 'ease-in' }).finished.then(() => d.remove()); } }
+function bleed(k, n = 5) { for (let i = 0; i < n; i++) k.at(i * 140, () => { const c = ctr(k.fm), d = add(`left:${c.x + (Math.random() * 80 - 40) * k.s}px;top:${c.y - 60 * k.s}px;width:8px;height:12px;background:#c8261b;box-shadow:0 0 4px #ff3b2b;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%`);
+    d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${120 * k.s}px)`, opacity: 0 }], { duration: 600 * k.T, easing: 'ease-in' }).finished.then(() => d.remove()); SFX.drip(); }); }
+function stunStars(k) { const c = ctr(k.fm); for (let i = 0; i < 3; i++) { const d = add(`left:${c.x}px;top:${c.y - c.h * .55}px;color:#ffe08a;font-size:26px;font-weight:700;text-shadow:0 2px 0 #000`, '★');
+    d.animate(Array.from({ length: 9 }, (_, j) => { const a = (j / 8) * Math.PI * 2 + i * 2.1; return { transform: `translate(calc(-50% + ${Math.cos(a) * 50 * k.s}px),${Math.sin(a) * 14}px)`, opacity: j === 8 ? 0 : 1 }; }), { duration: 1300 * k.T }).finished.then(() => d.remove()); } SFX.stun(); }
+function darken(k, dur = 700) { if (!k.box) return; const r = k.box.getBoundingClientRect(), d = add(`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:radial-gradient(ellipse at 65% 60%,transparent 20%,#000c 75%);z-index:-1`);
+  d.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: dur * k.T }).finished.then(() => d.remove()); }
+function shock(k) { const c = ctr(k.fm), x = c.x - 140 * k.s, y = c.y + c.h * .45, w = add(`left:${x}px;top:${y}px;width:40px;height:16px;border-radius:50%;border:6px solid #c9a06a;box-shadow:0 0 14px #c9a06a`);
+  w.animate([{ transform: 'scale(.5)', opacity: 1 }, { transform: `scale(${12 * k.s},2.2)`, opacity: 0 }], { duration: 600 * k.T, easing: 'ease-out' }).finished.then(() => w.remove());
+  for (let i = 0; i < 14; i++) { const r = add(`left:${x + (Math.random() * 200 - 60) * k.s}px;top:${y}px;width:10px;height:10px;background:#6a5a44;border:2px solid #000`);
+    r.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${Math.random() * 60 - 30}px,${-50 - Math.random() * 80}px)`, offset: .5 }, { transform: `translate(${Math.random() * 80 - 40}px,0)`, opacity: 0 }], { duration: 700 * k.T, easing: 'ease-out' }).finished.then(() => r.remove()); } }
+// Skullsplitter: pionowa linia cięcia przez wroga i rozstąpienie się sprite'a na dwie połówki
+function cleave(k) { const c = ctr(k.fm), d = add(`left:${c.x - 10 * k.s - 6}px;top:${c.y - c.h * .75}px;width:12px;height:${c.h * 1.35}px;background:linear-gradient(#fff0,#fff 20%,#ffd0c8 70%,#ff3b2b);box-shadow:0 0 14px #ff3b2b;transform-origin:50% 0`);
+  d.animate([{ transform: 'scaleY(0)', opacity: 1 }, { transform: 'scaleY(1)', opacity: 1, offset: .35 }, { transform: 'scaleY(1) scaleX(.3)', opacity: 0 }], { duration: 420 * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); }
+function splitFoe(k) { const b = k.fm.querySelector('img'); if (!b) return; const r = b.getBoundingClientRect(); b.style.visibility = 'hidden';
+  const half = (clip, dx, rot) => { const h = b.cloneNode(); h.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;image-rendering:pixelated;visibility:visible;clip-path:${clip};filter:drop-shadow(0 6px 0 #0008)`; layer().appendChild(h);
+    return h.animate([{ transform: 'none' }, { transform: `translate(${dx * k.s}px,6px) rotate(${rot}deg)`, offset: .25 }, { transform: `translate(${dx * k.s}px,6px) rotate(${rot}deg)`, offset: .6 }, { transform: 'none' }], { duration: 650 * k.T, easing: 'ease-out' }).finished.then(() => h.remove()); };
+  Promise.all([half('inset(0 50% 0 0)', -14, -4), half('inset(0 0 0 50%)', 14, 4)]).finally(() => b.style.visibility = ''); }
+
+// ---------- RUCHY ----------
+// wyskok łukiem na wroga (Heavy Slash i pochodne): trafienie po 520 ms
+function leap(k, o) { const X = k.X, hi = o.high || 1;
+  move(k, [[0, 0, 1, 1, 0], [-26, 8, 1.06, .9, .14], [X * .53, -120 * hi, .96, 1.06, .32], [X * .93, -40, 1, 1, .44], [X, 6, 1.08, .92, .5], [X * .97, 0, 1, 1, .62], [0, 0, 1, 1, 1]], 1050);
+  k.at(140, () => SFX.whoosh(.4, .26)); k.at(440, () => slash(k, o.slash)); k.at(520, o.hit);
+  return { hits: [520], end: 1050 }; }
+// Pommel Strike: doskok i jedno tępe uderzenie rękojeścią, „+Rage” nad bohaterem
+function pommel(k, extra) { const X = k.X;
+  move(k, [[0, 0, 1, 1, 0], [-12, 4, 1.04, .94, .15], [X - 40 * k.s, 0, 1.08, .92, .35], [X - 50 * k.s, 0, 1, 1, .55], [0, 0, 1, 1, 1]], 680);
+  k.at(230, () => { knock(k, 20); SFX.thud(); shake(k, 3, 200); });
+  k.at(350, () => { SFX.rageUp(); if (k.o.gain) text(k, k.fp, `+${k.o.gain} Rage`, '#ffb067'); });
+  if (extra) k.at(470, () => extra());
+  return { hits: [230], end: extra ? 760 : 680 }; }
+// dwa skrzyżowane cięcia (X): Final Verdict i Executioners Reach
+function xCut(k) { darken(k, 1100);
+  k.at(220, () => move(k, [[0, 0, 1, 1, 0], [-24, 8, 1.06, .9, .25], [k.X, -20, 1.12, .9, .4], [k.X, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 950));
+  k.at(480, () => { SFX.swish(); slash(k, { color: '#fff', glow: '#ffd24a', size: 300, from: -110, to: -20, thick: 12, dur: 260 }); });
+  k.at(560, () => slash(k, { color: '#fff', glow: '#ff3b2b', size: 300, from: 20, to: 110, thick: 12, dur: 260 }));
+  k.at(650, () => { knock(k); shake(k, 14, 460); sparks(k, '#ffd24a', 20, 2, 120); SFX.exec(); });
+  return { hits: [650], end: 1170 }; }
+
+const SK = {
+  'Heavy Slash': k => leap(k, { hit: () => { knock(k); shake(k); sparks(k); SFX.heavy(); } }),
+  'Cruel Blow': k => leap(k, { high: 1.3, slash: { color: '#ffd0c8', glow: '#ff3b2b', size: 250, thick: 18 }, hit: () => { knock(k); shake(k, 10, 360); sparks(k, '#ff6a4a', 16, 1.6, 90); SFX.crit(); } }),
+  'Siphoning Strike': k => leap(k, { slash: { color: '#e0ffe0', glow: '#5fdc6f' }, hit: () => { knock(k); shake(k); SFX.heavy(); drain(k); k.at(520, () => SFX.heal()); } }),
+  'Pommel Strike': k => pommel(k),
+  'Marking Strike': k => pommel(k, () => { icon(k, k.fm, 'skills/curses/curse_shadow_mark'); ring(k, k.fm, '#b06cff', 200, 600, -40, 1, 4); SFX.mark(); }),
+  'Crippling Strike': k => pommel(k, () => { icon(k, k.fm, 'skills/curses/curse_cripple'); ring(k, k.fm, '#9aa0a6', 220, 700, 105, .3, 6); SFX.chain(); }),
+  'Call to Arms': k => { move(k, [[0, 0, 1, 1, 0], [0, 6, 1.08, .9, .2], [0, -14, .96, 1.08, .45], [0, 0, 1, 1, 1]], 700); SFX.horn(); aura(k, '#ff8a3a', 1000);
+    ring(k, k.fp, '#ffb030', 280, 700, 105); k.at(200, () => { ring(k, k.fp, '#ff5a3a', 320, 700, 105); icon(k, k.fp, 'skills/curses/skill_battle_fury', 1000); }); return { hits: [], end: 900 }; },
+  'Battlecry': k => { move(k, [[0, 0, 1, 1, 0], [-10, 4, 1.04, .94, .2], [0, -8, 1.08, 1.06, .4], [0, 0, 1, 1, 1]], 700); SFX.cry(); aura(k, '#ffd24a', 900);
+    for (let i = 0; i < 3; i++) k.at(i * 130, () => ring(k, k.fp, '#ffd24a', 200 + i * 40, 550, -20, 1.1, 5));
+    k.at(300, () => icon(k, k.fp, 'skills/curses/ab_fury_cry', 1000)); return { hits: [], end: 1000 }; },
+  'Rally': k => { move(k, [[0, 0, 1, 1, 0], [0, -10, .97, 1.05, .35], [0, 0, 1, 1, 1]], 600); SFX.rally(); aura(k, '#bfe060', 900); ring(k, k.fp, '#bfe060', 260, 650, 105);
+    k.at(160, () => ring(k, k.fp, '#ffd24a', 300, 650, 105));
+    const c = ctr(k.fp); for (let i = 0; i < 10; i++) { const d = add(`left:${c.x + (Math.random() * 120 - 60) * k.s}px;top:${c.y + 60 * k.s}px;width:6px;height:6px;background:#e8ff9a;box-shadow:0 0 6px #bfe060`);
+      d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-140 * k.s}px)`, opacity: 0 }], { duration: (600 + Math.random() * 300) * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); }
+    k.at(150, () => icon(k, k.fp, 'skills/curses/ab_fury_free', 1000)); return { hits: [], end: 900 }; },
+  'Decapitate': k => { darken(k, 1000);
+    k.at(220, () => move(k, [[0, 0, 1, 1, 0], [-20, 6, 1.06, .92, .25], [k.X, 0, 1.12, .9, .4], [k.X, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 900));
+    k.at(480, () => { SFX.swish(); slash(k, { color: '#ffffff', glow: '#ff3b2b', size: 320, from: -10, to: 10, flat: .25, thick: 10, dur: 320, dy: -30 }); });
+    k.at(570, () => { knock(k); shake(k, 12, 420); sparks(k, '#ff3b2b', 18, 1.8, 110); SFX.exec(); });
+    return { hits: [570], end: 1120 }; },
+  'Final Verdict': xCut,
+  "Executioner's Reach": xCut,
+  'Bladestorm': k => { const X = k.X;
+    move(k, [[0, 0, 1, 1, 0], [-20, 6, 1.06, .92, .12], [X - 20 * k.s, -6, 1.1, .92, .25], [X + 10 * k.s, -30, 1, 1, .4], [X - 30 * k.s, 0, 1, 1, .55], [X, -10, 1, 1, .7], [0, 0, 1, 1, 1]], 1250);
+    const cuts = [[-70, 80, '#fff8e0'], [100, 250, '#ffe08a'], [200, 340, '#ffffff']], hits = [];
+    cuts.forEach(([f, t, c], i) => { const t0 = 250 + i * 220; k.at(t0, () => { SFX.swish(); slash(k, { color: c, from: f, to: t, size: 230, dur: 200 }); });
+      k.at(t0 + 70, () => { knock(k, 12); SFX.hit(); sparks(k, '#ffe08a', 8); if (i === 2) shake(k, 8, 320); }); hits.push(t0 + 70); });
+    return { hits, end: 1250 }; },
+  'Skullsplitter': k => { const X = k.X;
+    move(k, [[0, 0, 1, 1, 0], [-10, 6, 1.06, .92, .08], [-14, 6, 1.06, .92, .14], [-8, 6, 1.06, .92, .2], [-14, 6, 1.06, .92, .26], [-10, 6, 1.06, .92, .34], [X - 30 * k.s, 0, 1.12, .9, .45], [X - 30 * k.s, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 1400, 'linear');
+    aura(k, '#ff3b2b', 600); SFX.charge(); k.at(470, () => SFX.whoosh(.45, .18)); k.at(630, () => cleave(k));
+    k.at(690, () => { splitFoe(k); shake(k, 14, 460); sparks(k, '#ff3b2b', 16, 1.4, 100); SFX.crit(); SFX.thud(); });
+    k.at(1140, () => { icon(k, k.fm, 'skills/curses/curse_lacerate', 1100); bleed(k, 6); });
+    return { hits: [690], end: 1400 }; },
+  'Earthshaker': k => {
+    move(k, [[0, 0, 1, 1, 0], [0, 10, 1.1, .85, .18], [60 * k.s, -150, .94, 1.1, .45], [90 * k.s, 10, 1.15, .82, .6], [90 * k.s, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 1150);
+    k.at(220, () => SFX.whoosh(.35, .3)); k.at(690, () => { SFX.slam(); shake(k, 16, 600); shock(k); });
+    k.at(800, () => knock(k, 18)); k.at(950, () => { stunStars(k); icon(k, k.fm, 'skills/curses/debuff_stun', 1100); });
+    return { hits: [800], end: 1150 }; }
+};

@@ -4,6 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
+import { playSkill, attackSnd, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -1633,6 +1634,9 @@ function renderSettings() {
   const el = $('body-set'); if (!el) return; const v = opt('hpVals');
   el.innerHTML = `<div class="setrow"><div><b>Health bar</b><small>What the health bars show in fights.</small></div>`
     + `<div class="setopt"><button data-hpv="0" class="${v ? '' : 'on'}">Percent</button><button data-hpv="1" class="${v ? 'on' : ''}">Percent + values</button></div></div>`
+    // GŁOŚNOŚĆ: suwak 0–100% (dźwięki walki i umiejętności), zapis w localStorage 'arena_vol'; puszczenie suwaka odtwarza próbny dźwięk ciosu
+    + `<div class="setrow" style="margin-top:8px"><div><b>Sound volume</b><small>Volume of fight and ability sounds. 0% turns the sound off.</small></div>`
+    + `<div class="setopt" style="align-items:center;gap:12px"><input type="range" id="setvol" min="0" max="100" step="5" value="${getVol()}" style="width:220px;accent-color:var(--gold)"><b id="setvolv" style="min-width:52px;text-align:right">${getVol()}%</b></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Display mode</b><small>${window.arenaApp ? 'Play in a window or on the full screen. F11 also switches it.' : 'Play in a window or on the full screen (in the browser it resets after reloading the page).'}</small></div>`
     + `<div class="setopt"><button data-fsm="0" class="${isFull() ? '' : 'on'}">Windowed</button><button data-fsm="1" class="${isFull() ? 'on' : ''}">Fullscreen</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Layout (test)</b><small>Classic or full screen panels with the fight in the middle. The page reloads.</small></div>`
@@ -1653,6 +1657,10 @@ const setFull = v => {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fsm]'); if (b) setFull(b.dataset.fsm === '1'); });
 if (window.arenaApp) window.arenaApp.onFullscreen(() => renderSettings());   // zmiana (np. F11) → przyciski w Settings od razu aktualne
 document.addEventListener('fullscreenchange', () => renderSettings());
+document.addEventListener('input', e => {   // Settings → Sound volume: zmiana od razu
+  if (e.target.id !== 'setvol') return; setVol(e.target.value); const l = $('setvolv'); if (l) l.textContent = getVol() + '%';
+});
+document.addEventListener('change', e => { if (e.target.id === 'setvol') attackSnd(false); });   // próbny dźwięk po puszczeniu suwaka
 document.addEventListener('click', e => {   // Settings → Palette (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-pal]'); if (!b) return;   // button – body też ma data-pal
   document.body.dataset.pal = b.dataset.pal; try { localStorage.setItem('arena_pal', b.dataset.pal); } catch (er) {}
@@ -3362,7 +3370,9 @@ function* fightGen(mob, io) {
           if (skipFight) { io.act = planPick(planFree > 0); if (ABILS[io.act] && ABILS[io.act].free) planFree++; }   // SKIP: ruch wybiera Battle Plan
           const fa = io.act; if (!(fa && ABILS[fa] && ABILS[fa].free)) break;
           io.act = 'atk';
-          if (abOk(fa)) { yield { beat: 0.5 }; const a = abEff(fa); if (UI) abUse(fa); dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) setRage(rageBar); furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit'); }
+          if (abOk(fa)) { yield { beat: 0.5 }; const a = abEff(fa); if (UI) abUse(fa);
+            // ANIMACJA buffa (Call to Arms / Battlecry / Rally) – walka czeka, aż bohater skończy ruch (resztę poświaty widać już przy kolejnym ruchu)
+            if (UI) { const fx = playSkill(a.n, fp, fm); if (fx) yield fxMs(fx.end * 0.7); } dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) setRage(rageBar); furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit'); }
         }
       } else yield 'beat';   // TAKT: tura wroga zaczyna się równy takt po Twoim ruchu (WALKA RĘCZNA: w Twojej turze walka czeka na atak – slot 1 / klawisz 1)
       if (turn == 0) {
@@ -3411,9 +3421,13 @@ function* fightGen(mob, io) {
         pTurns++;   // DPS METER: Twoja tura
         let abDealt = 0;   // suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
         const hrec = { k: ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm: 0, cr: false }; dpsHist.push(hrec);   // HISTORIA RUCHÓW (panel DPS)
+        // ANIMACJA UMIEJĘTNOŚCI (skillfx.js): bohater rusza od razu, obrażenia liczone dopiero w chwili trafienia (fx.hits); bez animacji – stary wyskok
+        const fx = ab && UI ? playSkill(ab.n, fp, fm, { gain: ab.gain }) : null;
+        if (fx && fx.hits.length) yield fxMs(fx.hits[0]);
         for (let h = 0, nh = ab && ab.hits || 1; h < nh && mh > 0; h++) {   // Bladestorm: 3 ciosy, każdy z osobną szansą na krytyk
-          if (h) yield 230;
-          const dm = hit('You', mob.n, A, M, fp, (t, c) => say(t, c)); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out');   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
+          if (h) yield fx && fx.hits[h] ? fxMs(fx.hits[h] - fx.hits[h - 1]) : 230;
+          // zwykły atak: dźwięk ciosu (umiejętności mają własny w skillfx.js)
+          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI && !ab) attackSnd(hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out');   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
           // BLADESTORM: każdy cios oprócz ostatniego liczy się osobno dla pasywek „za cios / za krytyk” (ostatni obsługuje kod niżej, jak przy zwykłym ataku);
           // nowe stosy Battle Fervor działają już od następnego ciosu tej samej serii
           if (h < nh - 1 && mh > 0) {
@@ -3423,6 +3437,7 @@ function* fightGen(mob, io) {
             if (U.lacerate && hit.crit) { bleed = Math.min(bleedMax, bleed + 1); bleedT = bleedDur; deb.bleed = bleedInfo(); renderDebuffs(deb); }
           }
         }   // fp = Twoja postać wyskakuje do ataku; liczba obrażeń nad wrogiem
+        if (fx) yield fxMs(Math.max(0, fx.end - (fx.hits[fx.hits.length - 1] || 0)) + 120);   // ANIMACJA: bohater wraca na miejsce, zanim ruszy wróg
         if (UI) questEv(ab ? (ab.ult ? 'ult' : '') : 'atk');   // QUEST: zwykły atak / użycie Ultimate
         if (!ab) { rageBar = Math.min(RAGE_MAX, rageBar + RAGE_HIT + (furyT > 0 ? 2 : 0) + (U.rageGen ? U.rageGen + 1 : 0)); if (UI) setRage(rageBar); }   // RAGE: +8 za zwykły atak (+2 z Battle Fury, +2/3/4 z Mounting Fury), maks. 100
         if (ab && ab.gain) { rageBar = Math.min(RAGE_MAX, rageBar + ab.gain); if (UI) setRage(rageBar); }   // Pommel Strike +25 (+30 na 5 poziomie)
@@ -3654,6 +3669,8 @@ function boltFx(fig) {
 const popStack = new Map();   // postać → [czas ostatniej liczby, ile liczb w serii]
 // TEMPO WALKI: wszystkie pauzy między ruchami ×FIGHT_SLOW (1.3 = o 30% wolniej); wyskok postaci, liczby obrażeń i błysk też wolniejsze o 30%
 const FIGHT_SLOW = 1.3;
+// czas animacji umiejętności (ms rzeczywiste, już z tempem) → wartość do `yield` w fightGen (pętla walki mnoży pauzy przez FIGHT_SLOW × tempo)
+const fxMs = ms => ms / (FIGHT_SLOW * (window.FIGHT_TEMPO || 1));
 function dmgPop(fig, v, crit, kind) {
   if (!fig || !fig.offsetParent) return;
   // BŁYSK: przeciwnik na ułamek sekundy mocno się rozjaśnia (nie całkiem biały), gdy dostaje obrażenia (cios, krwawienie, podpalenie)
