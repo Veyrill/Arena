@@ -53,15 +53,16 @@ if (LAY_NEW) {
     const top = mk('header', 'topbar', '<div class="tlogo">ARENA</div><i class="hd tbhead"></i><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>');
     w.prepend(top);
     $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
-    { const xp = eqCard.querySelector('.xpbar'); if (xp) $('tb-who').append(xp); }   // pasek XP pod poziomem (bez osobnego paska na dole okna)
+    // pasek XP: pod walką, przyklejony do dołu ekranu (środkowa kolumna), nad jego środkiem obecny poziom; tekst poziomu w górnym pasku schowany
+    { const xp = eqCard.querySelector('.xpbar'); if (xp) { const d = mk('div', 'xpdock', '<div id="xplv"></div>'); d.append(xp); main.append(d); } }
     // C – lewa kolumna: okno postaci (ekwipunek + statystyki), plecak, a pod nim przyciski Character / Quests – Quests podmienia okno postaci i plecak na listę questów
     const l = mk('div', 'lcol'); eqCard.before(l);
     l.append(eqCard, $('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
       mk('div', 'lpbtns', '<button id="lpc" class="on" data-lp="char">Character</button><button id="lpq" data-lp="quests">Quests<i></i></button>'));
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // nagłówek „Character” + przyciski stron 1 / 2
     $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
-    // F – prawa kolumna: wybór aktu / ryby, damage meter (w walce), Training (licznik umiejętności)
-    const r = mk('div', 'rcol'); w.appendChild(r); r.append($('act-side'), $('fish-side'), $('dps-side'), $('xp-side'));
+    // F – prawa kolumna: wybór aktu / ryby, Training (licznik umiejętności), damage meter (w walce)
+    const r = mk('div', 'rcol'); w.appendChild(r); r.append($('act-side'), $('fish-side'), $('xp-side'), $('dps-side'));   // Training nad damage meterem
     // D – walka: ramki postaci (głowa, imię, HP, Rage) w górnych rogach areny
     const fb = $('fightbox');
     const sides = fb.querySelectorAll('.arena>div');
@@ -2339,12 +2340,13 @@ function render() {
   lvlGo = false;
   if (showLvl >= MAX_LVL) { me.xp = 0; $('lvl').textContent = `Level ${showLvl} · MAX`; $('xpf').style.width = '100%'; $('xpf').style.background = 'var(--c3)'; }
   else { $('lvl').textContent = `Level ${showLvl} · XP ${showXp}/${xpNeed(showLvl)}`; $('xpf').style.width = Math.min(100, showXp / xpNeed(showLvl) * 100) + '%'; $('xpf').style.background = ''; }
+  if (LAY_NEW) { const xl = $('xplv'); if (xl) { xl.textContent = `Level ${showLvl}`; xl.dataset.tip = `<b>Level ${showLvl}</b>${showLvl >= MAX_LVL ? 'Max level' : `XP ${showXp} / ${xpNeed(showLvl)}`}`; } }   // układ New: poziom nad paskiem XP pod walką
   if (showLvl > lastLvl) {
     const bar = $('xpf').parentElement;
     bar.classList.remove('lvlup'); void bar.offsetWidth; bar.classList.add('lvlup');
     setTimeout(() => bar.classList.remove('lvlup'), 1100);
     // mała animacja przy napisie „Level N”: złote pulsowanie napisu + wylatujące w górę „LVL UP! +1 Skill Point”
-    const L = $('lvl'); L.classList.remove('lvlpop'); void L.offsetWidth; L.classList.add('lvlpop');
+    const L = LAY_NEW && $('xplv') ? $('xplv') : $('lvl'); L.classList.remove('lvlpop'); void L.offsetWidth; L.classList.add('lvlpop');
     setTimeout(() => L.classList.remove('lvlpop'), 1400);
     const rc = L.getBoundingClientRect();
     // duży napis „LVL UP!” + pod nim przyrost każdej statystyki (bez Skill Point – licznik SP i tak się zmienia)
@@ -2754,7 +2756,7 @@ function render() {
       }).join('') + `</div><div class="dundrops">${dunDrops(D.mobs[Math.min(dview, N - 1)], Math.min(dview, N - 1))}${loreHtml(Math.min(dview, N - 1))}${dunFightBtn(Math.min(dview, N - 1))}</div></div>`);
   // okno walki: w trybie walki lochu przeniesione DO karty lochu (zamiast listy przeciwników), w pozostałych przypadkach na swoim miejscu nad plecakiem
   if (view == 'dun' && dloc != null && dfight && $('dunfight-slot')) $('dunfight-slot').appendChild(FIGHTBOX);
-  else if (LAY_NEW) { if (FIGHTBOX.parentNode !== $('mcol')) $('mcol').appendChild(FIGHTBOX); }   // układ New: plecak jest w prawej kolumnie – walka zostaje w środku
+  else if (LAY_NEW) { if (FIGHTBOX.parentNode !== $('mcol')) $('mcol').insertBefore(FIGHTBOX, $('xpdock')); }   // walka nad paskiem XP   // układ New: plecak jest w prawej kolumnie – walka zostaje w środku
   else if (FIGHTBOX.parentNode !== $('invcard').parentNode || FIGHTBOX.nextElementSibling !== $('invcard')) $('invcard').before(FIGHTBOX);
 
   const m = curMob(); FIGHTBOX.hidden = !m || (view == 'dun' && !dfight);   // loch: okno walki tylko po kliknięciu Fight
