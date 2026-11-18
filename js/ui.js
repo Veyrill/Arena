@@ -44,8 +44,9 @@ const $ = id => document.getElementById(id);
 const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['clean', 'Clean']];
 const FONT = (() => { try { const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'pixel'; } catch (e) { return 'pixel'; } })();
 document.body.dataset.font = FONT;
-// PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + 5 propozycji; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
-const PALS = [['tavern', 'Tavern'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
+// PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
+// hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
+const PALS = [['tavern', 'Tavern'], ['hearth', 'Hearth'], ['cottage', 'Cottage'], ['mulled', 'Mulled Wine'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
 { let pal = 'tavern'; try { const v = localStorage.getItem('arena_pal'); if (PALS.some(x => x[0] === v)) pal = v; } catch (e) {} document.body.dataset.pal = pal; }
 const LAY = (() => { try { return localStorage.getItem('arena_layout') || 'classic'; } catch (e) { return 'classic'; } })();
 const LAY_FS = LAY === 'fs', LAY_NEW = LAY === 'new';
