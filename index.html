@@ -565,37 +565,38 @@ body.lay-fs #xp-side::before{content:'Abilities';font-size:15px;font-weight:800;
    --tx tekst | --mut tekst przygaszony | --bd linie i obwódki | --ac akcent (zaznaczenia) | --gold nagłówki i ważne liczby
    --b1… przycisk główny (Auto, Fight, Back, Collect): twarz / światło u góry / cień u dołu / tekst / najechanie
    --b2… przycisk drugorzędny (Sell, opcje, strony 1/2) | --sel… zaznaczony przycisk drugorzędny | --ok… przycisk „+” przy atrybutach */
-/* 1. BRONZE – brąz i złoto, czerwone przyciski (jak makieta) */
-body.lay-new{--bg:#0e0b08;--glow:#221a11;--pa:#21190f;--pb:#17110b;--tb1:#2a2015;--tb2:#15100a;--fr1:#a37a3a;--fr2:#7a5a2a;--corner:#c9a043;
-  --tx:#efe4cc;--mut:#b0a288;--bd:#4a3a24;--ac:#c9a043;--gold:#ffd24a;--card:#1c150e;--on-ac:#1a1206;
-  --b1:#b8231a;--b1hi:#ff6a4f;--b1lo:#6e100a;--b1tx:#fff3d6;--b1hov:#cc2e22;
+/* Wszystkie palety STONOWANE: przygaszone złoto i akcenty, bez jaskrawych kolorów i bez poświat.
+   1. BRONZE – brąz i stare złoto, ceglaste przyciski */
+body.lay-new{--bg:#0e0b08;--pa:#21190f;--pb:#17110b;--tb1:#2a2015;--tb2:#15100a;--fr1:#8a7048;--fr2:#5e4a30;--corner:#a88c55;
+  --tx:#e6dcc6;--mut:#a89c86;--bd:#463828;--ac:#a88c55;--gold:#d9c287;--card:#1c150e;--on-ac:#1a1206;
+  --b1:#8a3a2e;--b1hi:#b8705e;--b1lo:#4a1a14;--b1tx:#f3e6d0;--b1hov:#97463a;
   --b2:#2d2318;--b2hi:#4a3a24;--b2lo:#120d08;--b2tx:#efe4cc;--b2hov:#3a2d1f;
-  --sel:#c9a043;--selhi:#ffe08a;--sello:#7a5a2a;--seltx:#1a1206;
-  --ok:#3fae3f;--okhi:#9cf09c;--oklo:#1e5e1e}
+  --sel:#a88c55;--selhi:#d6c08e;--sello:#5e4a2c;--seltx:#1a1206;
+  --ok:#5a8a4e;--okhi:#9cc08e;--oklo:#2e4a26}
 /* 2. TAVERN – leśna karczma: ciemna zieleń, mosiądz, bordowe przyciski */
-body.lay-new[data-pal=tavern]{--bg:#0a0e0a;--glow:#18221a;--pa:#1b2419;--pb:#121911;--tb1:#202b1e;--tb2:#0f150e;--fr1:#b08a4a;--fr2:#6e5730;--corner:#d9b45a;
-  --tx:#ece6d0;--mut:#a7ad98;--bd:#3a4636;--ac:#d9b45a;--gold:#f0d38a;--card:#172016;--on-ac:#1a1406;
-  --b1:#8e2a3a;--b1hi:#d4687a;--b1lo:#4a1018;--b1tx:#fff2e8;--b1hov:#a3344a;
+body.lay-new[data-pal=tavern]{--bg:#0a0e0a;--pa:#1b2419;--pb:#121911;--tb1:#202b1e;--tb2:#0f150e;--fr1:#8e7a52;--fr2:#5a4c32;--corner:#b39a62;
+  --tx:#e4e0cc;--mut:#a2a694;--bd:#384234;--ac:#b39a62;--gold:#d8c592;--card:#172016;--on-ac:#1a1406;
+  --b1:#7a3a42;--b1hi:#b0727a;--b1lo:#3e1a1e;--b1tx:#f3e8de;--b1hov:#87454d;
   --b2:#253023;--b2hi:#3e4d3a;--b2lo:#0b100a;--b2tx:#ece6d0;--b2hov:#2f3c2c;
-  --sel:#6f9a4a;--selhi:#b4dc8a;--sello:#3a5a22;--seltx:#0d150a;
-  --ok:#c9a043;--okhi:#ffe08a;--oklo:#6e5420}
+  --sel:#6e8558;--selhi:#a8bc92;--sello:#3e4e30;--seltx:#0d150a;
+  --ok:#a88c55;--okhi:#d6c08e;--oklo:#5e4a2c}
 /* 3. ROYAL – królewski granat, złote przyciski, karmazynowe zaznaczenia */
-body.lay-new[data-pal=royal]{--bg:#080a12;--glow:#161c32;--pa:#171c30;--pb:#0f1322;--tb1:#1c2238;--tb2:#0b0e1a;--fr1:#8c9ac0;--fr2:#4a5578;--corner:#e2b84a;
-  --tx:#e8ebf5;--mut:#9aa3bd;--bd:#2e3654;--ac:#e2b84a;--gold:#f2cf63;--card:#141a2c;--on-ac:#1b1405;
-  --b1:#d9a632;--b1hi:#ffe08a;--b1lo:#7a5512;--b1tx:#1b1405;--b1hov:#e8b840;
+body.lay-new[data-pal=royal]{--bg:#080a12;--pa:#171c30;--pb:#0f1322;--tb1:#1c2238;--tb2:#0b0e1a;--fr1:#7c879f;--fr2:#454e66;--corner:#bba468;
+  --tx:#e0e3ec;--mut:#959cb2;--bd:#2e3550;--ac:#bba468;--gold:#d8c48a;--card:#141a2c;--on-ac:#1b1405;
+  --b1:#b0955e;--b1hi:#dcc796;--b1lo:#62512e;--b1tx:#1b1405;--b1hov:#bea26a;
   --b2:#1f2640;--b2hi:#36406a;--b2lo:#080b16;--b2tx:#e8ebf5;--b2hov:#283152;
-  --sel:#b0303a;--selhi:#ec7a82;--sello:#5e1218;--seltx:#fff;
-  --ok:#3fae6a;--okhi:#9cf0bc;--oklo:#1e5e36}
+  --sel:#8a4048;--selhi:#c08088;--sello:#4a2026;--seltx:#f6eef0;
+  --ok:#5a8a66;--okhi:#9cc0a6;--oklo:#2e4a36}
 /* 4. EMBER – zimny kamień (szarości) + ogień: grafitowe panele, miedziane ramki, żarzące się przyciski, niebieskie zaznaczenia */
-body.lay-new[data-pal=ember]{--bg:#0c0c0d;--glow:#1e1c1b;--pa:#222224;--pb:#18181a;--tb1:#262628;--tb2:#121213;--fr1:#a8735a;--fr2:#5e4234;--corner:#d8875a;
-  --tx:#ecebe8;--mut:#a5a29c;--bd:#3c3a38;--ac:#e0904e;--gold:#f5c27a;--card:#1c1c1e;--on-ac:#1c0e04;
-  --b1:#c4471c;--b1hi:#ff9b5e;--b1lo:#6a1e06;--b1tx:#fff3e6;--b1hov:#d8562a;
+body.lay-new[data-pal=ember]{--bg:#0c0c0d;--pa:#222224;--pb:#18181a;--tb1:#262628;--tb2:#121213;--fr1:#8a7262;--fr2:#504238;--corner:#a88068;
+  --tx:#e4e3e0;--mut:#a09d98;--bd:#3a3836;--ac:#b88a68;--gold:#d8c0a0;--card:#1c1c1e;--on-ac:#1c0e04;
+  --b1:#94523a;--b1hi:#c8866c;--b1lo:#4e2416;--b1tx:#f6ece4;--b1hov:#a25e44;
   --b2:#2c2c2f;--b2hi:#47474b;--b2lo:#0e0e0f;--b2tx:#ecebe8;--b2hov:#38383c;
-  --sel:#4f8fb0;--selhi:#a0d4ee;--sello:#24485a;--seltx:#06141c;
-  --ok:#3fae3f;--okhi:#9cf09c;--oklo:#1e5e1e}
+  --sel:#5d7f90;--selhi:#9cb6c4;--sello:#2e4450;--seltx:#06141c;
+  --ok:#5a8a4e;--okhi:#9cc08e;--oklo:#2e4a26}
 
 body.lay-new{color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Alegreya Sans',system-ui,sans-serif;
-  background:radial-gradient(ellipse at 50% 30%,var(--glow) 0%,transparent 60%),var(--bg)}
+  background:var(--bg)}   /* jednolite tło, bez poświaty od środka */
 body.lay-new .wrap{max-width:none;width:100vw;height:100vh;margin:0;padding:0 10px;box-sizing:border-box;display:grid;
   grid-template-columns:96px 400px minmax(0,1fr) 460px;grid-template-rows:48px minmax(0,1fr) 16px;gap:10px;align-items:stretch}
 @media(max-width:1700px){body.lay-new .wrap{grid-template-columns:92px 340px minmax(0,1fr) 380px}}   /* mniejsze okno (min. 1280 px): węższe kolumny boczne */
@@ -638,7 +639,7 @@ body.lay-new #nav .navsep{display:none}
 body.lay-new #nav button{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px 4px;border:2px solid #000;border-radius:4px;
   background:linear-gradient(var(--b2hov),var(--b2));box-shadow:inset 0 0 0 1px var(--bd);color:var(--mut);font-size:12px;font-weight:700;line-height:1.1;text-align:center}
 body.lay-new #nav button:hover:not(:disabled){color:var(--tx);filter:brightness(1.15)}
-body.lay-new #nav button.on{color:var(--gold);background:linear-gradient(color-mix(in srgb,var(--ac) 35%,var(--b2)),var(--b2));box-shadow:inset 0 0 0 1px var(--ac),0 0 10px color-mix(in srgb,var(--ac) 40%,transparent);border-color:#000}
+body.lay-new #nav button.on{color:var(--gold);background:linear-gradient(color-mix(in srgb,var(--ac) 35%,var(--b2)),var(--b2));box-shadow:inset 0 0 0 1px var(--ac);border-color:#000}
 body.lay-new #nav button.new::after{top:4px;left:5px;right:auto;width:9px;height:9px;margin:0}
 /* C – lewa kolumna */
 body.lay-new #lcol,body.lay-new #mcol,body.lay-new #rcol,body.lay-new #nav{overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:var(--fr2) transparent}
@@ -655,7 +656,6 @@ body.lay-new #fightbox:not([hidden]){flex:1 1 auto;display:flex;flex-direction:c
   background:
     linear-gradient(#0000 0,#0000 44%,#000a 46%,#0000 46.4%),
     repeating-linear-gradient(90deg,transparent 0 118px,#0004 118px 120px),
-    radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--fr2) 45%,transparent) 0%,transparent 55%),
     linear-gradient(#0000 0 46%,color-mix(in srgb,var(--pa) 70%,#3a2a18) 46%,var(--pb) 100%),
     repeating-linear-gradient(0deg,#0007 0 2px,transparent 2px 44px),
     linear-gradient(color-mix(in srgb,var(--pa) 80%,#3a3028),var(--pb) 46%)}
