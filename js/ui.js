@@ -40,12 +40,8 @@ const $ = id => document.getElementById(id);
 // localStorage 'arena_layout' = 'new'. Klasa body.lay-new; istniejące elementy są tylko PRZENOSZONE do nowych kolumn (render() szuka ich po id, więc działa bez zmian).
 const LAY = (() => { try { return localStorage.getItem('arena_layout') || 'classic'; } catch (e) { return 'classic'; } })();
 const LAY_FS = LAY === 'fs', LAY_NEW = LAY === 'new';
-// PALETA KOLORÓW (TEST, tylko układ New): bronze / tavern / royal / ember – zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
-const PALS = [['bronze', 'Bronze'], ['tavern', 'Tavern'], ['royal', 'Royal'], ['ember', 'Ember']];
-const PAL = (() => { try { const p = localStorage.getItem('arena_pal'); return PALS.some(x => x[0] === p) ? p : 'bronze'; } catch (e) { return 'bronze'; } })();
 if (LAY_NEW) {
   document.body.classList.add('lay-new');
-  document.body.dataset.pal = PAL;
   const w = document.querySelector('.wrap'), main = w && [...w.children].find(e => e.tagName === 'DIV' && !e.id && e.querySelector('#fightbox, #invcard'));
   const eqCard = w && [...w.children].find(e => e.classList.contains('card') && e.querySelector('#slots'));
   if (w && main && eqCard) {
@@ -1609,9 +1605,7 @@ function renderSettings() {
     + `<div class="setrow" style="margin-top:8px"><div><b>Display mode</b><small>${window.arenaApp ? 'Play in a window or on the full screen. F11 also switches it.' : 'Play in a window or on the full screen (in the browser it resets after reloading the page).'}</small></div>`
     + `<div class="setopt"><button data-fsm="0" class="${isFull() ? '' : 'on'}">Windowed</button><button data-fsm="1" class="${isFull() ? 'on' : ''}">Fullscreen</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Layout (test)</b><small>Classic or full screen panels with the fight in the middle. The page reloads.</small></div>`
-    + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`
-    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Palette (test)</b><small>Colors of the New layout. Changes right away.</small></div>`
-      + `<div class="setopt">${PALS.map(([k, n]) => `<button data-pal="${k}" class="${document.body.dataset.pal === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '');
+    + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`;
 }
 // TRYB WYŚWIETLANIA (Settings → Display mode): Windowed / Fullscreen.
 // Aplikacja (Electron): przez window.arenaApp z preload.js – zmienia tryb okna, zapamiętuje go w pliku ustawień i przywraca przy starcie (F11 też działa).
@@ -1624,11 +1618,6 @@ const setFull = v => {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fsm]'); if (b) setFull(b.dataset.fsm === '1'); });
 if (window.arenaApp) window.arenaApp.onFullscreen(() => renderSettings());   // zmiana (np. F11) → przyciski w Settings od razu aktualne
 document.addEventListener('fullscreenchange', () => renderSettings());
-document.addEventListener('click', e => {   // Settings → Palette (test): zmiana od razu, bez przeładowania
-  const b = e.target.closest && e.target.closest('button[data-pal]'); if (!b || !LAY_NEW) return;   // button – body też ma data-pal
-  document.body.dataset.pal = b.dataset.pal; try { localStorage.setItem('arena_pal', b.dataset.pal); } catch (er) {}
-  renderSettings();
-});
 document.addEventListener('click', e => {   // Settings → Layout (test): zapis i przeładowanie strony
   const b = e.target.closest && e.target.closest('[data-lay]'); if (!b || b.dataset.lay === LAY) return;   // classic / fs / new
   try { localStorage.setItem('arena_layout', b.dataset.lay); } catch (er) {}

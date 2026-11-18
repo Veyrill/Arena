@@ -555,45 +555,23 @@ body.lay-fs #xp-side::before{content:'Abilities';font-size:15px;font-weight:800;
 /* ===== UKŁAD „NEW” (TEST, Settings → Layout → New) – wg makiety mockups/uklad-walki.html i rozpiski mockups/rozpiska-ui.md =====
    Strefy: A #topbar | B #nav | C #lcol (postać + Quests + Training) | D #mcol (widok zakładki / walka) | F #rcol (plecak + #ctxcol) | G #xprow.
    Fonty z assets/fonts (Alegreya Sans – tekst, Silkscreen – liczby). Elementy przenosi ui.js (LAY_NEW).
-   KOLORY: tylko przez zmienne palety niżej (body.lay-new[data-pal=…]); paletę wybiera Settings → Palette (test), localStorage 'arena_pal'. */
+   KOLORY: tylko przez zmienne palety niżej (paleta Tavern – wybrana z 4 testowych: Bronze / Tavern / Royal / Ember). */
 @font-face{font-family:'Alegreya Sans';src:url(assets/fonts/AlegreyaSans-Regular.woff)}
 @font-face{font-family:'Alegreya Sans';font-weight:700;src:url(assets/fonts/AlegreyaSans-Bold.woff)}
 @font-face{font-family:'Alegreya Sans';font-weight:800;src:url(assets/fonts/AlegreyaSans-ExtraBold.woff)}
 @font-face{font-family:Silkscreen;src:url(assets/fonts/Silkscreen-Regular.ttf)}
 
-/* PALETY. Zmienne: --bg tło okna | --pa/--pb panel (góra/dół) | --tb1/--tb2 górny pasek | --fr1/--fr2 ramka (jasna/ciemna) | --corner romby w rogach
+/* PALETA. Zmienne: --bg tło okna | --pa/--pb panel (góra/dół) | --tb1/--tb2 górny pasek | --fr1/--fr2 ramka (jasna/ciemna) | --corner romby w rogach
    --tx tekst | --mut tekst przygaszony | --bd linie i obwódki | --ac akcent (zaznaczenia) | --gold nagłówki i ważne liczby
    --b1… przycisk główny (Auto, Fight, Back, Collect): twarz / światło u góry / cień u dołu / tekst / najechanie
    --b2… przycisk drugorzędny (Sell, opcje, strony 1/2) | --sel… zaznaczony przycisk drugorzędny | --ok… przycisk „+” przy atrybutach */
-/* Wszystkie palety STONOWANE: przygaszone złoto i akcenty, bez jaskrawych kolorów i bez poświat.
-   1. BRONZE – brąz i stare złoto, ceglaste przyciski */
-body.lay-new{--bg:#0e0b08;--pa:#21190f;--pb:#17110b;--tb1:#2a2015;--tb2:#15100a;--fr1:#8a7048;--fr2:#5e4a30;--corner:#a88c55;
-  --tx:#e6dcc6;--mut:#a89c86;--bd:#463828;--ac:#a88c55;--gold:#d9c287;--card:#1c150e;--on-ac:#1a1206;
-  --b1:#8a3a2e;--b1hi:#b8705e;--b1lo:#4a1a14;--b1tx:#f3e6d0;--b1hov:#97463a;
-  --b2:#2d2318;--b2hi:#4a3a24;--b2lo:#120d08;--b2tx:#efe4cc;--b2hov:#3a2d1f;
-  --sel:#a88c55;--selhi:#d6c08e;--sello:#5e4a2c;--seltx:#1a1206;
-  --ok:#5a8a4e;--okhi:#9cc08e;--oklo:#2e4a26}
-/* 2. TAVERN – leśna karczma: ciemna zieleń, mosiądz, bordowe przyciski */
-body.lay-new[data-pal=tavern]{--bg:#0a0e0a;--pa:#1b2419;--pb:#121911;--tb1:#202b1e;--tb2:#0f150e;--fr1:#8e7a52;--fr2:#5a4c32;--corner:#b39a62;
+/* TAVERN (stonowana): ciemna zieleń, mosiężne ramki, przygaszone wino na przyciskach, szarozielone zaznaczenia; bez poświat */
+body.lay-new{--bg:#0a0e0a;--pa:#1b2419;--pb:#121911;--tb1:#202b1e;--tb2:#0f150e;--fr1:#8e7a52;--fr2:#5a4c32;--corner:#b39a62;
   --tx:#e4e0cc;--mut:#a2a694;--bd:#384234;--ac:#b39a62;--gold:#d8c592;--card:#172016;--on-ac:#1a1406;
   --b1:#7a3a42;--b1hi:#b0727a;--b1lo:#3e1a1e;--b1tx:#f3e8de;--b1hov:#87454d;
   --b2:#253023;--b2hi:#3e4d3a;--b2lo:#0b100a;--b2tx:#ece6d0;--b2hov:#2f3c2c;
   --sel:#6e8558;--selhi:#a8bc92;--sello:#3e4e30;--seltx:#0d150a;
   --ok:#a88c55;--okhi:#d6c08e;--oklo:#5e4a2c}
-/* 3. ROYAL – królewski granat, złote przyciski, karmazynowe zaznaczenia */
-body.lay-new[data-pal=royal]{--bg:#080a12;--pa:#171c30;--pb:#0f1322;--tb1:#1c2238;--tb2:#0b0e1a;--fr1:#7c879f;--fr2:#454e66;--corner:#bba468;
-  --tx:#e0e3ec;--mut:#959cb2;--bd:#2e3550;--ac:#bba468;--gold:#d8c48a;--card:#141a2c;--on-ac:#1b1405;
-  --b1:#b0955e;--b1hi:#dcc796;--b1lo:#62512e;--b1tx:#1b1405;--b1hov:#bea26a;
-  --b2:#1f2640;--b2hi:#36406a;--b2lo:#080b16;--b2tx:#e8ebf5;--b2hov:#283152;
-  --sel:#8a4048;--selhi:#c08088;--sello:#4a2026;--seltx:#f6eef0;
-  --ok:#5a8a66;--okhi:#9cc0a6;--oklo:#2e4a36}
-/* 4. EMBER – zimny kamień (szarości) + ogień: grafitowe panele, miedziane ramki, żarzące się przyciski, niebieskie zaznaczenia */
-body.lay-new[data-pal=ember]{--bg:#0c0c0d;--pa:#222224;--pb:#18181a;--tb1:#262628;--tb2:#121213;--fr1:#8a7262;--fr2:#504238;--corner:#a88068;
-  --tx:#e4e3e0;--mut:#a09d98;--bd:#3a3836;--ac:#b88a68;--gold:#d8c0a0;--card:#1c1c1e;--on-ac:#1c0e04;
-  --b1:#94523a;--b1hi:#c8866c;--b1lo:#4e2416;--b1tx:#f6ece4;--b1hov:#a25e44;
-  --b2:#2c2c2f;--b2hi:#47474b;--b2lo:#0e0e0f;--b2tx:#ecebe8;--b2hov:#38383c;
-  --sel:#5d7f90;--selhi:#9cb6c4;--sello:#2e4450;--seltx:#06141c;
-  --ok:#5a8a4e;--okhi:#9cc08e;--oklo:#2e4a26}
 
 body.lay-new{color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Alegreya Sans',system-ui,sans-serif;
   background:var(--bg)}   /* jednolite tło, bez poświaty od środka */
