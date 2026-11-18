@@ -2399,8 +2399,10 @@ function render() {
   { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
     const cb = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp], [0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('');
     if (LAY_NEW) {
-      // układ New: w panelu statystyk najpierw Damage i Health (duże, przez całą szerokość), pod spodem atrybuty | reszta statystyk walki – bez nagłówków
-      $('stats').innerHTML = `<div class="stkey">${[[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp]].map(sRow).join('')}</div><div class="stcol">${at}</div><div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}</div>`;
+      // układ New: dwie kolumny bez nagłówków – Strength, Dexterity, Vitality, Damage | Armor, Crit chance, Crit damage, Health (Damage i Health wyróżnione)
+      const key = row => sRow(row).replace('class="sr', 'class="sr key');   // Damage / Health – wyróżnione (większa wartość)
+      $('stats').innerHTML = `<div class="stcol">${at}${key([0, 'Damage', r(d.min) + '-' + r(d.max)])}</div>`
+        + `<div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}${key([0, 'Health', d.hp])}</div>`;
     } else $('stats').innerHTML = '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
   // skill pointy nad złotem – widoczne tylko, gdy gracz ma co najmniej 1
   const spEl = $('sp');
