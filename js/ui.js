@@ -66,8 +66,7 @@ if (LAY_NEW) {
     const l = mk('div', 'lcol'); eqCard.before(l);
     l.append(eqCard, $('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
       mk('div', 'lpbtns', '<button id="lpc" class="on" data-lp="char">Character</button><button id="lpq" data-lp="quests">Quests<i></i></button>'));
-    eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: Damage i Health (duże) + przyciski stron 1 / 2
-    eqCard.firstElementChild.insertAdjacentHTML('afterbegin', '<div id="stkey"></div>');
+    eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: przyciski stron 1 / 2
     $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
     // F – prawa kolumna: wybór aktu / ryby, Training (licznik umiejętności), damage meter (w walce)
     const r = mk('div', 'rcol'); w.appendChild(r); r.append($('act-side'), $('fish-side'), $('xp-side'), $('dps-side'));   // Training nad damage meterem
@@ -2400,16 +2399,15 @@ function render() {
   { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
     const cb = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp], [0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('');
     if (LAY_NEW) {
-      // układ New: Damage i Health duże na samej górze okna postaci (w miejscu nagłówka), pod spodem atrybuty | reszta statystyk walki – bez nagłówków
-      const kb = $('stkey'); if (kb) kb.innerHTML = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp]].map(sRow).join('');
-      $('stats').innerHTML = `<div class="stcol">${at}</div><div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}</div>`;
+      // układ New: w panelu statystyk najpierw Damage i Health (duże, przez całą szerokość), pod spodem atrybuty | reszta statystyk walki – bez nagłówków
+      $('stats').innerHTML = `<div class="stkey">${[[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp]].map(sRow).join('')}</div><div class="stcol">${at}</div><div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}</div>`;
     } else $('stats').innerHTML = '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
   // skill pointy nad złotem – widoczne tylko, gdy gracz ma co najmniej 1
   const spEl = $('sp');
   { const spShow = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl));   // punkty z poziomów jeszcze niepokazanych (XP leci / opóźnienie level-upu) dochodzą razem z animacją
     if (spEl) { spEl.hidden = spShow < 1; spEl.innerHTML = `<b>${spShow} ${spIco(16)}</b>`; } }   // tylko liczba + gwiazda (bez napisu)
   $('gold').innerHTML = `<b>${holdGold ?? window.G_GLOBAL} ${goldIco(16)}</b>`;   // tylko liczba + moneta (bez napisu)   // holdGold: stara kwota, dopóki nie dolecą monety   // panel pod ekwipunkiem: ikona monety
-  $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}${isBetter(i) ? '<b class="upg" title="Better than equipped">▲</b>' : ''}</div>`).join('');
+  $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}${(c => c > 0 ? '<b class="upg" title="Better than equipped">▲</b>' : c < 0 ? '<b class="upg dn" title="Worse than equipped">▼</b>' : '')(cmpGear(i))}</div>`).join('');
   { const free = invFree(), cap = invCap(); if (free > 0 && free !== Infinity) $('inv').insertAdjacentHTML('beforeend', '<div class="cell em"></div>'.repeat(free));   // wolne miejsca (bez kłódek)
     const ic = $('invcap'); if (ic) { ic.textContent = cap === Infinity ? '' : `${inv.length} / ${cap}`; ic.classList.toggle('full', inv.length >= cap); }
     if (LAY_NEW) {   // TORBY: komórki dzielone po 36; widać tylko bieżącą torbę, reszta jako zakładki (kropka = nowe przedmioty w innej torbie)
@@ -3879,14 +3877,17 @@ document.head.insertAdjacentHTML('beforeend', '<style>#tip2{position:fixed;displ
 // (Strength, Dexterity, Vitality, … + średnie obrażenia broni) większa niż przedmiotu założonego w tym slocie; pusty slot = lepszy.
 // Pierścień porównujemy ze słabszym z dwóch założonych. Sprzęt wędkarski (strona 2) – porównanie FP.
 const statSum = i => Object.entries((i && i.s) || {}).reduce((a, [k, v]) => k === 'arm' ? a : a + (+v || 0), 0) + (i && i.d ? (i.d[0] + i.d[1]) / 2 : 0);
-function isBetter(i) {
-  if (!i || !i.sl || i.mat || i.isScroll || i.isRecipe || i.isDesign || i.isGuide || i.isFood || i.isChest || i.isBanner || i.isBag) return false;
+// cmpGear: +1 = lepszy (zielona ▲), -1 = gorszy (czerwona ▼), 0 = taki sam / nie dotyczy (bez strzałki)
+function cmpGear(i) {
+  if (!i || !i.sl || i.mat || i.isScroll || i.isRecipe || i.isDesign || i.isGuide || i.isFood || i.isChest || i.isBanner || i.isBag) return 0;
+  if (!SL[i.sl] && !i.isFishGear) return 0;   // tylko sloty ekwipunku
   const E = i.isFishGear ? eq2 : eq1, val = x => i.isFishGear ? (x.fp || 0) : statSum(x);
   let cur = E[i.sl];
-  if (i.sl === 'ring') { if (!E.ring || !E.ring2) return true; cur = val(E.ring) <= val(E.ring2) ? E.ring : E.ring2; }
-  if (!SL[i.sl] && !i.isFishGear) return false;   // tylko sloty ekwipunku
-  return !cur || val(i) > val(cur);
+  if (i.sl === 'ring') { if (!E.ring || !E.ring2) return 1; cur = val(E.ring) <= val(E.ring2) ? E.ring : E.ring2; }
+  if (!cur) return 1;
+  const a = val(i), b = val(cur); return a > b ? 1 : a < b ? -1 : 0;
 }
+const isBetter = i => cmpGear(i) > 0;
 const cmpEq = i => !i || !i.sl || i.mat || i.isScroll || i.isRecipe || i.isDesign || i.isGuide || i.isFood || i.isChest || i.isBanner || i.isBag ? undefined : (i.isFishGear ? eq2 : eq1)[i.sl] || null;   // null = pusty slot (porównanie z niczym)
 const cdiff = (v, u = '') => { v = +(+v).toFixed(1); return v ? `<span class="cmpd" style="color:${v > 0 ? '#3fdc3f' : '#e53935'}">${v > 0 ? '+' : '−'}${Math.abs(v)}${u}</span>` : ''; };
 // opis nowego przedmiotu z różnicami (ten sam układ co zwykły dymek)
