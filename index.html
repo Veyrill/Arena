@@ -551,6 +551,78 @@ body.lay-fs #rcol #dps-side .dpst{width:auto}
 body.lay-fs #xp-side{position:static;width:auto;margin:0;grid-column:5;grid-row:1;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 12px;box-sizing:border-box;height:100%}
 body.lay-fs #xp-side::before{content:'Abilities';font-size:15px;font-weight:800;letter-spacing:.06em;margin-bottom:4px}
 @media(max-width:1600px){body.lay-fs .wrap{grid-template-columns:190px 280px minmax(0,1fr) 300px}body.lay-fs #xp-side{display:none}}   /* węższe okno: bez kolumny Abilities */
+
+/* ===== UKŁAD „NEW” (TEST, Settings → Layout → New) – wg makiety mockups/uklad-walki.html i rozpiski mockups/rozpiska-ui.md =====
+   Strefy: A #topbar | B #nav | C #lcol (postać + Quests + Training) | D #mcol (widok zakładki / walka) | F #rcol (plecak + #ctxcol) | G #xprow.
+   Paleta: brąz + złoto zamiast pomarańczu; fonty z assets/fonts (Alegreya Sans – tekst, Silkscreen – liczby). Elementy przenosi ui.js (LAY_NEW). */
+@font-face{font-family:'Alegreya Sans';src:url(assets/fonts/AlegreyaSans-Regular.woff)}
+@font-face{font-family:'Alegreya Sans';font-weight:700;src:url(assets/fonts/AlegreyaSans-Bold.woff)}
+@font-face{font-family:'Alegreya Sans';font-weight:800;src:url(assets/fonts/AlegreyaSans-ExtraBold.woff)}
+@font-face{font-family:Silkscreen;src:url(assets/fonts/Silkscreen-Regular.ttf)}
+body.lay-new{--bg:#0e0b08;--card:#1c150e;--tx:#efe4cc;--mut:#b0a288;--bd:#4a3a24;--ac:#c9a043;--on-ac:#1a1206;--gold:#ffd24a;--bronze:#7a5a2a;--bronze2:#a37a3a;
+  color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Alegreya Sans',system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% 30%,#221a11 0%,transparent 60%),#0e0b08}
+body.lay-new .wrap{max-width:none;width:100vw;height:100vh;margin:0;padding:0 10px;box-sizing:border-box;display:grid;
+  grid-template-columns:96px 400px minmax(0,1fr) 460px;grid-template-rows:48px minmax(0,1fr) 16px;gap:10px;align-items:stretch}
+@media(max-width:1700px){body.lay-new .wrap{grid-template-columns:92px 340px minmax(0,1fr) 380px}}   /* mniejsze okno (min. 1280 px): węższe kolumny boczne */
+/* RAMKA fantasy dla wszystkich kart: podwójny brąz + złote romby w górnych rogach */
+body.lay-new .card{margin:0;padding:14px;background:linear-gradient(#21190f,#17110b);border:2px solid #000;border-radius:4px;
+  box-shadow:inset 0 0 0 1px var(--bronze2),inset 0 0 0 3px #000,inset 0 0 0 4px var(--bronze),0 6px 18px #000c}
+body.lay-new .card::before,body.lay-new .card::after{content:"";position:absolute;top:-6px;width:12px;height:12px;background:var(--ac);transform:rotate(45deg);border:2px solid #000;z-index:6;pointer-events:none}
+body.lay-new .card::before{left:-6px}body.lay-new .card::after{right:-6px}
+body.lay-new h1,body.lay-new h2{color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:800;text-shadow:1px 1px 0 #000}
+body.lay-new button{font-family:inherit}
+/* A – górny pasek */
+body.lay-new #topbar{grid-column:1/-1;grid-row:1;margin:0 -10px;padding:0 16px;display:flex;align-items:center;gap:16px;
+  background:linear-gradient(#2a2015,#15100a);border-bottom:2px solid #000;box-shadow:inset 0 -1px 0 var(--bronze),0 2px 8px #000;z-index:5}
+body.lay-new .tlogo{font-weight:800;font-size:22px;letter-spacing:.2em;color:var(--gold);text-shadow:2px 2px 0 #000;width:90px}
+body.lay-new #tb-who{padding-left:16px;border-left:1px solid var(--bronze)}body.lay-new #lvl{margin:0!important;font-size:16px;font-weight:800}
+body.lay-new #tb-buffs #buffs-container{margin:0!important;display:flex;gap:6px}
+body.lay-new .tsp{flex:1}
+body.lay-new #tb-cur{display:flex;gap:10px;align-items:center}
+body.lay-new #tb-cur .gold,body.lay-new #tb-cur .spbox{border:1px solid var(--bronze);border-radius:20px;padding:3px 12px;background:#120d09;font-family:Silkscreen,monospace;font-size:14px}
+body.lay-new #tb-cur .gold b{color:var(--gold)}
+/* B – zakładki w pionowym pasku: ikona nad nazwą */
+body.lay-new #nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;padding:4px 0;margin:0;overflow:auto}
+body.lay-new #nav .navg{text-align:center;margin:8px 0 1px;font-size:10px;letter-spacing:.16em}
+body.lay-new #nav .navsep{display:none}
+body.lay-new #nav button{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px 4px;border:2px solid #000;border-radius:4px;
+  background:linear-gradient(#2a2015,#1a130c);box-shadow:inset 0 0 0 1px #4a3a24;color:var(--mut);font-size:12px;font-weight:700;line-height:1.1;text-align:center}
+body.lay-new #nav button:hover:not(:disabled){color:var(--tx);background:linear-gradient(#33271a,#1f170e)}
+body.lay-new #nav button.on{color:var(--gold);background:linear-gradient(#4a3418,#2a1e10);box-shadow:inset 0 0 0 1px var(--ac),0 0 10px #ffd24a44;border-color:#000}
+body.lay-new #nav button.new::after{top:4px;left:5px;right:auto;width:9px;height:9px;margin:0}
+/* C – lewa kolumna */
+body.lay-new #lcol,body.lay-new #mcol,body.lay-new #rcol,body.lay-new #nav{overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:var(--bronze) transparent}
+body.lay-new #lcol{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-top:6px}
+body.lay-new #lcol>.card{flex:none}
+body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
+body.lay-new #xp-side{background:linear-gradient(#21190f,#17110b);border:2px solid #000;border-radius:4px;padding:12px 14px;
+  box-shadow:inset 0 0 0 1px var(--bronze2),inset 0 0 0 3px #000,inset 0 0 0 4px var(--bronze)}
+body.lay-new #xp-side::before{content:'Training';display:block;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:800;font-size:15px;margin-bottom:6px;text-shadow:1px 1px 0 #000}
+/* D – środek */
+body.lay-new #mcol{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-top:6px}
+body.lay-new #mcol>.card{flex:none}
+body.lay-new #fightbox:not([hidden]){flex:1 1 auto;display:flex;flex-direction:column;min-height:640px;
+  background:
+    linear-gradient(#0000 0,#0000 44%,#000a 46%,#0000 46.4%),
+    repeating-linear-gradient(90deg,transparent 0 118px,#0004 118px 120px),
+    radial-gradient(ellipse at 50% 78%,#3b2c1c 0%,transparent 55%),
+    linear-gradient(#0000 0 46%,#2a1f14 46%,#1a130c 100%),
+    repeating-linear-gradient(0deg,#0007 0 2px,transparent 2px 44px),
+    linear-gradient(#2a2118,#1d160f 46%)}
+body.lay-new #fightbox>.arena{margin-top:auto;margin-bottom:auto}
+body.lay-new #fp img,body.lay-new #fm img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0008)}   /* pixel art 32 px ×6 */
+/* F – prawa kolumna: plecak + panel kontekstu */
+body.lay-new #rcol{grid-column:4;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:6px}
+body.lay-new #invcard{flex:1 1 auto;min-height:0;overflow:auto}
+body.lay-new #ctxcol{flex:none;display:flex;flex-direction:column;gap:12px;max-height:46%;overflow:auto}
+body.lay-new #ctxcol>.card{position:static!important;width:auto!important;margin:0!important;top:auto!important;right:auto!important;bottom:auto!important;box-shadow:inset 0 0 0 1px var(--bronze2),inset 0 0 0 3px #000,inset 0 0 0 4px var(--bronze)}
+body.lay-new #ctxcol #dps-side .dpst{width:auto}
+/* G – pasek XP przez całą szerokość */
+body.lay-new #xprow{grid-column:1/-1;grid-row:3;margin:0 -10px}
+body.lay-new #xprow .xpbar{height:16px;margin:0;border-radius:0;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 var(--bronze)}
+body.lay-new #xprow .xpbar i{background:linear-gradient(#b48cff,#5a2fc0)}
+body.lay-new #devbtn{bottom:24px}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>

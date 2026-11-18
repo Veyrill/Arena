@@ -36,7 +36,30 @@ const SHIELD_SPRITES = ['shield_wood', 'shield_ruby', 'shield_emerald', 'shield_
 const $ = id => document.getElementById(id);
 // UKŁAD „FULL SCREEN” (TEST, Settings → Layout): 5 kolumn na cały ekran – menu | ekwipunek | walka + plecak | Quests + DPS | Abilities.
 // Włączony w localStorage 'arena_layout' = 'fs' (przełącznik przeładowuje stronę). Klasa body.lay-fs + przeniesienie paneli bocznych do kolumny #rcol.
-const LAY_FS = (() => { try { return localStorage.getItem('arena_layout') === 'fs'; } catch (e) { return false; } })();
+// UKŁAD „NEW” (TEST, Settings → Layout, wg makiety mockups/uklad-walki.html): 1920×1080 – górny pasek | zakładki | postać + questy | widok zakładki | plecak + panel kontekstu | pasek XP.
+// localStorage 'arena_layout' = 'new'. Klasa body.lay-new; istniejące elementy są tylko PRZENOSZONE do nowych kolumn (render() szuka ich po id, więc działa bez zmian).
+const LAY = (() => { try { return localStorage.getItem('arena_layout') || 'classic'; } catch (e) { return 'classic'; } })();
+const LAY_FS = LAY === 'fs', LAY_NEW = LAY === 'new';
+if (LAY_NEW) {
+  document.body.classList.add('lay-new');
+  const w = document.querySelector('.wrap'), main = w && [...w.children].find(e => e.tagName === 'DIV' && !e.id && e.querySelector('#fightbox, #invcard'));
+  const eqCard = w && [...w.children].find(e => e.classList.contains('card') && e.querySelector('#slots'));
+  if (w && main && eqCard) {
+    main.id = 'mcol';
+    const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; return e; };
+    // A – górny pasek: logo, poziom / XP (tekst), buffy, Skill Points, złoto
+    const top = mk('header', 'topbar', '<div class="tlogo">ARENA</div><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>');
+    w.prepend(top);
+    $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
+    // C – lewa kolumna: postać, pod nią Quests i licznik umiejętności (Training)
+    const l = mk('div', 'lcol'); eqCard.before(l); l.append(eqCard, $('quest-side'), $('xp-side'));
+    // F – prawa kolumna: plecak (F1), pod nim panel kontekstu (F2): wybór aktu / damage meter / wybór ryby
+    const r = mk('div', 'rcol'); w.appendChild(r); r.append($('invcard'));
+    const ctx = mk('div', 'ctxcol'); r.append(ctx); ['act-side', 'dps-side', 'fish-side'].forEach(id => { const e = $(id); if (e) ctx.appendChild(e); });
+    // G – pasek XP przez całą szerokość okna
+    const xp = eqCard.querySelector('.xpbar'); if (xp) { const row = mk('div', 'xprow'); row.append(xp); w.appendChild(row); }
+  }
+}
 if (LAY_FS) {
   document.body.classList.add('lay-fs');
   const w = document.querySelector('.wrap'), main = w && [...w.children].find(e => e.tagName === 'DIV' && !e.id && e.querySelector('#fightbox, #invcard'));
@@ -1582,7 +1605,7 @@ function renderSettings() {
     + `<div class="setrow" style="margin-top:8px"><div><b>Display mode</b><small>${window.arenaApp ? 'Play in a window or on the full screen. F11 also switches it.' : 'Play in a window or on the full screen (in the browser it resets after reloading the page).'}</small></div>`
     + `<div class="setopt"><button data-fsm="0" class="${isFull() ? '' : 'on'}">Windowed</button><button data-fsm="1" class="${isFull() ? 'on' : ''}">Fullscreen</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Layout (test)</b><small>Classic or full screen panels with the fight in the middle. The page reloads.</small></div>`
-    + `<div class="setopt"><button data-lay="0" class="${LAY_FS ? '' : 'on'}">Classic</button><button data-lay="1" class="${LAY_FS ? 'on' : ''}">Full screen</button></div></div>`;
+    + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`;
 }
 // TRYB WYŚWIETLANIA (Settings → Display mode): Windowed / Fullscreen.
 // Aplikacja (Electron): przez window.arenaApp z preload.js – zmienia tryb okna, zapamiętuje go w pliku ustawień i przywraca przy starcie (F11 też działa).
@@ -1596,8 +1619,8 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 if (window.arenaApp) window.arenaApp.onFullscreen(() => renderSettings());   // zmiana (np. F11) → przyciski w Settings od razu aktualne
 document.addEventListener('fullscreenchange', () => renderSettings());
 document.addEventListener('click', e => {   // Settings → Layout (test): zapis i przeładowanie strony
-  const b = e.target.closest && e.target.closest('[data-lay]'); if (!b || (b.dataset.lay === '1') === LAY_FS) return;
-  try { localStorage.setItem('arena_layout', b.dataset.lay === '1' ? 'fs' : 'classic'); } catch (er) {}
+  const b = e.target.closest && e.target.closest('[data-lay]'); if (!b || b.dataset.lay === LAY) return;   // classic / fs / new
+  try { localStorage.setItem('arena_layout', b.dataset.lay); } catch (er) {}
   saveGame(); location.reload();
 });
 document.addEventListener('click', e => {
@@ -2685,6 +2708,7 @@ function render() {
       }).join('') + `</div><div class="dundrops">${dunDrops(D.mobs[Math.min(dview, N - 1)], Math.min(dview, N - 1))}${loreHtml(Math.min(dview, N - 1))}${dunFightBtn(Math.min(dview, N - 1))}</div></div>`);
   // okno walki: w trybie walki lochu przeniesione DO karty lochu (zamiast listy przeciwników), w pozostałych przypadkach na swoim miejscu nad plecakiem
   if (view == 'dun' && dloc != null && dfight && $('dunfight-slot')) $('dunfight-slot').appendChild(FIGHTBOX);
+  else if (LAY_NEW) { if (FIGHTBOX.parentNode !== $('mcol')) $('mcol').appendChild(FIGHTBOX); }   // układ New: plecak jest w prawej kolumnie – walka zostaje w środku
   else if (FIGHTBOX.parentNode !== $('invcard').parentNode || FIGHTBOX.nextElementSibling !== $('invcard')) $('invcard').before(FIGHTBOX);
 
   const m = curMob(); FIGHTBOX.hidden = !m || (view == 'dun' && !dfight);   // loch: okno walki tylko po kliknięciu Fight
