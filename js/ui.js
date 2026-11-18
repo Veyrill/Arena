@@ -54,7 +54,7 @@ if (LAY_NEW) {
     w.prepend(top);
     $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
     // pasek XP: pod walką, przyklejony do dołu ekranu (środkowa kolumna), nad jego środkiem obecny poziom; tekst poziomu w górnym pasku schowany
-    { const xp = eqCard.querySelector('.xpbar'); if (xp) { const d = mk('div', 'xpdock', '<div id="xplv"></div>'); d.append(xp); main.append(d); } }
+    { const xp = eqCard.querySelector('.xpbar'); if (xp) { const d = mk('div', 'xpdock', '<div id="xplv"></div>'); xp.insertAdjacentHTML('beforeend', '<span id="xptx"></span>'); d.append(xp); main.append(d); } }
     // C – lewa kolumna: okno postaci (ekwipunek + statystyki), plecak, a pod nim przyciski Character / Quests – Quests podmienia okno postaci i plecak na listę questów
     const l = mk('div', 'lcol'); eqCard.before(l);
     l.append(eqCard, $('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
@@ -2340,6 +2340,7 @@ function render() {
   lvlGo = false;
   if (showLvl >= MAX_LVL) { me.xp = 0; $('lvl').textContent = `Level ${showLvl} · MAX`; $('xpf').style.width = '100%'; $('xpf').style.background = 'var(--c3)'; }
   else { $('lvl').textContent = `Level ${showLvl} · XP ${showXp}/${xpNeed(showLvl)}`; $('xpf').style.width = Math.min(100, showXp / xpNeed(showLvl) * 100) + '%'; $('xpf').style.background = ''; }
+  if (LAY_NEW) { const xt = $('xptx'); if (xt) xt.textContent = showLvl >= MAX_LVL ? 'MAX' : `${showXp} / ${xpNeed(showLvl)}`; }   // liczby XP w środku paska
   if (LAY_NEW) { const xl = $('xplv'); if (xl) { xl.textContent = `Level ${showLvl}`; xl.dataset.tip = `<b>Level ${showLvl}</b>${showLvl >= MAX_LVL ? 'Max level' : `XP ${showXp} / ${xpNeed(showLvl)}`}`; } }   // układ New: poziom nad paskiem XP pod walką
   if (showLvl > lastLvl) {
     const bar = $('xpf').parentElement;
@@ -2384,7 +2385,7 @@ function render() {
   { const spShow = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl));   // punkty z poziomów jeszcze niepokazanych (XP leci / opóźnienie level-upu) dochodzą razem z animacją
     if (spEl) { spEl.hidden = spShow < 1; spEl.innerHTML = `<b>${spShow} ${spIco(16)}</b>`; } }   // tylko liczba + gwiazda (bez napisu)
   $('gold').innerHTML = `<b>${holdGold ?? window.G_GLOBAL} ${goldIco(16)}</b>`;   // tylko liczba + moneta (bez napisu)   // holdGold: stara kwota, dopóki nie dolecą monety   // panel pod ekwipunkiem: ikona monety
-  $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('');
+  $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}${isBetter(i) ? '<b class="upg" title="Better than equipped">▲</b>' : ''}</div>`).join('');
   { const free = invFree(), cap = invCap(); if (free > 0 && free !== Infinity) $('inv').insertAdjacentHTML('beforeend', '<div class="cell em"></div>'.repeat(free));   // wolne miejsca (bez kłódek)
     const ic = $('invcap'); if (ic) { ic.textContent = cap === Infinity ? '' : `${inv.length} / ${cap}`; ic.classList.toggle('full', inv.length >= cap); }
     if (LAY_NEW) {   // TORBY: komórki dzielone po 36; widać tylko bieżącą torbę, reszta jako zakładki (kropka = nowe przedmioty w innej torbie)
@@ -3850,6 +3851,18 @@ const card = (i, hint) => moveVal(cardRaw(i), hint);
 // po PRAWEJ założony przedmiot z napisem „Equipped” (bojowy → ekwipunek strona 1, wędkarski → strona 2). Broń: różnica średnich obrażeń.
 const tip2 = document.createElement('div'); tip2.id = 'tip2'; document.body.appendChild(tip2);
 document.head.insertAdjacentHTML('beforeend', '<style>#tip2{position:fixed;display:none;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:18px;line-height:1.35;max-width:315px;pointer-events:none;box-shadow:0 4px 14px #0006}#tip2 b{display:block;font-size:19px}.cmpd{font-weight:800;margin-left:6px}.cmphint{font-size:12px;color:var(--mut);font-style:italic}.tfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:6px}.tval{margin-left:auto;white-space:nowrap}.eqlbl{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}</style>');
+// LEPSZY PRZEDMIOT (zielona strzałka w rogu komórki plecaka): suma wszystkich statystyk przedmiotu BEZ pancerza
+// (Strength, Dexterity, Vitality, … + średnie obrażenia broni) większa niż przedmiotu założonego w tym slocie; pusty slot = lepszy.
+// Pierścień porównujemy ze słabszym z dwóch założonych. Sprzęt wędkarski (strona 2) – porównanie FP.
+const statSum = i => Object.entries((i && i.s) || {}).reduce((a, [k, v]) => k === 'arm' ? a : a + (+v || 0), 0) + (i && i.d ? (i.d[0] + i.d[1]) / 2 : 0);
+function isBetter(i) {
+  if (!i || !i.sl || i.mat || i.isScroll || i.isRecipe || i.isDesign || i.isGuide || i.isFood || i.isChest || i.isBanner || i.isBag) return false;
+  const E = i.isFishGear ? eq2 : eq1, val = x => i.isFishGear ? (x.fp || 0) : statSum(x);
+  let cur = E[i.sl];
+  if (i.sl === 'ring') { if (!E.ring || !E.ring2) return true; cur = val(E.ring) <= val(E.ring2) ? E.ring : E.ring2; }
+  if (!SL[i.sl] && !i.isFishGear) return false;   // tylko sloty ekwipunku
+  return !cur || val(i) > val(cur);
+}
 const cmpEq = i => !i || !i.sl || i.mat || i.isScroll || i.isRecipe || i.isDesign || i.isGuide || i.isFood || i.isChest || i.isBanner || i.isBag ? undefined : (i.isFishGear ? eq2 : eq1)[i.sl] || null;   // null = pusty slot (porównanie z niczym)
 const cdiff = (v, u = '') => { v = +(+v).toFixed(1); return v ? `<span class="cmpd" style="color:${v > 0 ? '#3fdc3f' : '#e53935'}">${v > 0 ? '+' : '−'}${Math.abs(v)}${u}</span>` : ''; };
 // opis nowego przedmiotu z różnicami (ten sam układ co zwykły dymek)
