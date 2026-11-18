@@ -42,7 +42,9 @@ const $ = id => document.getElementById(id);
 // localStorage 'arena_layout' = 'new'. Klasa body.lay-new; istniejące elementy są tylko PRZENOSZONE do nowych kolumn (render() szuka ich po id, więc działa bez zmian).
 // CZCIONKA (TEST, Settings → Font): pixel = Pixelify Sans (obecna), big = Pixelify Sans większa, mix = tekst Alegreya Sans + nagłówki i liczby Pixelify, clean = Alegreya Sans
 const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['clean', 'Clean'], ['cascadia', 'Cascadia Mono']];   // cascadia – assets/fonts/CascadiaMono.ttf
-const FONT = (() => { try { const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'pixel'; } catch (e) { return 'pixel'; } })();
+// domyślna czcionka: Cascadia Mono. Jednorazowo przestawia też wybór zapamiętany z testów (znacznik 'arena_font_v' = 2)
+const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '2') { localStorage.setItem('arena_font', 'cascadia'); localStorage.setItem('arena_font_v', '2'); }
+  const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'cascadia'; } catch (e) { return 'cascadia'; } })();
 document.body.dataset.font = FONT;
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
 // hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
