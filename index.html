@@ -554,50 +554,99 @@ body.lay-fs #xp-side::before{content:'Abilities';font-size:15px;font-weight:800;
 
 /* ===== UKŁAD „NEW” (TEST, Settings → Layout → New) – wg makiety mockups/uklad-walki.html i rozpiski mockups/rozpiska-ui.md =====
    Strefy: A #topbar | B #nav | C #lcol (postać + Quests + Training) | D #mcol (widok zakładki / walka) | F #rcol (plecak + #ctxcol) | G #xprow.
-   Paleta: brąz + złoto zamiast pomarańczu; fonty z assets/fonts (Alegreya Sans – tekst, Silkscreen – liczby). Elementy przenosi ui.js (LAY_NEW). */
+   Fonty z assets/fonts (Alegreya Sans – tekst, Silkscreen – liczby). Elementy przenosi ui.js (LAY_NEW).
+   KOLORY: tylko przez zmienne palety niżej (body.lay-new[data-pal=…]); paletę wybiera Settings → Palette (test), localStorage 'arena_pal'. */
 @font-face{font-family:'Alegreya Sans';src:url(assets/fonts/AlegreyaSans-Regular.woff)}
 @font-face{font-family:'Alegreya Sans';font-weight:700;src:url(assets/fonts/AlegreyaSans-Bold.woff)}
 @font-face{font-family:'Alegreya Sans';font-weight:800;src:url(assets/fonts/AlegreyaSans-ExtraBold.woff)}
 @font-face{font-family:Silkscreen;src:url(assets/fonts/Silkscreen-Regular.ttf)}
-body.lay-new{--bg:#0e0b08;--card:#1c150e;--tx:#efe4cc;--mut:#b0a288;--bd:#4a3a24;--ac:#c9a043;--on-ac:#1a1206;--gold:#ffd24a;--bronze:#7a5a2a;--bronze2:#a37a3a;
-  color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Alegreya Sans',system-ui,sans-serif;
-  background:radial-gradient(ellipse at 50% 30%,#221a11 0%,transparent 60%),#0e0b08}
+
+/* PALETY. Zmienne: --bg tło okna | --pa/--pb panel (góra/dół) | --tb1/--tb2 górny pasek | --fr1/--fr2 ramka (jasna/ciemna) | --corner romby w rogach
+   --tx tekst | --mut tekst przygaszony | --bd linie i obwódki | --ac akcent (zaznaczenia) | --gold nagłówki i ważne liczby
+   --b1… przycisk główny (Auto, Fight, Back, Collect): twarz / światło u góry / cień u dołu / tekst / najechanie
+   --b2… przycisk drugorzędny (Sell, opcje, strony 1/2) | --sel… zaznaczony przycisk drugorzędny | --ok… przycisk „+” przy atrybutach */
+/* 1. BRONZE – brąz i złoto, czerwone przyciski (jak makieta) */
+body.lay-new{--bg:#0e0b08;--glow:#221a11;--pa:#21190f;--pb:#17110b;--tb1:#2a2015;--tb2:#15100a;--fr1:#a37a3a;--fr2:#7a5a2a;--corner:#c9a043;
+  --tx:#efe4cc;--mut:#b0a288;--bd:#4a3a24;--ac:#c9a043;--gold:#ffd24a;--card:#1c150e;--on-ac:#1a1206;
+  --b1:#b8231a;--b1hi:#ff6a4f;--b1lo:#6e100a;--b1tx:#fff3d6;--b1hov:#cc2e22;
+  --b2:#2d2318;--b2hi:#4a3a24;--b2lo:#120d08;--b2tx:#efe4cc;--b2hov:#3a2d1f;
+  --sel:#c9a043;--selhi:#ffe08a;--sello:#7a5a2a;--seltx:#1a1206;
+  --ok:#3fae3f;--okhi:#9cf09c;--oklo:#1e5e1e}
+/* 2. TAVERN – leśna karczma: ciemna zieleń, mosiądz, bordowe przyciski */
+body.lay-new[data-pal=tavern]{--bg:#0a0e0a;--glow:#18221a;--pa:#1b2419;--pb:#121911;--tb1:#202b1e;--tb2:#0f150e;--fr1:#b08a4a;--fr2:#6e5730;--corner:#d9b45a;
+  --tx:#ece6d0;--mut:#a7ad98;--bd:#3a4636;--ac:#d9b45a;--gold:#f0d38a;--card:#172016;--on-ac:#1a1406;
+  --b1:#8e2a3a;--b1hi:#d4687a;--b1lo:#4a1018;--b1tx:#fff2e8;--b1hov:#a3344a;
+  --b2:#253023;--b2hi:#3e4d3a;--b2lo:#0b100a;--b2tx:#ece6d0;--b2hov:#2f3c2c;
+  --sel:#6f9a4a;--selhi:#b4dc8a;--sello:#3a5a22;--seltx:#0d150a;
+  --ok:#c9a043;--okhi:#ffe08a;--oklo:#6e5420}
+/* 3. ROYAL – królewski granat, złote przyciski, karmazynowe zaznaczenia */
+body.lay-new[data-pal=royal]{--bg:#080a12;--glow:#161c32;--pa:#171c30;--pb:#0f1322;--tb1:#1c2238;--tb2:#0b0e1a;--fr1:#8c9ac0;--fr2:#4a5578;--corner:#e2b84a;
+  --tx:#e8ebf5;--mut:#9aa3bd;--bd:#2e3654;--ac:#e2b84a;--gold:#f2cf63;--card:#141a2c;--on-ac:#1b1405;
+  --b1:#d9a632;--b1hi:#ffe08a;--b1lo:#7a5512;--b1tx:#1b1405;--b1hov:#e8b840;
+  --b2:#1f2640;--b2hi:#36406a;--b2lo:#080b16;--b2tx:#e8ebf5;--b2hov:#283152;
+  --sel:#b0303a;--selhi:#ec7a82;--sello:#5e1218;--seltx:#fff;
+  --ok:#3fae6a;--okhi:#9cf0bc;--oklo:#1e5e36}
+/* 4. EMBER – zimny kamień (szarości) + ogień: grafitowe panele, miedziane ramki, żarzące się przyciski, niebieskie zaznaczenia */
+body.lay-new[data-pal=ember]{--bg:#0c0c0d;--glow:#1e1c1b;--pa:#222224;--pb:#18181a;--tb1:#262628;--tb2:#121213;--fr1:#a8735a;--fr2:#5e4234;--corner:#d8875a;
+  --tx:#ecebe8;--mut:#a5a29c;--bd:#3c3a38;--ac:#e0904e;--gold:#f5c27a;--card:#1c1c1e;--on-ac:#1c0e04;
+  --b1:#c4471c;--b1hi:#ff9b5e;--b1lo:#6a1e06;--b1tx:#fff3e6;--b1hov:#d8562a;
+  --b2:#2c2c2f;--b2hi:#47474b;--b2lo:#0e0e0f;--b2tx:#ecebe8;--b2hov:#38383c;
+  --sel:#4f8fb0;--selhi:#a0d4ee;--sello:#24485a;--seltx:#06141c;
+  --ok:#3fae3f;--okhi:#9cf09c;--oklo:#1e5e1e}
+
+body.lay-new{color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Alegreya Sans',system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% 30%,var(--glow) 0%,transparent 60%),var(--bg)}
 body.lay-new .wrap{max-width:none;width:100vw;height:100vh;margin:0;padding:0 10px;box-sizing:border-box;display:grid;
   grid-template-columns:96px 400px minmax(0,1fr) 460px;grid-template-rows:48px minmax(0,1fr) 16px;gap:10px;align-items:stretch}
 @media(max-width:1700px){body.lay-new .wrap{grid-template-columns:92px 340px minmax(0,1fr) 380px}}   /* mniejsze okno (min. 1280 px): węższe kolumny boczne */
-/* RAMKA fantasy dla wszystkich kart: podwójny brąz + złote romby w górnych rogach */
-body.lay-new .card{margin:0;padding:14px;background:linear-gradient(#21190f,#17110b);border:2px solid #000;border-radius:4px;
-  box-shadow:inset 0 0 0 1px var(--bronze2),inset 0 0 0 3px #000,inset 0 0 0 4px var(--bronze),0 6px 18px #000c}
-body.lay-new .card::before,body.lay-new .card::after{content:"";position:absolute;top:-6px;width:12px;height:12px;background:var(--ac);transform:rotate(45deg);border:2px solid #000;z-index:6;pointer-events:none}
+/* RAMKA fantasy dla wszystkich kart: podwójna ramka + romby w górnych rogach */
+body.lay-new .card{margin:0;padding:14px;background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;
+  box-shadow:inset 0 0 0 1px var(--fr1),inset 0 0 0 3px #000,inset 0 0 0 4px var(--fr2),0 6px 18px #000c}
+body.lay-new .card::before,body.lay-new .card::after{content:"";position:absolute;top:-6px;width:12px;height:12px;background:var(--corner);transform:rotate(45deg);border:2px solid #000;z-index:6;pointer-events:none}
 body.lay-new .card::before{left:-6px}body.lay-new .card::after{right:-6px}
 body.lay-new h1,body.lay-new h2{color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:800;text-shadow:1px 1px 0 #000}
 body.lay-new button{font-family:inherit}
+body.lay-new .tile.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}
+body.lay-new :is(.dpsbig,.dpstot){color:var(--gold)}
+
+/* PRZYCISKI – te same kształty co w Classic (pixel 3D), kolory z palety */
+body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok,#xp-side .xpup:not(:disabled)){background:var(--b1);color:var(--b1tx);border-color:#000;
+  box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo);text-shadow:1px 1px 0 #0009}
+body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok,#xp-side .xpup):hover:not(:disabled){background:var(--b1hov);border-color:#000}
+body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok):active:not(:disabled){box-shadow:inset 0 2px 0 var(--b1lo)}
+body.lay-new :is(#sellbtn,.eq-page-btn,.setopt button,.ctabs button){background:var(--b2);color:var(--b2tx);border:2px solid #000;box-shadow:inset 0 2px 0 var(--b2hi),inset 0 -3px 0 var(--b2lo)}
+body.lay-new :is(#sellbtn,.eq-page-btn,.setopt button,.ctabs button):hover:not(:disabled):not(.on){background:var(--b2hov)}
+body.lay-new :is(#sellbtn.on,.eq-page-btn.on,.setopt button.on,.ctabs button.on,.absub.on){background:var(--sel);color:var(--seltx);border-color:#000;
+  box-shadow:inset 0 2px 0 var(--selhi),inset 0 -3px 0 var(--sello);text-shadow:none}
+body.lay-new :is(#sellbtn.on,.eq-page-btn.on,.setopt button.on,.ctabs button.on,.absub.on):hover:not(:disabled){background:var(--sel);filter:brightness(1.1)}
+body.lay-new .stats .plus:not(:disabled){background:var(--ok);color:#fff;border-color:#000;box-shadow:inset 0 2px 0 var(--okhi),inset 0 -3px 0 var(--oklo);text-shadow:1px 1px 0 #0008}
+
 /* A – górny pasek */
 body.lay-new #topbar{grid-column:1/-1;grid-row:1;margin:0 -10px;padding:0 16px;display:flex;align-items:center;gap:16px;
-  background:linear-gradient(#2a2015,#15100a);border-bottom:2px solid #000;box-shadow:inset 0 -1px 0 var(--bronze),0 2px 8px #000;z-index:5}
+  background:linear-gradient(var(--tb1),var(--tb2));border-bottom:2px solid #000;box-shadow:inset 0 -1px 0 var(--fr2),0 2px 8px #000;z-index:5}
 body.lay-new .tlogo{font-weight:800;font-size:22px;letter-spacing:.2em;color:var(--gold);text-shadow:2px 2px 0 #000;width:90px}
-body.lay-new #tb-who{padding-left:16px;border-left:1px solid var(--bronze)}body.lay-new #lvl{margin:0!important;font-size:16px;font-weight:800}
+body.lay-new #tb-who{padding-left:16px;border-left:1px solid var(--fr2)}body.lay-new #lvl{margin:0!important;font-size:16px;font-weight:800}
 body.lay-new #tb-buffs #buffs-container{margin:0!important;display:flex;gap:6px}
 body.lay-new .tsp{flex:1}
 body.lay-new #tb-cur{display:flex;gap:10px;align-items:center}
-body.lay-new #tb-cur .gold,body.lay-new #tb-cur .spbox{border:1px solid var(--bronze);border-radius:20px;padding:3px 12px;background:#120d09;font-family:Silkscreen,monospace;font-size:14px}
+body.lay-new #tb-cur .gold,body.lay-new #tb-cur .spbox{border:1px solid var(--fr2);border-radius:20px;padding:3px 12px;background:var(--pb);font-family:Silkscreen,monospace;font-size:14px}
 body.lay-new #tb-cur .gold b{color:var(--gold)}
 /* B – zakładki w pionowym pasku: ikona nad nazwą */
 body.lay-new #nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;padding:4px 0;margin:0;overflow:auto}
 body.lay-new #nav .navg{text-align:center;margin:8px 0 1px;font-size:10px;letter-spacing:.16em}
 body.lay-new #nav .navsep{display:none}
 body.lay-new #nav button{flex-direction:column;justify-content:center;gap:2px;padding:6px 2px 4px;border:2px solid #000;border-radius:4px;
-  background:linear-gradient(#2a2015,#1a130c);box-shadow:inset 0 0 0 1px #4a3a24;color:var(--mut);font-size:12px;font-weight:700;line-height:1.1;text-align:center}
-body.lay-new #nav button:hover:not(:disabled){color:var(--tx);background:linear-gradient(#33271a,#1f170e)}
-body.lay-new #nav button.on{color:var(--gold);background:linear-gradient(#4a3418,#2a1e10);box-shadow:inset 0 0 0 1px var(--ac),0 0 10px #ffd24a44;border-color:#000}
+  background:linear-gradient(var(--b2hov),var(--b2));box-shadow:inset 0 0 0 1px var(--bd);color:var(--mut);font-size:12px;font-weight:700;line-height:1.1;text-align:center}
+body.lay-new #nav button:hover:not(:disabled){color:var(--tx);filter:brightness(1.15)}
+body.lay-new #nav button.on{color:var(--gold);background:linear-gradient(color-mix(in srgb,var(--ac) 35%,var(--b2)),var(--b2));box-shadow:inset 0 0 0 1px var(--ac),0 0 10px color-mix(in srgb,var(--ac) 40%,transparent);border-color:#000}
 body.lay-new #nav button.new::after{top:4px;left:5px;right:auto;width:9px;height:9px;margin:0}
 /* C – lewa kolumna */
-body.lay-new #lcol,body.lay-new #mcol,body.lay-new #rcol,body.lay-new #nav{overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:var(--bronze) transparent}
+body.lay-new #lcol,body.lay-new #mcol,body.lay-new #rcol,body.lay-new #nav{overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:var(--fr2) transparent}
 body.lay-new #lcol{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-top:6px}
 body.lay-new #lcol>.card{flex:none}
 body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
-body.lay-new #xp-side{background:linear-gradient(#21190f,#17110b);border:2px solid #000;border-radius:4px;padding:12px 14px;
-  box-shadow:inset 0 0 0 1px var(--bronze2),inset 0 0 0 3px #000,inset 0 0 0 4px var(--bronze)}
+body.lay-new #xp-side{background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;padding:12px 14px;
+  box-shadow:inset 0 0 0 1px var(--fr1),inset 0 0 0 3px #000,inset 0 0 0 4px var(--fr2)}
 body.lay-new #xp-side::before{content:'Training';display:block;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:800;font-size:15px;margin-bottom:6px;text-shadow:1px 1px 0 #000}
 /* D – środek */
 body.lay-new #mcol{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-top:6px}
@@ -606,21 +655,21 @@ body.lay-new #fightbox:not([hidden]){flex:1 1 auto;display:flex;flex-direction:c
   background:
     linear-gradient(#0000 0,#0000 44%,#000a 46%,#0000 46.4%),
     repeating-linear-gradient(90deg,transparent 0 118px,#0004 118px 120px),
-    radial-gradient(ellipse at 50% 78%,#3b2c1c 0%,transparent 55%),
-    linear-gradient(#0000 0 46%,#2a1f14 46%,#1a130c 100%),
+    radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--fr2) 45%,transparent) 0%,transparent 55%),
+    linear-gradient(#0000 0 46%,color-mix(in srgb,var(--pa) 70%,#3a2a18) 46%,var(--pb) 100%),
     repeating-linear-gradient(0deg,#0007 0 2px,transparent 2px 44px),
-    linear-gradient(#2a2118,#1d160f 46%)}
+    linear-gradient(color-mix(in srgb,var(--pa) 80%,#3a3028),var(--pb) 46%)}
 body.lay-new #fightbox>.arena{margin-top:auto;margin-bottom:auto}
 body.lay-new #fp img,body.lay-new #fm img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0008)}   /* pixel art 32 px ×6 */
 /* F – prawa kolumna: plecak + panel kontekstu */
 body.lay-new #rcol{grid-column:4;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:6px}
 body.lay-new #invcard{flex:1 1 auto;min-height:0;overflow:auto}
 body.lay-new #ctxcol{flex:none;display:flex;flex-direction:column;gap:12px;max-height:46%;overflow:auto}
-body.lay-new #ctxcol>.card{position:static!important;width:auto!important;margin:0!important;top:auto!important;right:auto!important;bottom:auto!important;box-shadow:inset 0 0 0 1px var(--bronze2),inset 0 0 0 3px #000,inset 0 0 0 4px var(--bronze)}
+body.lay-new #ctxcol>.card{position:static!important;width:auto!important;margin:0!important;top:auto!important;right:auto!important;bottom:auto!important;box-shadow:inset 0 0 0 1px var(--fr1),inset 0 0 0 3px #000,inset 0 0 0 4px var(--fr2)}
 body.lay-new #ctxcol #dps-side .dpst{width:auto}
 /* G – pasek XP przez całą szerokość */
 body.lay-new #xprow{grid-column:1/-1;grid-row:3;margin:0 -10px}
-body.lay-new #xprow .xpbar{height:16px;margin:0;border-radius:0;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 var(--bronze)}
+body.lay-new #xprow .xpbar{height:16px;margin:0;border-radius:0;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 var(--fr2)}
 body.lay-new #xprow .xpbar i{background:linear-gradient(#b48cff,#5a2fc0)}
 body.lay-new #devbtn{bottom:24px}
 </style></head><body>
