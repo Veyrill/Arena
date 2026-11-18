@@ -15,16 +15,18 @@ export function setVol(p) { VOL = Math.max(0, Math.min(100, +p || 0)) / 100; try
 let AC = null, MG = null;   // MG = główna głośność (wszystkie dźwięki przechodzą przez nią)
 const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = VOL; MG.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; };
 const on = () => VOL > 0;
+// LOSOWA WYSOKOŚĆ: każde odtworzenie dźwięku (SFX.*) losuje mnożnik częstotliwości ±8% i głośności ±10% – ciosy nie brzmią identycznie
+let PR = 1, PV = 1;
 const noise = (c, dur) => { const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
 const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
 const tone = (type, f0, f1, dur, vol, at = 0, filt) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, .01, vol, dur);
+  o.type = type; o.frequency.setValueAtTime(f0 * PR, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, .01, vol * PV, dur);
   let n = o; if (filt) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; } n.connect(g).connect(MG); o.start(t); o.stop(t + dur + .05); };
 const hiss = (dur, vol, f0, f1, type = 'bandpass', q = 1.2, at = 0) => { if (!on()) return; const c = ac(), t = c.currentTime + at, n = noise(c, dur), f = c.createBiquadFilter(), g = c.createGain();
-  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, dur * .35, vol, dur); n.connect(f).connect(g).connect(MG); n.start(t); n.stop(t + dur); };
+  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0 * PR, t); f.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, dur * .35, vol * PV, dur); n.connect(f).connect(g).connect(MG); n.start(t); n.stop(t + dur); };
 // ryk wojownika: piła z vibrato i opadającą wysokością + szum gardła (Battlecry)
 const roar = (at, dur) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
-  o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t); o.frequency.linearRampToValueAtTime(190, t + dur * .3); o.frequency.exponentialRampToValueAtTime(110, t + dur);
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(150 * PR, t); o.frequency.linearRampToValueAtTime(190 * PR, t + dur * .3); o.frequency.exponentialRampToValueAtTime(110 * PR, t + dur);
   lfo.frequency.value = 28; lg.gain.value = 9; lfo.connect(lg).connect(o.frequency); f.type = 'bandpass'; f.frequency.value = 800; f.Q.value = 1.5;
   env(g, t, .05, .45, dur); o.connect(f).connect(g).connect(MG); o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
   hiss(dur, .25, 1200, 600, 'bandpass', 2, at); };
@@ -50,6 +52,8 @@ export const SFX = {
   exec: () => { tone('sine', 55, 30, .8, 1); tone('sine', 1250, 1150, .9, .18, .05); hiss(.2, .5, 2500, 600, 'bandpass', .8) },
   stun: () => { for (let k = 0; k < 3; k++) tone('sine', 1500 + k * 300, 0, .12, .12, k * .08) }
 };
+// każdy dźwięk z SFX dostaje własną losową wysokość i głośność (wszystkie warstwy jednego dźwięku – ten sam mnożnik, więc brzmi spójnie)
+for (const key of Object.keys(SFX)) { const f = SFX[key]; SFX[key] = (...a) => { PR = 1 + (Math.random() - .5) * .16; PV = 1 + (Math.random() - .5) * .2; try { f(...a); } finally { PR = 1; PV = 1; } }; }
 // zwykły atak: świst + trafienie (krytyk – mocniejszy dźwięk)
 export function attackSnd(crit) { try { SFX.whoosh(.2, .12); crit ? SFX.crit() : SFX.hit(); } catch (e) {} }
 
