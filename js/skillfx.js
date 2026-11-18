@@ -2,7 +2,7 @@
 // Ruch bohatera (Web Animations API), efekty (cięcia, iskry, fale, ikony) i dźwięki generowane w przeglądarce (Web Audio, bez plików).
 // playSkill(nazwa, fp, fm) uruchamia animację i zwraca czasy (ms, już z tempem walki): hits = chwile trafień, end = koniec animacji.
 // Rdzeń walki (ui.js, fightGen) czeka do chwili trafienia i dopiero wtedy liczy obrażenia – liczba pojawia się razem z uderzeniem.
-// Tempo: window.FIGHT_TEMPO (1 = walka ręczna, 0.7 = Auto). Głośność: Settings → Sound volume (localStorage 'arena_vol', 0–100).
+// Tempo animacji stałe (AUTO przyspiesza tylko pauzy między ruchami). Głośność: Settings → Sound volume (localStorage 'arena_vol', 0–100).
 const A = 'assets/';
 
 // ---------- GŁOŚNOŚĆ ----------
@@ -69,7 +69,8 @@ const ctr = el => { const r = sprite(el).getBoundingClientRect(); return { x: r.
 // o.gain = ile Rage daje umiejętność (napis „+25 Rage” przy Pommel Strike)
 export function playSkill(name, fp, fm, o = {}) {
   const run = SK[name]; if (!run || !fp || !fm || !fp.offsetParent || !fm.offsetParent) return null;
-  const T = window.FIGHT_TEMPO || 1, hc = ctr(fp), fc = ctr(fm), s = hc.w / 224;
+  // animacje zawsze w pełnym tempie (także w AUTO – przyspieszone były nieczytelne); AUTO skraca tylko pauzy między ruchami
+  const T = 1, hc = ctr(fp), fc = ctr(fm), s = hc.w / 224;
   const k = { T, s, fp, fm, o, X: Math.max(40, fc.x - hc.x - 136 * s), home: hc, arena: fp.closest('.arena') || fp.parentElement, box: fp.closest('#fightbox') || fp.closest('.arena'),
     at: (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * T) };
   let r; try { r = run(k); } catch (e) { console.error(e); return null; }
@@ -143,6 +144,12 @@ function xCut(k) { darken(k, 1100);
   return { hits: [650], end: 1170 }; }
 
 const SK = {
+  // zwykły atak: szybki doskok, małe cięcie, lekki odrzut wroga (dźwięk ciosu gra rdzeń walki – zależy od krytyka)
+  'Attack': k => { const X = k.X;
+    move(k, [[0, 0, 1, 1, 0], [-8, 3, 1.04, .95, .15], [X - 20 * k.s, 0, 1.06, .94, .4], [X - 30 * k.s, 0, 1, 1, .6], [0, 0, 1, 1, 1]], 560);
+    k.at(100, () => SFX.whoosh(.25, .14)); k.at(190, () => slash(k, { size: 170, thick: 10, dur: 200 }));
+    k.at(230, () => { knock(k, 16); sparks(k, '#ffe08a', 6, 1.2, 50); });
+    return { hits: [230], end: 560 }; },
   'Heavy Slash': k => leap(k, { hit: () => { knock(k); shake(k); sparks(k); SFX.heavy(); } }),
   'Cruel Blow': k => leap(k, { high: 1.3, slash: { color: '#ffd0c8', glow: '#ff3b2b', size: 250, thick: 18 }, hit: () => { knock(k); shake(k, 10, 360); sparks(k, '#ff6a4a', 16, 1.6, 90); SFX.crit(); } }),
   'Siphoning Strike': k => leap(k, { slash: { color: '#e0ffe0', glow: '#5fdc6f' }, hit: () => { knock(k); shake(k); SFX.heavy(); drain(k); k.at(520, () => SFX.heal()); } }),

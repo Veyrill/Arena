@@ -3372,7 +3372,7 @@ function* fightGen(mob, io) {
           io.act = 'atk';
           if (abOk(fa)) { yield { beat: 0.5 }; const a = abEff(fa); if (UI) abUse(fa);
             // ANIMACJA buffa (Call to Arms / Battlecry / Rally) – walka czeka, aż bohater skończy ruch (resztę poświaty widać już przy kolejnym ruchu)
-            if (UI) { const fx = playSkill(a.n, fp, fm); if (fx) yield fxMs(fx.end * 0.7); } dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) setRage(rageBar); furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit'); }
+            if (UI) { const fx = playSkill(a.n, fp, fm); if (fx) { yield fxMs(fx.end * 0.7); yield 'sync'; } } dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) setRage(rageBar); furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit'); }
         }
       } else yield 'beat';   // TAKT: tura wroga zaczyna się równy takt po Twoim ruchu (WALKA RĘCZNA: w Twojej turze walka czeka na atak – slot 1 / klawisz 1)
       if (turn == 0) {
@@ -3422,7 +3422,7 @@ function* fightGen(mob, io) {
         let abDealt = 0;   // suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
         const hrec = { k: ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm: 0, cr: false }; dpsHist.push(hrec);   // HISTORIA RUCHÓW (panel DPS)
         // ANIMACJA UMIEJĘTNOŚCI (skillfx.js): bohater rusza od razu, obrażenia liczone dopiero w chwili trafienia (fx.hits); bez animacji – stary wyskok
-        const fx = ab && UI ? playSkill(ab.n, fp, fm, { gain: ab.gain }) : null;
+        const fx = UI ? playSkill(ab ? ab.n : 'Attack', fp, fm, { gain: ab && ab.gain }) : null;   // zwykły atak też ma animację (doskok + małe cięcie)
         if (fx && fx.hits.length) yield fxMs(fx.hits[0]);
         for (let h = 0, nh = ab && ab.hits || 1; h < nh && mh > 0; h++) {   // Bladestorm: 3 ciosy, każdy z osobną szansą na krytyk
           if (h) yield fx && fx.hits[h] ? fxMs(fx.hits[h] - fx.hits[h - 1]) : 230;
@@ -3437,7 +3437,7 @@ function* fightGen(mob, io) {
             if (U.lacerate && hit.crit) { bleed = Math.min(bleedMax, bleed + 1); bleedT = bleedDur; deb.bleed = bleedInfo(); renderDebuffs(deb); }
           }
         }   // fp = Twoja postać wyskakuje do ataku; liczba obrażeń nad wrogiem
-        if (fx) yield fxMs(Math.max(0, fx.end - (fx.hits[fx.hits.length - 1] || 0)) + 120);   // ANIMACJA: bohater wraca na miejsce, zanim ruszy wróg
+        if (fx) { yield fxMs(Math.max(0, fx.end - (fx.hits[fx.hits.length - 1] || 0))); yield 'sync'; }   // ANIMACJA: bohater wraca na miejsce; 'sync' = od teraz liczy się takt, więc wróg rusza pełny takt później (także w AUTO)
         if (UI) questEv(ab ? (ab.ult ? 'ult' : '') : 'atk');   // QUEST: zwykły atak / użycie Ultimate
         if (!ab) { rageBar = Math.min(RAGE_MAX, rageBar + RAGE_HIT + (furyT > 0 ? 2 : 0) + (U.rageGen ? U.rageGen + 1 : 0)); if (UI) setRage(rageBar); }   // RAGE: +8 za zwykły atak (+2 z Battle Fury, +2/3/4 z Mounting Fury), maks. 100
         if (ab && ab.gain) { rageBar = Math.min(RAGE_MAX, rageBar + ab.gain); if (UI) setRage(rageBar); }   // Pommel Strike +25 (+30 na 5 poziomie)
@@ -3741,6 +3741,7 @@ $('go').onclick = async ev => {
     for (const ms of fightGen(mob, io)) {
       const tempo = skipFight ? AUTO_SPEED : 1; fightTempo(tempo);
       if (ms === 'wait') { if (!skipFight) await waitAttack(); continue; }   // Auto: bez osobnej pauzy – odstęp robi takt
+      if (ms === 'sync') { lastBeat = performance.now(); continue; }   // koniec animacji bohatera: następny takt liczony od tej chwili (animacja nie zjada przerwy przed ruchem wroga)
       if (ms === 'beat' || (ms && ms.beat)) { const t = lastBeat + FIGHT_TAKT * (ms.beat || 1) * FIGHT_SLOW * tempo - performance.now(); if (t > 0) await slp(t); lastBeat = performance.now(); continue; }
       await slp(ms * FIGHT_SLOW * tempo);   // krótkie pauzy wewnątrz zdarzenia (Bladestorm, animacje leczenia)
     }   // pauzy między ciosami; po Skip – gra sama „klika” (Battle Plan), pauzy ×0.7
