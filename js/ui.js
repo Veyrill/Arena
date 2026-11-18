@@ -39,6 +39,10 @@ const $ = id => document.getElementById(id);
 // Włączony w localStorage 'arena_layout' = 'fs' (przełącznik przeładowuje stronę). Klasa body.lay-fs + przeniesienie paneli bocznych do kolumny #rcol.
 // UKŁAD „NEW” (TEST, Settings → Layout, wg makiety mockups/uklad-walki.html): 1920×1080 – górny pasek | zakładki | postać + questy | widok zakładki | plecak + panel kontekstu | pasek XP.
 // localStorage 'arena_layout' = 'new'. Klasa body.lay-new; istniejące elementy są tylko PRZENOSZONE do nowych kolumn (render() szuka ich po id, więc działa bez zmian).
+// CZCIONKA (TEST, Settings → Font): pixel = Pixelify Sans (obecna), big = Pixelify Sans większa, mix = tekst Alegreya Sans + nagłówki i liczby Pixelify, clean = Alegreya Sans
+const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['clean', 'Clean']];
+const FONT = (() => { try { const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'pixel'; } catch (e) { return 'pixel'; } })();
+document.body.dataset.font = FONT;
 const LAY = (() => { try { return localStorage.getItem('arena_layout') || 'classic'; } catch (e) { return 'classic'; } })();
 const LAY_FS = LAY === 'fs', LAY_NEW = LAY === 'new';
 if (LAY_NEW) {
@@ -1629,7 +1633,9 @@ function renderSettings() {
     + `<div class="setrow" style="margin-top:8px"><div><b>Display mode</b><small>${window.arenaApp ? 'Play in a window or on the full screen. F11 also switches it.' : 'Play in a window or on the full screen (in the browser it resets after reloading the page).'}</small></div>`
     + `<div class="setopt"><button data-fsm="0" class="${isFull() ? '' : 'on'}">Windowed</button><button data-fsm="1" class="${isFull() ? 'on' : ''}">Fullscreen</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Layout (test)</b><small>Classic or full screen panels with the fight in the middle. The page reloads.</small></div>`
-    + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`;
+    + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`
+    + `<div class="setrow" style="margin-top:8px"><div><b>Font (test)</b><small>Pick the most readable font. Changes right away.</small></div>`
+    + `<div class="setopt">${FONTS.map(([k, n]) => `<button data-font="${k}" class="${document.body.dataset.font === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
 }
 // TRYB WYŚWIETLANIA (Settings → Display mode): Windowed / Fullscreen.
 // Aplikacja (Electron): przez window.arenaApp z preload.js – zmienia tryb okna, zapamiętuje go w pliku ustawień i przywraca przy starcie (F11 też działa).
@@ -1642,6 +1648,11 @@ const setFull = v => {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fsm]'); if (b) setFull(b.dataset.fsm === '1'); });
 if (window.arenaApp) window.arenaApp.onFullscreen(() => renderSettings());   // zmiana (np. F11) → przyciski w Settings od razu aktualne
 document.addEventListener('fullscreenchange', () => renderSettings());
+document.addEventListener('click', e => {   // Settings → Font (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-font]'); if (!b) return;   // button – body też ma data-font
+  document.body.dataset.font = b.dataset.font; try { localStorage.setItem('arena_font', b.dataset.font); } catch (er) {}
+  renderSettings();
+});
 document.addEventListener('click', e => {   // Settings → Layout (test): zapis i przeładowanie strony
   const b = e.target.closest && e.target.closest('[data-lay]'); if (!b || b.dataset.lay === LAY) return;   // classic / fs / new
   try { localStorage.setItem('arena_layout', b.dataset.lay); } catch (er) {}

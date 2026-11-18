@@ -24,6 +24,20 @@ body.dragging:not(#_),body.dragging *:not(#_):not(#__){cursor:url(assets/ui/curs
 /* CZCIONKA GRY: Pixelify Sans (SIL OFL, assets/fonts/PixelifySans-wght.ttf – zmienna grubość 400–700, licencja w PixelifySans-OFL.txt) – cała gra, wszystkie układy */
 @font-face{font-family:'Pixelify Sans';src:url(assets/fonts/PixelifySans-wght.ttf) format('truetype');font-weight:400 700;font-display:block}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 'Pixelify Sans',system-ui,sans-serif}
+/* WARIANTY CZCIONKI (TEST – Settings → Font, body[data-font]):
+   big   – Pixelify Sans, cały interfejs o ok. 15% większy (zoom tekstu, układ bez zmian)
+   mix   – tekst Alegreya Sans (gładka, czytelna), nagłówki / przyciski / liczby Pixelify Sans
+   clean – Alegreya Sans wszędzie */
+@font-face{font-family:'Alegreya Sans';src:url(assets/fonts/AlegreyaSans-Regular.woff)}
+@font-face{font-family:'Alegreya Sans';font-weight:700;src:url(assets/fonts/AlegreyaSans-Bold.woff)}
+@font-face{font-family:'Alegreya Sans';font-weight:800;src:url(assets/fonts/AlegreyaSans-ExtraBold.woff)}
+body[data-font=big]{font-size:16px}body.lay-new[data-font=big]{font-size:17px}
+body[data-font=big] :is(small,.lb,.sr,.dprow,.qrow,.cell .qty,#tip){font-size:1.12em}
+body[data-font=mix],body[data-font=clean]{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:16px}
+body.lay-new[data-font=mix],body.lay-new[data-font=clean]{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:17px}
+body.lay-new[data-font=big] #lcol{font-size:15px}
+body.lay-new[data-font=big] #lcol :is(small,.lb,.qrow,.qty){font-size:inherit}body.lay-new[data-font=big] #lcol #stats div.sr{font-size:14px}   /* lewa kolumna bez powiększenia – musi zmieścić się w 1080 px */
+body[data-font=mix] :is(h1,h2,h6,button,#nav button,.sv,.hpp,.hpv,#xptx,#xplv,#gold,.qty,.dpsbig,.mlvl,.lvl,#xp-side .xpt b){font-family:'Pixelify Sans',system-ui,sans-serif}
 /* NAGŁÓWKI PANELI: 15 px, jasne (było 12 px, szare) – Equipment (h1) wygląda tak samo jak Expedition, Backpack, Quests */
 h1{font-size:15px;margin:0;font-weight:800;letter-spacing:.06em;color:var(--tx)}h2{font-size:15px;margin:0 0 8px;font-weight:800;letter-spacing:.06em;color:var(--tx)}
 #lvl { font-size: 1.2em; font-weight: 700; }
