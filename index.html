@@ -21,7 +21,9 @@ html,body{cursor:url(assets/ui/cursor.png) 5 4,auto}
 body.dragging:not(#_),body.dragging *:not(#_):not(#__){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important;user-select:none}   /* w trakcie przeciągania (własne, nie natywne) – wszędzie zaciśnięta rękawica */
 :is(.upg-node.bought,.sk.ab.off,.bpc.atk,.skillbar.fighting .sk.atk:not(.ready)){cursor:url(assets/ui/cursor.png) 5 4,default!important}
 :is(button:disabled,.tile:disabled,.upg-node.disabled,.cell.lock,[style*="cursor:not-allowed"],[style*="cursor: not-allowed"],.plusw:has(.plus:disabled)){cursor:url(assets/ui/cursor_no.png) 5 4,not-allowed!important}
-body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 'Cascadia Mono','Cascadia Code',Consolas,'Courier New',monospace}
+/* CZCIONKA GRY: Pixelify Sans (SIL OFL, assets/fonts/PixelifySans-wght.ttf – zmienna grubość 400–700, licencja w PixelifySans-OFL.txt) – cała gra, wszystkie układy */
+@font-face{font-family:'Pixelify Sans';src:url(assets/fonts/PixelifySans-wght.ttf) format('truetype');font-weight:400 700;font-display:block}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 'Pixelify Sans',system-ui,sans-serif}
 /* NAGŁÓWKI PANELI: 15 px, jasne (było 12 px, szare) – Equipment (h1) wygląda tak samo jak Expedition, Backpack, Quests */
 h1{font-size:15px;margin:0;font-weight:800;letter-spacing:.06em;color:var(--tx)}h2{font-size:15px;margin:0 0 8px;font-weight:800;letter-spacing:.06em;color:var(--tx)}
 #lvl { font-size: 1.2em; font-weight: 700; }
@@ -554,12 +556,8 @@ body.lay-fs #xp-side::before{content:'Abilities';font-size:15px;font-weight:800;
 
 /* ===== UKŁAD „NEW” (TEST, Settings → Layout → New) – wg makiety mockups/uklad-walki.html i rozpiski mockups/rozpiska-ui.md =====
    Strefy: A #topbar | B #nav | C #lcol (postać + Quests + Training) | D #mcol (widok zakładki / walka) | F #rcol (plecak + #ctxcol) | G #xprow.
-   Fonty z assets/fonts (Alegreya Sans – tekst, Silkscreen – liczby). Elementy przenosi ui.js (LAY_NEW).
+   Czcionka: Pixelify Sans (cała gra – reguła body na początku pliku). Elementy przenosi ui.js (LAY_NEW).
    KOLORY: tylko przez zmienne palety niżej (paleta Tavern – wybrana z 4 testowych: Bronze / Tavern / Royal / Ember). */
-@font-face{font-family:'Alegreya Sans';src:url(assets/fonts/AlegreyaSans-Regular.woff)}
-@font-face{font-family:'Alegreya Sans';font-weight:700;src:url(assets/fonts/AlegreyaSans-Bold.woff)}
-@font-face{font-family:'Alegreya Sans';font-weight:800;src:url(assets/fonts/AlegreyaSans-ExtraBold.woff)}
-@font-face{font-family:Silkscreen;src:url(assets/fonts/Silkscreen-Regular.ttf)}
 
 /* PALETA. Zmienne: --bg tło okna | --pa/--pb panel (góra/dół) | --tb1/--tb2 górny pasek | --fr1/--fr2 ramka (jasna/ciemna) | --corner romby w rogach
    --tx tekst | --mut tekst przygaszony | --bd linie i obwódki | --ac akcent (zaznaczenia) | --gold nagłówki i ważne liczby
@@ -573,7 +571,7 @@ body.lay-new{--bg:#0a0e0a;--pa:#1b2419;--pb:#121911;--tb1:#202b1e;--tb2:#0f150e;
   --sel:#6e8558;--selhi:#a8bc92;--sello:#3e4e30;--seltx:#0d150a;
   --ok:#a88c55;--okhi:#d6c08e;--oklo:#5e4a2c}
 
-body.lay-new{color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Alegreya Sans',system-ui,sans-serif;
+body.lay-new{color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Pixelify Sans',system-ui,sans-serif;
   background:var(--bg)}   /* jednolite tło, bez poświaty od środka */
 body.lay-new .wrap{max-width:none;width:100vw;height:100vh;margin:0;padding:0 10px;box-sizing:border-box;display:grid;
   grid-template-columns:180px 370px minmax(0,1fr) 350px;grid-template-rows:52px minmax(0,1fr);padding-bottom:10px;gap:10px;align-items:stretch}
@@ -611,7 +609,7 @@ body.lay-new #tb-buffs,body.lay-new #tb-cur .spbox{display:none!important}
 body.lay-new #tb-buffs #buffs-container{margin:0!important;display:flex;gap:6px}
 body.lay-new .tsp{flex:1}
 body.lay-new #tb-cur{display:flex;gap:10px;align-items:center}
-body.lay-new #tb-cur .gold,body.lay-new #tb-cur .spbox{border:1px solid var(--fr2);border-radius:20px;padding:3px 12px;background:var(--pb);font-family:Silkscreen,monospace;font-size:14px}
+body.lay-new #tb-cur .gold,body.lay-new #tb-cur .spbox{border:1px solid var(--fr2);border-radius:20px;padding:3px 12px;background:var(--pb);font-family:inherit;font-size:14px}
 body.lay-new #tb-cur .gold b{color:var(--gold)}
 /* B – zakładki w pionowym pasku: ikona nad nazwą */
 body.lay-new #nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;padding:4px 0;margin:0;overflow:auto}
@@ -718,7 +716,7 @@ body.lay-new #inv .cell.lk{background:repeating-linear-gradient(45deg,#0c110b 0 
 body.lay-new #bagtabs{display:flex;gap:4px;margin-left:10px}
 body.lay-new #bagtabs button{display:flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #000;border-radius:3px;background:var(--b2);color:var(--mut);font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1px var(--bd);position:relative}
 body.lay-new #bagtabs button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--ac)}
-body.lay-new #bagtabs button em{font-style:normal;font-family:Silkscreen,monospace;font-size:10px;color:var(--mut)}
+body.lay-new #bagtabs button em{font-style:normal;font-family:inherit;font-size:10px;color:var(--mut)}
 body.lay-new #bagtabs button.nb::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 4px var(--gold)}
 /* G – pasek XP przez całą szerokość */
 body.lay-new #xprow{grid-column:1/-1;grid-row:3;margin:0 -10px}
