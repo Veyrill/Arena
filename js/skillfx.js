@@ -74,7 +74,7 @@ export function playSkill(name, fp, fm, o = {}) {
   const k = { T, s, fp, fm, o, X: Math.max(40, fc.x - hc.x - 136 * s), home: hc, arena: fp.closest('.arena') || fp.parentElement, box: fp.closest('#fightbox') || fp.closest('.arena'),
     at: (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * T) };
   let r; try { r = run(k); } catch (e) { console.error(e); return null; }
-  return { hits: r.hits.map(v => v * T), end: r.end * T };
+  return { hits: r.hits.map(v => v * T), end: r.end * T, icon: (r.icon || 0) * T };   // icon = chwila pojawienia się ikony nad bohaterem (buffy) – wtedy gra pokazuje też ikonę buffa w rogu
 }
 
 // ruch bohatera: klatki [x, y, skalaX, skalaY, offset]; x/y w px (y skalowane), dur w ms (tempo 1)
@@ -157,15 +157,15 @@ const SK = {
   'Marking Strike': k => pommel(k, () => { icon(k, k.fm, 'skills/curses/curse_shadow_mark'); ring(k, k.fm, '#b06cff', 200, 600, -40, 1, 4); SFX.mark(); }),
   'Crippling Strike': k => pommel(k, () => { icon(k, k.fm, 'skills/curses/curse_cripple'); ring(k, k.fm, '#9aa0a6', 220, 700, 105, .3, 6); SFX.chain(); }),
   'Call to Arms': k => { move(k, [[0, 0, 1, 1, 0], [0, 6, 1.08, .9, .2], [0, -14, .96, 1.08, .45], [0, 0, 1, 1, 1]], 700); SFX.horn(); aura(k, '#ff8a3a', 1000);
-    ring(k, k.fp, '#ffb030', 280, 700, 105); k.at(200, () => { ring(k, k.fp, '#ff5a3a', 320, 700, 105); icon(k, k.fp, 'skills/curses/skill_battle_fury', 1000); }); return { hits: [], end: 900 }; },
+    ring(k, k.fp, '#ffb030', 280, 700, 105); k.at(200, () => { ring(k, k.fp, '#ff5a3a', 320, 700, 105); icon(k, k.fp, 'skills/curses/skill_battle_fury', 1000); }); return { hits: [], end: 900, icon: 200 }; },
   'Battlecry': k => { move(k, [[0, 0, 1, 1, 0], [-10, 4, 1.04, .94, .2], [0, -8, 1.08, 1.06, .4], [0, 0, 1, 1, 1]], 700); SFX.cry(); aura(k, '#ffd24a', 900);
     for (let i = 0; i < 3; i++) k.at(i * 130, () => ring(k, k.fp, '#ffd24a', 200 + i * 40, 550, -20, 1.1, 5));
-    k.at(300, () => icon(k, k.fp, 'skills/curses/ab_fury_cry', 1000)); return { hits: [], end: 1000 }; },
+    k.at(300, () => icon(k, k.fp, 'skills/curses/ab_fury_cry', 1000)); return { hits: [], end: 1000, icon: 300 }; },
   'Rally': k => { move(k, [[0, 0, 1, 1, 0], [0, -10, .97, 1.05, .35], [0, 0, 1, 1, 1]], 600); SFX.rally(); aura(k, '#bfe060', 900); ring(k, k.fp, '#bfe060', 260, 650, 105);
     k.at(160, () => ring(k, k.fp, '#ffd24a', 300, 650, 105));
     const c = ctr(k.fp); for (let i = 0; i < 10; i++) { const d = add(`left:${c.x + (Math.random() * 120 - 60) * k.s}px;top:${c.y + 60 * k.s}px;width:6px;height:6px;background:#e8ff9a;box-shadow:0 0 6px #bfe060`);
       d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-140 * k.s}px)`, opacity: 0 }], { duration: (600 + Math.random() * 300) * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); }
-    k.at(150, () => icon(k, k.fp, 'skills/curses/ab_fury_free', 1000)); return { hits: [], end: 900 }; },
+    k.at(150, () => icon(k, k.fp, 'skills/curses/ab_fury_free', 1000)); return { hits: [], end: 900, icon: 150 }; },
   'Decapitate': k => { darken(k, 1000);
     k.at(220, () => move(k, [[0, 0, 1, 1, 0], [-20, 6, 1.06, .92, .25], [k.X, 0, 1.12, .9, .4], [k.X, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 900));
     k.at(480, () => { SFX.swish(); slash(k, { color: '#ffffff', glow: '#ff3b2b', size: 320, from: -10, to: 10, flat: .25, thick: 10, dur: 320, dy: -30 }); });

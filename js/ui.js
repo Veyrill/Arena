@@ -3372,7 +3372,9 @@ function* fightGen(mob, io) {
           io.act = 'atk';
           if (abOk(fa)) { yield { beat: 0.5 }; const a = abEff(fa); if (UI) abUse(fa);
             // ANIMACJA buffa (Call to Arms / Battlecry / Rally) – walka czeka, aż bohater skończy ruch (resztę poświaty widać już przy kolejnym ruchu)
-            if (UI) { const fx = playSkill(a.n, fp, fm); if (fx) { yield fxMs(fx.end * 0.7); yield 'sync'; } } dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) setRage(rageBar); furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit'); }
+            const fx = UI ? playSkill(a.n, fp, fm) : null; if (fx) yield fxMs(fx.icon);   // ikona buffa w rogu okna walki pojawia się w tej samej chwili co ikona nad bohaterem
+            dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) setRage(rageBar); furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit');
+            if (fx) { yield fxMs(Math.max(0, fx.end * 0.7 - fx.icon)); yield 'sync'; } }   // reszta animacji, potem pełny takt do następnego ruchu
         }
       } else yield 'beat';   // TAKT: tura wroga zaczyna się równy takt po Twoim ruchu (WALKA RĘCZNA: w Twojej turze walka czeka na atak – slot 1 / klawisz 1)
       if (turn == 0) {
