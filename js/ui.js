@@ -66,7 +66,8 @@ if (LAY_NEW) {
     const l = mk('div', 'lcol'); eqCard.before(l);
     l.append(eqCard, $('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
       mk('div', 'lpbtns', '<button id="lpc" class="on" data-lp="char">Character</button><button id="lpq" data-lp="quests">Quests<i></i></button>'));
-    eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // nagłówek „Character” + przyciski stron 1 / 2
+    eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: Damage i Health (duże) + przyciski stron 1 / 2
+    eqCard.firstElementChild.insertAdjacentHTML('afterbegin', '<div id="stkey"></div>');
     $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
     // F – prawa kolumna: wybór aktu / ryby, Training (licznik umiejętności), damage meter (w walce)
     const r = mk('div', 'rcol'); w.appendChild(r); r.append($('act-side'), $('fish-side'), $('xp-side'), $('dps-side'));   // Training nad damage meterem
@@ -2398,9 +2399,11 @@ function render() {
   if (LAY_NEW) setHead(document.querySelector('#topbar .tbhead'), `hero/hero_${me.cls || 'warrior'}`, 3, 18);   // głowa bohatera w górnym pasku (×3)
   { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
     const cb = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp], [0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('');
-    // układ New: Attributes i Combat obok siebie (2 kolumny); Classic – jedna pod drugą
-    $('stats').innerHTML = LAY_NEW ? `<div class="stcol"><h6 class="sth">ATTRIBUTES</h6>${at}</div><div class="stcol"><h6 class="sth">COMBAT</h6>${cb}</div>`
-      : '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
+    if (LAY_NEW) {
+      // układ New: Damage i Health duże na samej górze okna postaci (w miejscu nagłówka), pod spodem atrybuty | reszta statystyk walki – bez nagłówków
+      const kb = $('stkey'); if (kb) kb.innerHTML = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp]].map(sRow).join('');
+      $('stats').innerHTML = `<div class="stcol">${at}</div><div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}</div>`;
+    } else $('stats').innerHTML = '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
   // skill pointy nad złotem – widoczne tylko, gdy gracz ma co najmniej 1
   const spEl = $('sp');
   { const spShow = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl));   // punkty z poziomów jeszcze niepokazanych (XP leci / opóźnienie level-upu) dochodzą razem z animacją

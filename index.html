@@ -681,7 +681,10 @@ body.lay-new #nav button.new::after{top:4px;left:5px;right:auto;width:9px;height
 /* C – PANEL BOHATERA: 4 sloty po lewej, 4 po prawej, w środku postać (32 px ×6), pod nią broń i zbroja obok siebie */
 body.lay-new #eqcard{flex:none;display:flex;flex-direction:column}
 body.lay-new #eqcard .eqhead{justify-content:flex-start!important;align-items:center;gap:10px;margin:-4px 0 8px!important}
-body.lay-new #eqcard .eqhead::before{content:'Character';font-weight:800;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);text-shadow:1px 1px 0 #000}
+body.lay-new #stkey{flex:1;display:flex;gap:18px;margin-right:auto}   /* Damage i Health – najważniejsze statystyki, duże */
+body.lay-new #stkey div.sr{display:flex;align-items:baseline;gap:8px;padding:0;border:0}
+body.lay-new #stkey .lb{font-size:16px;color:var(--mut)}body.lay-new #stkey .sdot{display:none}
+body.lay-new #stkey .sv{font-size:24px;color:var(--gold);text-shadow:1px 1px 0 #000}
 body.lay-new #slots{display:grid;grid-template-columns:62px 192px 62px;grid-template-rows:auto auto;justify-content:center;gap:6px 8px;max-width:none;margin:0 0 6px}
 body.lay-new #slots .eqside{grid-row:1;display:flex;flex-direction:column;justify-content:space-between}   /* górny slot przy górnej, dolny przy dolnej krawędzi portretu */
 body.lay-new #slots .eql{grid-column:1}body.lay-new #slots .eqr{grid-column:3}
@@ -701,8 +704,6 @@ body.lay-new #stats .sth:after{background:linear-gradient(90deg,var(--ac),transp
 body.lay-new #stats div.sr{font-size:14px;border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)}
 body.lay-new #stats .sdot{border:0}
 body.lay-new #stats .sr .sv{color:var(--tx);font-size:15px}
-body.lay-new #stats .stcol:first-child .sr .lb::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;transform:rotate(45deg);border:1px solid #000;vertical-align:1px;background:var(--sc)}
-body.lay-new #stats .stcol:first-child .sr:nth-of-type(1){--sc:#c0604a}body.lay-new #stats .stcol:first-child .sr:nth-of-type(2){--sc:#6e9a58}body.lay-new #stats .stcol:first-child .sr:nth-of-type(3){--sc:#c9a84a}
 /* C – lewa kolumna */
 body.lay-new #lcol,body.lay-new #mcol,body.lay-new #rcol,body.lay-new #nav{overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:var(--fr2) transparent}
 body.lay-new #lcol{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding-top:6px}
