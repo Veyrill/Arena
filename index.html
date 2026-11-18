@@ -576,8 +576,8 @@ body.lay-new{--bg:#0a0e0a;--pa:#1b2419;--pb:#121911;--tb1:#202b1e;--tb2:#0f150e;
 body.lay-new{color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font:15px/1.35 'Alegreya Sans',system-ui,sans-serif;
   background:var(--bg)}   /* jednolite tło, bez poświaty od środka */
 body.lay-new .wrap{max-width:none;width:100vw;height:100vh;margin:0;padding:0 10px;box-sizing:border-box;display:grid;
-  grid-template-columns:96px 400px minmax(0,1fr) 460px;grid-template-rows:48px minmax(0,1fr) 16px;gap:10px;align-items:stretch}
-@media(max-width:1700px){body.lay-new .wrap{grid-template-columns:92px 340px minmax(0,1fr) 380px}}   /* mniejsze okno (min. 1280 px): węższe kolumny boczne */
+  grid-template-columns:96px 360px minmax(0,1fr) 520px;grid-template-rows:48px minmax(0,1fr) 16px;gap:10px;align-items:stretch}
+@media(max-width:1700px){body.lay-new .wrap{grid-template-columns:92px 300px minmax(0,1fr) 470px}}   /* mniejsze okno (min. 1280 px): węższe kolumny boczne */
 /* RAMKA fantasy dla wszystkich kart: podwójna ramka + romby w górnych rogach */
 body.lay-new .card{margin:0;padding:14px;background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;
   box-shadow:inset 0 0 0 1px var(--fr1),inset 0 0 0 3px #000,inset 0 0 0 4px var(--fr2),0 6px 18px #000c}
@@ -620,14 +620,18 @@ body.lay-new #nav button:hover:not(:disabled){color:var(--tx);filter:brightness(
 body.lay-new #nav button.on{color:var(--gold);background:linear-gradient(color-mix(in srgb,var(--ac) 35%,var(--b2)),var(--b2));box-shadow:inset 0 0 0 1px var(--ac);border-color:#000}
 body.lay-new #nav button.new::after{top:4px;left:5px;right:auto;width:9px;height:9px;margin:0}
 /* C – PANEL BOHATERA: 4 sloty po lewej, 4 po prawej, w środku postać (32 px ×6), pod nią broń i zbroja obok siebie */
-body.lay-new #slots{display:grid;grid-template-columns:62px 1fr 62px;gap:8px;max-width:none;margin:0 0 12px}
-body.lay-new #slots .eqside{display:flex;flex-direction:column;gap:8px}
-body.lay-new #slots .eqmid{display:flex;flex-direction:column;gap:8px;min-width:0}
-body.lay-new #slots .eqhero{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:200px;border:2px solid #000;border-radius:4px;
-  box-shadow:inset 0 0 0 1px var(--bd);background:linear-gradient(transparent 70%,#0006),var(--pb)}
-body.lay-new #slots .eqhero img{width:192px!important;height:192px!important;margin:0 0 4px!important;filter:drop-shadow(0 6px 0 #0008)}
+body.lay-new #eqcard{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+body.lay-new #eqcard .eqhead{justify-content:flex-start!important;align-items:center;gap:10px;margin:-4px 0 10px!important}
+body.lay-new #eqcard .eqhead::before{content:'Character';font-weight:800;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);text-shadow:1px 1px 0 #000}
+body.lay-new #slots{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:62px 1fr 62px;grid-template-rows:1fr auto;gap:8px;max-width:none;margin:0 0 12px}
+body.lay-new #slots .eqside{grid-row:1;display:flex;flex-direction:column;justify-content:space-between}   /* górny slot przy górnej, dolny przy dolnej krawędzi portretu */
+body.lay-new #slots .eql{grid-column:1}body.lay-new #slots .eqr{grid-column:3}
+body.lay-new #slots .eqhero{grid-column:2;grid-row:1;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:280px;overflow:hidden;border:2px solid #000;border-radius:4px;
+  box-shadow:inset 0 0 0 1px var(--bd);background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--pa) 60%,#3a4a34),var(--pb) 70%)}
+body.lay-new #slots .eqhero img{position:relative;width:256px!important;height:256px!important;margin:0 0 10px!important;filter:drop-shadow(0 6px 0 #0008)}   /* bohater 32 px ×8 */
+body.lay-new #slots .eqhero .eqbase{position:absolute;left:50%;bottom:8px;width:190px;height:24px;margin-left:-95px;border-radius:50%;background:radial-gradient(#000c,transparent 70%)}
 body.lay-new #slots .eqhero .fpbox{position:absolute;top:6px;right:6px;aspect-ratio:auto;z-index:1}
-body.lay-new #slots .eqbot{display:flex;justify-content:center;gap:8px}
+body.lay-new #slots .eqbot{grid-column:2;grid-row:2;display:flex;justify-content:center;gap:8px}
 body.lay-new #slots .slot{width:62px;height:62px;aspect-ratio:auto;border:2px solid #000;border-radius:4px;background:var(--pb);box-shadow:inset 0 0 0 1px var(--bd)}
 body.lay-new #slots .slot .px{width:48px;height:48px}   /* przedmiot 16 px ×3 */
 /* C – STATYSTYKI: Attributes | Combat obok siebie */
@@ -643,7 +647,7 @@ body.lay-new #stats .stcol:first-child .sr:nth-of-type(1){--sc:#c0604a}body.lay-
 /* C – lewa kolumna */
 body.lay-new #lcol,body.lay-new #mcol,body.lay-new #rcol,body.lay-new #nav{overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:var(--fr2) transparent}
 body.lay-new #lcol{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-top:6px}
-body.lay-new #lcol>.card{flex:none}
+body.lay-new #lcol>.card{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important}
 body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
 body.lay-new #xp-side{background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;padding:12px 14px;
   box-shadow:inset 0 0 0 1px var(--fr1),inset 0 0 0 3px #000,inset 0 0 0 4px var(--fr2)}
@@ -659,13 +663,45 @@ body.lay-new #fightbox:not([hidden]){flex:1 1 auto;display:flex;flex-direction:c
     repeating-linear-gradient(0deg,#0007 0 2px,transparent 2px 44px),
     linear-gradient(color-mix(in srgb,var(--pa) 80%,#3a3028),var(--pb) 46%)}
 body.lay-new #fightbox>.arena{margin-top:auto;margin-bottom:auto}
-body.lay-new #fp img,body.lay-new #fm img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0008)}   /* pixel art 32 px ×6 */
+body.lay-new #fp img,body.lay-new #fm img{width:224px!important;height:224px!important;filter:drop-shadow(0 6px 0 #0008)}   /* pixel art 32 px ×7 */
+body.lay-new #fightbox{position:relative}
+body.lay-new #fightbox>.arena{margin-top:auto!important;margin-bottom:0!important;padding-top:0!important}
+body.lay-new #fightbox>#skillbar{margin-top:14px}
+body.lay-new #fightbox>#gorow{margin-bottom:auto;margin-top:12px}
+body.lay-new #fightbox #log{display:none!important}   /* bez logu walki */
+/* RAMKI POSTACI (jak w MMO): okrągły portret z samą głową (js/heads.js), imię, HP, Rage */
+body.lay-new #fightbox .uf{position:absolute;top:58px;z-index:6;display:flex;align-items:center}
+body.lay-new #fightbox #uf1{left:14px}body.lay-new #fightbox #uf2{right:14px;flex-direction:row-reverse}
+body.lay-new .uf .ufpf{width:72px;height:72px;flex:none;position:relative;z-index:2;border-radius:50%;border:3px solid #000;overflow:hidden;background:var(--pb);box-shadow:0 0 0 2px var(--corner),0 0 0 4px #000}
+body.lay-new .uf .ufpf .hd{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}
+body.lay-new .uf .ufb.arena{display:block;width:280px;text-align:left;background:#000c;border:2px solid #000;box-shadow:inset 0 0 0 1px var(--fr2);padding:5px 8px 6px 18px;margin-left:-14px;border-radius:0 4px 4px 0}
+body.lay-new #uf2 .ufb.arena{text-align:right;padding:5px 18px 6px 8px;margin:0 -14px 0 0;border-radius:4px 0 0 4px}
+body.lay-new .uf .ufb>b{display:block;color:var(--gold);font-size:15px;text-shadow:1px 1px 0 #000}
+body.lay-new .uf .ufb .bar{height:18px;margin-top:3px;border-width:2px;box-shadow:none}
+body.lay-new .uf .ufb .bar.rage{height:12px;margin-top:2px}
+body.lay-new #fightbox #pbuffs,body.lay-new #fightbox #debuffs{top:146px!important}   /* buffy / debuffy pod ramkami postaci */
+body.lay-new #fightbox #dropbtn,body.lay-new #fightbox #infobtn{top:146px}
+body.lay-new #fightbox #dropbtn{right:14px}body.lay-new #fightbox #infobtn{right:56px}body.lay-new #fightbox #infobtn.solo{right:14px}
+body.lay-new #fightbox #debuffs{right:100px!important}
+.hd.tbhead{display:none}
+body.lay-new #topbar .hd.tbhead{display:block;width:40px;height:40px;flex:none;border-radius:50%;border:2px solid #000;box-shadow:0 0 0 1px var(--corner);background-color:var(--pb);background-repeat:no-repeat;image-rendering:pixelated}
+/* DAMAGE METER w prawym dolnym rogu areny */
+body.lay-new #fightbox #dps-side{position:absolute!important;right:14px;bottom:14px;top:auto;left:auto;z-index:7;width:340px;margin:0;padding:8px 10px;background:#000c;border:1px solid var(--fr2);border-radius:4px;box-shadow:none}
+body.lay-new #fightbox #dps-side::before,body.lay-new #fightbox #dps-side::after{display:none}
+body.lay-new #fightbox #dps-side .dpst{width:auto}
 /* F – prawa kolumna: plecak + panel kontekstu */
 body.lay-new #rcol{grid-column:4;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;padding-top:6px}
-body.lay-new #invcard{flex:1 1 auto;min-height:0;overflow:auto}
-body.lay-new #ctxcol{flex:none;display:flex;flex-direction:column;gap:12px;max-height:46%;overflow:auto}
-body.lay-new #ctxcol>.card{position:static!important;width:auto!important;margin:0!important;top:auto!important;right:auto!important;bottom:auto!important;box-shadow:inset 0 0 0 1px var(--fr1),inset 0 0 0 3px #000,inset 0 0 0 4px var(--fr2)}
-body.lay-new #ctxcol #dps-side .dpst{width:auto}
+body.lay-new #invcard{flex:none}
+body.lay-new #inv{display:grid;grid-template-columns:repeat(9,52px);gap:3px;justify-content:center}   /* torba: 9 × 4 = 36 miejsc */
+body.lay-new #inv .cell{width:52px;height:52px;aspect-ratio:auto;border:1px solid #000;border-radius:3px;background:var(--pb);box-shadow:inset 0 0 0 1px var(--bd)}
+body.lay-new #inv .cell .px{width:48px;height:48px}   /* przedmiot 16 px ×3 */
+body.lay-new #inv .cell[hidden]{display:none}
+body.lay-new #inv .cell.lk{background:repeating-linear-gradient(45deg,#0c110b 0 5px,#111710 5px 10px);box-shadow:inset 0 0 0 1px #262f22;cursor:default!important}   /* miejsce zablokowane (ponad pojemność) */
+body.lay-new #bagtabs{display:flex;gap:4px;margin-left:10px}
+body.lay-new #bagtabs button{display:flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #000;border-radius:3px;background:var(--b2);color:var(--mut);font-weight:700;font-size:13px;box-shadow:inset 0 0 0 1px var(--bd);position:relative}
+body.lay-new #bagtabs button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--ac)}
+body.lay-new #bagtabs button em{font-style:normal;font-family:Silkscreen,monospace;font-size:10px;color:var(--mut)}
+body.lay-new #bagtabs button.nb::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 4px var(--gold)}
 /* G – pasek XP przez całą szerokość */
 body.lay-new #xprow{grid-column:1/-1;grid-row:3;margin:0 -10px}
 body.lay-new #xprow .xpbar{height:16px;margin:0;border-radius:0;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 var(--fr2)}

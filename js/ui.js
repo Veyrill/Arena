@@ -3,6 +3,7 @@ import { me, eq1, eq2, inv, G, up, upgTree, fishing, upgradeItem, equipPage, cur
 import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod, isUpgradable, gearLevel, gearMaxLevel, previewGear, fishPower, canFish, ROD_TIERS, HOOK_TIERS } from './fishing.js';
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
+import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -48,18 +49,35 @@ if (LAY_NEW) {
     main.id = 'mcol';
     const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; return e; };
     // A – górny pasek: logo, poziom / XP (tekst), buffy, Skill Points, złoto
-    const top = mk('header', 'topbar', '<div class="tlogo">ARENA</div><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>');
+    const top = mk('header', 'topbar', '<div class="tlogo">ARENA</div><i class="hd tbhead"></i><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>');
     w.prepend(top);
     $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
-    // C – lewa kolumna: postać, pod nią Quests i licznik umiejętności (Training)
-    const l = mk('div', 'lcol'); eqCard.before(l); l.append(eqCard, $('quest-side'), $('xp-side'));
-    // F – prawa kolumna: plecak (F1), pod nim panel kontekstu (F2): wybór aktu / damage meter / wybór ryby
-    const r = mk('div', 'rcol'); w.appendChild(r); r.append($('invcard'));
-    const ctx = mk('div', 'ctxcol'); r.append(ctx); ['act-side', 'dps-side', 'fish-side'].forEach(id => { const e = $(id); if (e) ctx.appendChild(e); });
+    // C – lewa kolumna: Quests, Training (licznik umiejętności), wybór aktu i wybór ryby
+    const l = mk('div', 'lcol'); eqCard.before(l); l.append($('quest-side'), $('xp-side'), $('act-side'), $('fish-side'));
+    // F – prawa kolumna: okno postaci (ekwipunek + statystyki), pod nim plecak (4 rzędy, torby jako zakładki)
+    const r = mk('div', 'rcol'); w.appendChild(r); r.append(eqCard, $('invcard'));
+    eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // nagłówek „Character” + przyciski stron 1 / 2
+    $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
+    // D – walka: damage meter w prawym dolnym rogu areny; ramki postaci (głowa, imię, HP, Rage) w górnych rogach areny
+    const fb = $('fightbox'); fb.appendChild($('dps-side'));
+    const sides = fb.querySelectorAll('.arena>div');
+    // .ufb ma też klasę arena – paski HP / Rage zachowują swoje style (.arena .bar); querySelector('.arena') nadal znajduje właściwą arenę (jest wcześniej w DOM)
+    const uf = (id, side) => { const f = mk('div', id, '<div class="ufpf"><i class="hd"></i></div><div class="ufb arena"></div>'); f.className = 'uf'; fb.appendChild(f);
+      const b = f.querySelector('.ufb'), d = sides[side]; if (d) [...d.children].filter(e => !e.classList.contains('fig')).forEach(e => b.appendChild(e)); return f; };
+    uf('uf1', 0); uf('uf2', 2);   // 0 = gracz, 2 = przeciwnik (1 = napis VS)
     // G – pasek XP przez całą szerokość okna
     const xp = eqCard.querySelector('.xpbar'); if (xp) { const row = mk('div', 'xprow'); row.append(xp); w.appendChild(row); }
   }
 }
+// PORTRET Z GŁOWĄ (układ New): tło = sprite ×k, przesunięte tak, żeby środek głowy (js/heads.js) był w środku kółka o promieniu R
+const setHead = (el, path, k, R) => { if (!el || !path) return; const p = String(path).replace(/\.png$/, ''), [cx, cy] = headOf(p);
+  const bg = `url(${ASSETS_DIR}/${p}.png)`; if (el.dataset.hp === p) return; el.dataset.hp = p;
+  el.style.backgroundImage = bg; el.style.backgroundSize = `${32 * k}px ${32 * k}px`;
+  el.style.backgroundPosition = `${Math.round(R - (cx + .5) * k)}px ${Math.round(R - (cy + .5) * k)}px`; };
+// PLECAK W UKŁADZIE NEW: torba = 4 rzędy × 9 = 36 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
+const BAG_SLOTS = 36;
+let bagPage = 0;
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#bagtabs [data-bag]'); if (!b) return; bagPage = +b.dataset.bag; render(); });
 if (LAY_FS) {
   document.body.classList.add('lay-fs');
   const w = document.querySelector('.wrap'), main = w && [...w.children].find(e => e.tagName === 'DIV' && !e.id && e.querySelector('#fightbox, #invcard'));
@@ -2257,10 +2275,12 @@ function renderSlots() {
   const fpBox = `<div class="ph fpbox"><span class="lb" data-tip="${fpTip}">FP: ${fpVal}</span></div>`;
   const shieldK = equipPage === 2 ? 'lantern' : 'shield', glovesK = equipPage === 2 ? 'hook' : 'gloves';   // strona 2 (rybak): latarnia zamiast tarczy, haczyk zamiast rękawic
   if (LAY_NEW) {
-    // UKŁAD NEW – PANEL BOHATERA: po lewej hełm, amulet, rękawice, buty; po prawej 2 pierścienie, talizman, tarcza; w środku postać, pod nią broń i zbroja obok siebie
-    $('slots').innerHTML = `<div class="eqside">${['helm', 'amulet', glovesK, 'boots'].map(k => slotHtml(k)).join('')}</div>`
-      + `<div class="eqmid"><div class="eqhero">${equipPage === 2 ? fpBox : ''}${heroIco(192)}</div><div class="eqbot">${slotHtml('weapon')}${slotHtml('armor')}</div></div>`
-      + `<div class="eqside">${['ring', 'ring2', 'trinket', shieldK].map(k => slotHtml(k)).join('')}</div>`;
+    // UKŁAD NEW – OKNO POSTACI: po lewej hełm, zbroja, rękawice, buty; po prawej amulet, 2 pierścienie, talizman (kolumny od górnej do dolnej krawędzi portretu);
+    // w środku bohater w pełnej postaci (32 px ×8), pod nim broń i tarcza obok siebie (strona 2: haczyk, latarnia, FP w rogu portretu)
+    $('slots').innerHTML = `<div class="eqside eql">${['helm', 'armor', glovesK, 'boots'].map(k => slotHtml(k)).join('')}</div>`
+      + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${heroIco(256)}</div>`
+      + `<div class="eqbot">${slotHtml('weapon')}${slotHtml(shieldK)}</div>`
+      + `<div class="eqside eqr">${['amulet', 'ring', 'ring2', 'trinket'].map(k => slotHtml(k)).join('')}</div>`;
   } else {
     // CLASSIC: siatka 3 kolumny – lewa: (FP) / broń / rękawice / 2. pierścień; środek: hełm / zbroja (wysoka) / buty; prawa: amulet / tarcza / pierścień / talizman
     $('slots').innerHTML = ['', 'helm', 'amulet', 'weapon', 'armor', shieldK, glovesK, 'ring', 'ring2', 'boots', 'trinket'].map((k, idx) =>
@@ -2345,6 +2365,7 @@ function render() {
     // przycisk (+) owinięty w <span data-tip>, żeby dymek działał też na wyłączonym przycisku
     return `<div class="sr${k ? ' at' : ''}"><span class="lb" data-tip="<b>${n}</b>${tips[n]}">${n}</span><i class="sdot"></i><b class="sv">${v}</b>${k ? `<span class="plusw" data-tip="${ok ? 'Cost: ' + c : 'Missing ' + (c - G0) + ' (cost: ' + c + ')'}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>` : ''}</div>`;
   };
+  if (LAY_NEW) setHead(document.querySelector('#topbar .tbhead'), `hero/hero_${me.cls || 'warrior'}`, 3, 18);   // głowa bohatera w górnym pasku (×3)
   { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
     const cb = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp], [0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('');
     // układ New: Attributes i Combat obok siebie (2 kolumny); Classic – jedna pod drugą
@@ -2357,7 +2378,14 @@ function render() {
   $('gold').innerHTML = `<b>${holdGold ?? window.G_GLOBAL} ${goldIco(16)}</b>`;   // tylko liczba + moneta (bez napisu)   // holdGold: stara kwota, dopóki nie dolecą monety   // panel pod ekwipunkiem: ikona monety
   $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('');
   { const free = invFree(), cap = invCap(); if (free > 0 && free !== Infinity) $('inv').insertAdjacentHTML('beforeend', '<div class="cell em"></div>'.repeat(free));   // wolne miejsca (bez kłódek)
-    const ic = $('invcap'); if (ic) { ic.textContent = cap === Infinity ? '' : `${inv.length} / ${cap}`; ic.classList.toggle('full', inv.length >= cap); } }
+    const ic = $('invcap'); if (ic) { ic.textContent = cap === Infinity ? '' : `${inv.length} / ${cap}`; ic.classList.toggle('full', inv.length >= cap); }
+    if (LAY_NEW) {   // TORBY: komórki dzielone po 36; widać tylko bieżącą torbę, reszta jako zakładki (kropka = nowe przedmioty w innej torbie)
+      // torba zawsze pełne 4 rzędy: miejsca ponad pojemność plecaka = zablokowane (ciemne, bez akcji) – odblokowuje je np. Light Bag
+      { const n = $('inv').children.length, pad = (BAG_SLOTS - n % BAG_SLOTS) % BAG_SLOTS || (n ? 0 : BAG_SLOTS); if (pad) $('inv').insertAdjacentHTML('beforeend', '<div class="cell lk"></div>'.repeat(pad)); }
+      const cells = [...$('inv').children], pages = Math.max(1, Math.ceil(cells.length / BAG_SLOTS)); bagPage = Math.min(bagPage, pages - 1);
+      cells.forEach((c, i) => { c.hidden = Math.floor(i / BAG_SLOTS) !== bagPage; });
+      const bt = $('bagtabs'); if (bt) bt.innerHTML = pages < 2 ? '' : Array.from({ length: pages }, (_, p) => { const part = cells.slice(p * BAG_SLOTS, (p + 1) * BAG_SLOTS);
+        return `<button data-bag="${p}" class="${p === bagPage ? 'on' : ''}${p !== bagPage && part.some(c => c.classList.contains('new')) ? ' nb' : ''}">Bag ${p + 1} <em>${part.filter(c => !c.classList.contains('em') && !c.classList.contains('lk')).length}/${BAG_SLOTS}</em></button>`; }).join(''); } }
   $('sellbtn').classList.toggle('on', sellMode);$('sellbtn').innerHTML = goldIco(16) + (sellMode ? ' Click an item' : ' Sell');
 
   if (view === 'art') renderArt();   // ARTIFACTS: ulepszenia za Upgrade Token
@@ -2756,7 +2784,8 @@ function render() {
       const fpEl = $('fp'), hk = me.cls || 'warrior'; if (fpEl && fpEl.dataset.hero !== hk) { fpEl.dataset.hero = hk; fpEl.innerHTML = heroIco(128); }   // postać gracza (raz – nie miga przy odświeżaniu)
       fmEl.classList.toggle('boss', isBoss(m));
     }
-    $('nm').innerHTML = `${m.n}${lvlTag(m, isBoss(m))}`;   // statystyki przeciwnika – ikona „i” w prawym górnym rogu okna walki (obok listy dropów)
+    $('nm').innerHTML = `${m.n}${lvlTag(m, isBoss(m))}`;
+    if (LAY_NEW) { setHead(document.querySelector('#uf1 .hd'), `hero/hero_${me.cls || 'warrior'}`, 5, 33); setHead(document.querySelector('#uf2 .hd'), mobImg(m), 5, 33); }   // ramki postaci: same głowy (×5)   // statystyki przeciwnika – ikona „i” w prawym górnym rogu okna walki (obok listy dropów)
     const s = mstats(m);
     $('info').style.display = 'none';   // dawny rozwijany panel statystyk – zastąpiony dymkiem ikony „i”
     if (lastMob !== m && !busy) live = null;   // inny przeciwnik → panel znów pokazuje statystyki bazowe
