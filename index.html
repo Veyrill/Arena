@@ -605,11 +605,11 @@ body.lay-new .tlogo{font-weight:800;font-size:22px;letter-spacing:.2em;color:var
 body.lay-new #tb-who{display:none}   /* poziom i XP są w pasku pod walką */
 /* PASEK XP pod walką: przyklejony do dołu ekranu, nad środkiem obecny poziom */
 body.lay-new #xpdock{margin-top:auto;position:sticky;bottom:0;z-index:5;padding:8px 0 0;background:var(--bg)}
-body.lay-new #xplv{width:max-content;margin:0 auto 4px;font-size:17px;font-weight:700;color:var(--gold);text-shadow:1px 1px 0 #000}
-body.lay-new #xpdock .xpbar{height:16px;margin:0;border-radius:0;background:#0b0805;border:2px solid #000;box-shadow:0 0 0 1px var(--fr2)}
+body.lay-new #xplv{width:max-content;margin:0 auto 4px;font-size:19px;font-weight:700;color:var(--gold);text-shadow:1px 1px 0 #000}
+body.lay-new #xpdock .xpbar{height:26px;margin:0;border-radius:0;background:#0b0805;border:2px solid #000;box-shadow:0 0 0 1px var(--fr2)}
 body.lay-new #xpdock .xpbar i{background:linear-gradient(#b48cff,#5a2fc0)}
 body.lay-new #xpdock .xpbar{position:relative;overflow:hidden}
-body.lay-new #xptx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}   /* liczby XP w środku paska */
+body.lay-new #xptx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;line-height:1;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}   /* liczby XP w środku paska */
 body.lay-new #tb-buffs,body.lay-new #tb-cur .spbox{display:none!important}
 body.lay-new #tb-buffs #buffs-container{margin:0!important;display:flex;gap:6px}
 body.lay-new .tsp{flex:1}
@@ -708,7 +708,9 @@ body.lay-new #topbar .hd.tbhead{display:block;width:40px;height:40px;flex:none;b
 body.lay-new #rcol{grid-column:4;grid-row:2;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-top:6px}
 body.lay-new #rcol>.card,body.lay-new #rcol>#xp-side{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important}
 body.lay-new #rcol #dps-side .dpst{width:auto}
-body.lay-new #xp-side .xpb i{background:var(--ac);box-shadow:none}   /* paski treningu – jeden kolor (gotowe pokazuje tylko przycisk +) */
+body.lay-new #xp-side .xpb i{background:var(--ac);box-shadow:none}
+body.lay-new #xp-side .xpt b{font-size:17px;margin-bottom:5px}   /* czytelny poziom umiejętności */
+body.lay-new #xp-side .xpb{height:14px}   /* paski treningu – jeden kolor (gotowe pokazuje tylko przycisk +) */
 body.lay-new #invcard{flex:1 1 auto;min-height:0;padding:10px 12px 12px}
 body.lay-new #eqcard{padding:10px 12px 10px}
 body.lay-new #eqcard #stats{padding:6px 10px}
