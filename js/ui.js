@@ -4,7 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
-import { playSkill, attackSnd, hitSnd, hurtSnd, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { playSkill, attackSnd, hitSnd, hurtSnd, hurtFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -3558,7 +3558,7 @@ function* fightGen(mob, io) {
           // Elemental Barrier: tarcza pochłania obrażenia (najpierw tarcza, potem zdrowie)
           const ab = Math.min(sh, dm); if (ab > 0) { sh -= ab; say(`Elemental Barrier absorbs <b>${ab}</b>${sh ? ` (${sh} left)` : ' – the shield breaks!'}`, 'miss'); }
           ph -= dm - ab; phMin = Math.min(phMin, ph);   // QUEST: najniższe HP w walce
-          if (UI) { if (ab) dmgPop(fp, ab, false, 'shield'); if (!ab || dm > ab) dmgPop(fp, dm - ab, hit.crit, 'in'); hurtSnd(hit.crit); } }   // dźwięk otrzymanych obrażeń (krytyk wroga – mocniejszy)   // pochłonięte – niebieska liczba   // fm = wróg wyskakuje do ataku; liczba obrażeń nad Tobą
+          if (UI) { if (ab) dmgPop(fp, ab, false, 'shield'); if (!ab || dm > ab) dmgPop(fp, dm - ab, hit.crit, 'in'); hurtSnd(hit.crit); hurtFx(fp, hit.crit); } }   // dźwięk i feedback otrzymanych obrażeń: błysk + odrzut (krytyk wroga – mocniej)   // pochłonięte – niebieska liczba   // fm = wróg wyskakuje do ataku; liczba obrażeń nad Tobą
         // Endure: pierwszy raz, gdy HP spadnie do zera – powrót z 30% maks. HP (raz na walkę)
         if (ph <= 0 && U.endure && !endured) {
           endured = true; ph = 0; upd();                    // pasek zatrzymuje się na 0…

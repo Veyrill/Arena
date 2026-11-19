@@ -70,6 +70,13 @@ export function hitSnd(name, crit) { rndPitch(() => { retroHit(HIT_W[name] ?? .3
 // otrzymane obrażenia (wróg trafia Ciebie): retro „ouch” – spadający dźwięk; krytyk: dłuższy, niższy + basowe uderzenie
 export function hurtSnd(crit) { rndPitch(() => { tone('square', 660, 165, .18, .28, 0, 3000); crunch(.05, .17);
   if (crit) { tone('square', 990, 110, .32, .25, .05, 3000); tone('square', 82, 41, .35, .28, 0, 1000); } }); }
+// OBRAŻENIA BOHATERA – feedback: czerwony błysk sylwetki i odrzut w lewo (od wroga); krytyk wroga – mocniejszy odrzut, dłuższy błysk i drgnięcie areny
+export function hurtFx(fp, crit) {
+  if (!fp || !fp.offsetParent) return; const im = fp.querySelector('img'), s = (im || fp).getBoundingClientRect().width / 224 || 1;
+  fp.animate([{ transform: 'none' }, { transform: `translateX(${-(crit ? 30 : 18) * s}px)`, offset: .25 }, { transform: 'none' }], { duration: crit ? 420 : 340, easing: 'ease-out' });
+  if (im) im.animate([{ filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)' }, { filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)', offset: .5 }, { filter: getComputedStyle(im).filter }], { duration: crit ? 260 : 170, easing: 'steps(2)' });
+  if (crit) { const a = fp.closest('.arena'); if (a) a.animate([0, 1, 2, 3, 4].map(i => ({ transform: i === 4 ? 'none' : `translate(${(i % 2 ? -1 : 1) * 6 * (1 - i / 4)}px,${(i % 2 ? 1 : -1) * 2}px)` })), { duration: 240, easing: 'steps(5)' }); }
+}
 // zwykły atak (też próbny dźwięk suwaka głośności w Settings)
 export function attackSnd(crit) { hitSnd('Attack', crit); }
 
