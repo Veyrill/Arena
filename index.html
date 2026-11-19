@@ -744,6 +744,15 @@ body.lay-new #slots .eqhero .fpbox{position:absolute;top:4px;right:4px;aspect-ra
 body.lay-new #slots .eqbot{grid-column:2;grid-row:2;display:flex;justify-content:center;gap:8px}
 body.lay-new #slots .slot{width:62px;height:62px;aspect-ratio:auto;border:2px solid #000;border-radius:4px;background:var(--pb);box-shadow:inset 0 0 0 1px var(--bd)}
 body.lay-new #slots .slot .px,body.lay-new #slots .slot .slph{width:48px;height:48px}   /* przedmiot 16 px ×3 */
+/* OKNO EKWIPUNKU (wg szkicu): wyższe, sloty 74 px (przedmiot 48 px + 13 px odstępu z każdej strony), 4 sloty w kolumnie co 14 px, postać pośrodku bez ramki,
+   broń i tarcza na dole pośrodku, przyciski stron 1 / 2 na środku u góry; miejsce wzięte spod plecaka (wolne po przeniesieniu statystyk) */
+body.lay-new #eqcard .eqhead{justify-content:center!important;margin:-2px 0 10px!important}
+body.lay-new #slots{grid-template-columns:74px 1fr 74px;gap:16px 12px;justify-content:stretch}
+body.lay-new #slots .eqside{gap:14px;justify-content:flex-start}
+body.lay-new #slots .slot{width:74px;height:74px}
+body.lay-new #slots .eqhero{height:338px;border:0;box-shadow:none;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--pa) 75%,var(--fr2)),transparent 62%)}
+body.lay-new #slots .eqhero .eqbase{top:calc(50% + 52px)}
+body.lay-new #slots .eqbot{gap:12px}
 /* C – STATYSTYKI: Attributes | Combat obok siebie */
 body.lay-new #stats{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:8px 12px;background:var(--pb);border:1px solid var(--bd);border-radius:4px}
 body.lay-new #stats div.stcol{display:block;padding:0;border:0;min-width:0}   /* kolumna (nadpisuje .stats div {display:flex}) */
