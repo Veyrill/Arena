@@ -63,15 +63,15 @@ if (LAY_NEW) {
     const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; return e; };
     // A – górny pasek: logo, poziom / XP (tekst), buffy, Skill Points, złoto
     // A – górny pasek: logo, głowa, poziom + pasek XP pod nim, złoto (buffy i Skill Points schowane – SP widać w Passives)
-    const top = mk('header', 'topbar', '<div class="tlogo">ARENA</div><i class="hd tbhead"></i><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>');
+    const top = mk('header', 'topbar', `<div class="tlogo">ARENA</div><i class="hd tbhead"></i><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>`);
     w.prepend(top);
     $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
     // pasek XP: pod walką, przyklejony do dołu ekranu (środkowa kolumna), nad jego środkiem obecny poziom; tekst poziomu w górnym pasku schowany
     { const xp = eqCard.querySelector('.xpbar'); if (xp) { const d = mk('div', 'xpdock', '<div id="xplv"></div>'); xp.insertAdjacentHTML('beforeend', '<span id="xptx"></span>'); d.append(xp); main.append(d); } }
     // C – lewa kolumna: okno postaci (ekwipunek + statystyki), plecak, a pod nim przyciski Character / Quests – Quests podmienia okno postaci i plecak na listę questów
     const l = mk('div', 'lcol'); eqCard.before(l);
-    l.append(eqCard, $('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
-      mk('div', 'lpbtns', '<button id="lpc" class="on" data-lp="char">Character</button><button id="lpq" data-lp="quests">Quests<i></i></button>'));
+    l.append(eqCard, $('invcard'), mk('div', 'stats-tab', '<div class="stnew stsheet"></div>'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
+      mk('div', 'lpbtns', `<button id="lpc" class="on" data-lp="char">Character</button><button id="lps" data-lp="stats">Stats</button><button id="lpq" data-lp="quests">Quests<i></i></button>`));   // Stats – arkusz statystyk w miejscu plecaka
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: przyciski stron 1 / 2
     $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
     // F – prawa kolumna: wybór aktu / ryby, Training (licznik umiejętności), damage meter (w walce)
@@ -92,7 +92,7 @@ const setHead = (el, path, k, R) => { if (!el || !path) return; const p = String
   el.style.backgroundPosition = `${Math.round(R - (cx + .5) * k)}px ${Math.round(R - (cy + .5) * k)}px`; };
 // LEWY PANEL (układ New): Character = okno postaci + plecak; Quests = lista questów w tym samym miejscu
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lpbtns [data-lp]'); if (!b) return;
-  $('lcol').classList.toggle('lp-q', b.dataset.lp === 'quests'); document.querySelectorAll('#lpbtns button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('lcol').classList.toggle('lp-q', b.dataset.lp === 'quests'); $('lcol').classList.toggle('lp-s', b.dataset.lp === 'stats'); document.querySelectorAll('#lpbtns button').forEach(x => x.classList.toggle('on', x === b)); });
 // PLECAK W UKŁADZIE NEW: torba = 6 rzędów × 6 = 36 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
 const BAG_SLOTS = 36;
 let bagPage = 0;
@@ -2417,6 +2417,17 @@ function render() {
       const key = row => sRow(row).replace('class="sr', 'class="sr key');   // Damage / Health – wyróżnione (większa wartość)
       $('stats').innerHTML = `<div class="stcol">${at}${key([0, 'Damage', r(d.min) + '-' + r(d.max)])}</div>`
         + `<div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}${key([0, 'Health', d.hp])}</div>`;
+      // ZAKŁADKA STATS (przycisk Stats pod lewą kolumną, w miejscu plecaka): ikona (assets/skills, 16 px ×2), nazwa, wartość, „+” przy atrybutach; pełny opis w dymku; Damage i Health wyróżnione
+      const ST = [
+        { k: 'str', n: 'Strength', ic: 'skill_str', v: d.str }, { k: 'dex', n: 'Dexterity', ic: 'skill_dex', v: d.dex },
+        { k: 'con', n: 'Vitality', ic: 'skill_con', v: d.con },
+        { n: 'Damage', ic: 'skill_empower', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_plus_vit', v: d.hp, key: 1 },
+        { n: 'Armor', ic: 'skill_armorbreak', v: d.arm }, { n: 'Crit chance', ic: 'skill_crit', v: r(d.crit) + '%' },
+        { n: 'Crit damage', ic: 'skill_surprise', v: Math.round(d.critMul * 100) + '%' }];
+      const plusB = k => { const c = cost(k), ok = G0 >= c; return `<span class="plusw" data-tip="${ok ? 'Cost: ' + c : 'Missing ' + (c - G0) + ' (cost: ' + c + ')'}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>`; };
+      const ico = s => `<img class="stic" src="${ASSETS_DIR}/skills/${s.ic}.png" alt="" draggable="false">`, tip = s => `data-tip="<b>${s.n}</b>${tips[s.n]}"`;
+      const box = document.querySelector('.stnew');
+      if (box) box.innerHTML = [['Attributes', ST.slice(0, 3)], ['Combat', ST.slice(3)]].map(([h, g]) => `<h6>${h}</h6>${g.map(s => `<div class="str${s.key ? ' key' : ''}">${ico(s)}<span class="stn" ${tip(s)}>${s.n}</span><b>${s.v}</b>${s.k ? plusB(s.k) : '<i class="stpl"></i>'}</div>`).join('')}`).join('');
     } else $('stats').innerHTML = '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
   // skill pointy nad złotem – widoczne tylko, gdy gracz ma co najmniej 1
   const spEl = $('sp');

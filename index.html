@@ -701,6 +701,22 @@ body.lay-new .tsp{flex:1}
 body.lay-new #tb-cur{display:flex;gap:10px;align-items:center}
 body.lay-new #tb-cur .gold,body.lay-new #tb-cur .spbox{border:1px solid var(--fr2);border-radius:20px;padding:3px 12px;background:var(--pb);font-family:inherit;font-size:14px}
 body.lay-new #tb-cur .gold b{color:var(--gold)}
+/* ===== ZAKŁADKA STATS: arkusz statystyk w miejscu plecaka (przycisk Stats między Character i Quests); okno bohatera bez tabelki ===== */
+body.lay-new #eqcard #stats{display:none}
+body.lay-new .stnew .stic{width:32px;height:32px;image-rendering:pixelated;flex:none;display:block}   /* ikona 16 px ×2 */
+body.lay-new .stnew .plus{width:20px;height:20px;font-size:14px}
+body.lay-new .stnew .plus:not(:disabled){background:var(--ok);color:#fff;border:2px solid #000;box-shadow:inset 0 2px 0 var(--okhi),inset 0 -3px 0 var(--oklo);text-shadow:1px 1px 0 #0008}   /* jak „+” w dawnym panelu statystyk */
+body.lay-new .stnew .plusw{margin-left:4px}
+body.lay-new .stnew .stpl{width:24px;flex:none}   /* miejsce po „+”, żeby wartości stały w jednej linii */
+body.lay-new #lcol:not(.lp-s) #stats-tab{display:none}
+body.lay-new #lcol.lp-s #invcard{display:none}
+body.lay-new #stats-tab{flex:1;min-height:0;margin-top:10px;padding:12px 16px;background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--bd)}
+body.lay-new .stsheet h6{margin:4px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+body.lay-new .stsheet h6:not(:first-child){margin-top:14px}
+body.lay-new .stsheet .str{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)}
+body.lay-new .stsheet .stn{flex:1;cursor:help}
+body.lay-new .stsheet .str b{font-size:18px;color:var(--tx)}
+body.lay-new .stsheet .str.key b{font-size:22px;color:var(--gold)}
 /* B – zakładki w pionowym pasku: ikona nad nazwą */
 body.lay-new #nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;padding:4px 0;margin:0;overflow:auto}
 body.lay-new #nav .navg{display:none}
