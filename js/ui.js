@@ -4,7 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
-import { playSkill, attackSnd, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { playSkill, attackSnd, hitSnd, hurtSnd, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -3434,8 +3434,8 @@ function* fightGen(mob, io) {
         if (fx && fx.hits.length) yield fxMs(fx.hits[0]);
         for (let h = 0, nh = ab && ab.hits || 1; h < nh && mh > 0; h++) {   // Bladestorm: 3 ciosy, każdy z osobną szansą na krytyk
           if (h) yield fx && fx.hits[h] ? fxMs(fx.hits[h] - fx.hits[h - 1]) : 230;
-          // zwykły atak: dźwięk ciosu (umiejętności mają własny w skillfx.js)
-          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI && !ab) attackSnd(hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
+          // dźwięk trafienia (retro, skillfx.js) – w chwili ciosu, bo dopiero teraz wiadomo, czy był krytyk; każde cięcie Bladestorm osobno
+          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
           // BLADESTORM: każdy cios oprócz ostatniego liczy się osobno dla pasywek „za cios / za krytyk” (ostatni obsługuje kod niżej, jak przy zwykłym ataku);
           // nowe stosy Battle Fervor działają już od następnego ciosu tej samej serii
           if (h < nh - 1 && mh > 0) {
@@ -3547,7 +3547,7 @@ function* fightGen(mob, io) {
           // Elemental Barrier: tarcza pochłania obrażenia (najpierw tarcza, potem zdrowie)
           const ab = Math.min(sh, dm); if (ab > 0) { sh -= ab; say(`Elemental Barrier absorbs <b>${ab}</b>${sh ? ` (${sh} left)` : ' – the shield breaks!'}`, 'miss'); }
           ph -= dm - ab; phMin = Math.min(phMin, ph);   // QUEST: najniższe HP w walce
-          if (UI) { if (ab) dmgPop(fp, ab, false, 'shield'); if (!ab || dm > ab) dmgPop(fp, dm - ab, hit.crit, 'in'); } }   // pochłonięte – niebieska liczba   // fm = wróg wyskakuje do ataku; liczba obrażeń nad Tobą
+          if (UI) { if (ab) dmgPop(fp, ab, false, 'shield'); if (!ab || dm > ab) dmgPop(fp, dm - ab, hit.crit, 'in'); hurtSnd(hit.crit); } }   // dźwięk otrzymanych obrażeń (krytyk wroga – mocniejszy)   // pochłonięte – niebieska liczba   // fm = wróg wyskakuje do ataku; liczba obrażeń nad Tobą
         // Endure: pierwszy raz, gdy HP spadnie do zera – powrót z 30% maks. HP (raz na walkę)
         if (ph <= 0 && U.endure && !endured) {
           endured = true; ph = 0; upd();                    // pasek zatrzymuje się na 0…

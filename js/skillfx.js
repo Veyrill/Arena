@@ -54,8 +54,24 @@ export const SFX = {
 };
 // każdy dźwięk z SFX dostaje własną losową wysokość i głośność (wszystkie warstwy jednego dźwięku – ten sam mnożnik, więc brzmi spójnie)
 for (const key of Object.keys(SFX)) { const f = SFX[key]; SFX[key] = (...a) => { PR = 1 + (Math.random() - .5) * .16; PV = 1 + (Math.random() - .5) * .2; try { f(...a); } finally { PR = 1; PV = 1; } }; }
-// zwykły atak: świst + trafienie (krytyk – mocniejszy dźwięk)
-export function attackSnd(crit) { try { SFX.whoosh(.2, .12); crit ? SFX.crit() : SFX.hit(); } catch (e) {} }
+// ---------- DŹWIĘKI TRAFIEŃ – STYL RETRO (8-bit) ----------
+// Grane przez rdzeń walki w chwili trafienia, bo dopiero wtedy wiadomo, czy był krytyk. Animacje grają tylko świsty i efekty (krople, ogłuszenie, znaki).
+// pseudo-8-bitowy szum: krótkie prostokąty o losowej wysokości co 12 ms
+const crunch = (dur, v, at = 0) => { for (let i = 0; i < dur / .012; i++) tone('square', 200 + Math.random() * 2200, 0, .012, v * (1 - i * .012 / dur), at + i * .012, 4000); };
+// cios: spadający prostokąt + chrupiący szum; w = ciężar 0–1 (dłużej i niżej); krytyk: krótki „power-up” (dwa wysokie dźwięki) + niski bas
+const retroHit = (w, crit) => { tone('square', 520 - w * 200, 90 - w * 30, .1 + w * .1, .34, 0, 3000); crunch(.06 + w * .08, .24);
+  if (crit) { tone('square', 880, 0, .06, .16, .02, 4000); tone('square', 1175, 0, .08, .14, .07, 4000); tone('square', 110, 55, .3, .2, 0, 1200); } };
+// ciężar ciosu i dodatek wg umiejętności (nazwa jak w grze; Death Sentence i zwykły atak = 'Attack')
+const HIT_W = { 'Attack': .1, 'Heavy Slash': .55, 'Cruel Blow': .6, 'Siphoning Strike': .55, 'Pommel Strike': .3, 'Marking Strike': .3, 'Crippling Strike': .3,
+  'Decapitate': .85, 'Final Verdict': .85, "Executioner's Reach": .85, 'Bladestorm': .35, 'Skullsplitter': 1, 'Earthshaker': .9 };
+const EXEC = ['Decapitate', 'Final Verdict', "Executioner's Reach"];   // egzekucje: dodatkowe długie dudnienie
+const rndPitch = f => { PR = 1 + (Math.random() - .5) * .16; PV = 1 + (Math.random() - .5) * .2; try { f(); } catch (e) {} finally { PR = 1; PV = 1; } };   // losowa wysokość ±8%, głośność ±10%
+export function hitSnd(name, crit) { rndPitch(() => { retroHit(HIT_W[name] ?? .3, crit); if (EXEC.includes(name)) tone('sine', 50, 28, .7, .8); }); }
+// otrzymane obrażenia (wróg trafia Ciebie): retro „ouch” – spadający dźwięk; krytyk: dłuższy, niższy + basowe uderzenie
+export function hurtSnd(crit) { rndPitch(() => { tone('square', 660, 165, .18, .28, 0, 3000); crunch(.05, .17);
+  if (crit) { tone('square', 990, 110, .32, .25, .05, 3000); tone('square', 82, 41, .35, .28, 0, 1000); } }); }
+// zwykły atak (też próbny dźwięk suwaka głośności w Settings)
+export function attackSnd(crit) { hitSnd('Attack', crit); }
 
 // ---------- WARSTWA EFEKTÓW ----------
 const layer = () => { let l = document.getElementById('sfx-layer'); if (!l) { l = document.createElement('div'); l.id = 'sfx-layer'; l.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:69;overflow:hidden'; document.body.appendChild(l); } return l; };
@@ -131,7 +147,7 @@ function leap(k, o) { const X = k.X, hi = o.high || 1;
 // Pommel Strike: doskok i jedno tępe uderzenie rękojeścią, „+Rage” nad bohaterem
 function pommel(k, extra) { const X = k.X;
   move(k, [[0, 0, 1, 1, 0], [-12, 4, 1.04, .94, .15], [X - 40 * k.s, 0, 1.08, .92, .35], [X - 50 * k.s, 0, 1, 1, .55], [0, 0, 1, 1, 1]], 680);
-  k.at(230, () => { knock(k, 20); SFX.thud(); shake(k, 3, 200); });
+  k.at(230, () => { knock(k, 20); shake(k, 3, 200); });
   k.at(350, () => { SFX.rageUp(); if (k.o.gain) text(k, k.fp, `+${k.o.gain} Rage`, '#ffb067'); });
   if (extra) k.at(470, () => extra());
   return { hits: [230], end: extra ? 760 : 680 }; }
@@ -140,7 +156,7 @@ function xCut(k) { darken(k, 1100);
   k.at(220, () => move(k, [[0, 0, 1, 1, 0], [-24, 8, 1.06, .9, .25], [k.X, -20, 1.12, .9, .4], [k.X, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 950));
   k.at(480, () => { SFX.swish(); slash(k, { color: '#fff', glow: '#ffd24a', size: 300, from: -110, to: -20, thick: 12, dur: 260 }); });
   k.at(560, () => slash(k, { color: '#fff', glow: '#ff3b2b', size: 300, from: 20, to: 110, thick: 12, dur: 260 }));
-  k.at(650, () => { knock(k); shake(k, 14, 460); sparks(k, '#ffd24a', 20, 2, 120); SFX.exec(); });
+  k.at(650, () => { knock(k); shake(k, 14, 460); sparks(k, '#ffd24a', 20, 2, 120); });
   return { hits: [650], end: 1170 }; }
 
 const SK = {
@@ -150,9 +166,9 @@ const SK = {
     k.at(100, () => SFX.whoosh(.25, .14)); k.at(190, () => slash(k, { size: 170, thick: 10, dur: 200 }));
     k.at(230, () => { knock(k, 16); sparks(k, '#ffe08a', 6, 1.2, 50); });
     return { hits: [230], end: 560 }; },
-  'Heavy Slash': k => leap(k, { hit: () => { knock(k); shake(k); sparks(k); SFX.heavy(); } }),
-  'Cruel Blow': k => leap(k, { high: 1.3, slash: { color: '#ffd0c8', glow: '#ff3b2b', size: 250, thick: 18 }, hit: () => { knock(k); shake(k, 10, 360); sparks(k, '#ff6a4a', 16, 1.6, 90); SFX.crit(); } }),
-  'Siphoning Strike': k => leap(k, { slash: { color: '#e0ffe0', glow: '#5fdc6f' }, hit: () => { knock(k); shake(k); SFX.heavy(); drain(k); k.at(520, () => SFX.heal()); } }),
+  'Heavy Slash': k => leap(k, { hit: () => { knock(k); shake(k); sparks(k); } }),
+  'Cruel Blow': k => leap(k, { high: 1.3, slash: { color: '#ffd0c8', glow: '#ff3b2b', size: 250, thick: 18 }, hit: () => { knock(k); shake(k, 10, 360); sparks(k, '#ff6a4a', 16, 1.6, 90); } }),
+  'Siphoning Strike': k => leap(k, { slash: { color: '#e0ffe0', glow: '#5fdc6f' }, hit: () => { knock(k); shake(k); drain(k); k.at(520, () => SFX.heal()); } }),
   'Pommel Strike': k => pommel(k),
   'Marking Strike': k => pommel(k, () => { icon(k, k.fm, 'skills/curses/curse_shadow_mark'); ring(k, k.fm, '#b06cff', 200, 600, -40, 1, 4); SFX.mark(); }),
   'Crippling Strike': k => pommel(k, () => { icon(k, k.fm, 'skills/curses/curse_cripple'); ring(k, k.fm, '#9aa0a6', 220, 700, 105, .3, 6); SFX.chain(); }),
@@ -169,7 +185,7 @@ const SK = {
   'Decapitate': k => { darken(k, 1000);
     k.at(220, () => move(k, [[0, 0, 1, 1, 0], [-20, 6, 1.06, .92, .25], [k.X, 0, 1.12, .9, .4], [k.X, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 900));
     k.at(480, () => { SFX.swish(); slash(k, { color: '#ffffff', glow: '#ff3b2b', size: 320, from: -10, to: 10, flat: .25, thick: 10, dur: 320, dy: -30 }); });
-    k.at(570, () => { knock(k); shake(k, 12, 420); sparks(k, '#ff3b2b', 18, 1.8, 110); SFX.exec(); });
+    k.at(570, () => { knock(k); shake(k, 12, 420); sparks(k, '#ff3b2b', 18, 1.8, 110); });
     return { hits: [570], end: 1120 }; },
   'Final Verdict': xCut,
   "Executioner's Reach": xCut,
@@ -177,12 +193,12 @@ const SK = {
     move(k, [[0, 0, 1, 1, 0], [-20, 6, 1.06, .92, .12], [X - 20 * k.s, -6, 1.1, .92, .25], [X + 10 * k.s, -30, 1, 1, .4], [X - 30 * k.s, 0, 1, 1, .55], [X, -10, 1, 1, .7], [0, 0, 1, 1, 1]], 1250);
     const cuts = [[-70, 80, '#fff8e0'], [100, 250, '#ffe08a'], [200, 340, '#ffffff']], hits = [];
     cuts.forEach(([f, t, c], i) => { const t0 = 250 + i * 220; k.at(t0, () => { SFX.swish(); slash(k, { color: c, from: f, to: t, size: 230, dur: 200 }); });
-      k.at(t0 + 70, () => { knock(k, 12); SFX.hit(); sparks(k, '#ffe08a', 8); if (i === 2) shake(k, 8, 320); }); hits.push(t0 + 70); });
+      k.at(t0 + 70, () => { knock(k, 12); sparks(k, '#ffe08a', 8); if (i === 2) shake(k, 8, 320); }); hits.push(t0 + 70); });
     return { hits, end: 1250 }; },
   'Skullsplitter': k => { const X = k.X;
     move(k, [[0, 0, 1, 1, 0], [-10, 6, 1.06, .92, .08], [-14, 6, 1.06, .92, .14], [-8, 6, 1.06, .92, .2], [-14, 6, 1.06, .92, .26], [-10, 6, 1.06, .92, .34], [X - 30 * k.s, 0, 1.12, .9, .45], [X - 30 * k.s, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 1400, 'linear');
     aura(k, '#ff3b2b', 600); SFX.charge(); k.at(470, () => SFX.whoosh(.45, .18)); k.at(630, () => cleave(k));
-    k.at(690, () => { splitFoe(k); shake(k, 14, 460); sparks(k, '#ff3b2b', 16, 1.4, 100); SFX.crit(); SFX.thud(); });
+    k.at(690, () => { splitFoe(k); shake(k, 14, 460); sparks(k, '#ff3b2b', 16, 1.4, 100); });
     k.at(1140, () => { icon(k, k.fm, 'skills/curses/curse_lacerate', 1100); bleed(k, 6); });
     return { hits: [690], end: 1400 }; },
   'Earthshaker': k => {
