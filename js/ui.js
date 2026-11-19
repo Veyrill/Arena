@@ -4,7 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
-import { playSkill, attackSnd, hitSnd, hurtSnd, hurtFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { playSkill, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -1403,6 +1403,9 @@ window.abLevelUp = id => {
   document.querySelectorAll('#skillbar .sk').forEach(s => delete s.dataset.built);   // pasek: nowy opis / koszt
   say(`<b>${abEff(id).n}</b> reached <b>Lvl ${v.l + 1}</b>!`, 'crit');
   saveGame(); render();
+  // AWANS: złoty połysk wiersza treningu z napisem „Lvl N!” i iskrami, połysk slotu na pasku umiejętności, retro fanfara
+  shineFx(document.querySelector(`#xp-side .xpr[data-id="${id}"]`), true, `Lvl ${v.l + 1}!`);
+  shineFx([...document.querySelectorAll('#skillbar .sk.ab')].find(x => x.dataset.ab === id), true); levelUpSnd();
 };
 // wygląd (wariant E): romby pod nazwą = poziom (zapalone / wszystkie 5); na dole napis „Next level: x / y” i cienka linia postępu wzdłuż dolnej krawędzi dymka
 // ULTIMATE: bez poziomów – bez rombów, bez paska „Next level” i bez naliczania użyć
@@ -1414,6 +1417,7 @@ function abUse(id) {
   if (abLvl(id).ready || !abLvl(id).need) return;   // pasek pełny (czeka na „+”) albo maks. poziom – użycia się nie liczą
   me.abXp = me.abXp || {}; me.abXp[id] = Math.max(me.abXp[id] || 0, abCum(abLvl(id).l)) + 1;
   renderXpSide();   // licznik postępu po lewej
+  if (abLvl(id).ready) { shineFx(document.querySelector(`#xp-side .xpr[data-id="${id}"]`)); readySnd(); }   // pasek treningu właśnie się zapełnił: połysk + „ding-ding”
   const s = [...document.querySelectorAll('#skillbar .sk.ab')].find(x => x.dataset.ab === id);
   if (s) { s.dataset.tip = abTip(id); refreshTip(); }
 }
@@ -1424,7 +1428,7 @@ function renderXpSide() {
   const ids = Object.keys(ABILS).filter(id => myAb(id) && !ABILS[id].ult && me.abils && me.abils[id] && abLvl(id).need).sort((x, y) => ABILS[x].lvl - ABILS[y].lvl);
   el.hidden = !ids.length; if (!ids.length) { el.innerHTML = ''; return; }
   el.innerHTML = ids.map(id => { const v = abLvl(id), a = abEff(id);
-    return `<div class="xpr${v.ready ? ' ready' : ''}" data-tip="${abTip(id).replace(/"/g, '&quot;')}">${abIco(a, 'xpi')}<div class="xpt"><b>Lvl ${v.l}</b><div class="xpb"><i style="width:${v.cur / v.need * 100}%"></i></div></div>`
+    return `<div class="xpr${v.ready ? ' ready' : ''}" data-id="${id}" data-tip="${abTip(id).replace(/"/g, '&quot;')}">${abIco(a, 'xpi')}<div class="xpt"><b>Lvl ${v.l}</b><div class="xpb"><i style="width:${v.cur / v.need * 100}%"></i></div></div>`
       + (v.ready ? `<button class="xpup" onclick="window.abLevelUp('${id}')"${fightOn || busy ? ' disabled' : ''} data-tip="${fightOn || busy ? 'Not during a fight' : `Level up to Lvl ${v.l + 1}`}">+</button>` : '<span class="xpup0"></span>') + `</div>`; }).join('');
 }
 const abTip = (id, mk) => { const a = mk ? abEff(id, mk) : abEff(id), dm = abDmg(a), d0 = ABILS[id];

@@ -77,6 +77,24 @@ export function hurtFx(fp, crit) {
   if (im) im.animate([{ filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)' }, { filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)', offset: .5 }, { filter: getComputedStyle(im).filter }], { duration: crit ? 260 : 170, easing: 'steps(2)' });
   if (crit) { const a = fp.closest('.arena'); if (a) a.animate([0, 1, 2, 3, 4].map(i => ({ transform: i === 4 ? 'none' : `translate(${(i % 2 ? -1 : 1) * 6 * (1 - i / 4)}px,${(i % 2 ? 1 : -1) * 2}px)` })), { duration: 240, easing: 'steps(5)' }); }
 }
+// ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
+// pasek treningu pełny: krótkie retro „ding-ding”
+export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
+// awans umiejętności: retro fanfara (arpeggio w górę + akord)
+export function levelUpSnd() { try { [523, 659, 784, 1047].forEach((f, i) => tone('square', f, 0, .09, .16, i * .07, 4000));
+  for (const f of [523, 659, 784]) tone('square', f, 0, .45, .09, .3, 3000); tone('triangle', 1568, 0, .5, .12, .32); } catch (e) {} }
+// połysk elementu: złota poświata + jasny pas przesuwający się w poprzek; big – do tego napis (np. „Lvl 3!”) i iskry
+export function shineFx(el, big, label) {
+  if (!el || !el.offsetParent) return; const r = el.getBoundingClientRect();
+  el.animate([{ boxShadow: '0 0 0 0 #ffd24a00' }, { boxShadow: `0 0 0 2px #ffd24a, 0 0 ${big ? 22 : 12}px #ffd24a`, offset: .25 }, { boxShadow: '0 0 0 0 #ffd24a00' }], { duration: big ? 1100 : 700, easing: 'ease-out' });
+  const band = add(`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;overflow:hidden;border-radius:4px`, '<i style="position:absolute;top:0;bottom:0;width:40%;left:-45%;background:linear-gradient(90deg,transparent,#fff8,transparent)"></i>');
+  band.firstChild.animate([{ left: '-45%' }, { left: '110%' }], { duration: big ? 700 : 500, easing: 'ease-out' }).finished.then(() => band.remove());
+  if (!big) return;
+  if (label) { const t = add(`left:${r.left + r.width / 2}px;top:${r.top - 6}px;color:#ffd24a;font-weight:700;font-size:22px;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 4px #000,1px 0 0 #000,-1px 0 0 #000`, label);
+    t.animate([{ transform: 'translate(-50%,6px) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-8px) scale(1.25)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-14px) scale(1)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-40px)', opacity: 0 }], { duration: 1400, easing: 'ease-out' }).finished.then(() => t.remove()); }
+  for (let i = 0; i < 12; i++) { const s = add(`left:${r.left + Math.random() * r.width}px;top:${r.top + r.height / 2}px;width:6px;height:6px;background:#ffe08a;box-shadow:0 0 6px #ffd24a`);
+    s.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.random() * 40 - 20}px,${-30 - Math.random() * 40}px)`, opacity: 0 }], { duration: 600 + Math.random() * 400, easing: 'ease-out' }).finished.then(() => s.remove()); }
+}
 // zwykły atak (też próbny dźwięk suwaka głośności w Settings)
 export function attackSnd(crit) { hitSnd('Attack', crit); }
 
