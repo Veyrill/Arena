@@ -169,13 +169,22 @@ function leap(k, o) { const X = k.X, hi = o.high || 1;
   move(k, [[0, 0, 1, 1, 0], [-26, 8, 1.06, .9, .14], [X * .53, -120 * hi, .96, 1.06, .32], [X * .93, -40, 1, 1, .44], [X, 6, 1.08, .92, .5], [X * .97, 0, 1, 1, .62], [0, 0, 1, 1, 1]], 1050);
   k.at(140, () => SFX.whoosh(.4, .26)); k.at(440, () => slash(k, o.slash)); k.at(520, o.hit);
   return { hits: [520], end: 1050 }; }
-// Pommel Strike: doskok i jedno tępe uderzenie rękojeścią, „+Rage” nad bohaterem
+// Pommel Strike – SZARŻA BARKIEM: bohater pochyla się i rusza z pełną prędkością, zostawiając pomarańczowe smugi; wpada w wroga barkiem i rękojeścią,
+// wróg zostaje odepchnięty daleko w tył (kurz spod stóp) i wraca; „+Rage” nad bohaterem. extra = znak Marking / Crippling Strike
+function afterimages(k, n = 6, every = 30) { const img = k.fp.querySelector('img'); if (!img) return;
+  for (let i = 0; i < n; i++) k.at(i * every, () => { const r = img.getBoundingClientRect(), c = add(`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;opacity:.55`, '');
+    const im = img.cloneNode(); im.style.cssText = `width:${r.width}px;height:${r.height}px;image-rendering:pixelated;filter:sepia(1) hue-rotate(-20deg) saturate(3) brightness(1.2)`; c.appendChild(im);
+    c.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 260 * k.T, easing: 'ease-out' }).finished.then(() => c.remove()); }); }
+function dustAt(k, n = 10) { const c = ctr(k.fm); for (let i = 0; i < n; i++) { const d = add(`left:${c.x + (Math.random() * 120 - 60) * k.s}px;top:${c.y + c.h * .42}px;width:10px;height:10px;background:#8a7354;border:2px solid #000`);
+  d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.random() * 80 - 40}px,${-20 - Math.random() * 30}px)`, opacity: 0 }], { duration: 500 * k.T, easing: 'ease-out' }).finished.then(() => d.remove()); } }
 function pommel(k, extra) { const X = k.X;
-  move(k, [[0, 0, 1, 1, 0], [-12, 4, 1.04, .94, .15], [X - 40 * k.s, 0, 1.08, .92, .35], [X - 50 * k.s, 0, 1, 1, .55], [0, 0, 1, 1, 1]], 680);
-  k.at(230, () => { knock(k, 20); shake(k, 3, 200); });
-  k.at(350, () => { SFX.rageUp(); if (k.o.gain) text(k, k.fp, `+${k.o.gain} Rage`, '#ffb067'); });
-  if (extra) k.at(470, () => extra());
-  return { hits: [230], end: extra ? 760 : 680 }; }
+  move(k, [[0, 0, 1, 1, 0], [-14, 10, 1.12, .84, .2], [X - 40 * k.s, 6, 1.14, .86, .4], [X - 10 * k.s, 0, 1.06, .94, .48], [X - 30 * k.s, 0, 1, 1, .62], [0, 0, 1, 1, 1]], 880);
+  k.at(170, () => { afterimages(k); SFX.whoosh(.35, .22); });
+  k.at(420, () => { k.fm.animate([{ transform: 'none' }, { transform: `translateX(${80 * k.s}px)`, offset: .25 }, { transform: `translateX(${80 * k.s}px)`, offset: .45 }, { transform: 'none' }], { duration: 720 * k.T, easing: 'ease-out' });
+    dustAt(k); shake(k, 5, 260); });
+  k.at(680, () => { SFX.rageUp(); if (k.o.gain) text(k, k.fp, `+${k.o.gain} Rage`, '#ffb067'); });
+  if (extra) k.at(760, () => extra());
+  return { hits: [420], end: extra ? 960 : 880 }; }
 // dwa skrzyżowane cięcia (X): Final Verdict i Executioners Reach
 function xCut(k) { darken(k, 1100);
   k.at(220, () => move(k, [[0, 0, 1, 1, 0], [-24, 8, 1.06, .9, .25], [k.X, -20, 1.12, .9, .4], [k.X, 0, 1, 1, .75], [0, 0, 1, 1, 1]], 950));
