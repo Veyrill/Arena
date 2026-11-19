@@ -3924,7 +3924,10 @@ function cmpGear(i) {
   let cur = E[i.sl];
   if (i.sl === 'ring') { if (!E.ring || !E.ring2) return 1; cur = val(E.ring) <= val(E.ring2) ? E.ring : E.ring2; }
   if (!cur) return 1;
-  const a = val(i), b = val(cur); return a > b ? 1 : a < b ? -1 : 0;
+  const a = val(i), b = val(cur); if (a !== b) return a > b ? 1 : -1;
+  if (i.isFishGear) return 0;
+  // remis (np. oba przedmioty mają sam Armor): decyduje Armor
+  const ra = +((i.s || {}).arm) || 0, rb = +((cur.s || {}).arm) || 0; return ra > rb ? 1 : ra < rb ? -1 : 0;
 }
 const isBetter = i => cmpGear(i) > 0;
 const cmpEq = i => !i || !i.sl || i.mat || i.isScroll || i.isRecipe || i.isDesign || i.isGuide || i.isFood || i.isChest || i.isBanner || i.isBag ? undefined : (i.isFishGear ? eq2 : eq1)[i.sl] || null;   // null = pusty slot (porównanie z niczym)
