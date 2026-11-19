@@ -815,6 +815,7 @@ body.lay-new #xp-side .xpt b{font-size:17px;margin-bottom:5px}   /* czytelny poz
 body.lay-new #xp-side .xpb{height:14px}   /* paski treningu – jeden kolor (gotowe pokazuje tylko przycisk +) */
 /* „+” (awans umiejętności): duży, a gdy gotowy – pulsuje złotą poświatą; wiersz gotowej umiejętności ma złotą ramkę ikony i pełny złoty pasek */
 body.lay-new #xp-side .xpup,body.lay-new #xp-side .xpup0{width:34px;height:34px;margin-top:0;align-self:center;font-size:24px}
+body.lay-new #xp-side .xpup{display:flex;align-items:center;justify-content:center;line-height:1;padding:0 0 3px}   /* „+” na środku jasnej części przycisku (bez dolnego cienia 4 px), niezależnie od wysokości linii czcionki */
 body.lay-new #xp-side .xpr.ready .xpup:not(:disabled){animation:xpupglow 1.2s ease-in-out infinite}
 @keyframes xpupglow{0%,100%{box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo),0 0 0 0 #ffd24a00}50%{box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo),0 0 0 2px #ffd24a,0 0 12px #ffd24a}}
 body.lay-new #xp-side .xpr.ready .xpi{border-color:#ffd24a}
