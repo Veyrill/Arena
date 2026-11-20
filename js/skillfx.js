@@ -53,7 +53,9 @@ export const SFX = {
   stun: () => { for (let k = 0; k < 3; k++) tone('sine', 1500 + k * 300, 0, .12, .12, k * .08) }
 };
 // każdy dźwięk z SFX dostaje własną losową wysokość i głośność (wszystkie warstwy jednego dźwięku – ten sam mnożnik, więc brzmi spójnie)
-for (const key of Object.keys(SFX)) { const f = SFX[key]; SFX[key] = (...a) => { PR = 1 + (Math.random() - .5) * .16; PV = 1 + (Math.random() - .5) * .2; try { f(...a); } finally { PR = 1; PV = 1; } }; }
+// wyjątek: róg / okrzyk / fanfara buffów (Call to Arms, Battlecry, Rally) brzmią zawsze tak samo – bez losowej wysokości
+const FIXED_PITCH = ['horn', 'cry', 'rally'];
+for (const key of Object.keys(SFX).filter(k => !FIXED_PITCH.includes(k))) { const f = SFX[key]; SFX[key] = (...a) => { PR = 1 + (Math.random() - .5) * .16; PV = 1 + (Math.random() - .5) * .2; try { f(...a); } finally { PR = 1; PV = 1; } }; }
 // ---------- DŹWIĘKI TRAFIEŃ – STYL RETRO (8-bit) ----------
 // Grane przez rdzeń walki w chwili trafienia, bo dopiero wtedy wiadomo, czy był krytyk. Animacje grają tylko świsty i efekty (krople, ogłuszenie, znaki).
 // pseudo-8-bitowy szum: krótkie prostokąty o losowej wysokości co 12 ms
@@ -195,11 +197,12 @@ function xCut(k) { darken(k, 1100);
 
 const SK = {
   // zwykły atak: szybki doskok, małe cięcie, lekki odrzut wroga (dźwięk ciosu gra rdzeń walki – zależy od krytyka)
+  // zwykły atak – najczęstsza animacja, więc najkrótsza (zasada „frequency of use”): 380 ms, trafienie po 160 ms
   'Attack': k => { const X = k.X;
-    move(k, [[0, 0, 1, 1, 0], [-8, 3, 1.04, .95, .15], [X - 20 * k.s, 0, 1.06, .94, .4], [X - 30 * k.s, 0, 1, 1, .6], [0, 0, 1, 1, 1]], 560);
-    k.at(100, () => SFX.whoosh(.25, .14)); k.at(190, () => slash(k, { size: 170, thick: 10, dur: 200 }));
-    k.at(230, () => { knock(k, 16); sparks(k, '#ffe08a', 6, 1.2, 50); });
-    return { hits: [230], end: 560 }; },
+    move(k, [[0, 0, 1, 1, 0], [-6, 2, 1.04, .95, .12], [X - 20 * k.s, 0, 1.06, .94, .42], [X - 30 * k.s, 0, 1, 1, .58], [0, 0, 1, 1, 1]], 380);
+    k.at(60, () => SFX.whoosh(.25, .12)); k.at(120, () => slash(k, { size: 170, thick: 10, dur: 160 }));
+    k.at(160, () => { knock(k, 16); sparks(k, '#ffe08a', 6, 1.2, 50); });
+    return { hits: [160], end: 380 }; },
   'Heavy Slash': k => leap(k, { hit: () => { knock(k); shake(k); sparks(k); } }),
   'Cruel Blow': k => leap(k, { high: 1.3, slash: { color: '#ffd0c8', glow: '#ff3b2b', size: 250, thick: 18 }, hit: () => { knock(k); shake(k, 10, 360); sparks(k, '#ff6a4a', 16, 1.6, 90); } }),
   'Siphoning Strike': k => leap(k, { slash: { color: '#e0ffe0', glow: '#5fdc6f' }, hit: () => { knock(k); shake(k); drain(k); k.at(520, () => SFX.heal()); } }),
