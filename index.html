@@ -750,6 +750,10 @@ body.lay-new #slots .slot{width:74px;height:74px}
 body.lay-new #slots .eqhero{height:338px;border:0;box-shadow:none;background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--pa) 75%,var(--fr2)),transparent 62%)}
 body.lay-new #slots .eqhero .eqbase{top:calc(50% + 52px)}
 body.lay-new #slots .eqbot{gap:12px}
+/* podpis pod postacią w oknie ekwipunku: imię (złote) i poziom z klasą */
+body.lay-new #slots .eqhero .eqname{position:absolute;left:0;right:0;top:calc(50% + 72px);text-align:center;line-height:1.25;text-shadow:1px 1px 0 #000}
+body.lay-new #slots .eqhero .eqname b{display:block;color:var(--gold);font-size:16px}
+body.lay-new #slots .eqhero .eqname span{display:block;color:var(--tx);font-size:14px}
 /* C – STATYSTYKI: Attributes | Combat obok siebie */
 body.lay-new #stats{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:8px 12px;background:var(--pb);border:1px solid var(--bd);border-radius:4px}
 body.lay-new #stats div.stcol{display:block;padding:0;border:0;min-width:0}   /* kolumna (nadpisuje .stats div {display:flex}) */
@@ -868,8 +872,9 @@ body.lay-new #uf2 .ufb.arena{text-align:right;padding:5px 18px 6px 8px;margin:0 
 body.lay-new .uf .ufb>b{display:block;position:relative;text-align:center;color:var(--gold);font-size:15px;text-shadow:1px 1px 0 #000}   /* imię wyśrodkowane nad paskiem HP */
 body.lay-new .uf .ufb .bar{height:24px;margin-top:3px;border-width:2px;box-shadow:none}
 body.lay-new .uf .ufb .bar .hpp{font-size:15px}
-body.lay-new .uf .ufb .bar.rage{height:12px;margin-top:2px}
-body.lay-new #fightbox #pbuffs,body.lay-new #fightbox #debuffs{top:138px!important}   /* buffy / debuffy 4 px pod ramkami postaci */
+body.lay-new .uf .ufb .bar.rage{height:18px;margin-top:2px}   /* pasek Rage 1,5× wyższy (było 12 px) */
+body.lay-new .uf .ufb .bar.rage .hpp{font-size:13px}
+body.lay-new #fightbox #pbuffs,body.lay-new #fightbox #debuffs{top:144px!important}   /* buffy / debuffy 4 px pod ramkami postaci */
 /* BUFFY gracza zaczynają się pod ramką tuż za portretem i rosną w prawo; DEBUFFY wroga zaczynają się pod ramką tuż przed portretem i rosną w lewo */
 body.lay-new #fightbox #pbuffs{left:72px!important}
 body.lay-new #fightbox #debuffs{right:72px!important;flex-direction:row-reverse}

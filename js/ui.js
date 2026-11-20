@@ -2355,7 +2355,9 @@ function renderSlots() {
     // UKŁAD NEW – OKNO POSTACI: po lewej hełm, zbroja, rękawice, buty; po prawej amulet, 2 pierścienie, talizman (kolumny od górnej do dolnej krawędzi portretu);
     // w środku bohater w pełnej postaci (32 px ×6, portret dopasowany do sylwetki), pod nim broń i tarcza obok siebie (strona 2: haczyk, latarnia, FP w rogu portretu)
     $('slots').innerHTML = `<div class="eqside eql">${['helm', 'armor', glovesK, 'boots'].map(k => slotHtml(k)).join('')}</div>`
-      + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${heroIco(192)}</div>`
+      + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${heroIco(192)}`
+      // podpis pod postacią: imię i „Lvl X Warrior” (pusty przed wyborem klasy)
+      + (me.clsPick ? '' : `<div class="eqname"><b>${esc(me.name || 'Hero')}</b><span>Lvl ${me.lvl} ${me.cls ? me.cls[0].toUpperCase() + me.cls.slice(1) : 'Warrior'}</span></div>`) + `</div>`
       + `<div class="eqbot">${slotHtml('weapon')}${slotHtml(shieldK)}</div>`
       + `<div class="eqside eqr">${['amulet', 'ring', 'ring2', 'trinket'].map(k => slotHtml(k)).join('')}</div>`;
   } else {
