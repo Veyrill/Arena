@@ -3773,9 +3773,12 @@ const mobImg = m => m.img || `enemies/enemy_${m.n.toLowerCase().replace(/[^a-z0-
 window.MOB_MISS = window.MOB_MISS || new Set();
 // BOHATER: pixel art 32×32 z assets/hero/hero_<klasa>.png (w oknie walki 128 px = ×4, ostre piksele); brak pliku → 🧙
 const heroIco = px => `<img src="${ASSETS_DIR}/hero/hero_${me.cls || 'warrior'}.png" alt="" draggable="false" style="display:block;margin:0 auto;width:${px}px;height:${px}px;object-fit:contain;image-rendering:pixelated" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${ASSETS_DIR}/hero/basic_hero.png'}else this.outerHTML='🧙'">`;   // sprite wybranej klasy (hero_warrior / hero_mage / hero_warlock); brak pliku → basic_hero → 🧙
+// Nieudane wczytanie: najpierw jedna ponowna próba (chwilowy błąd nie może na stałe ukryć sprite'a), dopiero potem MOB_MISS
+// i widoczny zastępczy znak zapytania (assets/ui/ui_question.png) – emoji są usuwane z gry, więc zostawałoby puste miejsce.
+const mobMissIco = px => `<img src="${ASSETS_DIR}/ui/ui_question.png" alt="" draggable="false" style="display:block;margin:0 auto;width:${px}px;height:${px}px;object-fit:contain;image-rendering:pixelated;opacity:.6">`;
 const mobIco = (m, px) => MOB_MISS.has(mobImg(m))
-  ? `<span class="ic">${m.e}</span>`
-  : `<img src="${ASSETS_DIR}/${mobImg(m)}" alt="" draggable="false" style="display:block;margin:0 auto;width:${px}px;height:${px}px;object-fit:contain;image-rendering:pixelated" onerror="MOB_MISS.add('${mobImg(m)}');this.outerHTML='<span class=\\'ic\\'>${m.e}</span>'">`;
+  ? mobMissIco(px)
+  : `<img src="${ASSETS_DIR}/${mobImg(m)}" alt="" draggable="false" style="display:block;margin:0 auto;width:${px}px;height:${px}px;object-fit:contain;image-rendering:pixelated" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]+'?r='+Date.now()}else{MOB_MISS.add('${mobImg(m)}');this.outerHTML=${JSON.stringify(mobMissIco(px)).replace(/"/g, '&quot;')}}">`;
 
 // AUTO ▶▶ (przycisk #go): przed walką albo w jej trakcie – gra sama wybiera ruchy (Battle Plan), z animacjami i logiem, o 30% szybciej
 // paski HP pokazują wynik końcowy (przegrany 0 HP, zwycięzca – pozostałe HP), potem normalnie nagrody / porażka
