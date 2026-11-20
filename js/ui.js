@@ -3920,7 +3920,11 @@ function updateTip(x, y, target) {
   if (tt) {
     tipEl.innerHTML = tt.dataset.tip;
     tipEl.style.borderColor = tt.classList.contains('upg-node') ? 'var(--c2)' : 'var(--c0)';
-    placeTip(x, y); return;
+    placeTip(x, y);
+    // Info / Drops w oknie walki (układ New): dymek stoi pod przyciskiem, wyrównany do prawej krawędzi okna walki – nie wchodzi pod powiadomienia po prawej
+    if (LAY_NEW && (tt.id === 'dropbtn' || tt.id === 'infobtn')) { const b = tt.getBoundingClientRect(), f = (tt.closest('#fightbox') || tt).getBoundingClientRect();
+      tipEl.style.left = Math.max(4, f.right - 14 - tipEl.offsetWidth) + 'px'; tipEl.style.top = Math.min(b.bottom + 6, innerHeight - tipEl.offsetHeight - 8) + 'px'; }
+    return;
   }
   const t = target.closest('[data-it]');
   let i = null;
