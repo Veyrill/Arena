@@ -36,6 +36,16 @@ const GLOVES_SPRITES = ['gloves_leather', 'gloves_steel', 'gloves_fur'];
 const SHIELD_SPRITES = ['shield_wood', 'shield_ruby', 'shield_emerald', 'shield_knight', 'shield_drake', 'shield_shadow'];   // akt 2: Knight / Drake / Shadow Shield
 
 const $ = id => document.getElementById(id);
+// BEZ EMOJI: gra nie pokazuje emoji (wyglądają jak z systemu, nie z gry). Dane i stare kody mają emoji jako zapasowe ikony – filtr usuwa je
+// z całego wyświetlanego tekstu (ekrany, dymki, log, onerror). Zostają znaki typograficzne: strzałki, ↺, ✓, ✔, ★, ✦.
+const EMO = '[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{2604}\\u{2606}-\\u{26FF}\\u{2700}-\\u{2712}\\u{2715}-\\u{2725}\\u{2727}-\\u{27BF}\\u{2B50}\\u{2B55}\\u{231A}\\u{231B}\\u{23E9}-\\u{23FA}\\u{FE0F}\\u{200D}\\u{20E3}]';
+const EMO_HAS = new RegExp(EMO, 'u'), EMO_CUT = new RegExp(`(?:${EMO})+ ?`, 'gu');   // emoji + jedna spacja po nim („🌲 Forest” → „Forest”)
+const noEmo = t => (t && EMO_HAS.test(t) ? t.replace(EMO_CUT, '') : t);
+const deEmoji = root => { if (root.nodeType === 3) { const v = noEmo(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; return; }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const v = noEmo(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } };
+deEmoji(document.body);
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') deEmoji(m.target); else m.addedNodes.forEach(n => (n.nodeType === 1 || n.nodeType === 3) && deEmoji(n)); } })
+  .observe(document.body, { childList: true, subtree: true, characterData: true });
 // UKŁAD „FULL SCREEN” (TEST, Settings → Layout): 5 kolumn na cały ekran – menu | ekwipunek | walka + plecak | Quests + DPS | Abilities.
 // Włączony w localStorage 'arena_layout' = 'fs' (przełącznik przeładowuje stronę). Klasa body.lay-fs + przeniesienie paneli bocznych do kolumny #rcol.
 // UKŁAD „NEW” (TEST, Settings → Layout, wg makiety mockups/uklad-walki.html): 1920×1080 – górny pasek | zakładki | postać + questy | widok zakładki | plecak + panel kontekstu | pasek XP.
