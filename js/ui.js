@@ -593,7 +593,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>'
   + '@keyframes fxglow{from{box-shadow:0 0 6px var(--fc)}to{box-shadow:0 0 22px 4px var(--fc)}}'
   + '.fx-b-head{font-size:26px;font-weight:900;letter-spacing:2px;color:var(--fc);text-shadow:0 1px 0 #000,0 0 8px #0008}'
   + '.fx-b-ico{width:76px;height:76px;flex:none;display:flex;align-items:center;justify-content:center}'
-  + '.cell.fx-pop{animation:fxpop .35s ease-out}@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}'
+  + ':is(.cell,#lpc).fx-pop{animation:fxpop .35s ease-out}@keyframes fxpop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}'
   + '#fish-live .xpbar.tense{animation:fxtense .11s linear infinite;box-shadow:0 0 8px var(--ac)}'
   + '@keyframes fxtense{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,0)}75%{transform:translate(1px,0)}}'
   + '#fish-avatar.catch .fish-av-frame{animation:fxcatch .4s ease-out}@keyframes fxcatch{0%{transform:scale(1)}30%{transform:scale(.86)}65%{transform:scale(1.08)}100%{transform:scale(1)}}'
@@ -3792,6 +3792,22 @@ const fightTempo = t => { if (window.FIGHT_TEMPO !== t) { window.FIGHT_TEMPO = t
 // Do tego czasu leży w me.pendLoot (zapisywane razem z postacią) – po odświeżeniu strony trafia do plecaka przy wczytaniu gry.
 let expRes = null;
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
+// ŁUP PO COLLECT: każdy przedmiot spod przycisku Collect leci łukiem (jak ryba) do swojej komórki w plecaku,
+// a gdy okno plecaka jest zamknięte (układ New) – do ikony plecaka w prawym dolnym rogu; cel „podskakuje”. srcs = [{ rect, item }] zebrane PRZED render().
+function flyLoot(srcs) {
+  const L = fxLayer(), h = 24, bagOpen = $('invcard') && $('invcard').offsetParent, dock = $('lpc');
+  srcs.forEach(({ rect: a, item }, k) => {
+    const n = item._mk ? inv.findIndex(x => x.mat && x.sl === item._mk) : inv.indexOf(item);
+    const cell = bagOpen && n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null, tgt = cell || (dock && dock.offsetParent ? dock : $('invcard'));
+    if (!tgt || !tgt.offsetParent) return;
+    const b = tgt.getBoundingClientRect(), sx = a.left + a.width / 2 - h, sy = a.top + a.height / 2 - h, tx = b.left + b.width / 2 - h, ty = b.top + b.height / 2 - h;
+    const e = document.createElement('div'); e.className = 'fx-fly'; e.style.width = e.style.height = h * 2 + 'px'; e.innerHTML = sizeIco(item, h * 2);
+    e.style.left = sx + 'px'; e.style.top = sy + 'px'; e.style.opacity = '0'; L.appendChild(e);
+    const mx = (tx - sx) / 2, my = Math.min(0, ty - sy) / 2 - 90;
+    e.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${mx}px,${my}px) scale(.9)`, opacity: 1, offset: .45 }, { transform: `translate(${tx - sx}px,${ty - sy}px) scale(.45)`, opacity: .3 }],
+      { duration: 750, delay: k * 90, easing: 'ease-in', fill: 'both' }).onfinish = () => { e.remove(); tgt.classList.remove('fx-pop'); void tgt.offsetWidth; tgt.classList.add('fx-pop'); };
+  });
+}
 function deliverLoot(list) {   // łup → plecak: sprzęt jako przedmiot, materiały przez giveMat (doliczane do stosu, bez wpisu w logu)
   for (const it of list || []) { if (it._mk) for (let q = 0; q < (it.qty || 1); q++) giveMatQuiet(it._mk); else inv.push(it); }   // stos materiałów = qty sztuk
 }
@@ -3801,7 +3817,8 @@ function endExp() {   // zamyka ekran wyniku i oddaje niezebrany łup do plecaka
 }
 $('go').onclick = async ev => {
   if (fightOn) { if (!skipFight) { skipFight = true; $('go').disabled = true; doAttack(); } return; }   // AUTO w trakcie walki: gra dalej sama (ruchy wg Battle Plan), z animacjami, o 30% szybciej
-  if (expRes && view == 'exp') { endExp(); setEsel(-1); setLastMob(null); render(); return; }   // Collect (łup → plecak) / Back; lastMob = null → przy następnym wyborze pełne HP i tarcza
+  if (expRes && view == 'exp') { const fly = expRes.win ? [...document.querySelectorAll('[data-it^="loot:"]')].filter(c => c.offsetParent).map(c => ({ rect: c.getBoundingClientRect(), item: expRes.loot[+c.dataset.it.split(':')[1]] })).filter(x => x.item) : [];
+    endExp(); setEsel(-1); setLastMob(null); render(); flyLoot(fly); return; }   // Collect: łup wlatuje do plecaka   // Collect (łup → plecak) / Back; lastMob = null → przy następnym wyborze pełne HP i tarcza
   const mob = curMob(); if (!mob || busy || fishing.active || Date.now() < cdEnd) return;
   if (view == 'dun' && dunCd(curDun().mobs.indexOf(mob)) > 0) return;   // loch: przerwa 1 h po wygranej
   { const need = view == 'exp' && ev ? seriesN() : 1; if (invFree() < need) { invFullMsg(need); return; } }   // PEŁNY PLECAK: walka się nie zaczyna (1 wolne miejsce na walkę, seria = tyle miejsc, ile walk)
