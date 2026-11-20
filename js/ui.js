@@ -93,6 +93,7 @@ if (LAY_NEW) {
     const uf = (id, side) => { const f = mk('div', id, '<div class="ufpf"><i class="hd"></i></div><div class="ufb arena"></div>'); f.className = 'uf'; fb.appendChild(f);
       const b = f.querySelector('.ufb'), d = sides[side]; if (d) [...d.children].filter(e => !e.classList.contains('fig')).forEach(e => b.appendChild(e)); return f; };
     uf('uf1', 0); uf('uf2', 2);   // 0 = gracz, 2 = przeciwnik (1 = napis VS)
+    if (sides[1]) sides[1].textContent = '';   // bez napisu „VS” między walczącymi (odstęp zostaje)
   }
 }
 // PORTRET Z GŁOWĄ (układ New): tło = sprite ×k, przesunięte tak, żeby środek głowy (js/heads.js) był w środku kółka o promieniu R
