@@ -110,13 +110,21 @@ const ctr = el => { const r = sprite(el).getBoundingClientRect(); return { x: r.
 // Każda umiejętność: funkcja (k) planująca efekty w czasie; zwraca { hits: [ms], end: ms } w czasie bazowym (tempo 1).
 // k.at(ms, fn) – zaplanuj; k.X – odległość skoku do wroga; k.s – skala (sprite 224 px = 1).
 // o.gain = ile Rage daje umiejętność (napis „+25 Rage” przy Pommel Strike)
+const ATTACK_MS = 380;   // długość animacji zwykłego ataku ('Attack' poniżej) – wzorzec tempa dla wszystkich umiejętności
 export function playSkill(name, fp, fm, o = {}) {
   const run = SK[name]; if (!run || !fp || !fm || !fp.offsetParent || !fm.offsetParent) return null;
   // animacje zawsze w pełnym tempie (także w AUTO – przyspieszone były nieczytelne); AUTO skraca tylko pauzy między ruchami
-  const T = 1, hc = ctr(fp), fc = ctr(fm), s = hc.w / 224;
-  const k = { T, s, fp, fm, o, X: Math.max(40, fc.x - hc.x - 136 * s), home: hc, arena: fp.closest('.arena') || fp.parentElement, box: fp.closest('#fightbox') || fp.closest('.arena'),
-    at: (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * T) };
+  // TEMPO: każda animacja trwa tyle co zwykły atak (ATTACK_MS) – oprócz Call to Arms, która gra 1,5× wolniej niż w oryginale.
+  // Długość animacji znamy dopiero po run(k), więc: run startuje w tempie 1, opóźnione kroki (k.at) czekają w kolejce,
+  // a po run ustawiamy k.T i przyspieszamy animacje, które run już uruchomił (playbackRate).
+  const hc = ctr(fp), fc = ctr(fm), s = hc.w / 224, queue = [];
+  const k = { T: 1, s, fp, fm, o, X: Math.max(40, fc.x - hc.x - 136 * s), home: hc, arena: fp.closest('.arena') || fp.parentElement, box: fp.closest('#fightbox') || fp.closest('.arena'),
+    at: (ms, fn) => { const go = () => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * k.T); queue.push(go); } };
+  const pre = new Set(document.getAnimations());
   let r; try { r = run(k); } catch (e) { console.error(e); return null; }
+  const T = name === 'Call to Arms' ? 1.5 : r.end > 0 ? ATTACK_MS / r.end : 1;
+  k.T = T; document.getAnimations().forEach(a => { if (!pre.has(a)) a.playbackRate = 1 / T; });
+  const q = queue.splice(0); k.at = (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * k.T); q.forEach(go => go());
   return { hits: r.hits.map(v => v * T), end: r.end * T, icon: (r.icon || 0) * T };   // icon = chwila pojawienia się ikony nad bohaterem (buffy) – wtedy gra pokazuje też ikonę buffa w rogu
 }
 
