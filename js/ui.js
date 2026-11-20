@@ -59,6 +59,8 @@ document.body.dataset.font = FONT;
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
 // hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
 const PALS = [['tavern', 'Tavern'], ['hearth', 'Hearth'], ['cottage', 'Cottage'], ['mulled', 'Mulled Wine'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
+// WYBÓR KRAINY (TEST, Settings → Location select, tylko układ New): 'medal' = medalion aktu ze strzałkami i krainy na łuku, 'cards' = wysokie karty krain pod ścieżką aktów, 'classic' = dotychczasowe kafelki; localStorage 'arena_locv'
+let LOCV = (() => { try { const v = localStorage.getItem('arena_locv'); return ['classic', 'cards'].includes(v) ? v : 'medal'; } catch (e) { return 'medal'; } })();   // 'cards' = karty krain + ścieżka aktów
 // domyślna paleta: Hearth (wybrana po testach). Jednorazowo przestawia też zapamiętany wcześniej wybór z testów (znacznik 'arena_pal_v' = 2)
 { let pal = 'hearth'; try { if (localStorage.getItem('arena_pal_v') !== '2') { localStorage.setItem('arena_pal', 'hearth'); localStorage.setItem('arena_pal_v', '2'); }
   const v = localStorage.getItem('arena_pal'); if (PALS.some(x => x[0] === v)) pal = v; } catch (e) {} document.body.dataset.pal = pal; }
@@ -78,14 +80,19 @@ if (LAY_NEW) {
     $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
     // pasek XP: pod walką, przyklejony do dołu ekranu (środkowa kolumna), nad jego środkiem obecny poziom; tekst poziomu w górnym pasku schowany
     { const xp = eqCard.querySelector('.xpbar'); if (xp) { const d = mk('div', 'xpdock', '<div id="xplv"></div>'); xp.insertAdjacentHTML('beforeend', '<span id="xptx"></span>'); d.append(xp); main.append(d); } }
-    // C – lewa kolumna: okno postaci (ekwipunek + statystyki), plecak, a pod nim przyciski Character / Quests – Quests podmienia okno postaci i plecak na listę questów
+    // C – lewa kolumna: okno ekwipunku, a pod nim zawsze widoczne statystyki
     const l = mk('div', 'lcol'); eqCard.before(l);
-    l.append(eqCard, $('invcard'), mk('div', 'stats-tab', '<div class="stnew stsheet"></div>'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'),
-      mk('div', 'lpbtns', `<button id="lpc" class="on" data-lp="char">Character</button><button id="lps" data-lp="stats">Stats</button><button id="lpq" data-lp="quests">Quests<i></i></button>`));   // Stats – arkusz statystyk w miejscu plecaka
+    l.append(eqCard, mk('div', 'stats-tab', '<div class="stnew stsheet"></div>'));
+    // OKNO WYSKAKUJĄCE (prawy dolny róg, nad paskiem przycisków): plecak albo lista questów – otwierane przyciskami Backpack / Quests z paska
+    const pop = mk('div', 'popwin', '<button class="popx">X</button>'); w.appendChild(pop); pop.append($('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'));
+    $('invcard').append(mk('div', 'invfoot')); $('invfoot').append($('sellbtn'));   // Sell w prawym dolnym rogu okna plecaka (X zajmuje prawy górny)
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: przyciski stron 1 / 2
     $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
     // F – prawa kolumna: wybór aktu / ryby, Training (licznik umiejętności), damage meter (w walce)
     const r = mk('div', 'rcol'); w.appendChild(r); r.append($('act-side'), $('fish-side'), $('xp-side'), $('dps-side'));   // Training nad damage meterem
+    // PASEK PRZYCISKÓW (dół prawej kolumny): Backpack i Quests otwierają okno wyskakujące; czerwona kropka na Quests = quest do odebrania
+    r.append(mk('div', 'dock', `<button id="lpc" data-lp="bag"><img src="${ASSETS_DIR}/materials/light_bag.png" alt="Backpack" draggable="false"></button>`
+      + `<button id="lpq" data-lp="quests"><img src="${ASSETS_DIR}/materials/upgrade_token.png" alt="Quests" draggable="false"><i></i></button>`));   // ikony 16 px ×3
     // D – walka: ramki postaci (głowa, imię, HP, Rage) w górnych rogach areny
     const fb = $('fightbox');
     const sides = fb.querySelectorAll('.arena>div');
@@ -101,11 +108,19 @@ const setHead = (el, path, k, R) => { if (!el || !path) return; const p = String
   const bg = `url(${ASSETS_DIR}/${p}.png)`; if (el.dataset.hp === p) return; el.dataset.hp = p;
   el.style.backgroundImage = bg; el.style.backgroundSize = `${32 * k}px ${32 * k}px`;
   el.style.backgroundPosition = `${Math.round(R - (cx + .5) * k)}px ${Math.round(R - (cy + .5) * k)}px`; };
-// LEWY PANEL (układ New): Character = okno postaci + plecak; Quests = lista questów w tym samym miejscu
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#lpbtns [data-lp]'); if (!b) return;
-  $('lcol').classList.toggle('lp-q', b.dataset.lp === 'quests'); $('lcol').classList.toggle('lp-s', b.dataset.lp === 'stats'); document.querySelectorAll('#lpbtns button').forEach(x => x.classList.toggle('on', x === b)); });
-// PLECAK W UKŁADZIE NEW: torba = 6 rzędów × 6 = 36 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
-const BAG_SLOTS = 36;
+// PASEK PRZYCISKÓW (układ New): Backpack / Quests otwierają okno wyskakujące w prawym dolnym rogu; drugi klik albo Esc – zamyka
+// okno przyklejone prawym dolnym rogiem do lewego górnego rogu klikniętej ikony (plecak przy ikonie plecaka, questy przy ikonie tokena); X lub Esc – zamyka
+let popKey = null;
+const popPlace = () => { const w = $('popwin'), b = popKey && document.querySelector(`#dock [data-lp="${popKey}"]`); if (!w || !b) return; const r = b.getBoundingClientRect();
+  w.style.right = Math.max(4, innerWidth - r.left + 7) + 'px'; w.style.bottom = Math.max(4, innerHeight - r.top + 7) + 'px'; };   // prawy dolny róg okna 7 px od lewego górnego rogu ikony
+const popSet = k => { const was = popKey; popKey = k; document.body.classList.toggle('pop-bag', k === 'bag'); document.body.classList.toggle('pop-q', k === 'quests'); document.querySelectorAll('#dock [data-lp]').forEach(x => x.classList.toggle('on', x.dataset.lp === k)); popPlace();
+  // OKNO „WYRASTA” Z IKONY (origin awareness): powiększenie od prawego dolnego rogu, który stoi przy klikniętej ikonie – 150 ms
+  const w = $('popwin'); if (k && k !== was && w && w.animate) w.animate([{ transform: 'scale(.55)', opacity: 0 }, { transform: 'scale(1.02)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'ease-out' }); };
+addEventListener('resize', popPlace);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#dock [data-lp]'); if (b) return popSet(b.classList.contains('on') ? null : b.dataset.lp); if (e.target.closest && e.target.closest('#popwin .popx')) popSet(null); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.matches('.pop-bag,.pop-q')) popSet(null); });
+// PLECAK W UKŁADZIE NEW: torba = 5 rzędów × 8 = 40 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
+const BAG_SLOTS = 40;   // torba: 8 kolumn × 5 rzędów
 let bagPage = 0;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#bagtabs [data-bag]'); if (!b) return; bagPage = +b.dataset.bag; render(); });
 if (LAY_FS) {
@@ -1663,6 +1678,8 @@ function renderSettings() {
     + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Font (test)</b><small>Pick the most readable font. Changes right away.</small></div>`
     + `<div class="setopt">${FONTS.map(([k, n]) => `<button data-font="${k}" class="${document.body.dataset.font === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
+    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Location select (test)</b><small>How you pick the act and region on expeditions. Changes right away.</small></div>`
+      + `<div class="setopt">${[['medal', 'Medallion'], ['cards', 'Cards'], ['classic', 'Classic']].map(([k, n]) => `<button data-locv="${k}" class="${LOCV === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Palette (test)</b><small>Colors of the New layout. Changes right away.</small></div>`
       + `<div class="setopt" style="flex-wrap:wrap">${PALS.map(([k, n]) => `<button data-pal="${k}" class="${document.body.dataset.pal === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '');
 }
@@ -1681,6 +1698,10 @@ document.addEventListener('input', e => {   // Settings → Sound volume: zmiana
   if (e.target.id !== 'setvol') return; setVol(e.target.value); const l = $('setvolv'); if (l) l.textContent = getVol() + '%';
 });
 document.addEventListener('change', e => { if (e.target.id === 'setvol') attackSnd(false); });   // próbny dźwięk po puszczeniu suwaka
+document.addEventListener('click', e => {   // Settings → Location select (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-locv]'); if (!b) return;
+  LOCV = b.dataset.locv; try { localStorage.setItem('arena_locv', LOCV); } catch (er) {} render();
+});
 document.addEventListener('click', e => {   // Settings → Palette (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-pal]'); if (!b) return;   // button – body też ma data-pal
   document.body.dataset.pal = b.dataset.pal; try { localStorage.setItem('arena_pal', b.dataset.pal); } catch (er) {}
@@ -2243,7 +2264,7 @@ function renderActSide() {
   if (!side) return;
   // PANEL DPS: w trakcie walki (i na ekranie wyniku, do Collect / Back) zamiast wyboru aktu; także w lochach i raidach
   { const ds = $('dps-side'); if (ds) ds.hidden = !dpsSideOn(); }
-  side.hidden = !(view === 'exp' && actsOn()) || dpsSideOn();
+  side.hidden = !(view === 'exp' && actsOn()) || dpsSideOn() || (LAY_NEW && LOCV !== 'classic');   // medalion / karty: akt zmieniają strzałki albo ścieżka aktów
   if (side.hidden) return;
   const cur = eact ?? 0, lock = busy || fishing.active;
   // IKONA AKTU: złota cyfra rzymska pixel art (assets/ui/act_1–3.png, wysokość 10 px ×2); zablokowany akt – ta sama cyfra, wyszarzona
@@ -2790,10 +2811,34 @@ function render() {
     ? `<div class="tile lock"><span class="ic">${l.e}</span><b>${l.n}</b></div>`   // zablokowana kraina: bez podpowiedzi „Defeat: …” (nie pokazujemy, którego bossa trzeba pokonać)
     : l.bg ? `<button class="tile biome" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''} style="--biome:url(${ASSETS_DIR}/biomes/${l.bg}.png)"><b>${l.n}</b></button>`   // KAFELEK Z GRAFIKĄ KRAINY (data.js: bg) zamiast emoji
     : `<button class="tile" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''}><span class="ic">${l.e}</span><b>${l.n}</b></button>`; }).join('') + `</div>`;
+  // MEDALION (test): akt w złotym medalionie, strzałki ◀ ▶ zmieniają akt (tylko odblokowane), 5 krain na łuku nad nim; obraz krainy (data.js: bg) albo kolor + emoji
+  const BIOME_IMG = { Forest: 'biome_forest', Graveyard: 'biome_graveyard' };   // obrazy krain w assets/biomes (pozostałe – kolor + emoji, do czasu grafik)
+  const medal = () => { const L = ACTS[actI].locs || [], R = 290, ang = [190, 227, 270, 313, 350], COLS = ['#2c4a24', '#3a2f4a', '#2a4a5e', '#6a5428', '#6a2a1c'];
+    const prog = i => Math.min(5, ((me.eprog || {})[i]) || 0), cleared = L.filter((_, j) => prog(off + j) >= 5).length;
+    const actOpen = k => k >= 0 && k < ACTS.length && actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked), lockA = busy || fishing.active;
+    const curI = Math.max(...L.map((_, j) => locOpen(off + j) ? off + j : -1));   // aktualna = ostatnia odblokowana
+    const nodes = L.map((l, j) => { const i = off + j, a = ang[j] * Math.PI / 180, x = Math.round(R * Math.cos(a)), y = Math.round(380 + R * Math.sin(a) + 30), open = locOpen(i), pr = prog(i);
+      const bg = l.bg || BIOME_IMG[l.n], art = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}${open ? '' : '<span class="lk">Locked</span>'}</span>`;
+      const inner = `${art}<b>${l.n}</b><small>${open ? `Lv ${l.mobs[0].l}–${l.mobs[l.mobs.length - 1].l} · ${pr}/5` : 'Locked'}</small>`;
+      const cls = `lnode${open ? '' : ' lock'}${i === curI ? ' cur' : ''}${pr >= 5 ? ' done' : ''}`, pos = `style="left:calc(50% + ${x}px);top:${y}px"`;
+      return open && !fishing.active ? `<button class="${cls}" data-a="eloc" data-i="${i}" ${pos}>${inner}</button>` : `<div class="${cls}" ${pos}>${inner}</div>`; }).join('');
+    const arrow = (k, d) => `<button class="larr ${d}"${actOpen(k) && !lockA ? ` data-act="${k}"` : ' disabled'}>${d === 'l' ? '◀' : '▶'}</button>`;
+    return `<div id="locdial"><div class="larc"></div>${nodes}${arrow(actI - 1, 'l')}<div class="lmedal"><img src="${ASSETS_DIR}/ui/act_${actI + 1}.png" alt="" draggable="false"><b>ACT ${['I', 'II', 'III'][actI]}</b><small>${cleared} / ${L.length} cleared</small></div>${arrow(actI + 1, 'r')}</div>`; };
+  // KARTY (test): ścieżka aktów I → II → III (klik = zmiana aktu, tylko odblokowane), pod nią 5 wysokich kart krain; obraz krainy ×4 albo kolor + emoji
+  const cards = () => { const L = ACTS[actI].locs || [], COLS = ['#2c4a24', '#3a2f4a', '#2a4a5e', '#6a5428', '#6a2a1c'], lockA = busy || fishing.active;
+    const prog = i => Math.min(5, ((me.eprog || {})[i]) || 0), curI = Math.max(...L.map((_, j) => locOpen(off + j) ? off + j : -1));
+    const actOpen = k => k === 0 || (actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked));
+    const steps = ACTS.map((a, k) => `${k ? '<span class="lslink"></span>' : ''}<button class="lstep${k === actI ? ' on' : ''}"${actOpen(k) && !lockA && k !== actI ? ` data-act="${k}"` : ''}${actOpen(k) ? '' : ' disabled'}><span class="dot"><img src="${ASSETS_DIR}/ui/act_${k + 1}.png" alt="" draggable="false"></span><b>ACT ${['I', 'II', 'III'][k]}</b></button>`).join('');
+    const cs = L.map((l, j) => { const i = off + j, open = locOpen(i), pr = prog(i), bg = l.bg || BIOME_IMG[l.n];
+      const inner = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}</span>`
+        + `<span class="foot"><b>${l.n}</b>${open ? '' : '<small>Locked</small>'}<span class="pips">${[0, 1, 2, 3, 4].map(k => `<i class="${k < pr ? 'd' : ''}"></i>`).join('')}</span></span>`;
+      const cls = `lcard${open ? '' : ' lock'}${i === curI ? ' cur' : ''}${pr >= 5 ? ' done' : ''}`;
+      return open && !fishing.active ? `<button class="${cls}" data-a="eloc" data-i="${i}">${inner}</button>` : `<div class="${cls}">${inner}</div>`; }).join('');
+    return `<div id="loccards"><div class="lsteps">${steps}</div><div class="lcards">${cs}</div></div>`; };
   // placeholdery Aktu 2 i 3: 5 zablokowanych lokacji
   const lockedLocs = `<div class="tiles">` + Array.from({ length: 5 }, () => `<div class="tile lock"><b>???</b><small>Coming soon</small></div>`).join('') + `</div>`;
   $('body-exp').innerHTML = eloc == null ? (
-      ACTS[actI].locs ? locTiles : lockedLocs
+      ACTS[actI].locs ? (LAY_NEW && LOCV === 'medal' ? medal() : LAY_NEW && LOCV === 'cards' ? cards() : locTiles) : lockedLocs
     ) : back('eback', `${ALL_LOCS[eloc].e} ${ALL_LOCS[eloc].n}`) + `<div class="tiles mobt">` + ALL_LOCS[eloc].mobs.map((m, i) => `<button class="tile${i == esel ? ' sel' : ''}${i == ALL_LOCS[eloc].mobs.length - 1 ? ' boss' : ''}${mobOpen(eloc, i) ? '' : ' mlock'}" data-a="esel" data-i="${i}"${busy || fishing.active || !mobOpen(eloc, i) ? ' disabled' : ''}>${lvlTag(m, i == ALL_LOCS[eloc].mobs.length - 1)}${winTag(m)}${mobBTag(m)}${mobIco(m, 64)}<b>${m.n}</b><small>+${mobXp(m)} XP</small></button>`).join('') + `</div>`;
   { const h = document.querySelector('#v-dun h2'); if (h) h.textContent = dloc != null && curDun().raid ? 'Raids' : 'Dungeons'; }
   // ZAKŁADKA RAIDS: kafelki raidów (od req poziomu); kliknięcie otwiera raid w widoku lochu (ten sam mechanizm: kolejni bossowie, przerwy, opisy)

@@ -707,12 +707,10 @@ body.lay-new .stnew .plus{width:20px;height:20px;font-size:14px}
 body.lay-new .stnew .plus:not(:disabled){background:var(--ok);color:#fff;border:2px solid #000;box-shadow:inset 0 2px 0 var(--okhi),inset 0 -3px 0 var(--oklo);text-shadow:1px 1px 0 #0008}   /* jak „+” w dawnym panelu statystyk */
 body.lay-new .stnew .plusw{margin-left:4px}
 body.lay-new .stnew .stpl{width:24px;flex:none}   /* miejsce po „+”, żeby wartości stały w jednej linii */
-body.lay-new #lcol:not(.lp-s) #stats-tab{display:none}
-body.lay-new #lcol.lp-s #invcard{display:none}
-body.lay-new #stats-tab{flex:1;min-height:0;margin-top:10px;padding:12px 16px;background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--bd)}
+body.lay-new #stats-tab{flex:0 1 auto;min-height:0;overflow:hidden;margin-top:0;padding:12px 16px;background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--bd)}
 body.lay-new .stsheet h6{margin:4px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
-body.lay-new .stsheet h6:not(:first-child){margin-top:14px}
-body.lay-new .stsheet .str{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)}
+body.lay-new .stsheet h6:not(:first-child){margin-top:8px}
+body.lay-new .stsheet .str{display:flex;align-items:center;gap:12px;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)}
 body.lay-new .stsheet .stn{flex:1;cursor:help}
 body.lay-new .stsheet .str b{font-size:18px;color:var(--tx)}
 body.lay-new .stsheet .str.key b{font-size:22px;color:var(--gold)}
@@ -762,18 +760,81 @@ body.lay-new #stats .sdot{border:0}
 body.lay-new #stats .sr .sv{color:var(--tx);font-size:15px}
 /* C – lewa kolumna */
 body.lay-new #lcol,body.lay-new #mcol,body.lay-new #rcol,body.lay-new #nav{overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:var(--fr2) transparent}
-body.lay-new #lcol{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding-top:6px}
-body.lay-new #lcol #quest-side{flex:1 1 auto}
-body.lay-new #lcol:not(.lp-q) #quest-side{display:none!important}
-body.lay-new #lcol.lp-q #eqcard,body.lay-new #lcol.lp-q #invcard{display:none}
-body.lay-new #qlocked{display:none;flex:1;padding:20px;text-align:center;color:var(--mut)}
-body.lay-new #lcol.lp-q #quest-side[hidden]+#qlocked{display:block}
-body.lay-new #lpbtns{flex:none;display:flex;gap:8px;margin-top:auto}
-body.lay-new #lpbtns button{position:relative;flex:1;height:40px;border:2px solid #000;border-radius:4px;color:var(--mut);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;
+body.lay-new #lcol{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden!important;padding-top:6px}   /* nigdy paska przewijania przy postaci / statystykach */
+/* OKNO WYSKAKUJĄCE (prawy dolny róg, nad paskiem przycisków): plecak (Backpack) albo questy (Quests); zamknięte – niewidoczne */
+body.lay-new #popwin{position:fixed;right:10px;bottom:76px;z-index:40;transform-origin:100% 100%;width:max-content;min-width:370px;max-height:calc(100vh - 150px);display:none;flex-direction:column;filter:drop-shadow(0 8px 14px #000c)}
+body.lay-new:is(.pop-bag,.pop-q) #popwin{display:flex}
+body.lay-new.pop-bag #popwin{width:532px;min-width:0}   /* szerokość siatki 8 × 60 px + odstępy + ramka */
+body.lay-new:not(.pop-bag) #popwin #invcard,body.lay-new:not(.pop-q) #popwin #quest-side{display:none!important}
+body.lay-new #popwin>.card{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important;overflow:auto}
+body.lay-new #qlocked{display:none;padding:20px;text-align:center;color:var(--mut);background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--bd)}
+body.lay-new.pop-q #quest-side[hidden]+#qlocked{display:block}
+/* WYBÓR KRAINY – MEDALION (test, Settings → Location select): akt w złotym medalionie, strzałki ◀ ▶, 5 krain na łuku nad nim; obraz krainy ×2 (całkowita skala) albo kolor + emoji */
+body.lay-new #locdial{position:relative;height:500px;overflow:hidden}
+body.lay-new #locdial .larc{position:absolute;left:calc(50% - 290px);top:120px;width:580px;height:580px;border-radius:50%;border:4px dashed var(--fr2);clip-path:inset(0 0 50% 0);pointer-events:none}
+body.lay-new #locdial .lmedal{position:absolute;left:calc(50% - 75px);top:335px;width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#1a1206;
+  background:radial-gradient(circle at 50% 35%,var(--selhi),var(--sel) 55%,var(--sello));border:4px solid #000;box-shadow:0 0 0 3px var(--fr1),0 0 0 6px #000,0 0 22px color-mix(in srgb,var(--gold) 35%,transparent)}
+body.lay-new #locdial .lmedal img{width:21px;height:30px;image-rendering:pixelated}body.lay-new #locdial .lmedal b{font-size:18px;letter-spacing:.1em}body.lay-new #locdial .lmedal small{font-size:14px}
+body.lay-new #locdial .larr{position:absolute;top:387px;width:46px;height:46px;padding:0;border:2px solid #000;border-radius:4px;font-size:20px;color:var(--b2tx);background:var(--b2);box-shadow:inset 0 2px 0 var(--b2hi),inset 0 -3px 0 var(--b2lo)}
+body.lay-new #locdial .larr.l{left:calc(50% - 150px)}body.lay-new #locdial .larr.r{left:calc(50% + 104px)}body.lay-new #locdial .larr:disabled{opacity:.35}
+body.lay-new #locdial .larr:hover:not(:disabled){background:var(--b2hov)}
+body.lay-new #locdial .lnode{position:absolute;width:160px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}
+body.lay-new #locdial .lnode.lock{cursor:not-allowed}
+body.lay-new #locdial .lart{position:relative;width:104px;height:104px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;border:3px solid #000;box-shadow:0 0 0 3px var(--fr1),0 0 0 5px #000;background:linear-gradient(var(--c),#0d0906)}
+body.lay-new #locdial .lart.img{background:var(--img) center/auto 128px no-repeat,#0d0906;image-rendering:pixelated}   /* obraz 128×64 ×2 */
+body.lay-new #locdial .lart .em{font-size:44px;filter:drop-shadow(0 3px 0 #000)}
+body.lay-new #locdial .lart .lk{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:14px;color:var(--mut)}
+body.lay-new #locdial .lnode b{font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:2px solid #000;border-radius:3px;background:var(--b2)}
+body.lay-new #locdial .lnode small{font-size:14px;color:var(--mut)}
+body.lay-new #locdial .lnode:hover:not(.lock) .lart{box-shadow:0 0 0 3px var(--gold),0 0 0 5px #000}
+body.lay-new #locdial .lnode.cur .lart{box-shadow:0 0 0 3px var(--gold),0 0 0 5px #000,0 0 14px var(--gold)}
+body.lay-new #locdial .lnode.lock .lart{filter:grayscale(1) brightness(.4)}body.lay-new #locdial .lnode.lock b{color:#6e5d48}
+body.lay-new #locdial .lnode.done::after{content:"✓";position:absolute;top:2px;right:28px;width:22px;height:22px;border-radius:50%;border:2px solid #000;background:#6f9a5a;color:#fff;font-weight:700;font-size:14px;line-height:18px;text-align:center}
+/* WYBÓR KRAINY – KARTY (test): ścieżka aktów nad rzędem wysokich kart krain (jak wybór postaci); obraz krainy ×4 (całkowita skala) */
+body.lay-new #loccards{padding:6px 0 10px}
+body.lay-new #loccards .lsteps{display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+body.lay-new #loccards .lstep{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}
+body.lay-new #loccards .lstep:disabled{opacity:.45;cursor:not-allowed}body.lay-new #loccards .lstep.on{cursor:default}
+body.lay-new #loccards .lstep .dot{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #000;background:var(--b2);box-shadow:0 0 0 2px var(--fr2)}
+body.lay-new #loccards .lstep .dot img{width:14px;height:20px;image-rendering:pixelated}
+body.lay-new #loccards .lstep.on .dot{background:var(--sel);box-shadow:0 0 0 2px var(--gold),0 0 12px color-mix(in srgb,var(--gold) 50%,transparent)}
+body.lay-new #loccards .lstep:hover:not(:disabled):not(.on) .dot{box-shadow:0 0 0 2px var(--gold)}
+body.lay-new #loccards .lstep b{font-size:14px;letter-spacing:.08em}
+body.lay-new #loccards .lslink{width:140px;height:6px;margin:0 8px 22px;background:repeating-linear-gradient(90deg,var(--fr2) 0 10px,transparent 10px 16px);border-top:2px solid #000;border-bottom:2px solid #000}
+body.lay-new #loccards .lcards{display:flex;gap:12px;justify-content:center}
+body.lay-new #loccards .lcard{position:relative;width:168px;height:310px;display:flex;flex-direction:column;padding:0;border:3px solid #000;border-radius:6px;overflow:hidden;background:#0d0906;box-shadow:0 0 0 2px var(--fr2);color:var(--tx);font:inherit;cursor:pointer;transition:transform .1s}
+body.lay-new #loccards .lcard .lart{flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(var(--c),#0d0906)}
+body.lay-new #loccards .lcard .lart.img{background:var(--img) center/auto 256px no-repeat,#0d0906;image-rendering:pixelated}   /* obraz 128×64 ×4 */
+body.lay-new #loccards .lcard .lart .em{font-size:52px;filter:drop-shadow(0 3px 0 #000)}
+body.lay-new #loccards .lcard .foot{position:relative;margin-top:-44px;padding:10px 8px;text-align:center;background:linear-gradient(#0000,#000d 30%);display:flex;flex-direction:column;align-items:center;gap:3px}
+body.lay-new #loccards .lcard .foot b{font-size:16px;letter-spacing:.1em;text-transform:uppercase;text-shadow:2px 2px 0 #000}
+body.lay-new #loccards .lcard .foot small{font-size:14px;color:var(--mut)}
+body.lay-new #loccards .pips{display:flex;gap:4px;margin-top:3px}body.lay-new #loccards .pips i{width:12px;height:12px;border:2px solid #000;background:#0006}body.lay-new #loccards .pips i.d{background:var(--gold)}
+body.lay-new #loccards .lcard:hover:not(.lock){transform:translateY(-6px);box-shadow:0 0 0 2px var(--gold),0 6px 0 #0008}   /* kursor nad krainą – karta lekko się unosi */
+body.lay-new #loccards .lcard.lock{cursor:not-allowed}body.lay-new #loccards .lcard.lock .lart{filter:grayscale(1) brightness(.4)}body.lay-new #loccards .lcard.lock .foot b{color:#6e5d48}
+body.lay-new #loccards .lcard.done::after{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:2px solid #000;background:#6f9a5a;color:#fff;font-weight:700;font-size:14px;line-height:20px;text-align:center}
+/* PASEK PRZYCISKÓW na dole prawej kolumny: Backpack, Quests (otwarty – podświetlony) */
+body.lay-new #dock{flex:none;display:flex;justify-content:flex-end;gap:8px;margin-top:auto;position:sticky;bottom:0;padding:8px 0 6px;background:var(--bg)}
+body.lay-new #dock button{flex:none!important;width:64px;height:64px!important;padding:0;display:flex;align-items:center;justify-content:center}
+body.lay-new #dock button img{width:48px;height:48px;image-rendering:pixelated;display:block}   /* ikona 16 px ×3 */
+body.lay-new #dock button.on{box-shadow:inset 0 0 0 2px var(--gold),0 0 8px color-mix(in srgb,var(--gold) 50%,transparent)!important}
+/* X – zamyka okno plecaka / questów */
+body.lay-new #popwin .popx{position:absolute;top:8px;right:8px;z-index:60;width:30px;height:30px;padding:0;font-weight:800;font-size:15px;line-height:1;border:2px solid #000;border-radius:4px;
+  color:var(--b2tx);background:var(--b2);box-shadow:inset 0 2px 0 var(--b2hi),inset 0 -3px 0 var(--b2lo)}
+body.lay-new #popwin .popx:hover{background:var(--b2hov)}
+body.lay-new #popwin .card::before,body.lay-new #popwin .card::after{display:none}   /* okno plecaka / questów bez rombów w rogach */
+body.lay-new #popwin .card>:first-child{padding-right:38px}   /* nagłówek nie wchodzi pod X */
+body.lay-new #invcap{display:none}   /* bez licznika „5 / 11” w oknie plecaka */
+body.lay-new #invfoot{display:flex;justify-content:flex-end;margin-top:8px}
+/* ikony w pasku: bez dymków; najechanie – jaśniejsza ikona, lekko w górę, mosiężna ramka */
+body.lay-new #dock button img{transition:filter .08s}
+body.lay-new #dock button:hover:not(.on){box-shadow:inset 0 0 0 2px var(--fr1)!important;background:var(--b2hov)}
+body.lay-new #dock button:hover img{filter:brightness(1.25)}   /* tylko podświetlenie, bez podskoku */
+body.lay-new #dock button{position:relative;flex:1;height:48px;border:2px solid #000;border-radius:4px;color:var(--mut);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;
   background:linear-gradient(var(--b2hov),var(--b2));box-shadow:inset 0 0 0 1px var(--bd)}
-body.lay-new #lpbtns button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--ac)}
-body.lay-new #lpbtns button i{display:none;position:absolute;top:5px;right:6px;width:12px;height:12px;border-radius:50%;background:#e33;border:2px solid #000;box-shadow:0 0 8px #f44}
-body.lay-new #lpbtns button.dot i{display:block}   /* czerwona kropka: quest do odebrania */
+body.lay-new #dock button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--ac)}
+body.lay-new #dock button i{display:none;position:absolute;top:5px;right:6px;width:12px;height:12px;border-radius:50%;background:#e33;border:2px solid #000;box-shadow:0 0 8px #f44}
+body.lay-new #dock button.dot i{display:block}   /* czerwona kropka: quest do odebrania */
 body.lay-new #lcol>.card{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important}
 body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
 body.lay-new #xp-side{background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;padding:12px 14px;
@@ -837,12 +898,12 @@ body.lay-new #xp-side .xpr.ready .xpup:not(:disabled){animation:xpupglow 1.2s ea
 @keyframes xpupglow{0%,100%{box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo),0 0 0 0 #ffd24a00}50%{box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo),0 0 0 2px #ffd24a,0 0 12px #ffd24a}}
 body.lay-new #xp-side .xpr.ready .xpi{border-color:#ffd24a}
 body.lay-new #xp-side .xpr.ready .xpb i{background:#ffd24a}
-body.lay-new #invcard{flex:1 1 auto;min-height:0;padding:10px 12px 12px}
+body.lay-new #invcard{padding:10px 12px 12px}
 body.lay-new #eqcard{padding:10px 12px 10px}
 body.lay-new #eqcard #stats{padding:6px 10px}
 body.lay-new #eqcard #stats div.sr{padding:2px 0}
-body.lay-new #inv{display:grid;grid-template-columns:repeat(6,50px);gap:3px;justify-content:center;margin-top:4px}   /* torba: 6 × 6 = 36 miejsc */
-body.lay-new #inv .cell{width:50px;height:50px;aspect-ratio:auto;border:1px solid #000;border-radius:3px;background:var(--pb);box-shadow:inset 0 0 0 1px var(--bd)}
+body.lay-new #inv{display:grid;grid-template-columns:repeat(8,60px);gap:3px;justify-content:center;margin-top:4px}   /* torba: 8 × 5 = 40 miejsc */
+body.lay-new #inv .cell{width:60px;height:60px;aspect-ratio:auto;border:1px solid #000;border-radius:3px;background:var(--pb);box-shadow:inset 0 0 0 1px var(--bd)}
 body.lay-new #inv .cell .px{width:48px;height:48px}   /* przedmiot 16 px ×3 */
 /* RZADKOŚĆ PRZEDMIOTU (plecak i sloty ekwipunku): kolorowa ramka 2 px w środku czarnego konturu – uncommon zielona, rare niebieska, epic fioletowa, legendary złota, unique czerwona */
 body.lay-new :is(#inv .cell,#slots .slot).r1{box-shadow:inset 0 0 0 2px #5fcf70}
@@ -852,7 +913,7 @@ body.lay-new :is(#inv .cell,#slots .slot).r4{box-shadow:inset 0 0 0 2px #f2c200,
 body.lay-new :is(#inv .cell,#slots .slot).r5{box-shadow:inset 0 0 0 2px #e53935,0 0 6px #e5393588}
 body.lay-new #inv .cell[hidden]{display:none}
 body.lay-new #inv .cell.lk{background:repeating-linear-gradient(45deg,#0c110b 0 5px,#111710 5px 10px);box-shadow:inset 0 0 0 1px #262f22;cursor:default!important}   /* miejsce zablokowane (ponad pojemność) */
-body.lay-new #bagtabs{display:flex;gap:4px;margin-left:10px}
+body.lay-new #bagtabs{display:flex;flex-wrap:wrap;gap:4px;margin-left:10px}   /* wiele toreb – zakładki w kolejnych rzędach, nie rozpychają okna */
 body.lay-new #bagtabs button{display:flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #000;border-radius:3px;background:var(--b2);color:var(--mut);font-weight:700;font-size:14px;box-shadow:inset 0 0 0 1px var(--bd);position:relative}
 body.lay-new #bagtabs button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--ac)}
 body.lay-new #bagtabs button em{font-style:normal;font-family:inherit;font-size:14px;color:var(--mut)}
@@ -862,6 +923,12 @@ body.lay-new #xprow{grid-column:1/-1;grid-row:3;margin:0 -10px}
 body.lay-new #xprow .xpbar{height:16px;margin:0;border-radius:0;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 var(--fr2)}
 body.lay-new #xprow .xpbar i{background:linear-gradient(#b48cff,#5a2fc0)}
 body.lay-new #devbtn{bottom:24px}
+/* ===== ODSTĘPY – JEDNA SKALA (układ New): 12 px między kolumnami i panelami, wewnątrz paneli 12 px góra/dół i 16 px po bokach =====
+   (wcześniej: 8 / 10 / 12 / 14 / 16 px w różnych panelach). Kolumny mają 6 px u góry na romby w rogach kart, więc odstęp wiersza siatki to 6 px (razem 12). */
+body.lay-new .wrap{gap:6px 12px;padding:0 12px 12px}
+body.lay-new #lcol{gap:12px}
+body.lay-new :is(.card,#xp-side,#act-side,#dps-side,#eqcard,#invcard,#quest-side,#stats-tab){padding:12px 16px!important}
+body.lay-new.pop-bag #popwin{width:540px}   /* siatka 8 × 60 px + odstępy + 2 × 16 px + ramka */
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
