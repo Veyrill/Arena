@@ -56,7 +56,7 @@ const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['c
 const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '2') { localStorage.setItem('arena_font', 'cascadia'); localStorage.setItem('arena_font_v', '2'); }
   const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'cascadia'; } catch (e) { return 'cascadia'; } })();
 document.body.dataset.font = FONT;
-// CZCIONKA LICZB (TEST, Settings → Number font): Teko (domyślna na czas testu) / Bebas Neue / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
+// CZCIONKA LICZB (TEST, Settings → Number font): Teko Num – Teko z cyframi równej szerokości (domyślna na czas testu) / Bebas Neue / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
 // tekst zostaje w czcionce z „Font”. localStorage 'arena_numf' = 'teko' / 'bebas' / 'barlow' / 'cascadia' (bez zmiany)
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
 document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
@@ -1666,8 +1666,8 @@ window.learnAbil = id => {
   saveGame(); render();
 };
 // SETTINGS (zakładka Settings): me.opts – zapisywane razem z grą.
-// hpVals: true = pasek HP pokazuje procent + dokładne HP (np. 140/153), false = same procenty (jak dawniej)
-const opt = k => { const o = me.opts || {}; return k in o ? o[k] : { hpVals: true }[k]; };
+// hpVals: true = pasek HP pokazuje procent + dokładne HP (np. 140/153), false = same procenty (domyślnie)
+const opt = k => { const o = me.opts || {}; return k in o ? o[k] : { hpVals: false }[k]; };   // domyślnie same procenty
 function applySettings() { document.body.classList.toggle('hpv-off', !opt('hpVals')); }
 function renderSettings() {
   const el = $('body-set'); if (!el) return; const v = opt('hpVals');
@@ -2366,8 +2366,8 @@ function renderSlots() {
     // w środku bohater w pełnej postaci (32 px ×6, portret dopasowany do sylwetki), pod nim broń i tarcza obok siebie (strona 2: haczyk, latarnia, FP w rogu portretu)
     $('slots').innerHTML = `<div class="eqside eql">${['helm', 'armor', glovesK, 'boots'].map(k => slotHtml(k)).join('')}</div>`
       + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${heroIco(192)}`
-      // podpis pod postacią: imię i „Lvl X Warrior” (pusty przed wyborem klasy)
-      + (me.clsPick ? '' : `<div class="eqname"><b>${esc(me.name || 'Hero')}</b><span>Lvl ${me.lvl} ${me.cls ? me.cls[0].toUpperCase() + me.cls.slice(1) : 'Warrior'}</span></div>`) + `</div>`
+      // podpis pod postacią: imię i „Level X Warrior” (pusty przed wyborem klasy)
+      + (me.clsPick ? '' : `<div class="eqname"><b>${esc(me.name || 'Hero')}</b><span>Level ${me.lvl} ${me.cls ? me.cls[0].toUpperCase() + me.cls.slice(1) : 'Warrior'}</span></div>`) + `</div>`
       + `<div class="eqbot">${slotHtml('weapon')}${slotHtml(shieldK)}</div>`
       + `<div class="eqside eqr">${['amulet', 'ring', 'ring2', 'trinket'].map(k => slotHtml(k)).join('')}</div>`;
   } else {
