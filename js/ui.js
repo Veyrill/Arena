@@ -3822,7 +3822,7 @@ function mobPick(back) {   // back = przycisk Back z render()
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
     + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
-    + `<div class="pvh"><b>${m.n}</b><span class="pvlv">Level ${m.l}</span>${isBoss(m) ? '<span class="bossp">BOSS</span>' : ''}${winTag(m)}<span class="pvbon">${mobBTag(m)}</span></div>`
+    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvlv">${isBoss(m) ? '<span class="bossp">BOSS</span> ' : ''}Level ${m.l}${winTag(m)}</span></div><span class="pvbon">${mobBTag(m)}</span></div>`   // nazwa i poziom na środku, bonusy po prawej
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/skills/${ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
     + `<div class="pvrw"><span class="pkxp">+${mobXp(m)} XP</span>&nbsp;·&nbsp;<span class="pvgold">+${gold} gold</span></div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
