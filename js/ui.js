@@ -56,6 +56,10 @@ const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['c
 const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '2') { localStorage.setItem('arena_font', 'cascadia'); localStorage.setItem('arena_font_v', '2'); }
   const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'cascadia'; } catch (e) { return 'cascadia'; } })();
 document.body.dataset.font = FONT;
+// CZCIONKA LICZB (TEST, Settings → Number font): Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
+// tekst zostaje w czcionce z „Font”. localStorage 'arena_numf' = 'barlow' (domyślnie na czas testu) / 'cascadia' (bez zmiany)
+const NUMFS = [['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
+document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'barlow'; } catch (e) { return 'barlow'; } })();
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
 // hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
 const PALS = [['tavern', 'Tavern'], ['hearth', 'Hearth'], ['cottage', 'Cottage'], ['mulled', 'Mulled Wine'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
@@ -1678,6 +1682,8 @@ function renderSettings() {
     + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Font (test)</b><small>Pick the most readable font. Changes right away.</small></div>`
     + `<div class="setopt">${FONTS.map(([k, n]) => `<button data-font="${k}" class="${document.body.dataset.font === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
+    + `<div class="setrow" style="margin-top:8px"><div><b>Number font (test)</b><small>Font of numbers (stats, gold, XP, health, damage). Text keeps its font. Changes right away.</small></div>`
+    + `<div class="setopt">${NUMFS.map(([k, n]) => `<button data-numf="${k}" class="${document.body.dataset.numf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Location select (test)</b><small>How you pick the act and region on expeditions. Changes right away.</small></div>`
       + `<div class="setopt">${[['medal', 'Medallion'], ['cards', 'Cards'], ['classic', 'Classic']].map(([k, n]) => `<button data-locv="${k}" class="${LOCV === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Palette (test)</b><small>Colors of the New layout. Changes right away.</small></div>`
@@ -1698,6 +1704,10 @@ document.addEventListener('input', e => {   // Settings → Sound volume: zmiana
   if (e.target.id !== 'setvol') return; setVol(e.target.value); const l = $('setvolv'); if (l) l.textContent = getVol() + '%';
 });
 document.addEventListener('change', e => { if (e.target.id === 'setvol') attackSnd(false); });   // próbny dźwięk po puszczeniu suwaka
+document.addEventListener('click', e => {   // Settings → Number font (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-numf]'); if (!b) return;   // button – body też ma data-numf
+  document.body.dataset.numf = b.dataset.numf; try { localStorage.setItem('arena_numf', b.dataset.numf); } catch (er) {} renderSettings();
+});
 document.addEventListener('click', e => {   // Settings → Location select (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-locv]'); if (!b) return;
   LOCV = b.dataset.locv; try { localStorage.setItem('arena_locv', LOCV); } catch (er) {} render();
