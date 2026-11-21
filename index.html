@@ -975,17 +975,21 @@ body.lay-new .pvst img{width:32px;height:32px;image-rendering:pixelated}body.lay
 body.lay-new .pvrw{display:flex;justify-content:flex-end;margin:12px 0;font-size:16px}
 body.lay-new .pvgo{display:block;width:100%;padding:11px 0 13px;font:inherit;font-size:22px;font-weight:700;letter-spacing:.08em;color:#e8f0d8;border:2px solid #000;border-radius:4px;background:var(--b1);box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo);cursor:pointer}
 body.lay-new .pvgo:hover:not(:disabled){background:var(--b1hov,var(--b1));filter:brightness(1.1)}
-/* ===== CZCIONKA LICZB (TEST, Settings → Number font): Barlow Condensed (SIL OFL, assets/fonts/BarlowCondensed-OFL.txt) – tylko liczby, tekst bez zmian =====
+/* ===== CZCIONKA LICZB (TEST, Settings → Number font): Bebas Neue / Barlow Condensed (SIL OFL, licencje w assets/fonts/*-OFL.txt) – tylko liczby, tekst bez zmian =====
    krój wąski, więc liczby o ok. 15–20% większe niż w Cascadia */
+@font-face{font-family:'Bebas Neue';src:url(assets/fonts/BebasNeue-Regular.ttf) format('truetype');font-display:block}
 @font-face{font-family:'Barlow Condensed';font-weight:600;src:url(assets/fonts/BarlowCondensed-SemiBold.ttf) format('truetype');font-display:block}
 @font-face{font-family:'Barlow Condensed';font-weight:700;src:url(assets/fonts/BarlowCondensed-Bold.ttf) format('truetype');font-display:block}
-body[data-numf=barlow] :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,.pvh .mwin,#gv){font-family:'Barlow Condensed',sans-serif!important;font-weight:700;letter-spacing:.02em}
-body[data-numf=barlow].lay-new .stsheet .str b{font-size:22px}body[data-numf=barlow].lay-new .stsheet .str.key b{font-size:26px}
-body[data-numf=barlow].lay-new .pvst b{font-size:24px}body[data-numf=barlow].lay-new .pvrw{font-size:19px}
-body[data-numf=barlow].lay-new #xplv b{font-size:32px}body[data-numf=barlow].lay-new #xptx{font-size:17px}
-body[data-numf=barlow] .arena .bar .hpp,body[data-numf=barlow] .arena .bar .hpv{font-size:17px!important}
-body[data-numf=barlow].lay-new #tb-cur .gold b{font-size:17px}
-body[data-numf=barlow] .dmgnum:not(.burn):not(.bleed){font-size:26px}body[data-numf=barlow] .dmgnum:is(.burn,.bleed){font-size:19px}body[data-numf=barlow] .dmgnum.crit{font-size:50px}
+body[data-numf=barlow]{--numf:'Barlow Condensed';--numw:700}
+body[data-numf=bebas]{--numf:'Bebas Neue';--numw:400}   /* Bebas ma tylko jedną grubość – bez sztucznego pogrubienia */
+body:is([data-numf=barlow],[data-numf=bebas]) :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,.pvh .mwin,#gv){font-family:var(--numf),sans-serif!important;font-weight:var(--numw);letter-spacing:.02em}
+body:is([data-numf=barlow],[data-numf=bebas]).lay-new .stsheet .str b{font-size:22px}body:is([data-numf=barlow],[data-numf=bebas]).lay-new .stsheet .str.key b{font-size:26px}
+body:is([data-numf=barlow],[data-numf=bebas]).lay-new .pvst b{font-size:24px}body:is([data-numf=barlow],[data-numf=bebas]).lay-new .pvrw{font-size:19px}
+body:is([data-numf=barlow],[data-numf=bebas]).lay-new #xplv b{font-size:32px}body:is([data-numf=barlow],[data-numf=bebas]).lay-new #xptx{font-size:17px}
+body:is([data-numf=barlow],[data-numf=bebas]) .arena .bar .hpp,body:is([data-numf=barlow],[data-numf=bebas]) .arena .bar .hpv{font-size:17px!important}
+body:is([data-numf=barlow],[data-numf=bebas]).lay-new #tb-cur .gold b{font-size:17px}
+body:is([data-numf=barlow],[data-numf=bebas]) .dmgnum:not(.burn):not(.bleed){font-size:26px}body:is([data-numf=barlow],[data-numf=bebas]) .dmgnum:is(.burn,.bleed){font-size:19px}body:is([data-numf=barlow],[data-numf=bebas]) .dmgnum.crit{font-size:50px}
+body[data-numf=bebas].lay-new .stsheet .str b{font-size:25px}body[data-numf=bebas].lay-new .stsheet .str.key b{font-size:29px}body[data-numf=bebas].lay-new .pvst b{font-size:27px}   /* Bebas: niższe cyfry niż Barlow – odrobinę większe */
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
