@@ -73,10 +73,14 @@ export function hitSnd(name, crit) { rndPitch(() => { retroHit(HIT_W[name] ?? .3
 export function hurtSnd(crit) { rndPitch(() => { tone('square', 660, 165, .18, .28, 0, 3000); crunch(.05, .17);
   if (crit) { tone('square', 990, 110, .32, .25, .05, 3000); tone('square', 82, 41, .35, .28, 0, 1000); } }); }
 // OBRAŻENIA BOHATERA – feedback: czerwony błysk sylwetki i odrzut w lewo (od wroga); krytyk wroga – mocniejszy odrzut, dłuższy błysk i drgnięcie areny
+// BAZOWY FILTR sprite'a (np. cień z CSS) BEZ trwających animacji: getComputedStyle oddaje też chwilowy kolor z animacji
+// (czerwony błysk obrażeń, biały błysk trafienia) – poświata Call to Arms trzymała wtedy różowy kolor do końca. Czysta kopia elementu nie ma animacji.
+function baseFilter(el) { const c = el.cloneNode(false); c.style.cssText += ';position:absolute;visibility:hidden;pointer-events:none'; el.parentNode.appendChild(c);
+  const f = getComputedStyle(c).filter; c.remove(); return f && f !== 'none' ? f : ''; }
 export function hurtFx(fp, crit) {
   if (!fp || !fp.offsetParent) return; const im = fp.querySelector('img'), s = (im || fp).getBoundingClientRect().width / 224 || 1;
   fp.animate([{ transform: 'none' }, { transform: `translateX(${-(crit ? 30 : 18) * s}px)`, offset: .25 }, { transform: 'none' }], { duration: crit ? 420 : 340, easing: 'ease-out' });
-  if (im) im.animate([{ filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)' }, { filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)', offset: .5 }, { filter: getComputedStyle(im).filter }], { duration: crit ? 260 : 170, easing: 'steps(2)' });
+  if (im) im.animate([{ filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)' }, { filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)', offset: .5 }, { filter: baseFilter(im) || 'none' }], { duration: crit ? 260 : 170, easing: 'steps(2)' });
   if (crit) { const a = fp.closest('.arena'); if (a) a.animate([0, 1, 2, 3, 4].map(i => ({ transform: i === 4 ? 'none' : `translate(${(i % 2 ? -1 : 1) * 6 * (1 - i / 4)}px,${(i % 2 ? 1 : -1) * 2}px)` })), { duration: 240, easing: 'steps(5)' }); }
 }
 // ---------- TRAFIENIE BOHATERA (bez dźwięku – dźwięk ciosu gra hitSnd) ----------
@@ -85,7 +89,7 @@ export function hurtFx(fp, crit) {
 export const HIT_STOP = 70, CRIT_STOP = 150;
 export function impactFx(fp, fm, crit) {
   if (!fm || !fm.offsetParent) return 0;
-  const im = sprite(fm), f0 = getComputedStyle(im).filter, base = f0 && f0 !== 'none' ? f0 : '', W = 'brightness(0) invert(1)';
+  const im = sprite(fm), base = baseFilter(im), W = 'brightness(0) invert(1)';
   im.animate([{ filter: `${W} ${base}` }, { filter: `${W} ${base}`, offset: .55 }, { filter: base || 'none' }], { duration: 130 });   // biały błysk (trzyma się podczas stopu)
   const ar = fm.closest('.arena') || fm.parentElement, box = fm.closest('#fightbox') || ar, stop = crit ? CRIT_STOP : HIT_STOP;
   if (crit) { const c = ctr(fm), k = { s: c.w / 224, fm, T: 1 };
@@ -173,7 +177,7 @@ function text(k, el, t, color, size = 22) { const c = ctr(el), d = add(`left:${c
 // ikona efektu wyskakuje nad postacią (buff nad bohaterem, klątwa nad wrogiem)
 function icon(k, el, src, hold = 900) { const c = ctr(el), S = 64, d = add(`left:${c.x - S / 2}px;top:${c.y - c.h * .5 - S - 26}px;width:${S}px;height:${S}px`, `<img src="${A}${src}.png" alt="" style="width:${S}px;height:${S}px;image-rendering:pixelated;display:block">`);
   d.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: .2 }, { transform: 'scale(1)', offset: .35 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'translateY(-16px)' }], { duration: hold * k.T }).finished.then(() => d.remove()); }
-function aura(k, color, dur = 900) { const h = sprite(k.fp); if (!h || !h.animate) return; const f0 = getComputedStyle(h).filter, base = f0 && f0 !== 'none' ? f0 : '';
+function aura(k, color, dur = 900) { const h = sprite(k.fp); if (!h || !h.animate) return; const base = baseFilter(h);
   h.animate([{ filter: base || 'none' }, { filter: `drop-shadow(0 0 10px ${color}) drop-shadow(0 0 22px ${color}) ${base}`, offset: .3 }, { filter: base || 'none' }], { duration: dur * k.T }); }
 // Siphoning Strike: zielone cząstki lecą prosto od wroga do miejsca, gdzie bohater stoi na starcie
 function drain(k) { const a = ctr(k.fm), b = k.home; for (let i = 0; i < 8; i++) { const oy = Math.random() * 60 - 30, d = add(`left:${a.x - 20 * k.s}px;top:${a.y - 20 * k.s + oy}px;width:8px;height:8px;background:#7fe08a;box-shadow:0 0 8px #7fe08a`);
