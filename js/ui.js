@@ -3811,7 +3811,7 @@ function mobPick(back) {   // back = przycisk Back z render()
   if (!(epick >= 0 && epick < mobs.length && mobOpen(eloc, epick))) epick = Math.min(prog, mobs.length - 1);   // domyślnie: następny do pokonania
   const r = Math.round, off = busy || fishing.active, done = i => i < ((me.eprog || {})[eloc] || 0), last = mobs.length - 1;
   const rows = mobs.map((m, i) => { const open = mobOpen(eloc, i), boss = i === last;
-    const inner = `<span class="pkic${open ? '' : ' sil'}">${mobIco(m, 64)}</span><span class="pkt">${boss ? '<span class="bossp">BOSS</span> ' : ''}<b>${open ? m.n : '???'}</b>`
+    const inner = `<span class="pkic${open ? '' : ' sil'}">${mobIco(m, 64)}</span><span class="pkt"><b>${open ? m.n : '???'}</b>`
       + `<small>${lvlTag(m, boss)}${open ? ` · <span class="pkxp">+${mobXp(m)} XP</span>` : ''}</small></span>`
       + (done(i) ? '<span class="pkok">&#10003;</span>' : open ? '<span></span>' : '<span class="pklock"></span>');
     return open ? `<button class="pkr${i === epick ? ' sel' : ''}" data-a="epick" data-i="${i}"${off ? ' disabled' : ''}>${inner}</button>` : `<div class="pkr lk">${inner}</div>`; }).join('');
@@ -3821,10 +3821,9 @@ function mobPick(back) {   // back = przycisk Back z render()
   return back('eback', `${L.e} ${L.n}`).replace('</div>', `<span class="pkcnt">${Math.min(prog, mobs.length)} / ${mobs.length} defeated</span></div>`)
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
-    + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
-    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvlv">${isBoss(m) ? '<span class="bossp">BOSS</span> ' : ''}Level ${m.l}${winTag(m)}</span></div><span class="pvbon">${mobBTag(m)}</span></div>`   // nazwa i poziom na środku, bonusy po prawej
+    + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvrw"><span class="pkxp">+${mobXp(m)} XP</span>&nbsp;·&nbsp;<span class="pvgold">+${gold} gold</span></div><div class="pvdet">`   // nagroda w prawym dolnym rogu bloku ze sprite'em
+    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvlv">Level ${m.l}${winTag(m)}</span></div><span class="pvbon">${mobBTag(m)}</span></div>`   // nazwa i poziom na środku, bonusy po prawej
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/skills/${ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
-    + `<div class="pvrw"><span class="pkxp">+${mobXp(m)} XP</span>&nbsp;·&nbsp;<span class="pvgold">+${gold} gold</span></div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
