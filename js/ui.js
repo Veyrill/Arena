@@ -2841,7 +2841,7 @@ function render() {
   const lockedLocs = `<div class="tiles">` + Array.from({ length: 5 }, () => `<div class="tile lock"><b>???</b><small>Coming soon</small></div>`).join('') + `</div>`;
   $('body-exp').innerHTML = eloc == null ? (
       ACTS[actI].locs ? (LAY_NEW && LOCV === 'medal' ? medal() : LAY_NEW && LOCV === 'cards' ? cards() : locTiles) : lockedLocs
-    ) : back('eback', `${ALL_LOCS[eloc].e} ${ALL_LOCS[eloc].n}`) + `<div class="tiles mobt">` + ALL_LOCS[eloc].mobs.map((m, i) => `<button class="tile${i == esel ? ' sel' : ''}${i == ALL_LOCS[eloc].mobs.length - 1 ? ' boss' : ''}${mobOpen(eloc, i) ? '' : ' mlock'}" data-a="esel" data-i="${i}"${busy || fishing.active || !mobOpen(eloc, i) ? ' disabled' : ''}>${lvlTag(m, i == ALL_LOCS[eloc].mobs.length - 1)}${winTag(m)}${mobBTag(m)}${mobIco(m, 64)}<b>${m.n}</b><small>+${mobXp(m)} XP</small></button>`).join('') + `</div>`;
+    ) : LAY_NEW ? mobPick(back) : back('eback', `${ALL_LOCS[eloc].e} ${ALL_LOCS[eloc].n}`) + `<div class="tiles mobt">` + ALL_LOCS[eloc].mobs.map((m, i) => `<button class="tile${i == esel ? ' sel' : ''}${i == ALL_LOCS[eloc].mobs.length - 1 ? ' boss' : ''}${mobOpen(eloc, i) ? '' : ' mlock'}" data-a="esel" data-i="${i}"${busy || fishing.active || !mobOpen(eloc, i) ? ' disabled' : ''}>${lvlTag(m, i == ALL_LOCS[eloc].mobs.length - 1)}${winTag(m)}${mobBTag(m)}${mobIco(m, 64)}<b>${m.n}</b><small>+${mobXp(m)} XP</small></button>`).join('') + `</div>`;
   { const h = document.querySelector('#v-dun h2'); if (h) h.textContent = dloc != null && curDun().raid ? 'Raids' : 'Dungeons'; }
   // ZAKŁADKA RAIDS: kafelki raidów (od req poziomu); kliknięcie otwiera raid w widoku lochu (ten sam mechanizm: kolejni bossowie, przerwy, opisy)
   { const rb = $('body-raid'); if (rb) rb.innerHTML = `<div class="grid9">` + DUNS.map((X, i) => [X, i]).filter(([X]) => X.raid).map(([X, i]) => !dunLvlOk(i)
@@ -3792,8 +3792,34 @@ const fightTempo = t => { if (window.FIGHT_TEMPO !== t) { window.FIGHT_TEMPO = t
 // Łup trafia do plecaka dopiero po Collect (albo przy każdym innym wyjściu z ekranu wyniku: Back, inny przeciwnik, inna zakładka).
 // Do tego czasu leży w me.pendLoot (zapisywane razem z postacią) – po odświeżeniu strony trafia do plecaka przy wczytaniu gry.
 let expRes = null;
+// WYBÓR PRZECIWNIKA W BIOMIE (układ New, wariant „lista + podgląd”, tło S5): po lewej lista przeciwników biomu, po prawej podgląd wybranego
+// (duży sprite na tle w drobną szachownicę, nazwa, poziom, bonusy, statystyki, nagroda, przycisk Drops z listą dropów w dymku, FIGHT).
+// epick = podglądany przeciwnik (kliknięcie wiersza), FIGHT = dawne kliknięcie kafelka (data-a="esel" → okno walki).
+// Zablokowani (niepokonany poprzedni): czarna sylwetka, „???”, kłódka – nie da się ich podejrzeć.
+function mobPick(back) {   // back = przycisk Back z render()
+  const L = ALL_LOCS[eloc], mobs = L.mobs, prog = UNLOCK() ? mobs.length : Math.min(mobs.length, (me.eprog || {})[eloc] || 0);
+  if (!(epick >= 0 && epick < mobs.length && mobOpen(eloc, epick))) epick = Math.min(prog, mobs.length - 1);   // domyślnie: następny do pokonania
+  const r = Math.round, off = busy || fishing.active, done = i => i < ((me.eprog || {})[eloc] || 0), last = mobs.length - 1;
+  const rows = mobs.map((m, i) => { const open = mobOpen(eloc, i), boss = i === last;
+    const inner = `<span class="pkic${open ? '' : ' sil'}">${mobIco(m, 64)}</span><span class="pkt">${boss ? '<span class="bossp">BOSS</span> ' : ''}<b>${open ? m.n : '???'}</b>`
+      + `<small>${lvlTag(m, boss)}${open ? ` · <span class="pkxp">+${mobXp(m)} XP</span>` : ''}</small></span>`
+      + (done(i) ? '<span class="pkok">&#10003;</span>' : open ? '<span></span>' : '<span class="pklock"></span>');
+    return open ? `<button class="pkr${i === epick ? ' sel' : ''}" data-a="epick" data-i="${i}"${off ? ' disabled' : ''}>${inner}</button>` : `<div class="pkr lk">${inner}</div>`; }).join('');
+  const m = mobs[epick], s = mstats(m), mb = mobB(m);
+  const gold = r(m.l * 3 * (1 + (tupVal('plunder') + (mb.g ? MOB_B_PCT : 0)) / 100));   // jak nagroda po walce (Plunder + bonus przeciwnika)
+  const ST = [['Health', 'skill_plus_vit', r(s.hp)], ['Damage', 'skill_empower', r(s.min) + '-' + r(s.max)], ['Armor', 'skill_armorbreak', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
+  return back('eback', `${L.e} ${L.n}`).replace('</div>', `<span class="pkcnt">${Math.min(prog, mobs.length)} / ${mobs.length} defeated</span></div>`)
+    + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
+    + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
+    + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
+    + `<div class="pvh"><b>${m.n}</b><span class="pvlv">Level ${m.l}</span>${isBoss(m) ? '<span class="bossp">BOSS</span>' : ''}${winTag(m)}<span class="pvbon">${mobBTag(m)}</span></div>`
+    + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/skills/${ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
+    + `<div class="pvrw"><span class="pkxp">+${mobXp(m)} XP</span>&nbsp;·&nbsp;<span class="pvgold">+${gold} gold</span></div>`
+    + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
+}
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
 function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); deathFx(f); } }, delay); }
+let epick = -1;   // WYBÓR PRZECIWNIKA: podglądany przeciwnik w biomie (lista + podgląd, układ New)
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
 // ŁUP PO COLLECT: każdy przedmiot spod przycisku Collect leci łukiem (jak ryba) do swojej komórki w plecaku,
@@ -3945,7 +3971,7 @@ function updateTip(x, y, target) {
     tipEl.style.borderColor = tt.classList.contains('upg-node') ? 'var(--c2)' : 'var(--c0)';
     placeTip(x, y);
     // Info / Drops w oknie walki (układ New): dymek stoi pod przyciskiem, wyrównany do prawej krawędzi okna walki – nie wchodzi pod powiadomienia po prawej
-    if (LAY_NEW && (tt.id === 'dropbtn' || tt.id === 'infobtn')) { const b = tt.getBoundingClientRect(), f = (tt.closest('#fightbox') || tt).getBoundingClientRect();
+    if (LAY_NEW && (tt.id === 'dropbtn' || tt.id === 'infobtn' || tt.classList.contains('pvdrop'))) { const b = tt.getBoundingClientRect(), f = (tt.closest('#fightbox') || tt.closest('.epv') || tt).getBoundingClientRect();
       tipEl.style.left = Math.max(4, f.right - 14 - tipEl.offsetWidth) + 'px'; tipEl.style.top = Math.min(b.bottom + 6, innerHeight - tipEl.offsetHeight - 8) + 'px'; }
     return;
   }
@@ -4294,8 +4320,9 @@ document.addEventListener('click', e => {
   const b = t.closest('button[data-a]');
   if (b && !busy) {
     const a = b.dataset.a;
-    if (a == 'eloc') { if (locOpen(+b.dataset.i)) setEloc(+b.dataset.i); }
-    else if (a == 'eback') { setEloc(null); setEsel(-1); }
+    if (a == 'eloc') { if (locOpen(+b.dataset.i)) { setEloc(+b.dataset.i); epick = -1; } }
+    else if (a == 'epick') { if (mobOpen(eloc, +b.dataset.i)) epick = +b.dataset.i; }   // podgląd przeciwnika (lista + podgląd)
+    else if (a == 'eback') { setEloc(null); setEsel(-1); epick = -1; }
     else if (a == 'fback') { setEsel(-1); endExp(); setLastMob(null); }   // Back w lewym górnym rogu okna walki (wyprawa) → wybór przeciwnika + plecak
     else if (a == 'esel') { if (mobOpen(eloc, +b.dataset.i)) { setEsel(+b.dataset.i); endExp(); setLastMob(null); } }   // zablokowany (niepokonany poprzedni) – nie da się wybrać
     else if (a == 'dloc') { const d = +b.dataset.i || 0; if (dunLvlOk(d)) { setDloc(d); dfight = false; const pr = dProgOf(d), n = DUNS[d].mobs.length; dsel = pr < n && !fishing.active ? pr : -1; dview = Math.min(pr, n - 1); } }   // otwarcie: wybrany kolejny niepokonany
