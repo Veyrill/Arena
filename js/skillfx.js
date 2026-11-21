@@ -79,6 +79,29 @@ export function hurtFx(fp, crit) {
   if (im) im.animate([{ filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)' }, { filter: 'brightness(1.8) sepia(1) hue-rotate(-40deg) saturate(4)', offset: .5 }, { filter: getComputedStyle(im).filter }], { duration: crit ? 260 : 170, easing: 'steps(2)' });
   if (crit) { const a = fp.closest('.arena'); if (a) a.animate([0, 1, 2, 3, 4].map(i => ({ transform: i === 4 ? 'none' : `translate(${(i % 2 ? -1 : 1) * 6 * (1 - i / 4)}px,${(i % 2 ? 1 : -1) * 2}px)` })), { duration: 240, easing: 'steps(5)' }); }
 }
+// ---------- TRAFIENIE BOHATERA (bez dźwięku – dźwięk ciosu gra hitSnd) ----------
+// Biały błysk wroga + ZAMROŻENIE KLATKI (hit-stop): animacje w oknie walki stają na chwilę w pozie uderzenia.
+// Krytyk: dłuższy stop, łuk cięcia, złote iskry, lekkie przybliżenie areny i wstrząs. Zwraca długość stopu w ms (rdzeń walki dolicza ją do animacji).
+export const HIT_STOP = 70, CRIT_STOP = 150;
+export function impactFx(fp, fm, crit) {
+  if (!fm || !fm.offsetParent) return 0;
+  const im = sprite(fm), f0 = getComputedStyle(im).filter, base = f0 && f0 !== 'none' ? f0 : '', W = 'brightness(0) invert(1)';
+  im.animate([{ filter: `${W} ${base}` }, { filter: `${W} ${base}`, offset: .55 }, { filter: base || 'none' }], { duration: 130 });   // biały błysk (trzyma się podczas stopu)
+  const ar = fm.closest('.arena') || fm.parentElement, box = fm.closest('#fightbox') || ar, stop = crit ? CRIT_STOP : HIT_STOP;
+  if (crit) { const c = ctr(fm), k = { s: c.w / 224, fm, T: 1 };
+    slash(k, { color: '#fffbe8', glow: '#ffd24a', size: 260, thick: 18, dur: 260 }); sparks(k, '#ffd24a', 16, 2, 90); }
+  // pauza wszystkich animacji okna walki i warstwy efektów (bez liczb obrażeń – te lecą dalej)
+  const L = layer(), frozen = document.getAnimations().filter(a => { const t = a.effect && a.effect.target;
+    return t && t.nodeType === 1 && a.playState === 'running' && !t.classList.contains('dmgnum') && (box.contains(t) || L.contains(t)); });
+  frozen.forEach(a => a.pause());
+  setTimeout(() => frozen.forEach(a => { if (a.playState === 'paused') a.play(); }), stop);
+  if (crit && ar) {   // wstrząs + przybliżenie (dodawane do transformacji areny, grają podczas stopu)
+    const r = ar.getBoundingClientRect(), c = ctr(fm); ar.style.transformOrigin = `${c.x - r.left}px ${c.y - r.top}px`;
+    ar.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)', offset: .15 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out', composite: 'add' });
+    ar.animate([0, 1, 2, 3, 4, 5, 6].map(i => ({ transform: i === 6 ? 'none' : `translate(${(i % 2 ? -1 : 1) * 9 * (1 - i / 6)}px,${((i % 3) - 1) * 4.5 * (1 - i / 6)}px)` })), { duration: 320, easing: 'steps(7)', composite: 'add' });
+  }
+  return stop;
+}
 // ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
 // pasek treningu pełny: krótkie retro „ding-ding”
 export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
@@ -208,7 +231,7 @@ const SK = {
   // zwykły atak: szybki doskok, małe cięcie, lekki odrzut wroga (dźwięk ciosu gra rdzeń walki – zależy od krytyka)
   // zwykły atak – najczęstsza animacja, więc najkrótsza (zasada „frequency of use”): 380 ms, trafienie po 160 ms
   'Attack': k => { const X = k.X;
-    move(k, [[0, 0, 1, 1, 0], [-6, 2, 1.04, .95, .12], [X - 20 * k.s, 0, 1.06, .94, .42], [X - 30 * k.s, 0, 1, 1, .58], [0, 0, 1, 1, 1]], 380);
+    move(k, [[0, 0, 1, 1, 0], [-16 * k.s, 0, .95, 1.03, .2], [X - 20 * k.s, 0, 1.06, .94, .42], [X - 30 * k.s, 0, 1, 1, .58], [0, 0, 1, 1, 1]], 380);   // wyraźniejszy odwrót przed doskokiem
     k.at(60, () => SFX.whoosh(.25, .12)); k.at(120, () => slash(k, { size: 170, thick: 10, dur: 160 }));
     k.at(160, () => { knock(k, 16); sparks(k, '#ffe08a', 6, 1.2, 50); });
     return { hits: [160], end: 380 }; },

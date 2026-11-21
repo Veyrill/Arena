@@ -4,7 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
-import { playSkill, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { playSkill, impactFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -3500,7 +3500,7 @@ function* fightGen(mob, io) {
            rageBar -= ab.cost; abCd[act] = ab.cd; if (UI) setRage(rageBar); say(`<b>${ab.n}!</b> (${ab.gain ? '+' + ab.gain : '−' + ab.cost} Rage)`, 'crit'); }
         firstHit = false;
         pTurns++;   // DPS METER: Twoja tura
-        let abDealt = 0;   // suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
+        let abDealt = 0, stopMs = 0;   // stopMs: suma zamrożeń klatki (hit-stop) z trafień tej tury; suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
         const hrec = { k: ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm: 0, cr: false }; dpsHist.push(hrec);   // HISTORIA RUCHÓW (panel DPS)
         // ANIMACJA UMIEJĘTNOŚCI (skillfx.js): bohater rusza od razu, obrażenia liczone dopiero w chwili trafienia (fx.hits); bez animacji – stary wyskok
         const fx = UI ? playSkill(ab ? ab.n : 'Attack', fp, fm, { gain: ab && ab.gain }) : null;   // zwykły atak też ma animację (doskok + małe cięcie)
@@ -3508,7 +3508,7 @@ function* fightGen(mob, io) {
         for (let h = 0, nh = ab && ab.hits || 1; h < nh && mh > 0; h++) {   // Bladestorm: 3 ciosy, każdy z osobną szansą na krytyk
           if (h) yield fx && fx.hits[h] ? fxMs(fx.hits[h] - fx.hits[h - 1]) : 230;
           // dźwięk trafienia (retro, skillfx.js) – w chwili ciosu, bo dopiero teraz wiadomo, czy był krytyk; każde cięcie Bladestorm osobno
-          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
+          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { if (fx && dm > 0) stopMs += impactFx(fp, fm, hit.crit); dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
           // BLADESTORM: każdy cios oprócz ostatniego liczy się osobno dla pasywek „za cios / za krytyk” (ostatni obsługuje kod niżej, jak przy zwykłym ataku);
           // nowe stosy Battle Fervor działają już od następnego ciosu tej samej serii
           if (h < nh - 1 && mh > 0) {
@@ -3518,7 +3518,7 @@ function* fightGen(mob, io) {
             if (U.lacerate && hit.crit) { bleed = Math.min(bleedMax, bleed + 1); bleedT = bleedDur; deb.bleed = bleedInfo(); renderDebuffs(deb); }
           }
         }   // fp = Twoja postać wyskakuje do ataku; liczba obrażeń nad wrogiem
-        if (fx) { yield fxMs(Math.max(0, fx.end - (fx.hits[fx.hits.length - 1] || 0))); yield 'sync'; }   // ANIMACJA: bohater wraca na miejsce; 'sync' = od teraz liczy się takt, więc wróg rusza pełny takt później (także w AUTO)
+        if (fx) { yield fxMs(Math.max(0, fx.end - (fx.hits[fx.hits.length - 1] || 0))) + stopMs; yield 'sync'; }   // + zamrożenia klatki (animacja stała, więc wraca później)   // ANIMACJA: bohater wraca na miejsce; 'sync' = od teraz liczy się takt, więc wróg rusza pełny takt później (także w AUTO)
         if (UI) questEv(ab ? (ab.ult ? 'ult' : '') : 'atk');   // QUEST: zwykły atak / użycie Ultimate
         if (!ab) { rageBar = Math.min(RAGE_MAX, rageBar + RAGE_HIT + (furyT > 0 ? 2 : 0) + (U.rageGen ? U.rageGen + 1 : 0)); if (UI) setRage(rageBar); }   // RAGE: +8 za zwykły atak (+2 z Battle Fury, +2/3/4 z Mounting Fury), maks. 100
         if (ab && ab.gain) { rageBar = Math.min(RAGE_MAX, rageBar + ab.gain); if (UI) setRage(rageBar); }   // Pommel Strike +25 (+30 na 5 poziomie)
@@ -3754,16 +3754,17 @@ const FIGHT_SLOW = 1.3;
 const fxMs = ms => ms / (FIGHT_SLOW * (window.FIGHT_TEMPO || 1));
 function dmgPop(fig, v, crit, kind) {
   if (!fig || !fig.offsetParent) return;
-  // BŁYSK: przeciwnik na ułamek sekundy mocno się rozjaśnia (nie całkiem biały), gdy dostaje obrażenia (cios, krwawienie, podpalenie)
-  if (fig.id === 'fm' && kind !== 'heal' && kind !== 'shield' && v > 0) fig.animate([{ filter: 'brightness(2.4) saturate(.55)' }, { filter: 'none' }], { duration: 130, easing: 'ease-out' });   // rozjaśnienie (kolor zostaje), 0.1 s
+  // BŁYSK: przeciwnik na ułamek sekundy mocno się rozjaśnia (krwawienie, podpalenie, piorun); ciosy bohatera dostają biały błysk z impactFx (skillfx.js)
+  if (fig.id === 'fm' && kind !== 'heal' && kind !== 'shield' && !((kind === 'out' || kind === 'ab') && fig.querySelector('img')) && v > 0) fig.animate([{ filter: 'brightness(2.4) saturate(.55)' }, { filter: 'none' }], { duration: 130, easing: 'ease-out' });   // rozjaśnienie (kolor zostaje), 0.1 s
   const r = fig.getBoundingClientRect(), e = document.createElement('div');
   // kilka liczb nad tą samą postacią w odstępie < 0.5 s – każda kolejna 24 px wyżej (maks. 2 poziomy w górę, potem od nowa); nigdy wyżej niż górna krawędź okna walki
   const now = performance.now(), ps = popStack.get(fig) || [0, 0], lvl = now - ps[0] < 500 ? (ps[1] + 1) % 3 : 0; popStack.set(fig, [now, lvl]);   // maks. 3 poziomy (0 / 24 / 48 px), potem znowu od dołu – przy szybkim klikaniu liczby nie uciekają w górę
-  e.className = 'dmgnum ' + (crit ? 'crit ' : '') + kind; e.textContent = (kind === 'heal' ? '+' : '') + Math.round(v) + (crit ? '!' : '');   // bez znaku minus; leczenie z plusem
+  e.className = 'dmgnum ' + (crit ? 'crit ' : '') + kind; e.textContent = (kind === 'heal' ? '+' : '') + Math.round(v) + (crit && kind !== 'out' && kind !== 'ab' ? '!' : '');
+  if (crit && (kind === 'out' || kind === 'ab')) e.insertAdjacentHTML('afterbegin', '<small>CRIT</small>');   // krytyk bohatera: duża złota liczba z napisem CRIT nad nią   // bez znaku minus; leczenie z plusem
   e.style.left = (r.left + r.width / 2 + (Math.random() - .5) * 34) + 'px'; const fb = FIGHTBOX.getBoundingClientRect(); e.style.top = Math.max(r.top - 14 - lvl * 24, fb.top + 50, 40) + 'px';   // tuż nad postacią (kolejne w serii wyżej)
   fxLayer().appendChild(e); setTimeout(() => e.remove(), crit ? 2200 : 1450);
 }
-document.head.insertAdjacentHTML('beforeend', '<style>.dmgnum{position:fixed;z-index:70;transform:translate(-50%,0);font-weight:900;font-size:22px;pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 4px #000,1px 0 0 #000,-1px 0 0 #000;animation:dmgup 1.3s ease-out forwards}.dmgnum.out{color:#fff}.dmgnum.ab{color:#ffe14d}.dmgnum.shield{color:#5aa9ff}.dmgnum.bolt{color:#ffd84a}.dmgnum.fire{color:#ff7a1a}.dmgnum.burn{color:#ff9a3c;font-size:16px}.dmgnum.heal{color:#3fdc6f}.dmgnum.in{color:#ff5a4f}.dmgnum.bleed{color:#c0392b;font-size:16px}.dmgnum.crit{font-size:34px;letter-spacing:1px;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:0 3px 0 #000,0 0 6px #000,2px 0 0 #000,-2px 0 0 #000;animation:dmgcrit 2.1s ease-out forwards}@keyframes dmgup{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}@keyframes dmgcrit{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}12%{opacity:1;transform:translate(-50%,-10px) scale(1.35)}25%{transform:translate(-50%,-14px) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56px) scale(1)}}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>.dmgnum{position:fixed;z-index:70;transform:translate(-50%,0);font-weight:900;font-size:22px;pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 4px #000,1px 0 0 #000,-1px 0 0 #000;animation:dmgup 1.3s ease-out forwards}.dmgnum.out{color:#fff}.dmgnum.ab{color:#ffe14d}.dmgnum.shield{color:#5aa9ff}.dmgnum.bolt{color:#ffd84a}.dmgnum.fire{color:#ff7a1a}.dmgnum.burn{color:#ff9a3c;font-size:16px}.dmgnum.heal{color:#3fdc6f}.dmgnum.in{color:#ff5a4f}.dmgnum.bleed{color:#c0392b;font-size:16px}.dmgnum.crit small{display:block;font-size:13px;letter-spacing:2px;color:#fff0b8;-webkit-text-stroke:0;margin-bottom:-2px}.dmgnum.crit.out,.dmgnum.crit.ab{color:#ffd24a;font-size:44px;line-height:1;text-align:center}.dmgnum.crit{font-size:34px;letter-spacing:1px;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:0 3px 0 #000,0 0 6px #000,2px 0 0 #000,-2px 0 0 #000;animation:dmgcrit 2.1s ease-out forwards}@keyframes dmgup{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}@keyframes dmgcrit{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}12%{opacity:1;transform:translate(-50%,-10px) scale(1.35)}25%{transform:translate(-50%,-14px) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56px) scale(1)}}</style>');
 
 // GRAFIKI PRZECIWNIKÓW: każdy przeciwnik szuka pliku assets/enemies/enemy_<nazwa>.png – nazwa małymi literami,
 // spacje i inne znaki → „_” (Falcon → enemy_falcon, Ice Dragon → enemy_ice_dragon, Spider Servant → enemy_spider_servant).
