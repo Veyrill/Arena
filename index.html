@@ -964,7 +964,8 @@ body.lay-new .pvdrop{position:absolute;right:12px;top:12px;z-index:3;display:fle
 body.lay-new .pvdrop:hover{background:var(--b2hov);box-shadow:inset 0 0 0 2px var(--fr1),inset 0 -4px 0 var(--b2lo)}
 body.lay-new .pvdrop img{width:32px;height:32px;image-rendering:pixelated}
 body.lay-new .pvbig{position:absolute;left:50%;top:30px;margin-left:-96px}   /* stopy na linii podłogi (222 px) – miejsce na wyśrodkowaną nazwę */body.lay-new .pvbig img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0009)}
-body.lay-new .pvdet{position:absolute;left:26px;right:26px;bottom:22px}
+body.lay-new .pvdet{position:absolute;left:26px;right:26px;top:236px;bottom:22px;display:flex;flex-direction:column}   /* nazwa i statystyki zaraz pod linią podłogi (222 px), FIGHT na dole */
+body.lay-new .pvdet .pvgo{margin-top:auto}
 body.lay-new .pvh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-bottom:12px}   /* nazwa przeciwnika na środku, bonusy po prawej */
 body.lay-new .pvnm{text-align:center}
 body.lay-new .pvnm>b{display:block;font-size:32px;line-height:1;color:var(--gold);text-shadow:2px 2px 0 #000}
