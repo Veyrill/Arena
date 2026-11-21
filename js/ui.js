@@ -3803,7 +3803,7 @@ const fightTempo = t => { if (window.FIGHT_TEMPO !== t) { window.FIGHT_TEMPO = t
 // Do tego czasu leży w me.pendLoot (zapisywane razem z postacią) – po odświeżeniu strony trafia do plecaka przy wczytaniu gry.
 let expRes = null;
 // WYBÓR PRZECIWNIKA W BIOMIE (układ New, wariant „lista + podgląd”, tło S5): po lewej lista przeciwników biomu, po prawej podgląd wybranego
-// (duży sprite na tle w drobną szachownicę, nazwa, poziom, bonusy, statystyki, nagroda, przycisk Drops z listą dropów w dymku, FIGHT).
+// (duży sprite na tle w drobną szachownicę, nazwa, poziom, bonusy, statystyki, przycisk Drops z listą dropów w dymku, FIGHT; bez nagrody XP / złota).
 // epick = podglądany przeciwnik (kliknięcie wiersza), FIGHT = dawne kliknięcie kafelka (data-a="esel" → okno walki).
 // Zablokowani (niepokonany poprzedni): czarna sylwetka, „???”, kłódka – nie da się ich podejrzeć.
 function mobPick(back) {   // back = przycisk Back z render()
@@ -3815,13 +3815,12 @@ function mobPick(back) {   // back = przycisk Back z render()
       + `<small>${lvlTag(m, boss)}${open ? ` · <span class="pkxp">+${mobXp(m)} XP</span>` : ''}</small></span>`
       + (done(i) ? '<span class="pkok">&#10003;</span>' : open ? '<span></span>' : '<span class="pklock"></span>');
     return open ? `<button class="pkr${i === epick ? ' sel' : ''}" data-a="epick" data-i="${i}"${off ? ' disabled' : ''}>${inner}</button>` : `<div class="pkr lk">${inner}</div>`; }).join('');
-  const m = mobs[epick], s = mstats(m), mb = mobB(m);
-  const gold = r(m.l * 3 * (1 + (tupVal('plunder') + (mb.g ? MOB_B_PCT : 0)) / 100));   // jak nagroda po walce (Plunder + bonus przeciwnika)
+  const m = mobs[epick], s = mstats(m);
   const ST = [['Health', 'skill_plus_vit', r(s.hp)], ['Damage', 'skill_empower', r(s.min) + '-' + r(s.max)], ['Armor', 'skill_armorbreak', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
   return back('eback', `${L.e} ${L.n}`).replace('</div>', `<span class="pkcnt">${Math.min(prog, mobs.length)} / ${mobs.length} defeated</span></div>`)
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
-    + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvrw"><span class="pkxp">+${mobXp(m)} XP</span>&nbsp;·&nbsp;<span class="pvgold">+${gold} gold</span></div><div class="pvdet">`   // nagroda w prawym dolnym rogu bloku ze sprite'em
+    + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
     + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvlv">Level ${m.l}${winTag(m)}</span></div><span class="pvbon">${mobBTag(m)}</span></div>`   // nazwa i poziom na środku, bonusy po prawej
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/skills/${ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
