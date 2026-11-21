@@ -56,10 +56,10 @@ const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['c
 const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '2') { localStorage.setItem('arena_font', 'cascadia'); localStorage.setItem('arena_font_v', '2'); }
   const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'cascadia'; } catch (e) { return 'cascadia'; } })();
 document.body.dataset.font = FONT;
-// CZCIONKA LICZB (TEST, Settings → Number font): Bebas Neue (domyślna na czas testu) / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
-// tekst zostaje w czcionce z „Font”. localStorage 'arena_numf' = 'bebas' / 'barlow' / 'cascadia' (bez zmiany)
-const NUMFS = [['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
-document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'bebas'; } catch (e) { return 'bebas'; } })();
+// CZCIONKA LICZB (TEST, Settings → Number font): Teko (domyślna na czas testu) / Bebas Neue / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
+// tekst zostaje w czcionce z „Font”. localStorage 'arena_numf' = 'teko' / 'bebas' / 'barlow' / 'cascadia' (bez zmiany)
+const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
+document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
 // hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
 const PALS = [['tavern', 'Tavern'], ['hearth', 'Hearth'], ['cottage', 'Cottage'], ['mulled', 'Mulled Wine'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
