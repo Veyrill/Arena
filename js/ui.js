@@ -2903,7 +2903,7 @@ function render() {
       { const pn = $('pname'); if (pn) pn.textContent = me.name || 'You'; }   // nazwa postaci zamiast „You”
       const fpEl = $('fp'), hk = me.cls || 'warrior'; if (fpEl && fpEl.dataset.hero !== hk) { fpEl.dataset.hero = hk; fpEl.innerHTML = heroIco(128); }   // postać gracza (raz – nie miga przy odświeżaniu)
       fmEl.classList.toggle('boss', isBoss(m));
-      fmEl.classList.toggle('dead', !fightOn && deadMob === m && !!(view == 'dun' ? dunRes : expRes));   // pokonany wróg nie wraca na ekranie wyniku
+      fmEl.classList.toggle('dead', deadMob === m && (fightOn || !!(view == 'dun' ? dunRes : expRes)));   // pokonany wróg nie wraca na ekranie wyniku
     }
     $('nm').innerHTML = `${m.n}${lvlTag(m, isBoss(m))}`;
     if (LAY_NEW) { setHead(document.querySelector('#uf1 .hd'), `hero/hero_${me.cls || 'warrior'}`, 5, 33); setHead(document.querySelector('#uf2 .hd'), mobImg(m), 5, 33); }   // ramki postaci: same głowy (×5)   // statystyki przeciwnika – ikona „i” w prawym górnym rogu okna walki (obok listy dropów)
@@ -3509,7 +3509,7 @@ function* fightGen(mob, io) {
         for (let h = 0, nh = ab && ab.hits || 1; h < nh && mh > 0; h++) {   // Bladestorm: 3 ciosy, każdy z osobną szansą na krytyk
           if (h) yield fx && fx.hits[h] ? fxMs(fx.hits[h] - fx.hits[h - 1]) : 230;
           // dźwięk trafienia (retro, skillfx.js) – w chwili ciosu, bo dopiero teraz wiadomo, czy był krytyk; każde cięcie Bladestorm osobno
-          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { if (fx && dm > 0) stopMs += impactFx(fp, fm, hit.crit); dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
+          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { if (fx && dm > 0) stopMs += impactFx(fp, fm, hit.crit); dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); if (mh <= 0) killFx(fm, mob, stopMs); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
           // BLADESTORM: każdy cios oprócz ostatniego liczy się osobno dla pasywek „za cios / za krytyk” (ostatni obsługuje kod niżej, jak przy zwykłym ataku);
           // nowe stosy Battle Fervor działają już od następnego ciosu tej samej serii
           if (h < nh - 1 && mh > 0) {
@@ -3792,6 +3792,8 @@ const fightTempo = t => { if (window.FIGHT_TEMPO !== t) { window.FIGHT_TEMPO = t
 // Łup trafia do plecaka dopiero po Collect (albo przy każdym innym wyjściu z ekranu wyniku: Back, inny przeciwnik, inna zakładka).
 // Do tego czasu leży w me.pendLoot (zapisywane razem z postacią) – po odświeżeniu strony trafia do plecaka przy wczytaniu gry.
 let expRes = null;
+// ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
+function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); deathFx(f); } }, delay); }
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
 // ŁUP PO COLLECT: każdy przedmiot spod przycisku Collect leci łukiem (jak ryba) do swojej komórki w plecaku,
@@ -3848,7 +3850,7 @@ $('go').onclick = async ev => {
     }   // pauzy między ciosami; po Skip – gra sama „klika” (Battle Plan), pauzy ×0.7
     const { ph } = io.res, upd = io.upd;
     fightOn = false;
-    if (ph > 0) { deadMob = mob; const f = $('fm'); if (f) { f.classList.add('dead'); deathFx(f); } }   // wygrana: animacja śmierci wroga („Dusza”), potem zostaje ukryty
+    if (ph > 0) killFx($('fm'), mob, 0);   // wygrana (np. wróg padł od krwawienia): animacja śmierci, jeśli nie ruszyła już przy ostatnim ciosie
     const loot = [];   // łup tej walki (pokazywany pod przyciskiem Collect na wyprawie)
     let rwXp = 0, rwGold = 0;   // nagroda tej walki (napis pod łupem)
     if (ph > 0) {
