@@ -4,7 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
-import { playSkill, impactFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { playSkill, impactFx, deathFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -2903,6 +2903,7 @@ function render() {
       { const pn = $('pname'); if (pn) pn.textContent = me.name || 'You'; }   // nazwa postaci zamiast „You”
       const fpEl = $('fp'), hk = me.cls || 'warrior'; if (fpEl && fpEl.dataset.hero !== hk) { fpEl.dataset.hero = hk; fpEl.innerHTML = heroIco(128); }   // postać gracza (raz – nie miga przy odświeżaniu)
       fmEl.classList.toggle('boss', isBoss(m));
+      fmEl.classList.toggle('dead', !fightOn && deadMob === m && !!(view == 'dun' ? dunRes : expRes));   // pokonany wróg nie wraca na ekranie wyniku
     }
     $('nm').innerHTML = `${m.n}${lvlTag(m, isBoss(m))}`;
     if (LAY_NEW) { setHead(document.querySelector('#uf1 .hd'), `hero/hero_${me.cls || 'warrior'}`, 5, 33); setHead(document.querySelector('#uf2 .hd'), mobImg(m), 5, 33); }   // ramki postaci: same głowy (×5)   // statystyki przeciwnika – ikona „i” w prawym górnym rogu okna walki (obok listy dropów)
@@ -3791,6 +3792,7 @@ const fightTempo = t => { if (window.FIGHT_TEMPO !== t) { window.FIGHT_TEMPO = t
 // Łup trafia do plecaka dopiero po Collect (albo przy każdym innym wyjściu z ekranu wyniku: Back, inny przeciwnik, inna zakładka).
 // Do tego czasu leży w me.pendLoot (zapisywane razem z postacią) – po odświeżeniu strony trafia do plecaka przy wczytaniu gry.
 let expRes = null;
+let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
 // ŁUP PO COLLECT: każdy przedmiot spod przycisku Collect leci łukiem (jak ryba) do swojej komórki w plecaku,
 // a gdy okno plecaka jest zamknięte (układ New) – do ikony plecaka w prawym dolnym rogu; cel „podskakuje”. srcs = [{ rect, item }] zebrane PRZED render().
@@ -3826,12 +3828,13 @@ $('go').onclick = async ev => {
   // BATTLE SERIES: Auto na wyprawie z wybraną serią (2x–4x) = kilka walk z rzędu z tym samym przeciwnikiem, łup i nagrody zbierane razem
   const runs = view == 'exp' && ev ? seriesN() : 1; seriesTot = runs; seriesRun = 1;
   const allLoot = []; let totXp = 0, totGold = 0, wins = 0;
+  deadMob = null; { const f = $('fm'); if (f) f.classList.remove('dead'); }   // nowa walka: wróg znowu widoczny
   setBusy(true); fightOn = true; skipFight = !!ev; $('log').innerHTML = '';   // kliknięcie Auto przed walką (ev) → walka od razu w trybie auto; start z ataku / umiejętności (bez ev) → ręcznie
   live = null;   // nowa walka – panel ℹ️ startuje od wartości bazowych
   // try/finally: nawet jeśli w trakcie walki pojawi się błąd, gra zawsze odblokuje klikanie (busy = false)
   try {
    for (let run = 0; run < runs; run++) {
-    if (run) { seriesRun = run + 1; fightOn = true; skipFight = true; $('log').innerHTML = ''; live = null; renderDebuffs({}); renderPBuffs({}); (dpsHist = [], setDps({}, 0)); await slp(700); }   // kolejna walka serii – od nowa, pełne HP
+    if (run) { deadMob = null; { const f = $('fm'); if (f) f.classList.remove('dead'); } seriesRun = run + 1; fightOn = true; skipFight = true; $('log').innerHTML = ''; live = null; renderDebuffs({}); renderPBuffs({}); (dpsHist = [], setDps({}, 0)); await slp(700); }   // kolejna walka serii – od nowa, pełne HP
     render();
     const io = { sim: false, manual: true }; fightIo = io;
     { const sb = $('skillbar'); if (sb) sb.classList.add('fighting'); }   // w trakcie walki slot ataku jest szary poza Twoją turą   // manual: atak gracza dopiero po kliknięciu slotu 1 / klawisza 1 (symulacja szans – bez czekania)
@@ -3845,6 +3848,7 @@ $('go').onclick = async ev => {
     }   // pauzy między ciosami; po Skip – gra sama „klika” (Battle Plan), pauzy ×0.7
     const { ph } = io.res, upd = io.upd;
     fightOn = false;
+    if (ph > 0) { deadMob = mob; const f = $('fm'); if (f) { f.classList.add('dead'); deathFx(f); } }   // wygrana: animacja śmierci wroga („Dusza”), potem zostaje ukryty
     const loot = [];   // łup tej walki (pokazywany pod przyciskiem Collect na wyprawie)
     let rwXp = 0, rwGold = 0;   // nagroda tej walki (napis pod łupem)
     if (ph > 0) {

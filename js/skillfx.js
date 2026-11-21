@@ -106,6 +106,19 @@ export function impactFx(fp, fm, crit) {
   }
   return stop;
 }
+// ---------- ŚMIERĆ PRZECIWNIKA („Dusza”, bez dźwięku) ----------
+// Wróg robi się jasną sylwetką z poświatą, unosi się, wydłuża i rozpływa w górę razem z iskierkami (ok. 1,3 s).
+// Animacje na samym #fm (nie na obrazku) – przebudowa obrazka przy odświeżeniu ekranu ich nie przerywa. Po animacji wroga ukrywa klasa .dead (ui.js).
+export function deathFx(fm) {
+  if (!fm || !fm.offsetParent) return;
+  const c = ctr(fm), s = c.w / 224, base = baseFilter(fm), W = 'brightness(0) invert(1)', O = '50% 100%';
+  fm.animate([{ filter: base || 'none' }, { filter: `${W} drop-shadow(0 0 10px #fff3c0)`, offset: .06 }, { filter: `${W} drop-shadow(0 0 18px #ffe08a)` }], { duration: 1300 });
+  fm.animate([{ transform: 'none', opacity: 1, transformOrigin: O }, { transform: 'none', opacity: 1, offset: .25, transformOrigin: O },
+    { transform: `translateY(${-30 * s}px) scale(.9,1.1)`, opacity: .9, offset: .55, transformOrigin: O }, { transform: `translateY(${-90 * s}px) scale(.2,1.5)`, opacity: 0, transformOrigin: O }], { duration: 1300, easing: 'ease-in' });
+  for (let i = 0; i < 6; i++) setTimeout(() => { for (let j = 0; j < 6; j++) {   // iskierki lecące w górę
+    const col = ['#fff', '#ffe08a', '#fff3c0'][j % 3], d = add(`left:${c.x + (Math.random() - .5) * 120 * s}px;top:${c.y - i * 14 * s + (Math.random() - .5) * 120 * s}px;width:4px;height:4px;background:${col};box-shadow:0 0 4px #ffe08a`);
+    d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-(60 + Math.random() * 60) * s}px)`, opacity: 0 }], { duration: 900 + Math.random() * 400, easing: 'ease-out' }).finished.then(() => d.remove()); } }, 330 + i * 120);
+}
 // ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
 // pasek treningu pełny: krótkie retro „ding-ding”
 export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
