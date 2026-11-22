@@ -1070,6 +1070,12 @@ body.lay-new[data-storn=rule] #stats-tab .stsheet h6{display:flex;align-items:ce
 body.lay-new[data-storn=rule] #stats-tab .stsheet h6::before{content:"";width:8px;height:8px;background:#e0c48e;outline:2px solid #000;transform:rotate(45deg);margin:0 2px}
 body.lay-new[data-storn=rule] #stats-tab .stsheet h6::after{content:"";flex:1;height:10px;background:url(assets/ui/stats/rule_line.svg) right center/400px 10px no-repeat}
 body.lay-new[data-storn=step] #stats-tab::before{background:url(assets/ui/stats/step_tl.svg) left top/40px no-repeat,url(assets/ui/stats/step_tr.svg) right top/40px no-repeat,url(assets/ui/stats/step_bl.svg) left bottom/40px no-repeat,url(assets/ui/stats/step_br.svg) right bottom/40px no-repeat}
+
+/* PANEL STATYSTYK – WYRÓWNANIE (wariant A): każdy wiersz 32 px, nazwa i liczba wyśrodkowane w pionie; liczby Teko mają zapas u góry, więc schodzą 2 px (razem z „+”) */
+body.lay-new .stsheet .str{height:32px!important;padding:0!important;box-sizing:border-box;align-items:center!important}
+body.lay-new .stsheet .str b{line-height:1!important}
+body.lay-new[data-numf=teko] .stsheet .str b,body.lay-new[data-numf=teko] .stsheet .plusw{transform:translateY(2px)}
+body.lay-new #stats-tab{padding-bottom:16px!important}   /* odstęp ostatniej linii od dolnej krawędzi / klamry */
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
