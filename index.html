@@ -1048,6 +1048,11 @@ body.lay-new .eqsw-t{min-width:84px;text-align:center;font-weight:700;font-size:
 body.lay-new .eqsw-a{width:28px;height:28px;padding:0 0 2px;display:flex;align-items:center;justify-content:center;border:2px solid #000;border-radius:4px;background:var(--b2);box-shadow:inset 0 2px 0 var(--b2hi),inset 0 -3px 0 var(--b2lo);color:var(--gold);font:700 13px inherit;cursor:pointer}
 body.lay-new .eqsw-a:hover:not(:disabled){background:var(--b2hov)}
 body.lay-new .eqsw-dots{display:flex;gap:5px}body.lay-new .eqsw-dots i{width:6px;height:6px;background:var(--fr2);border:1px solid #000}body.lay-new .eqsw-dots i.on{background:var(--gold)}
+/* „+” PRZY ATRYBUTACH (wariant D): sam złoty plus z poświatą, bez ramki; nieaktywny – przygaszony, bez poświaty */
+body.lay-new .stnew .plus{width:22px!important;height:22px!important;padding:0!important;display:flex;align-items:center;justify-content:center;background:none!important;border:0!important;box-shadow:none!important;
+  font:700 24px/1 'Cascadia Mono',monospace!important;color:#ecd29c!important;text-shadow:2px 2px 0 #000,0 0 8px #ecd29c!important;transform:translateY(-2px)}   /* środek plusa = środek cyfr wartości (zmierzone) */
+body.lay-new .stnew .plus:disabled{color:#5e4930!important;text-shadow:1px 1px 0 #000!important}
+body.lay-new .stnew .plus:not(:disabled):hover{color:#fff3c0!important;text-shadow:2px 2px 0 #000,0 0 12px #ecd29c!important}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
