@@ -1039,6 +1039,15 @@ body.lay-new[data-slotf=on] #slots .slot.r3{background-image:url(assets/ui/slot/
 body.lay-new[data-slotf=on] #slots .slot.r4{background-image:url(assets/ui/slot/slot_r4.png),linear-gradient(#1a120c,#1a120c)!important}
 body.lay-new[data-slotf=on] #slots .slot.r5{background-image:url(assets/ui/slot/slot_r5.png),linear-gradient(#1a120c,#1a120c)!important}
 body.lay-new[data-slotf=on] #slots .slot::before,body.lay-new[data-slotf=on] #slots .slot::after{display:none!important}   /* bez dawnych obwódek rzadkości */
+/* PRZEŁĄCZNIK STRON EKWIPUNKU (układ New): „‹ COMBAT ›” ze strzałkami i kropkami stron zamiast przycisków 1 / 2 */
+body.lay-new #eqcard .eq-pages{display:none}
+.eqsw{display:none}
+body.lay-new .eqsw{display:flex;flex-direction:column;align-items:center;gap:4px}
+body.lay-new .eqsw-row{display:flex;align-items:center;gap:14px}
+body.lay-new .eqsw-t{min-width:84px;text-align:center;font-weight:700;font-size:15px;letter-spacing:.16em;color:var(--gold);text-shadow:1px 1px 0 #000}
+body.lay-new .eqsw-a{width:28px;height:28px;padding:0 0 2px;display:flex;align-items:center;justify-content:center;border:2px solid #000;border-radius:4px;background:var(--b2);box-shadow:inset 0 2px 0 var(--b2hi),inset 0 -3px 0 var(--b2lo);color:var(--gold);font:700 13px inherit;cursor:pointer}
+body.lay-new .eqsw-a:hover:not(:disabled){background:var(--b2hov)}
+body.lay-new .eqsw-dots{display:flex;gap:5px}body.lay-new .eqsw-dots i{width:6px;height:6px;background:var(--fr2);border:1px solid #000}body.lay-new .eqsw-dots i.on{background:var(--gold)}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>

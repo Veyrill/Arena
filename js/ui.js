@@ -104,6 +104,9 @@ if (LAY_NEW) {
     const pop = mk('div', 'popwin', '<button class="popx">X</button>'); w.appendChild(pop); pop.append($('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'));
     $('invcard').append(mk('div', 'invfoot')); $('invfoot').append($('sellbtn'));   // Sell w prawym dolnym rogu okna plecaka (X zajmuje prawy górny)
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: przyciski stron 1 / 2
+    // PRZEŁĄCZNIK STRON (układ New): „‹ COMBAT ›” / „‹ FISHING ›” ze strzałkami i kropkami stron zamiast przycisków 1 / 2 (obie strzałki przełączają na drugą stronę)
+    eqCard.firstElementChild.insertAdjacentHTML('beforeend', `<div class="eqsw"><div class="eqsw-row"><button class="eqsw-a" data-dir="-1">&lt;</button><span class="eqsw-t">COMBAT</span><button class="eqsw-a" data-dir="1">&gt;</button></div><div class="eqsw-dots"><i class="on"></i><i></i></div></div>`);
+    eqCard.querySelectorAll('.eqsw-a').forEach(b => { b.onclick = () => window.setEquipPage(equipPage === 1 ? 2 : 1); });
     $('invcard').querySelector('h2').insertAdjacentHTML('afterend', '<div id="bagtabs"></div>');
     // F – prawa kolumna: wybór aktu / ryby, Training (licznik umiejętności), damage meter (w walce)
     const r = mk('div', 'rcol'); w.appendChild(r); r.append($('act-side'), $('fish-side'), $('xp-side'), $('dps-side'));   // Training nad damage meterem
@@ -2440,6 +2443,7 @@ function renderSlots() {
   }
 
   document.querySelectorAll('.eq-page-btn').forEach((btn, idx) => { btn.classList.toggle('on', equipPage === idx + 1); btn.disabled = busy; });
+  { const t = document.querySelector('.eqsw-t'); if (t) { t.textContent = equipPage === 2 ? 'FISHING' : 'COMBAT'; document.querySelectorAll('.eqsw-dots i').forEach((d, i) => d.classList.toggle('on', equipPage === i + 1)); document.querySelectorAll('.eqsw-a').forEach(b => b.disabled = busy); } }   // przełącznik stron (układ New)
 }
 
 function render() {
