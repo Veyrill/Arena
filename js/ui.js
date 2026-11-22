@@ -625,6 +625,26 @@ document.head.insertAdjacentHTML('beforeend', '<style>'
   + '.fx-in{animation:fxin .35s ease-out both}@keyframes fxin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}'
   + '</style>');
 function fxLayer() { let l = $('fx-layer'); if (!l) { l = document.createElement('div'); l.id = 'fx-layer'; document.body.appendChild(l); } return l; }
+// LEVEL UP (układ New, wariant A „wybuch z odznaki”): z odznaki poziomu na pasku XP wychodzą 2 złote pierścienie i 10 promieni,
+// nad nią napis „LEVEL UP”, obok po kolei 3 chipy z ikoną statystyki i „+N”; wartości w panelu statystyk błyskają na zielono. rc = prostokąt odznaki.
+function levelUpBurst(rc, dl) {
+  const L = fxLayer(), cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2;
+  const el = (css, html = '') => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;pointer-events:none;z-index:60;' + css; d.innerHTML = html; L.appendChild(d); return d; };
+  for (let k = 0; k < 2; k++) { const r = el(`left:${cx - 40}px;top:${cy - 40}px;width:80px;height:80px;border:4px solid #e0c48e;border-radius:50%;box-shadow:0 0 14px #e0c48e`);
+    r.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 700, delay: k * 140, easing: 'ease-out', fill: 'both' }).finished.then(() => r.remove()); }
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + Math.PI / 2, d = el(`left:${cx - 3}px;top:${cy - 13}px;width:6px;height:26px;background:#ecd29c;box-shadow:0 0 8px #ecd29c`);
+    d.animate([{ transform: `rotate(${a}rad) translateY(-20px)`, opacity: 1 }, { transform: `rotate(${a}rad) translateY(-90px)`, opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'both' }).finished.then(() => d.remove()); }
+  const t = el(`left:${cx}px;top:${cy - 140}px;white-space:nowrap;font:700 34px 'Silkscreen',monospace;color:#ecd29c;letter-spacing:2px;text-shadow:3px 3px 0 #000,0 0 14px #ecd29c88`, 'LEVEL UP');
+  t.animate([{ transform: 'translateX(-50%) translateY(30px) scale(.4)', opacity: 0 }, { transform: 'translateX(-50%) translateY(0) scale(1.2)', opacity: 1, offset: .15 }, { transform: 'translateX(-50%) scale(1)', offset: .25 }, { transform: 'translateX(-50%)', opacity: 1, offset: .8 }, { transform: 'translateX(-50%) translateY(-30px)', opacity: 0 }], { duration: 2200, fill: 'both' }).finished.then(() => t.remove());
+  [['skill_str', 'STR', 'Strength'], ['skill_dex', 'DEX', 'Dexterity'], ['skill_con', 'VIT', 'Vitality']].forEach(([ic, ab, name], i) => setTimeout(() => {
+    const ch = el(`left:${cx + (i - 1) * 120}px;top:${cy - 92}px;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;background:#120c08ee;border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--fr2)`,
+      `<img src="${ASSETS_DIR}/skills/${ic}.png" alt="" style="width:32px;height:32px;image-rendering:pixelated;display:block"><b style="font:26px/1 'Teko Num',sans-serif;color:#7fe08a;text-shadow:2px 2px 0 #000">+${dl}</b><span style="font-size:12px;color:var(--mut)">${ab}</span>`);
+    ch.animate([{ transform: 'translateX(-50%) scale(0)', opacity: 0 }, { transform: 'translateX(-50%) scale(1.2)', opacity: 1, offset: .12 }, { transform: 'translateX(-50%) scale(1)', offset: .2 }, { transform: 'translateX(-50%)', opacity: 1, offset: .8 }, { transform: 'translateX(-50%) translateY(-24px)', opacity: 0 }], { duration: 2000, fill: 'both' }).finished.then(() => ch.remove());
+    // wartość w panelu statystyk błyska na zielono (wiersz o tej nazwie)
+    const row = [...document.querySelectorAll('.stsheet .str')].find(r => (r.querySelector('.stn') || {}).textContent === name), v = row && row.querySelector('b');
+    if (v) v.animate([{ color: '#7fe08a', transform: 'scale(1.35)' }, { color: '#7fe08a', transform: 'scale(1)', offset: .5 }, { color: '' }], { duration: 700, easing: 'ease-out' });
+  }, 300 + i * 130));
+}
 // tekst wylatujący w górę (x, y = środek, współrzędne okna)
 function floatText(html, x, y, big, delay = 0) {
   setTimeout(() => {
@@ -2462,7 +2482,8 @@ function render() {
     const rc = L.getBoundingClientRect();
     // duży napis „LVL UP!” + pod nim przyrost każdej statystyki (bez Skill Point – licznik SP i tak się zmienia)
     const dl = showLvl - lastLvl;
-    floatText(`<span class="fx-lvl">LVL UP!</span>${['Strength', 'Dexterity', 'Vitality'].map(n => `<span class="fx-lvst">+${dl} ${n}</span>`).join('')}`, rc.left + 120, rc.top - 96, false);   // nad napisem, nie zasłania go
+    if (LAY_NEW) levelUpBurst(rc, dl);   // układ New: wybuch z odznaki poziomu (pierścienie, promienie, „LEVEL UP”, chipy statystyk)
+    else floatText(`<span class="fx-lvl">LVL UP!</span>${['Strength', 'Dexterity', 'Vitality'].map(n => `<span class="fx-lvst">+${dl} ${n}</span>`).join('')}`, rc.left + 120, rc.top - 96, false);   // nad napisem, nie zasłania go
   }
   lastLvl = showLvl;
 
