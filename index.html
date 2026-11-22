@@ -1053,6 +1053,13 @@ body.lay-new .stnew .plus{width:22px!important;height:22px!important;padding:0!i
   font:700 24px/1 'Cascadia Mono',monospace!important;color:#ecd29c!important;text-shadow:2px 2px 0 #000,0 0 8px #ecd29c!important;transform:translateY(-2px)}   /* środek plusa = środek cyfr wartości (zmierzone) */
 body.lay-new .stnew .plus:disabled{color:#5e4930!important;text-shadow:1px 1px 0 #000!important}
 body.lay-new .stnew .plus:not(:disabled):hover{color:#fff3c0!important;text-shadow:2px 2px 0 #000,0 0 12px #ecd29c!important}
+/* „+” AWANSU UMIEJĘTNOŚCI (panel treningu): jak „+” przy atrybutach – sam złoty plus z pulsującą poświatą, bez ramki, trochę większy; w trakcie walki przygaszony */
+body.lay-new #xp-side .xpup{width:34px!important;height:34px!important;padding:0!important;display:flex;align-items:center;justify-content:center;align-self:center;background:none!important;border:0!important;box-shadow:none!important;
+  font:700 32px/1 'Cascadia Mono',monospace!important;color:#ecd29c!important;text-shadow:2px 2px 0 #000,0 0 8px #ecd29c!important;animation:none!important}
+body.lay-new #xp-side .xpr.ready .xpup:not(:disabled){animation:xpplus 1.2s ease-in-out infinite!important}
+@keyframes xpplus{50%{text-shadow:2px 2px 0 #000,0 0 16px #ecd29c,0 0 4px #fff3c0}}
+body.lay-new #xp-side .xpup:not(:disabled):hover{color:#fff3c0!important}
+body.lay-new #xp-side .xpup:disabled{color:#5e4930!important;text-shadow:1px 1px 0 #000!important}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
