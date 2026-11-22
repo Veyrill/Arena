@@ -1727,7 +1727,7 @@ function renderSettings() {
       + `<div class="setopt"><button data-slotf="on" class="${document.body.dataset.slotf === 'on' ? 'on' : ''}">On</button><button data-slotf="off" class="${document.body.dataset.slotf === 'off' ? 'on' : ''}">Off</button></div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Corner ornaments</b><small>Decorative gold corners on the panels.</small></div>`
       + `<div class="setopt"><button data-orn="on" class="${document.body.dataset.orn === 'on' ? 'on' : ''}">On</button><button data-orn="off" class="${document.body.dataset.orn === 'off' ? 'on' : ''}">Off</button></div></div>` : '')
-    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Stats ornaments (test)</b><small>Decoration of the Stats panel. Changes right away.</small></div>`
+    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Panel ornaments (test)</b><small>Decoration of the Stats and Expedition panels. Changes right away.</small></div>`
       + `<div class="setopt">${STORNS.map(([k, n]) => `<button data-storn="${k}" class="${document.body.dataset.storn === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level badge (test)</b><small>Frame of the level number on the XP bar. Changes right away.</small></div>`
       + `<div class="setopt" style="flex-wrap:wrap">${LVBS.map(([k, n]) => `<button data-lvb="${k}" class="${document.body.dataset.lvb === k ? 'on' : ''}" style="display:inline-flex;align-items:center;gap:6px">${k === 'circle' ? '' : `<img src="${ASSETS_DIR}/ui/level/ui_level_${k}.png" alt="" style="width:32px;height:32px;image-rendering:pixelated">`}${n}</button>`).join('')}</div></div>` : '')

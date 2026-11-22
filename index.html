@@ -1061,15 +1061,16 @@ body.lay-new #xp-side .xpr.ready .xpup:not(:disabled){animation:xpplus 1.2s ease
 body.lay-new #xp-side .xpup:not(:disabled):hover{color:#fff3c0!important}
 body.lay-new #xp-side .xpup:disabled{color:#5e4930!important;text-shadow:1px 1px 0 #000!important}
 
-/* ORNAMENTY PANELU STATYSTYK (TEST, Settings → Stats ornaments): clasp / rule / step / off; SVG w assets/ui/stats, pod treścią panelu */
-body.lay-new:not([data-storn=off]) #stats-tab{position:relative!important;overflow:visible!important;z-index:0!important}
-body.lay-new:not([data-storn=off]) #stats-tab::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:-1}
-body.lay-new[data-storn=clasp] #stats-tab::before{background:url(assets/ui/stats/clasp_top.svg) center top/120px 20px no-repeat,url(assets/ui/stats/clasp_bot.svg) center bottom/120px 20px no-repeat,url(assets/ui/stats/clasp_tl.svg) left top/20px no-repeat,url(assets/ui/stats/clasp_tr.svg) right top/20px no-repeat,url(assets/ui/stats/clasp_bl.svg) left bottom/20px no-repeat,url(assets/ui/stats/clasp_br.svg) right bottom/20px no-repeat}
-body.lay-new[data-storn=rule] #stats-tab::before{background:url(assets/ui/stats/rule_tl.svg) left top/24px no-repeat,url(assets/ui/stats/rule_tr.svg) right top/24px no-repeat,url(assets/ui/stats/rule_bl.svg) left bottom/24px no-repeat,url(assets/ui/stats/rule_br.svg) right bottom/24px no-repeat}
+/* ORNAMENTY PANELU STATYSTYK I PANELU WYPRAWY (#v-exp) (TEST, Settings → Stats ornaments): clasp / rule / step / off; SVG w assets/ui/stats, pod treścią panelu */
+body.lay-new:not([data-storn=off]) #stats-tab,body.lay-new:not([data-storn=off]) #v-exp{position:relative!important;overflow:visible!important;z-index:0!important}
+body.lay-new:not([data-storn=off]) :is(#stats-tab,#v-exp)::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:-1}
+body.lay-new[data-storn=clasp] :is(#stats-tab,#v-exp)::before{background:url(assets/ui/stats/clasp_top.svg) center top/120px 20px no-repeat,url(assets/ui/stats/clasp_bot.svg) center bottom/120px 20px no-repeat,url(assets/ui/stats/clasp_tl.svg) left top/20px no-repeat,url(assets/ui/stats/clasp_tr.svg) right top/20px no-repeat,url(assets/ui/stats/clasp_bl.svg) left bottom/20px no-repeat,url(assets/ui/stats/clasp_br.svg) right bottom/20px no-repeat}
+body.lay-new[data-storn=rule] :is(#stats-tab,#v-exp)::before{background:url(assets/ui/stats/rule_tl.svg) left top/24px no-repeat,url(assets/ui/stats/rule_tr.svg) right top/24px no-repeat,url(assets/ui/stats/rule_bl.svg) left bottom/24px no-repeat,url(assets/ui/stats/rule_br.svg) right bottom/24px no-repeat}
 body.lay-new[data-storn=rule] #stats-tab .stsheet h6{display:flex;align-items:center;gap:10px}
 body.lay-new[data-storn=rule] #stats-tab .stsheet h6::before{content:"";width:8px;height:8px;background:#e0c48e;outline:2px solid #000;transform:rotate(45deg);margin:0 2px}
 body.lay-new[data-storn=rule] #stats-tab .stsheet h6::after{content:"";flex:1;height:10px;background:url(assets/ui/stats/rule_line.svg) right center/400px 10px no-repeat}
-body.lay-new[data-storn=step] #stats-tab::before{background:url(assets/ui/stats/step_tl.svg) left top/40px no-repeat,url(assets/ui/stats/step_tr.svg) right top/40px no-repeat,url(assets/ui/stats/step_bl.svg) left bottom/40px no-repeat,url(assets/ui/stats/step_br.svg) right bottom/40px no-repeat}
+body.lay-new[data-storn=step] :is(#stats-tab,#v-exp)::before{background:url(assets/ui/stats/step_tl.svg) left top/40px no-repeat,url(assets/ui/stats/step_tr.svg) right top/40px no-repeat,url(assets/ui/stats/step_bl.svg) left bottom/40px no-repeat,url(assets/ui/stats/step_br.svg) right bottom/40px no-repeat}
+body.lay-new:not([data-storn=off]) #v-exp::before{top:-4px;left:-4px;right:-4px;bottom:-4px;width:auto;height:auto;transform:none;border:0}body.lay-new:not([data-storn=off]) #v-exp::after{display:none}   /* wyprawa: ornament zamiast rombów .card */
 
 /* PANEL STATYSTYK – WYRÓWNANIE (wariant A): każdy wiersz 32 px, nazwa i liczba wyśrodkowane w pionie; liczby Teko mają zapas u góry, więc schodzą 2 px (razem z „+”) */
 body.lay-new .stsheet .str{height:32px!important;padding:0!important;box-sizing:border-box;align-items:center!important}
