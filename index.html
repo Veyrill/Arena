@@ -1003,6 +1003,12 @@ body:not(.hpv-off) .arena .bar .hpv{left:8px}
 /* TŁO STRONY (TEST, Settings → Background): czarne tło za panelami; panele i ich wnętrza (--bg w środku wierszy) bez zmian */
 body.lay-new[data-bgk=black]{background:#000}
 body.lay-new[data-bgk=black] :is(#xpdock,#dock){background:#000}
+/* ODZNAKA POZIOMU NA PASKU XP (TEST, Settings → Level badge): ramki z PixelLab (assets/ui/level/ui_level_a…h.png, 32×32 ×2 = 64 px) zamiast złotego koła;
+   liczba złota na ciemnym środku ramki. 'circle' = dotychczasowe koło (bez zmian) */
+body.lay-new:not([data-lvb=circle]) #xplv{left:calc(50% - 32px);bottom:25px;width:64px;height:64px;border:0;border-radius:0;box-shadow:none;background:var(--lvbimg) center/64px 64px no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #000a)}
+body.lay-new:not([data-lvb=circle]) #xplv b{color:var(--gold)!important;font-size:25px!important;text-shadow:2px 2px 0 #000;padding-top:3px}
+body[data-lvb=a]{--lvbimg:url(assets/ui/level/ui_level_a.png)}body[data-lvb=b]{--lvbimg:url(assets/ui/level/ui_level_b.png)}body[data-lvb=c]{--lvbimg:url(assets/ui/level/ui_level_c.png)}body[data-lvb=d]{--lvbimg:url(assets/ui/level/ui_level_d.png)}
+body[data-lvb=e]{--lvbimg:url(assets/ui/level/ui_level_e.png)}body[data-lvb=f]{--lvbimg:url(assets/ui/level/ui_level_f.png)}body[data-lvb=g]{--lvbimg:url(assets/ui/level/ui_level_g.png)}body[data-lvb=h]{--lvbimg:url(assets/ui/level/ui_level_h.png)}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>

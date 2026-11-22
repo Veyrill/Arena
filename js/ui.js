@@ -61,6 +61,9 @@ document.body.dataset.font = FONT;
 // TŁO STRONY (TEST, Settings → Background, układ New): czarne (domyślnie na czas testu) albo kolor palety; localStorage 'arena_bgk'
 const BGKS = [['black', 'Black'], ['palette', 'Palette color']];
 document.body.dataset.bgk = (() => { try { const v = localStorage.getItem('arena_bgk'); return BGKS.some(x => x[0] === v) ? v : 'black'; } catch (e) { return 'black'; } })();
+// ODZNAKA POZIOMU NA PASKU XP (TEST, Settings → Level badge, układ New): 'circle' = dotychczasowe koło, a–h = ramki z PixelLab (assets/ui/level); localStorage 'arena_lvb'
+const LVBS = [['circle', 'Circle'], ['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E'], ['f', 'F'], ['g', 'G'], ['h', 'H']];
+document.body.dataset.lvb = (() => { try { const v = localStorage.getItem('arena_lvb'); return LVBS.some(x => x[0] === v) ? v : 'd'; } catch (e) { return 'd'; } })();
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
 document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
@@ -1687,6 +1690,8 @@ function renderSettings() {
     + `<div class="setopt">${FONTS.map(([k, n]) => `<button data-font="${k}" class="${document.body.dataset.font === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Number font (test)</b><small>Font of numbers (stats, gold, XP, health, damage). Text keeps its font. Changes right away.</small></div>`
     + `<div class="setopt">${NUMFS.map(([k, n]) => `<button data-numf="${k}" class="${document.body.dataset.numf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
+    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level badge (test)</b><small>Frame of the level number on the XP bar. Changes right away.</small></div>`
+      + `<div class="setopt" style="flex-wrap:wrap">${LVBS.map(([k, n]) => `<button data-lvb="${k}" class="${document.body.dataset.lvb === k ? 'on' : ''}" style="display:inline-flex;align-items:center;gap:6px">${k === 'circle' ? '' : `<img src="${ASSETS_DIR}/ui/level/ui_level_${k}.png" alt="" style="width:32px;height:32px;image-rendering:pixelated">`}${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Background (test)</b><small>Color behind the panels. Changes right away.</small></div>`
       + `<div class="setopt">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Location select (test)</b><small>How you pick the act and region on expeditions. Changes right away.</small></div>`
@@ -1709,6 +1714,10 @@ document.addEventListener('input', e => {   // Settings → Sound volume: zmiana
   if (e.target.id !== 'setvol') return; setVol(e.target.value); const l = $('setvolv'); if (l) l.textContent = getVol() + '%';
 });
 document.addEventListener('change', e => { if (e.target.id === 'setvol') attackSnd(false); });   // próbny dźwięk po puszczeniu suwaka
+document.addEventListener('click', e => {   // Settings → Level badge (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-lvb]'); if (!b) return;   // button – body też ma data-lvb
+  document.body.dataset.lvb = b.dataset.lvb; try { localStorage.setItem('arena_lvb', b.dataset.lvb); } catch (er) {} renderSettings();
+});
 document.addEventListener('click', e => {   // Settings → Background (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-bgk]'); if (!b) return;   // button – body też ma data-bgk
   document.body.dataset.bgk = b.dataset.bgk; try { localStorage.setItem('arena_bgk', b.dataset.bgk); } catch (er) {} renderSettings();
