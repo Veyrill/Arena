@@ -1000,6 +1000,9 @@ body[data-numf=teko].lay-new .stsheet .str b{font-size:27px;line-height:.9}body[
 /* PASEK HP z dokładnymi wartościami (Settings → Percent + values): wartości przy lewej krawędzi, procent przy prawej – nigdy na siebie nie wchodzą */
 body:not(.hpv-off) .arena .bar .hpp{justify-content:flex-end;padding-right:8px}
 body:not(.hpv-off) .arena .bar .hpv{left:8px}
+/* TŁO STRONY (TEST, Settings → Background): czarne tło za panelami; panele i ich wnętrza (--bg w środku wierszy) bez zmian */
+body.lay-new[data-bgk=black]{background:#000}
+body.lay-new[data-bgk=black] :is(#xpdock,#dock){background:#000}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>

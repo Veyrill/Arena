@@ -58,6 +58,9 @@ const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '2') { 
 document.body.dataset.font = FONT;
 // CZCIONKA LICZB (TEST, Settings → Number font): Teko Num – Teko z cyframi równej szerokości (domyślna na czas testu) / Bebas Neue / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
 // tekst zostaje w czcionce z „Font”. localStorage 'arena_numf' = 'teko' / 'bebas' / 'barlow' / 'cascadia' (bez zmiany)
+// TŁO STRONY (TEST, Settings → Background, układ New): czarne (domyślnie na czas testu) albo kolor palety; localStorage 'arena_bgk'
+const BGKS = [['black', 'Black'], ['palette', 'Palette color']];
+document.body.dataset.bgk = (() => { try { const v = localStorage.getItem('arena_bgk'); return BGKS.some(x => x[0] === v) ? v : 'black'; } catch (e) { return 'black'; } })();
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
 document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
@@ -1684,6 +1687,8 @@ function renderSettings() {
     + `<div class="setopt">${FONTS.map(([k, n]) => `<button data-font="${k}" class="${document.body.dataset.font === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Number font (test)</b><small>Font of numbers (stats, gold, XP, health, damage). Text keeps its font. Changes right away.</small></div>`
     + `<div class="setopt">${NUMFS.map(([k, n]) => `<button data-numf="${k}" class="${document.body.dataset.numf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
+    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Background (test)</b><small>Color behind the panels. Changes right away.</small></div>`
+      + `<div class="setopt">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Location select (test)</b><small>How you pick the act and region on expeditions. Changes right away.</small></div>`
       + `<div class="setopt">${[['medal', 'Medallion'], ['cards', 'Cards'], ['classic', 'Classic']].map(([k, n]) => `<button data-locv="${k}" class="${LOCV === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Palette (test)</b><small>Colors of the New layout. Changes right away.</small></div>`
@@ -1704,6 +1709,10 @@ document.addEventListener('input', e => {   // Settings → Sound volume: zmiana
   if (e.target.id !== 'setvol') return; setVol(e.target.value); const l = $('setvolv'); if (l) l.textContent = getVol() + '%';
 });
 document.addEventListener('change', e => { if (e.target.id === 'setvol') attackSnd(false); });   // próbny dźwięk po puszczeniu suwaka
+document.addEventListener('click', e => {   // Settings → Background (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-bgk]'); if (!b) return;   // button – body też ma data-bgk
+  document.body.dataset.bgk = b.dataset.bgk; try { localStorage.setItem('arena_bgk', b.dataset.bgk); } catch (er) {} renderSettings();
+});
 document.addEventListener('click', e => {   // Settings → Number font (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-numf]'); if (!b) return;   // button – body też ma data-numf
   document.body.dataset.numf = b.dataset.numf; try { localStorage.setItem('arena_numf', b.dataset.numf); } catch (er) {} renderSettings();
