@@ -86,7 +86,7 @@ export function hurtFx(fp, crit) {
 // ---------- TRAFIENIE BOHATERA (bez dźwięku – dźwięk ciosu gra hitSnd) ----------
 // Biały błysk wroga + ZAMROŻENIE KLATKI (hit-stop): animacje w oknie walki stają na chwilę w pozie uderzenia.
 // Krytyk: dłuższy stop, łuk cięcia, złote iskry, lekkie przybliżenie areny i wstrząs. Zwraca długość stopu w ms (rdzeń walki dolicza ją do animacji).
-export const HIT_STOP = 70, CRIT_STOP = 150;
+export const HIT_STOP = 0, CRIT_STOP = 150;   // zwykłe ciosy i umiejętności bez zamrożenia (wyglądało jak lag), tylko krytyk
 export function impactFx(fp, fm, crit) {
   if (!fm || !fm.offsetParent) return 0;
   const im = sprite(fm), base = baseFilter(im), W = 'brightness(0) invert(1)';
@@ -95,7 +95,7 @@ export function impactFx(fp, fm, crit) {
   if (crit) { const c = ctr(fm), k = { s: c.w / 224, fm, T: 1 };
     slash(k, { color: '#fffbe8', glow: '#ffd24a', size: 260, thick: 18, dur: 260 }); sparks(k, '#ffd24a', 16, 2, 90); }
   // pauza wszystkich animacji okna walki i warstwy efektów (bez liczb obrażeń – te lecą dalej)
-  const L = layer(), frozen = document.getAnimations().filter(a => { const t = a.effect && a.effect.target;
+  const L = layer(), frozen = !stop ? [] : document.getAnimations().filter(a => { const t = a.effect && a.effect.target;
     return t && t.nodeType === 1 && a.playState === 'running' && !t.classList.contains('dmgnum') && (box.contains(t) || L.contains(t)); });
   frozen.forEach(a => a.pause());
   setTimeout(() => frozen.forEach(a => { if (a.playState === 'paused') a.play(); }), stop);
