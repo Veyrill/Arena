@@ -1029,7 +1029,7 @@ body.lay-new[data-orn=on] #eqcard::after{display:none}
 body.lay-new[data-slotf=on] #slots{grid-template-columns:96px minmax(0,1fr) 96px;gap:8px 8px}   /* środek może się zwęzić – inaczej prawa kolumna wychodzi poza okno */
 body.lay-new[data-slotf=on] #slots .eqside{gap:4px}
 body.lay-new[data-slotf=on] #slots .eqhero{height:396px}
-body.lay-new[data-slotf=on] #slots .eqbot{gap:8px}
+body.lay-new[data-slotf=on] #slots .eqbot{grid-column:1/-1;gap:24px}   /* broń i tarcza dalej od siebie – ozdoby ramek nie nachodzą na siebie */
 body.lay-new[data-slotf=on] #slots .slot{width:96px!important;height:96px!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;image-rendering:pixelated;
   background:url(assets/ui/slot/slot_empty.png) center/96px 96px no-repeat,linear-gradient(#1a120c,#1a120c) center/48px 48px no-repeat!important}
 body.lay-new[data-slotf=on] #slots .slot.r0{background-image:url(assets/ui/slot/slot_r0.png),linear-gradient(#1a120c,#1a120c)!important}
