@@ -2451,7 +2451,7 @@ function render() {
   else { $('lvl').textContent = `Level ${showLvl} · XP ${showXp}/${xpNeed(showLvl)}`; $('xpf').style.width = Math.min(100, showXp / xpNeed(showLvl) * 100) + '%'; $('xpf').style.background = ''; }
   if (LAY_NEW) { const xt = $('xptx'); if (xt) xt.textContent = showLvl >= MAX_LVL ? 'MAX' : `${showXp} / ${xpNeed(showLvl)}`; }   // liczby XP w środku paska
   // poziom: <span>Level</span> + <b>numer</b> – w kółku na pasku XP widać sam numer (pełny opis w dymku)
-  if (LAY_NEW) { const xl = $('xplv'); if (xl) { xl.innerHTML = `<span>Level </span><b>${showLvl}</b>`; xl.dataset.tip = `<b>Level ${showLvl}</b>${showLvl >= MAX_LVL ? 'Max level' : `XP ${showXp} / ${xpNeed(showLvl)}`}`; } }   // układ New: poziom nad paskiem XP pod walką
+  if (LAY_NEW) { const xl = $('xplv'); if (xl) { xl.innerHTML = `<span>Level </span><b>${showLvl}</b>`; xl.dataset.tip = `<b>Level ${showLvl}</b>${showLvl >= MAX_LVL ? 'Max level' : `XP ${showXp} / ${xpNeed(showLvl)}`}`; const xb = document.querySelector('#xpdock .xpbar'); if (xb) xb.dataset.tip = xl.dataset.tip; } }   // ten sam dymek na pasku XP (liczby XP tylko w dymku)   // układ New: poziom nad paskiem XP pod walką
   if (showLvl > lastLvl) {
     const bar = $('xpf').parentElement;
     bar.classList.remove('lvlup'); void bar.offsetWidth; bar.classList.add('lvlup');
