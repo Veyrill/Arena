@@ -2896,12 +2896,12 @@ function render() {
   // lokacja jest zablokowana, dopóki nie pokonasz bossa (czerwona poświata) poprzedniej lokacji
   // lokacje wybranego aktu; data-i = indeks w ALL_LOCS (wspólny dla wszystkich aktów: Akt 1 = 0–4, Akt 2 = 5–9, Akt 3 = 10–14)
   const actI = actsOn() ? (eact ?? 0) : 0, off = ACT_START[actI];
+  const BIOME_IMG = { Forest: 'biome_forest', Graveyard: 'biome_graveyard' };   // obrazy krain w assets/biomes (pozostałe – kolor + emoji, do czasu grafik); wspólne dla widoków Classic / Medallion / Cards
   const locTiles = `<div class="tiles">` + ACTS[actI].locs.map((l, j) => { const i = off + j; return !locOpen(i)
     ? `<div class="tile lock"><span class="ic">${l.e}</span><b>${l.n}</b></div>`   // zablokowana kraina: bez podpowiedzi „Defeat: …” (nie pokazujemy, którego bossa trzeba pokonać)
-    : l.bg ? `<button class="tile biome" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''} style="--biome:url(${ASSETS_DIR}/biomes/${l.bg}.png)"><b>${l.n}</b></button>`   // KAFELEK Z GRAFIKĄ KRAINY (data.js: bg) zamiast emoji
+    : (l.bg || BIOME_IMG[l.n]) ? `<button class="tile biome" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''} style="--biome:url(${ASSETS_DIR}/biomes/${l.bg || BIOME_IMG[l.n]}.png)"><b>${l.n}</b></button>`   // KAFELEK Z GRAFIKĄ KRAINY (data.js: bg) zamiast emoji
     : `<button class="tile" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''}><span class="ic">${l.e}</span><b>${l.n}</b></button>`; }).join('') + `</div>`;
   // MEDALION (test): akt w złotym medalionie, strzałki ◀ ▶ zmieniają akt (tylko odblokowane), 5 krain na łuku nad nim; obraz krainy (data.js: bg) albo kolor + emoji
-  const BIOME_IMG = { Forest: 'biome_forest', Graveyard: 'biome_graveyard' };   // obrazy krain w assets/biomes (pozostałe – kolor + emoji, do czasu grafik)
   const medal = () => { const L = ACTS[actI].locs || [], R = 290, ang = [190, 227, 270, 313, 350], COLS = ['#2c4a24', '#3a2f4a', '#2a4a5e', '#6a5428', '#6a2a1c'];
     const prog = i => Math.min(5, ((me.eprog || {})[i]) || 0), cleared = L.filter((_, j) => prog(off + j) >= 5).length;
     const actOpen = k => k >= 0 && k < ACTS.length && actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked), lockA = busy || fishing.active;
