@@ -1016,6 +1016,9 @@ body[data-lvb=e]{--lvbimg:url(assets/ui/level/ui_level_e.png)}body[data-lvb=f]{-
 @font-face{font-family:'Bungee';src:url(assets/fonts/Bungee-Regular.ttf) format('truetype');font-display:block}
 body.lay-new:not([data-lvb=circle])[data-lvf=silk] #xplv b{font-family:'Silkscreen',monospace!important;font-weight:700!important;font-size:24px!important;letter-spacing:0;transform:translateY(-2px)}   /* korekta: środek cyfr = środek ramki (zmierzone) */
 body.lay-new:not([data-lvb=circle])[data-lvf=bungee] #xplv b{font-family:'Bungee',sans-serif!important;font-weight:400!important;font-size:25px!important}
+/* LICZBY XP na pasku tylko po najechaniu na pasek albo odznakę poziomu */
+body.lay-new #xptx{opacity:0;transition:opacity .15s}
+body.lay-new #xpdock:has(.xpbar:hover,#xplv:hover) #xptx{opacity:1}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
