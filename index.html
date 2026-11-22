@@ -1024,6 +1024,21 @@ body.lay-new[data-orn=on] #eqcard{position:relative!important;z-index:0!importan
 body.lay-new[data-orn=on] #eqcard::before{content:"";position:absolute;inset:-4px;top:-4px;left:-4px;width:auto;height:auto;transform:none;border:0;z-index:-1;pointer-events:none;
   background:url(assets/ui/corners/knot_tl.svg) left top/48px no-repeat,url(assets/ui/corners/knot_tr.svg) right top/48px no-repeat,url(assets/ui/corners/knot_bl.svg) left bottom/48px no-repeat,url(assets/ui/corners/knot_br.svg) right bottom/48px no-repeat}
 body.lay-new[data-orn=on] #eqcard::after{display:none}
+/* RAMKI SLOTÓW EKWIPUNKU (TEST, Settings → Slot frames): ramka „I” z PixelLab (assets/ui/slot, 32×32 ×3 = 96 px, środek 16×16 ×3 = ikona 48 px);
+   kolor ramki = rzadkość przedmiotu (slot_r0…r5), pusty slot – przygaszone złoto. Większe sloty → ciaśniejsze odstępy, wyższe okno ekwipunku. */
+body.lay-new[data-slotf=on] #slots{grid-template-columns:96px minmax(0,1fr) 96px;gap:8px 8px}   /* środek może się zwęzić – inaczej prawa kolumna wychodzi poza okno */
+body.lay-new[data-slotf=on] #slots .eqside{gap:4px}
+body.lay-new[data-slotf=on] #slots .eqhero{height:396px}
+body.lay-new[data-slotf=on] #slots .eqbot{gap:8px}
+body.lay-new[data-slotf=on] #slots .slot{width:96px!important;height:96px!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;image-rendering:pixelated;
+  background:url(assets/ui/slot/slot_empty.png) center/96px 96px no-repeat,linear-gradient(#1a120c,#1a120c) center/48px 48px no-repeat!important}
+body.lay-new[data-slotf=on] #slots .slot.r0{background-image:url(assets/ui/slot/slot_r0.png),linear-gradient(#1a120c,#1a120c)!important}
+body.lay-new[data-slotf=on] #slots .slot.r1{background-image:url(assets/ui/slot/slot_r1.png),linear-gradient(#1a120c,#1a120c)!important}
+body.lay-new[data-slotf=on] #slots .slot.r2{background-image:url(assets/ui/slot/slot_r2.png),linear-gradient(#1a120c,#1a120c)!important}
+body.lay-new[data-slotf=on] #slots .slot.r3{background-image:url(assets/ui/slot/slot_r3.png),linear-gradient(#1a120c,#1a120c)!important}
+body.lay-new[data-slotf=on] #slots .slot.r4{background-image:url(assets/ui/slot/slot_r4.png),linear-gradient(#1a120c,#1a120c)!important}
+body.lay-new[data-slotf=on] #slots .slot.r5{background-image:url(assets/ui/slot/slot_r5.png),linear-gradient(#1a120c,#1a120c)!important}
+body.lay-new[data-slotf=on] #slots .slot::before,body.lay-new[data-slotf=on] #slots .slot::after{display:none!important}   /* bez dawnych obwódek rzadkości */
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>

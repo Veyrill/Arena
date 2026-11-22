@@ -69,6 +69,8 @@ const LVFS = [['silk', 'Silkscreen'], ['bungee', 'Bungee'], ['num', 'Same as num
 document.body.dataset.lvf = (() => { try { const v = localStorage.getItem('arena_lvf'); return LVFS.some(x => x[0] === v) ? v : 'silk'; } catch (e) { return 'silk'; } })();
 // OZDOBNE ROGI PANELI (Settings → Corner ornaments, układ New): 'on' (domyślnie) / 'off' = dawne romby; localStorage 'arena_orn'
 document.body.dataset.orn = (() => { try { return localStorage.getItem('arena_orn') === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; } })();
+// RAMKI SLOTÓW EKWIPUNKU (TEST, Settings → Slot frames, układ New): 'on' (domyślnie) = ramki PixelLab w kolorze rzadkości, 'off' = dawne sloty; localStorage 'arena_slotf'
+document.body.dataset.slotf = (() => { try { return localStorage.getItem('arena_slotf') === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; } })();
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
 document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
@@ -1715,6 +1717,8 @@ function renderSettings() {
     + `<div class="setopt">${FONTS.map(([k, n]) => `<button data-font="${k}" class="${document.body.dataset.font === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Number font (test)</b><small>Font of numbers (stats, gold, XP, health, damage). Text keeps its font. Changes right away.</small></div>`
     + `<div class="setopt">${NUMFS.map(([k, n]) => `<button data-numf="${k}" class="${document.body.dataset.numf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
+    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Slot frames (test)</b><small>Ornate equipment slots colored by item rarity.</small></div>`
+      + `<div class="setopt"><button data-slotf="on" class="${document.body.dataset.slotf === 'on' ? 'on' : ''}">On</button><button data-slotf="off" class="${document.body.dataset.slotf === 'off' ? 'on' : ''}">Off</button></div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Corner ornaments</b><small>Decorative gold corners on the panels.</small></div>`
       + `<div class="setopt"><button data-orn="on" class="${document.body.dataset.orn === 'on' ? 'on' : ''}">On</button><button data-orn="off" class="${document.body.dataset.orn === 'off' ? 'on' : ''}">Off</button></div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level badge (test)</b><small>Frame of the level number on the XP bar. Changes right away.</small></div>`
@@ -1743,6 +1747,10 @@ document.addEventListener('input', e => {   // Settings → Sound volume: zmiana
   if (e.target.id !== 'setvol') return; setVol(e.target.value); const l = $('setvolv'); if (l) l.textContent = getVol() + '%';
 });
 document.addEventListener('change', e => { if (e.target.id === 'setvol') attackSnd(false); });   // próbny dźwięk po puszczeniu suwaka
+document.addEventListener('click', e => {   // Settings → Slot frames (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-slotf]'); if (!b) return;   // button – body też ma data-slotf
+  document.body.dataset.slotf = b.dataset.slotf; try { localStorage.setItem('arena_slotf', b.dataset.slotf); } catch (er) {} renderSettings();
+});
 document.addEventListener('click', e => {   // Settings → Corner ornaments: zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-orn]'); if (!b) return;   // button – body też ma data-orn
   document.body.dataset.orn = b.dataset.orn; try { localStorage.setItem('arena_orn', b.dataset.orn); } catch (er) {} renderSettings();
