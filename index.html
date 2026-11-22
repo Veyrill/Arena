@@ -797,7 +797,7 @@ body.lay-new #locdial .lnode.done::after{content:"✓";position:absolute;top:2px
 /* WYBÓR KRAINY – KARTY (test): ścieżka aktów nad rzędem wysokich kart krain (jak wybór postaci); obraz krainy ×4 (całkowita skala) */
 body.lay-new #loccards{padding:6px 0 10px}
 body.lay-new #loccards .lsteps{display:flex;align-items:center;justify-content:center;margin-bottom:22px}
-body.lay-new #loccards .lstep{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}
+body.lay-new #loccards .lstep{width:80px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}   /* stała szerokość: podpisy ACT I / II / III mają różną długość – bez tego ACT II nie stał na środku panelu */
 body.lay-new #loccards .lstep:disabled{opacity:.45;cursor:not-allowed}body.lay-new #loccards .lstep.on{cursor:default}
 body.lay-new #loccards .lstep .dot{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #000;background:var(--b2);box-shadow:0 0 0 2px var(--fr2)}
 body.lay-new #loccards .lstep .dot img{width:14px;height:20px;image-rendering:pixelated}
