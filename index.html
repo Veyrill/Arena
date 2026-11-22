@@ -1018,6 +1018,16 @@ body.lay-new:not([data-lvb=circle])[data-lvf=silk] #xplv b{font-family:'Silkscre
 body.lay-new:not([data-lvb=circle])[data-lvf=bungee] #xplv b{font-family:'Bungee',sans-serif!important;font-weight:400!important;font-size:25px!important}
 /* LICZBY XP: nie ma ich na końcu paska – tylko w dymku po najechaniu na pasek albo odznakę poziomu */
 body.lay-new #xptx{display:none}
+/* OZDOBNE ROGI „Węzeł” (Settings → Corner ornaments, układ New): 4 rogi z assets/ui/corners zamiast rombów na panelach.
+   Jeden pseudo-element ::before nad panelem (inset −4 px) z czterema tłami; ::after (drugi romb) ukryty. Mniejsze panele boczne – rogi 54 px. */
+body.lay-new[data-orn=on] :is(#eqcard,#stats-tab,#fightbox,.card[id^=v-],#xp-side,#act-side,#dps-side,#fish-side),
+body.lay-new[data-orn=on] #rcol>:is(#xp-side,#act-side,#dps-side,#fish-side){position:relative!important;z-index:0!important}   /* stary układ wymusza static (w #rcol mocniejszą regułą); z-index 0 = własny kontekst – rogi pod treścią panelu, nad jego tłem */
+body.lay-new[data-orn=on] :is(#eqcard,#stats-tab,#fightbox,.card[id^=v-],#xp-side,#act-side,#dps-side,#fish-side,#popwin)::before{
+  content:"";position:absolute;inset:-4px;top:-4px;left:-4px;width:auto;height:auto;transform:none;border:0;z-index:-1;pointer-events:none;
+  background:url(assets/ui/corners/knot_tl.svg) left top/72px no-repeat,url(assets/ui/corners/knot_tr.svg) right top/72px no-repeat,url(assets/ui/corners/knot_bl.svg) left bottom/72px no-repeat,url(assets/ui/corners/knot_br.svg) right bottom/72px no-repeat}
+body.lay-new[data-orn=on] :is(#xp-side,#act-side,#dps-side,#fish-side,#popwin)::before{background-size:54px}
+body.lay-new[data-orn=on] #stats-tab::before{inset:0}   /* panel z overflow:hidden – rogi w środku krawędzi */
+body.lay-new[data-orn=on] :is(#eqcard,#stats-tab,#fightbox,.card[id^=v-],#xp-side,#act-side,#dps-side,#fish-side,#popwin)::after{display:none}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
