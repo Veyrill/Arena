@@ -806,7 +806,7 @@ body.lay-new #loccards .lstep:hover:not(:disabled):not(.on) .dot{box-shadow:0 0 
 body.lay-new #loccards .lstep b{font-size:14px;letter-spacing:.08em}
 body.lay-new #loccards .lslink{width:140px;height:6px;margin:0 8px 22px;background:repeating-linear-gradient(90deg,var(--fr2) 0 10px,transparent 10px 16px);border-top:2px solid #000;border-bottom:2px solid #000}
 body.lay-new #loccards .lcards{display:flex;gap:12px;justify-content:center}
-body.lay-new #loccards .lcard{position:relative;width:168px;height:310px;display:flex;flex-direction:column;padding:0;border:3px solid #000;border-radius:6px;overflow:hidden;background:#0d0906;box-shadow:0 0 0 2px var(--fr2);color:var(--tx);font:inherit;cursor:pointer;transition:transform .1s}
+body.lay-new #loccards .lcard{position:relative;width:168px;height:310px;display:flex;flex-direction:column;align-items:stretch;padding:0;border:3px solid #000;border-radius:6px;overflow:hidden;background:#0d0906;box-shadow:0 0 0 2px var(--fr2);color:var(--tx);font:inherit;cursor:pointer;transition:transform .1s}   /* align-items jawnie: Chromium w Electronie daje przyciskom flex-start (obraz krainy miał wtedy 0 px szerokości) */
 body.lay-new #loccards .lcard .lart{flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(var(--c),#0d0906)}
 body.lay-new #loccards .lcard .lart.img{background:var(--img) center/auto 256px no-repeat,#0d0906;image-rendering:pixelated}   /* obraz 128×64 ×4 */
 body.lay-new #loccards .lcard .lart .em{font-size:52px;filter:drop-shadow(0 3px 0 #000)}
