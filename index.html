@@ -1009,6 +1009,11 @@ body.lay-new:not([data-lvb=circle]) #xplv{left:calc(50% - 32px);bottom:25px;widt
 body.lay-new:not([data-lvb=circle]) #xplv b{color:var(--gold)!important;font-size:25px!important;text-shadow:2px 2px 0 #000;padding-top:3px}
 body[data-lvb=a]{--lvbimg:url(assets/ui/level/ui_level_a.png)}body[data-lvb=b]{--lvbimg:url(assets/ui/level/ui_level_b.png)}body[data-lvb=c]{--lvbimg:url(assets/ui/level/ui_level_c.png)}body[data-lvb=d]{--lvbimg:url(assets/ui/level/ui_level_d.png)}
 body[data-lvb=e]{--lvbimg:url(assets/ui/level/ui_level_e.png)}body[data-lvb=f]{--lvbimg:url(assets/ui/level/ui_level_f.png)}body[data-lvb=g]{--lvbimg:url(assets/ui/level/ui_level_g.png)}body[data-lvb=h]{--lvbimg:url(assets/ui/level/ui_level_h.png)}
+/* CZCIONKA LICZBY POZIOMU W RAMCE (TEST, Settings → Level number): Silkscreen Bold / Bungee (assets/fonts, SIL OFL) albo jak reszta liczb */
+@font-face{font-family:'Silkscreen';font-weight:700;src:url(assets/fonts/Silkscreen-Bold.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Bungee';src:url(assets/fonts/Bungee-Regular.ttf) format('truetype');font-display:block}
+body.lay-new:not([data-lvb=circle])[data-lvf=silk] #xplv b{font-family:'Silkscreen',monospace!important;font-weight:700!important;font-size:16px!important;padding-top:1px;letter-spacing:0}
+body.lay-new:not([data-lvb=circle])[data-lvf=bungee] #xplv b{font-family:'Bungee',sans-serif!important;font-weight:400!important;font-size:17px!important;padding-top:2px}
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>

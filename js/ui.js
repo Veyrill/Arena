@@ -64,6 +64,9 @@ document.body.dataset.bgk = (() => { try { const v = localStorage.getItem('arena
 // ODZNAKA POZIOMU NA PASKU XP (TEST, Settings → Level badge, układ New): 'circle' = dotychczasowe koło, a–h = ramki z PixelLab (assets/ui/level); localStorage 'arena_lvb'
 const LVBS = [['circle', 'Circle'], ['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E'], ['f', 'F'], ['g', 'G'], ['h', 'H']];
 document.body.dataset.lvb = (() => { try { const v = localStorage.getItem('arena_lvb'); return LVBS.some(x => x[0] === v) ? v : 'd'; } catch (e) { return 'd'; } })();
+// CZCIONKA LICZBY POZIOMU W RAMCE (TEST, Settings → Level number): Silkscreen Bold / Bungee / jak reszta liczb; localStorage 'arena_lvf'
+const LVFS = [['silk', 'Silkscreen'], ['bungee', 'Bungee'], ['num', 'Same as numbers']];
+document.body.dataset.lvf = (() => { try { const v = localStorage.getItem('arena_lvf'); return LVFS.some(x => x[0] === v) ? v : 'silk'; } catch (e) { return 'silk'; } })();
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
 document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
@@ -1692,6 +1695,8 @@ function renderSettings() {
     + `<div class="setopt">${NUMFS.map(([k, n]) => `<button data-numf="${k}" class="${document.body.dataset.numf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level badge (test)</b><small>Frame of the level number on the XP bar. Changes right away.</small></div>`
       + `<div class="setopt" style="flex-wrap:wrap">${LVBS.map(([k, n]) => `<button data-lvb="${k}" class="${document.body.dataset.lvb === k ? 'on' : ''}" style="display:inline-flex;align-items:center;gap:6px">${k === 'circle' ? '' : `<img src="${ASSETS_DIR}/ui/level/ui_level_${k}.png" alt="" style="width:32px;height:32px;image-rendering:pixelated">`}${n}</button>`).join('')}</div></div>` : '')
+    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level number (test)</b><small>Font of the level number in the badge on the XP bar. Changes right away.</small></div>`
+      + `<div class="setopt">${LVFS.map(([k, n]) => `<button data-lvf="${k}" class="${document.body.dataset.lvf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Background (test)</b><small>Color behind the panels. Changes right away.</small></div>`
       + `<div class="setopt">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Location select (test)</b><small>How you pick the act and region on expeditions. Changes right away.</small></div>`
@@ -1717,6 +1722,10 @@ document.addEventListener('change', e => { if (e.target.id === 'setvol') attackS
 document.addEventListener('click', e => {   // Settings → Level badge (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-lvb]'); if (!b) return;   // button – body też ma data-lvb
   document.body.dataset.lvb = b.dataset.lvb; try { localStorage.setItem('arena_lvb', b.dataset.lvb); } catch (er) {} renderSettings();
+});
+document.addEventListener('click', e => {   // Settings → Level number (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-lvf]'); if (!b) return;   // button – body też ma data-lvf
+  document.body.dataset.lvf = b.dataset.lvf; try { localStorage.setItem('arena_lvf', b.dataset.lvf); } catch (er) {} renderSettings();
 });
 document.addEventListener('click', e => {   // Settings → Background (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-bgk]'); if (!b) return;   // button – body też ma data-bgk
