@@ -3834,7 +3834,7 @@ function dmgPop(fig, v, crit, kind) {
   const r = fig.getBoundingClientRect(), e = document.createElement('div');
   // kilka liczb nad tą samą postacią w odstępie < 0.5 s – każda kolejna 24 px wyżej (maks. 2 poziomy w górę, potem od nowa); nigdy wyżej niż górna krawędź okna walki
   const now = performance.now(), ps = popStack.get(fig) || [0, 0], lvl = now - ps[0] < 500 ? (ps[1] + 1) % 3 : 0; popStack.set(fig, [now, lvl]);   // maks. 3 poziomy (0 / 24 / 48 px), potem znowu od dołu – przy szybkim klikaniu liczby nie uciekają w górę
-  e.className = 'dmgnum ' + (crit ? 'crit ' : '') + kind; e.textContent = (kind === 'heal' ? '+' : '') + Math.round(v) + (crit && kind !== 'out' && kind !== 'ab' ? '!' : '');   // bez znaku minus; leczenie z plusem
+  e.className = 'dmgnum ' + (crit ? 'crit ' : '') + kind; e.textContent = (kind === 'heal' ? '+' : '') + Math.round(v) + (crit ? '!' : '');   // krytyk zawsze z wykrzyknikiem   // bez znaku minus; leczenie z plusem
   e.style.left = (r.left + r.width / 2 + (Math.random() - .5) * 34) + 'px'; const fb = FIGHTBOX.getBoundingClientRect(); e.style.top = Math.max(r.top - 14 - lvl * 24, fb.top + 50, 40) + 'px';   // tuż nad postacią (kolejne w serii wyżej)
   fxLayer().appendChild(e); setTimeout(() => e.remove(), crit ? 2200 : 1450);
 }
