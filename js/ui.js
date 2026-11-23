@@ -3896,7 +3896,7 @@ function mobPick(back) {   // back = przycisk Back z render()
     return open ? `<button class="pkr${i === epick ? ' sel' : ''}" data-a="epick" data-i="${i}"${off ? ' disabled' : ''}>${inner}</button>` : `<div class="pkr lk">${inner}</div>`; }).join('');
   const m = mobs[epick], s = mstats(m);
   const ST = [['Health', 'skill_plus_vit', r(s.hp)], ['Damage', 'skill_empower', r(s.min) + '-' + r(s.max)], ['Armor', 'skill_armorbreak', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
-  return back('eback', `${L.e} ${L.n}`).replace('</div>', `<span class="pkcnt">${Math.min(prog, mobs.length)} / ${mobs.length} defeated</span></div>`)
+  return back('eback', `${L.e} ${L.n}`)   // bez licznika „x / y defeated”
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
     + `<div class="pvbig">${mobIco(m, 192)}</div><span class="pvbon">${mobBTag(m)}</span><div class="pvdet">`   // bonusy XP / Gold w lewym dolnym rogu obrazka (naprzeciw Drops)
