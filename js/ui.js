@@ -156,8 +156,8 @@ if (LAY_FS) {
   if (w) { const r = document.createElement('div'); r.id = 'rcol'; w.appendChild(r); ['fish-side', 'act-side', 'quest-side', 'dps-side'].forEach(id => { const e = $(id); if (e) r.appendChild(e); }); }
 }
 // Własne ikony interfejsu (pixel art 16×16, plik 64×64) z assets/ui; gdy pliku brak – emoji. 32 px = ×2, ostre piksele.
-// ZŁOTO: ikona monety (pixel art 16×16, assets/ui/ui_gold.png) – przy cenach, Value, panelu Gold, przycisku Sell; brak pliku → 💰
-const goldIco = (px = 16) => `<img src="${ASSETS_DIR}/ui/ui_gold.png" alt="" draggable="false" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:-3px" onerror="this.outerHTML='💰'">`;
+// ZŁOTO: ikona monety (pixel art 16×16, assets/ui/ui_coin.png – PixelLab) – przy cenach, Value, panelu Gold, przycisku Sell; brak pliku → 💰
+const goldIco = (px = 16) => `<img src="${ASSETS_DIR}/ui/ui_coin.png" alt="" draggable="false" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:-3px" onerror="this.outerHTML='💰'">`;
 // kwota + moneta w dymku: moneta tuż przy liczbie (2 px), wyśrodkowana w pionie względem cyfr
 const goldAmt = n => `<span style="display:inline-flex;align-items:center;gap:2px;vertical-align:bottom">${n}${goldIco(16).replace('vertical-align:-3px', 'vertical-align:0')}</span>`;
 // SKILL POINT: ikona gwiazdy (pixel art 16×16, assets/ui/ui_sp.png) – panel Skill Points, koszt skilla w dymku, animacja level-upu.
@@ -610,7 +610,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>'
   + '.fx-float.big{font-size:34px;color:#f2c200;font-weight:900}'
   + '.fx-float .fx-lvl{display:block;font-size:32px;font-weight:900;color:#f2c200;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 10px #f2c20088}'
   + '.fx-float .fx-lvst{display:block;font-size:15px;color:#3fdc3f;line-height:1.25;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 0 6px #000}'
-  + '.xporb{display:block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,#c49cfa 35%,#8c54d4 70%,#582e8c 100%);box-shadow:0 0 8px 3px #8c54d4aa}'
+  + '.xporb{display:block;width:16px;height:16px;background:url(' + ASSETS_DIR + '/ui/ui_xp.png) center/100% no-repeat;image-rendering:pixelated}'   // kula XP: sprite 16×16 (PixelLab)
   + '.rwpop{animation:rwpop .45s ease-out}@keyframes rwpop{0%{transform:scale(1);box-shadow:none}35%{transform:scale(1.05);box-shadow:0 0 14px 3px #f2c20088}100%{transform:scale(1);box-shadow:none}}'
   + '@keyframes fxup{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.18)}30%{transform:translate(-50%,-6px) scale(1)}75%{opacity:1;transform:translate(-50%,-44px)}100%{opacity:0;transform:translate(-50%,-64px)}}'
   + '.fx-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--fc) 55%,transparent),transparent 65%);animation:fxflash 1s ease-out forwards}'
@@ -714,7 +714,7 @@ function flyReward(gold, xp, from) {
   const nG = Math.max(2, Math.min(7, Math.round(2 + gold / 25))), nX = Math.max(2, Math.min(7, Math.round(2 + xp / 120)));
   if (gold > 0) shoot(nG, $('gold'), () => goldIco(32), 32, b => { releaseGold(); if (b) { pop($('gold')); floatText(`<span style="color:#f2c200">+${gold}</span>`, b.right - 40, b.top - 4); } }, 0, true); else releaseGold();
   const bar = $('xpf') && $('xpf').parentElement;
-  if (xp > 0) shoot(nX, bar, () => '<i class="xporb"></i>', 22, b => { releaseXp(); if (b) pop($('xpf').parentElement); }, 126); else releaseXp();   // bez napisu „+X XP” nad paskiem
+  if (xp > 0) shoot(nX, bar, () => '<i class="xporb" style="width:32px;height:32px"></i>', 32, b => { releaseXp(); if (b) pop($('xpf').parentElement); }, 126); else releaseXp();   // bez napisu „+X XP” nad paskiem
 }
 // CRAFTING / COOKING: wytworzony przedmiot spada z ikony przepisu (wiersz z przyciskiem data-btn=key) prosto w dół do swojej komórki w plecaku; komórka „podskakuje”, nad przepisem wylatuje napis „+1 nazwa” w kolorze rzadkości. Wywoływać PO render().
 function flyToInv(key, item) {
