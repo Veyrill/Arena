@@ -861,6 +861,11 @@ body.lay-new #fightbox:not([hidden]){flex:none;display:flex;flex-direction:colum
     linear-gradient(#0000 0 46%,color-mix(in srgb,var(--pa) 75%,var(--fr2)) 46%,var(--pb) 100%),
     repeating-linear-gradient(0deg,#0007 0 2px,transparent 2px 44px),
     linear-gradient(color-mix(in srgb,var(--pa) 85%,var(--fr2)),var(--pb) 46%)}
+/* TŁO WALKI (TEST, Settings → Fight background): pikselowe obrazy 240×160 ×4, przyklejone do góry (listwa ~264–296 px, jak linia podłogi) */
+body.lay-new:is([data-fbg=bricks],[data-fbg=dungeon],[data-fbg=arena]) #fightbox:not([hidden]){background-position:center top;background-size:960px 640px;background-repeat:no-repeat;background-color:#0e0a07;image-rendering:pixelated}
+body.lay-new[data-fbg=bricks] #fightbox:not([hidden]){background-image:url(assets/ui/fight/bg_bricks.png)}
+body.lay-new[data-fbg=dungeon] #fightbox:not([hidden]){background-image:url(assets/ui/fight/bg_dungeon.png)}
+body.lay-new[data-fbg=arena] #fightbox:not([hidden]){background-image:url(assets/ui/fight/bg_arena.png)}
 body.lay-new #fightbox>.arena{margin-top:auto;margin-bottom:auto}
 body.lay-new #fp img,body.lay-new #fm img{width:224px!important;height:224px!important;filter:drop-shadow(0 6px 0 #0008)}   /* pixel art 32 px ×7 */
 body.lay-new #fightbox{position:relative}
