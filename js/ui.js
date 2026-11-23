@@ -109,6 +109,7 @@ if (LAY_NEW) {
     // OKNO WYSKAKUJĄCE (prawy dolny róg, nad paskiem przycisków): plecak albo lista questów – otwierane przyciskami Backpack / Quests z paska
     const pop = mk('div', 'popwin', '<button class="popx">X</button>'); w.appendChild(pop); pop.append($('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'));
     $('invcard').append(mk('div', 'invfoot')); $('invfoot').append($('sellbtn'));   // Sell w prawym dolnym rogu okna plecaka (X zajmuje prawy górny)
+    $('invcard').prepend(mk('div', 'bagbar'));   // pusty pas u góry okna plecaka na X (X nie wchodzi na sloty)
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: przyciski stron 1 / 2
     // PRZEŁĄCZNIK STRON (układ New): „‹ COMBAT ›” / „‹ FISHING ›” ze strzałkami i kropkami stron zamiast przycisków 1 / 2 (obie strzałki przełączają na drugą stronę)
     eqCard.firstElementChild.insertAdjacentHTML('beforeend', `<div class="eqsw"><div class="eqsw-row"><button class="eqsw-a" data-dir="-1">&lt;</button><span class="eqsw-t">COMBAT</span><button class="eqsw-a" data-dir="1">&gt;</button></div><div class="eqsw-dots"><i class="on"></i><i></i></div></div>`);
