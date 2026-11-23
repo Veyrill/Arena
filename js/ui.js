@@ -2991,7 +2991,7 @@ function render() {
   if (!$('loot').hidden && LAY_NEW) $('loot').innerHTML = `<div class="li">${expRes.loot.length
     ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('')
     : expRes.had ? '' : `<small>No loot</small>`}</div>`
-    + `<div class="lr">${expRes.xp ? `<span class="x"><i class="xporb"></i><b>+${expRes.xp}</b></span>` : ''}<span class="g"><img src="${ASSETS_DIR}/ui/ui_gold.png" alt="" draggable="false"><b>+${expRes.gold}</b></span></div>`;
+    + `<div class="lr">${expRes.xp ? `<span class="x"><img src="${ASSETS_DIR}/ui/ui_xp.png" alt="" draggable="false"><b>+${expRes.xp}</b></span>` : ''}<span class="g"><img src="${ASSETS_DIR}/ui/ui_coin.png" alt="" draggable="false"><b>+${expRes.gold}</b></span></div>`;
   else if (!$('loot').hidden) $('loot').innerHTML = (expRes.loot.length
     ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('')   // tylko podgląd (dymek, Shift = porównanie) – bez zakładania
     : expRes.had ? '' : `<small>No loot</small>`)
