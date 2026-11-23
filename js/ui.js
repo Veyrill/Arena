@@ -2532,7 +2532,7 @@ function render() {
   const sRow = ([k, n, v]) => {
     const c = k && cost(k), ok = k && G0 >= c;
     // przycisk (+) owinięty w <span data-tip>, żeby dymek działał też na wyłączonym przycisku
-    return `<div class="sr${k ? ' at' : ''}"><span class="lb" data-tip="<b>${n}</b>${tips[n]}">${n}</span><i class="sdot"></i><b class="sv">${v}</b>${k ? `<span class="plusw" data-tip="${ok ? 'Cost: ' + c : 'Missing ' + (c - G0) + ' (cost: ' + c + ')'}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>` : ''}</div>`;
+    return `<div class="sr${k ? ' at' : ''}"><span class="lb" data-tip="<b>${n}</b>${tips[n]}">${n}</span><i class="sdot"></i><b class="sv">${v}</b>${k ? `<span class="plusw" data-tip="${(ok ? `Cost: ${c} ${goldIco(16)}` : `Missing ${c - G0} ${goldIco(16)} (cost: ${c} ${goldIco(16)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>` : ''}</div>`;
   };
   if (LAY_NEW) setHead(document.querySelector('#topbar .tbhead'), `hero/hero_${me.cls || 'warrior'}`, 3, 18);   // głowa bohatera w górnym pasku (×3)
   { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
@@ -2549,7 +2549,7 @@ function render() {
         { n: 'Damage', ic: 'skill_empower', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_plus_vit', v: d.hp, key: 1 },
         { n: 'Armor', ic: 'skill_armorbreak', v: d.arm }, { n: 'Crit chance', ic: 'skill_crit', v: r(d.crit) + '%' },
         { n: 'Crit damage', ic: 'skill_surprise', v: Math.round(d.critMul * 100) + '%' }];
-      const plusB = k => { const c = cost(k), ok = G0 >= c; return `<span class="plusw" data-tip="${ok ? 'Cost: ' + c : 'Missing ' + (c - G0) + ' (cost: ' + c + ')'}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>`; };
+      const plusB = k => { const c = cost(k), ok = G0 >= c; return `<span class="plusw" data-tip="${(ok ? `Cost: ${c} ${goldIco(16)}` : `Missing ${c - G0} ${goldIco(16)} (cost: ${c} ${goldIco(16)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>`; };
       const ico = s => `<img class="stic" src="${ASSETS_DIR}/skills/${s.ic}.png" alt="" draggable="false">`, tip = s => `data-tip="<b>${s.n}</b>${tips[s.n]}"`;
       const box = document.querySelector('.stnew');
       if (box) box.innerHTML = [['Attributes', ST.slice(0, 3)], ['Combat', ST.slice(3)]].map(([h, g]) => `<h6>${h}</h6>${g.map(s => `<div class="str${s.key ? ' key' : ''}"><span class="stn" ${tip(s)}>${s.n}</span><b>${s.v}</b>${s.k ? plusB(s.k) : '<i class="stpl"></i>'}</div>`).join('')}`).join('');
