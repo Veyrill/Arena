@@ -746,7 +746,7 @@ body.lay-new .stsheet h6:not(:first-child){margin-top:8px}
 body.lay-new .stsheet .str{display:flex;align-items:center;gap:12px;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--bd) 60%,transparent)}
 body.lay-new .stsheet .stn{flex:1;cursor:help}
 body.lay-new .stsheet .str b{font-size:18px;color:var(--tx)}
-body.lay-new .stsheet .str.key b{font-size:22px;color:var(--gold)}
+/* Damage i Health (.str.key) – ten sam styl co pozostałe statystyki (wcześniej większe i złote) */
 /* B – zakładki w pionowym pasku: ikona nad nazwą */
 body.lay-new #nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:4px;padding:4px 0;margin:0;overflow:auto}
 body.lay-new #nav .navg{display:none}
@@ -1030,14 +1030,14 @@ body[data-numf=barlow]{--numf:'Barlow Condensed';--numw:700}
 body[data-numf=bebas]{--numf:'Bebas Neue';--numw:400}
 body[data-numf=teko]{--numf:'Teko Num';--numw:400}   /* Bebas ma tylko jedną grubość – bez sztucznego pogrubienia */
 body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,.pvh .mwin,#gv){font-family:var(--numf),sans-serif!important;font-weight:var(--numw);letter-spacing:.02em}
-body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new .stsheet .str b{font-size:22px}body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new .stsheet .str.key b{font-size:26px}
+body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new .stsheet .str b{font-size:22px}
 body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new .pvst b{font-size:24px}body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new .pvrw{font-size:19px}
 body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new #xplv b{font-size:32px}body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new #xptx{font-size:17px}
 body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .arena .bar .hpp,body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .arena .bar .hpv{font-size:17px!important}
 body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new #tb-cur .gold b{font-size:17px}
 body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .dmgnum:not(.burn):not(.bleed){font-size:26px}body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .dmgnum:is(.burn,.bleed){font-size:19px}body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .dmgnum.crit{font-size:50px}
-body[data-numf=bebas].lay-new .stsheet .str b{font-size:25px}body[data-numf=bebas].lay-new .stsheet .str.key b{font-size:29px}body[data-numf=bebas].lay-new .pvst b{font-size:27px}   /* Bebas: niższe cyfry niż Barlow – odrobinę większe */
-body[data-numf=teko].lay-new .stsheet .str b{font-size:27px;line-height:.9}body[data-numf=teko].lay-new .stsheet .str.key b{font-size:31px}body[data-numf=teko].lay-new .pvst b{font-size:29px;line-height:.9}body[data-numf=teko].lay-new .pvrw{font-size:21px}   /* Teko: krótkie cyfry z dużym zapasem u góry – większe, ciaśniejsza linia */
+body[data-numf=bebas].lay-new .stsheet .str b{font-size:25px}body[data-numf=bebas].lay-new .pvst b{font-size:27px}   /* Bebas: niższe cyfry niż Barlow – odrobinę większe */
+body[data-numf=teko].lay-new .stsheet .str b{font-size:27px;line-height:.9}body[data-numf=teko].lay-new .pvst b{font-size:29px;line-height:.9}body[data-numf=teko].lay-new .pvrw{font-size:21px}   /* Teko: krótkie cyfry z dużym zapasem u góry – większe, ciaśniejsza linia */
 /* LICZBY CZCIONKĄ PIKSELOWĄ (Number font: Pixeloid / Pixel Operator / m5x7 / m6x11): rozmiary tylko w siatce fontu (--n1 mały, --n2 średni, --n3 duży, --n4 krytyk) */
 body[data-numf=pixeloid]{--numf:'Pixeloid Sans';--numw:700;--n1:18px;--n2:27px;--n3:36px;--n4:54px}
 body[data-numf=pixelop]{--numf:'Pixel Operator';--numw:700;--n1:16px;--n2:32px;--n3:32px;--n4:64px}
@@ -1053,13 +1053,16 @@ body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x
    Odstępy liter tylko w pełnych pikselach, wysokość linii 1.25 (20 / 40 px) – bez rozmytych pikseli. :is z #id – reguły wygrywają z rozmiarami w innych miejscach */
 body[data-font=m6x11]{line-height:1.25}
 /* 1) wszystko w grze, dymkach i efektach = 16 px; poza tym: ikony-emoji (.ic), strzałki ◀ ▶, „+”, numer poziomu (Settings → Level number), ekran startowy / pauza (.tscr) */
-body[data-font=m6x11] :is(.wrap *,#tip,#tip *,#tutbub,#tutbub *,.fx-float,.fx-float *,.fx-spark,.fx-setfull):not(.ic,.ic *,.larr,.plus,#xplv,#xplv *,#skillreset,.tscr *){font-size:16px!important}
+body[data-font=m6x11] :is(.wrap *,#tutbub,#tutbub *,.fx-float,.fx-float *,.fx-spark,.fx-setfull):not(.ic,.ic *,.larr,.plus,#xplv,#xplv *,#skillreset,.tscr *){font-size:16px!important}
 /* 2) duże napisy = 32 px, krytyk = 64 px (dodatkowe :not(#…) tylko podbijają ważność reguły ponad punkt 1) */
 body[data-font=m6x11] :is(.tlogo,.lmedal b,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
 body[data-font=m6x11] .dmgnum.crit:not(#_m6a):not(#_m6b):not(#_m6c):not(#_m6d){font-size:64px!important}
 body[data-font=m6x11] .wrap *{letter-spacing:0!important}
 body[data-font=m6x11] .wrap :is(#_m6,.card>h2,.stsheet h6,.eqsw-t,.abulth,.lnode b,.crsec,.fdrops-lbl,.lmedal b,.pvgo){letter-spacing:2px!important}
 body[data-font=m6x11] .wrap :is(#_m6,.tlogo){letter-spacing:4px!important}
+/* DYMKI PO NAJECHANIU MYSZĄ (#tip, #tip2 – przedmioty, umiejętności, statystyki, przeciwnicy…): zawsze Cascadia Mono, niezależnie od Settings → Font / Number font */
+:is(#tip,#tip2),:is(#tip,#tip2) *{font-family:'Cascadia Mono',Consolas,monospace!important}
+body[data-numf=teko] #tip:has(.drhd) .drrow em{transform:none}   /* przesunięcie było tylko pod cyfry Teko */
 /* LICZBY NIE SKACZĄ: cyfry równej szerokości (Teko Num ma je wbudowane; inne kroje – tabular-nums, jeśli je mają) */
 :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,#gv){font-variant-numeric:tabular-nums}
 /* PASEK HP z dokładnymi wartościami (Settings → Percent + values): wartości przy lewej krawędzi, procent przy prawej – nigdy na siebie nie wchodzą */
