@@ -5,6 +5,8 @@ import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
 import { playSkill, impactFx, deathFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { startMusic, getMusVol, setMusVol } from './music.js';   // muzyka w tle (5 utworów w pętli), głośność: Settings → Music volume
+startMusic();
 
 // Nazwa folderu z grafikami (obok index.html). Jeśli u Ciebie to "assety", zmień tutaj.
 const ASSETS_DIR = 'assets';
@@ -1721,6 +1723,9 @@ function renderSettings() {
     // GŁOŚNOŚĆ: suwak 0–100% (dźwięki walki i umiejętności), zapis w localStorage 'arena_vol'; puszczenie suwaka odtwarza próbny dźwięk ciosu
     + `<div class="setrow" style="margin-top:8px"><div><b>Sound volume</b><small>Volume of fight and ability sounds. 0% turns the sound off.</small></div>`
     + `<div class="setopt" style="align-items:center;gap:12px"><input type="range" id="setvol" min="0" max="100" step="5" value="${getVol()}" style="width:220px;accent-color:var(--gold)"><b id="setvolv" style="min-width:52px;text-align:right">${getVol()}%</b></div></div>`
+    // MUZYKA: suwak 0–100% (muzyka w tle), zapis w localStorage 'arena_mvol'
+    + `<div class="setrow" style="margin-top:8px"><div><b>Music volume</b><small>Quiet background music. 0% turns the music off.</small></div>`
+    + `<div class="setopt" style="align-items:center;gap:12px"><input type="range" id="setmvol" min="0" max="100" step="5" value="${getMusVol()}" style="width:220px;accent-color:var(--gold)"><b id="setmvolv" style="min-width:52px;text-align:right">${getMusVol()}%</b></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Display mode</b><small>${window.arenaApp ? 'Play in a window or on the full screen. F11 also switches it.' : 'Play in a window or on the full screen (in the browser it resets after reloading the page).'}</small></div>`
     + `<div class="setopt"><button data-fsm="0" class="${isFull() ? '' : 'on'}">Windowed</button><button data-fsm="1" class="${isFull() ? 'on' : ''}">Fullscreen</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Layout (test)</b><small>Classic or full screen panels with the fight in the middle. The page reloads.</small></div>`
@@ -1760,6 +1765,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 if (window.arenaApp) window.arenaApp.onFullscreen(() => renderSettings());   // zmiana (np. F11) → przyciski w Settings od razu aktualne
 document.addEventListener('fullscreenchange', () => renderSettings());
 document.addEventListener('input', e => {   // Settings → Sound volume: zmiana od razu
+  if (e.target.id === 'setmvol') { setMusVol(e.target.value); const l = $('setmvolv'); if (l) l.textContent = getMusVol() + '%'; return; }   // Music volume
   if (e.target.id !== 'setvol') return; setVol(e.target.value); const l = $('setvolv'); if (l) l.textContent = getVol() + '%';
 });
 document.addEventListener('change', e => { if (e.target.id === 'setvol') attackSnd(false); });   // próbny dźwięk po puszczeniu suwaka
