@@ -147,7 +147,7 @@ const popSet = k => { const was = popKey; popKey = k; document.body.classList.to
   const w = $('popwin'); if (k && k !== was && w && w.animate) w.animate([{ transform: 'scale(.55)', opacity: 0 }, { transform: 'scale(1.02)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'ease-out' }); };
 addEventListener('resize', popPlace);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#dock [data-lp]'); if (b) return popSet(b.classList.contains('on') ? null : b.dataset.lp); if (e.target.closest && e.target.closest('#popwin .popx')) popSet(null); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.matches('.pop-bag,.pop-q')) popSet(null); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.matches('.pop-bag,.pop-q')) { popSet(null); e.popClosed = true; } });   // popClosed: to Esc nie otwiera już panelu pauzy
 // PLECAK W UKŁADZIE NEW: torba = 5 rzędów × 8 = 40 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
 const BAG_SLOTS = 40;   // torba: 8 kolumn × 5 rzędów
 let bagPage = 0;
@@ -4833,42 +4833,81 @@ function showClassPick() {
 if (me.clsPick && SLOT) showClassPick();   // bez slotu (ekran startowy) wyboru klasy jeszcze nie ma
 
 
-// ===== EKRAN STARTOWY =====
-// Pokazuje się po uruchomieniu gry, zanim gracz wybierze slot (save.js → SLOT = 0). Gdy slot jest wybrany, gra startuje od razu.
+// ===== EKRAN STARTOWY I PANEL PAUZY (Esc) =====
+// EKRAN STARTOWY: pokazuje się po uruchomieniu gry, zanim gracz wybierze slot (save.js → SLOT = 0). Gdy slot jest wybrany, gra startuje od razu.
 // Tło: scena areny (assets/ui/fight/bg_arena.png) skalowana CAŁKOWITĄ wielokrotnością tak, żeby przykryła okno; winieta; logo; menu na środku.
 // Play – lista 3 slotów (SELECT CHARACTER): zajęty slot = portret, imię, poziom i klasa, akt i lokacja, czas gry; Play / kosz;
 //   pusty slot = New Character (gra przeładowuje się na tym slocie i pokazuje wybór klasy). Kosz – pytanie, potem usunięcie zapisu slotu.
 // Settings – te same ustawienia co w zakładce Settings (#body-set przeniesiony na chwilę do okienka). Credits – okienko z podziękowaniami.
 // Quit – zamyka okno Electrona (w przeglądarce przycisku nie ma). Klawisze: Enter = główny przycisk, Esc = zamknięcie okienka / powrót.
+// PANEL PAUZY: Esc w grze (gdy nie ma otwartego plecaka / Quests – te Esc zamyka jak dotąd). Gra NIE staje (walki, łowienie, cooldowny lecą dalej).
+// Resume / Esc – zamknięcie; Settings – jak wyżej; Main Menu – zapis i powrót do ekranu startowego; Quit Game – zapis i zamknięcie okna (tylko Electron).
 const GAME_VER = 'v0.1 demo';
 const TITLE_BG = { img: ASSETS_DIR + '/ui/fight/bg_arena.png', w: 240, h: 160, top: 25 };   // top: ile pikseli (natywnych) góry ściany ucinamy
 const TRASH_SVG = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" width="24" height="24"><path fill="currentColor" d="M2 0h4v1h2v1H0V1h2zM1 3h6v5H1zM2 4v3h1V4zm3 0v3h1V4z"/></svg>';
 const fmtPlayed = ms => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
 const fmtAgo = t => { if (!t) return ''; const d0 = new Date(); d0.setHours(0, 0, 0, 0); const days = Math.ceil((d0 - t) / 864e5);
   return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`; };
+const CLASP = n => `url(${ASSETS_DIR}/ui/stats/${n}.svg)`;
+// wspólne style (klasa .tscr = ekran startowy i panel pauzy) – wstawiane raz
+let tscrCss = false;
+function addTscrCss() {
+  if (tscrCss) return; tscrCss = true;
+  document.head.insertAdjacentHTML('beforeend', '<style>'
+    + '.tscr{position:fixed;inset:0;z-index:10000;overflow:hidden;color:var(--tx);font-family:"Pixelify Sans",sans-serif;user-select:none}'
+    + '.tscr [hidden]{display:none!important}'   // menu / lista slotów przełączane atrybutem hidden
+    + '.tscr .tb{position:relative;display:flex;align-items:center;justify-content:center;width:380px;height:min(64px,6vh);min-height:48px;padding:0;font:600 26px "Pixelify Sans",sans-serif;color:#f1e5cc;letter-spacing:1px;cursor:pointer;'
+    + 'background:linear-gradient(#3a2b1e,#2a1f15);border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
+    + '.tscr .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
+    + '.tscr .tmenu .tb:hover::before{content:"";position:absolute;left:28%;border:9px solid transparent;border-left:12px solid #ecd29c;margin-left:-12px}'   // strzałka przy najechaniu (menu)
+    + '.tscr .tb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c4a170,inset 0 -4px 0 #1c140d,0 2px 0 #000}'
+    + '.tscr .tb.main{color:#1a1206;font-size:30px;background:linear-gradient(#e6c88e,#c4a170);box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 4px 0 #000}'
+    + '.tscr .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}.tscr .tmenu .tb.main:hover::before{border-left-color:#1a1206}'
+    + '.tscr .tb.del{width:56px;height:56px;min-height:0;color:#e08a7a}.tscr .tb.del:hover{color:#ffb0a0}.tscr .tb.quit{color:#e8a090}'
+    // okna z klamrami: grafitowe jak plecak
+    + '.tscr .tframe{position:relative;background:#1c1c1e;border:3px solid #000;box-shadow:inset 0 0 0 2px #5a4c32,0 6px 0 #000}'
+    + `.tscr .tframe::before{content:"";position:absolute;inset:-6px;pointer-events:none;background:${CLASP('clasp_top')} center top/180px 30px no-repeat,${CLASP('clasp_nd_tl')} left top/30px no-repeat,${CLASP('clasp_nd_tr')} right top/30px no-repeat,${CLASP('clasp_nd_bl')} left bottom/30px no-repeat,${CLASP('clasp_nd_br')} right bottom/30px no-repeat}`
+    // okienka nad ekranem (Settings, Credits, pytania)
+    + '.tscr .tdim{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}'
+    + '.tscr .twin{padding:30px 34px 26px;max-height:84vh;display:flex;flex-direction:column;gap:16px;user-select:text}'
+    + '.tscr .twin h2{margin:0;text-align:center;font:700 28px Silkscreen,monospace;color:#ecd29c;letter-spacing:3px;text-shadow:3px 3px 0 #000}'
+    + '.tscr .twin .tbody{overflow:auto;padding-right:6px}.tscr .twin p{margin:0 0 10px;font-size:18px;line-height:1.45;color:#d8ccb4}.tscr .twin p b{color:#ecd29c}'
+    + '.tscr .twin .trow{display:flex;gap:14px;justify-content:center}.tscr .twin .tb{width:220px;height:52px;min-height:0;font-size:22px}'
+    + '</style>');
+}
+// okienka nad ekranem (Settings / Credits / pytania) – wspólne dla ekranu startowego i pauzy
+function tscrWins(root) {
+  let win = null;
+  const close = () => { if (!win) return; const bs = win.querySelector('#body-set'); if (bs) $('v-set').appendChild(bs); win.remove(); win = null; };
+  const open = (title, body, btns) => { close();
+    win = document.createElement('div'); win.className = 'tdim'; win.innerHTML = `<div class="twin tframe"><h2>${title}</h2><div class="tbody"></div><div class="trow">${btns}</div></div>`;
+    if (typeof body === 'string') win.querySelector('.tbody').innerHTML = body; else win.querySelector('.tbody').appendChild(body);
+    win.onclick = e => { if (e.target === win) close(); };   // klik obok okienka = zamknij
+    root.appendChild(win); return win; };
+  const settings = () => { open('Settings', $('body-set'), '<button class="tb main" data-t="back">Back</button>');
+    win.querySelector('.twin').style.width = 'min(900px,90vw)'; renderSettings(); };
+  const credits = () => open('Credits', `<div style="width:min(560px,80vw);text-align:center">`
+    + `<p><b>Arena</b><br>Game design and code: Veyrill</p>`
+    + `<p><b>Pixel art</b><br>Made with PixelLab</p>`
+    + `<p><b>Music and sounds</b><br>Generated live in the game (Web Audio)</p>`
+    + `<p><b>Fonts</b> (SIL Open Font License)<br>Pixelify Sans, Silkscreen, Teko, Alegreya Sans, Bebas Neue, Barlow Condensed, Bungee, Cascadia Mono</p>`
+    + `<p>Thank you for playing!</p></div>`, '<button class="tb main" data-t="back">Back</button>');
+  // ustawienia: po kliknięciu odśwież zaznaczenie przycisków (render() gry nie rysuje Settings, gdy zakładka nie jest otwarta)
+  root.addEventListener('click', e => { if (win && win.querySelector('#body-set') && e.target.closest('#body-set')) setTimeout(() => { if (win) renderSettings(); }, 0); });
+  return { open, close, settings, credits, get win() { return win; } };
+}
 function showTitle() {
   if (SLOT) return;   // slot wybrany (po Play / New Character) – od razu gra
+  addTscrCss();
   document.head.insertAdjacentHTML('beforeend', '<style>'
-    + '#title{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#141210;color:var(--tx);font-family:"Pixelify Sans",sans-serif;user-select:none}'
+    + '#title{background:#141210}'
     + '#title .tbg{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}'
     + '#title .tvig{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 55%,rgba(0,0,0,0) 0,rgba(0,0,0,.55) 70%,rgba(0,0,0,.85) 100%)}'
-    + '#title [hidden]{display:none!important}'   // menu / lista slotów przełączane atrybutem hidden
     + '#title .tin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,54px)}'
     + '#title .tlogo{font:700 min(150px,14vh)/1 Silkscreen,monospace;color:#ecd29c;letter-spacing:6px;text-shadow:6px 6px 0 #000,-4px 0 0 #000,4px 0 0 #000,0 -4px 0 #000,0 4px 0 #000,10px 12px 0 rgba(0,0,0,.5)}'
     + '#title .tsub{margin-top:min(2vh,22px);text-align:center;font:700 min(26px,2.4vh) Silkscreen,monospace;color:#c4a170;letter-spacing:8px;text-shadow:3px 3px 0 #000}'
     + '#title .tmenu{display:flex;flex-direction:column;gap:min(1.7vh,18px)}'
-    + '#title .tb{position:relative;display:flex;align-items:center;justify-content:center;width:380px;height:min(64px,6vh);min-height:48px;padding:0;font:600 26px "Pixelify Sans",sans-serif;color:#f1e5cc;letter-spacing:1px;cursor:pointer;'
-    + 'background:linear-gradient(#3a2b1e,#2a1f15);border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
-    + '#title .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
-    + '#title .tmenu .tb:hover::before{content:"";position:absolute;left:110px;border:9px solid transparent;border-left:12px solid #ecd29c;margin-left:-12px}'   // strzałka przy najechaniu (menu główne)
-    + '#title .tb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c4a170,inset 0 -4px 0 #1c140d,0 2px 0 #000}'
-    + '#title .tb.main{color:#1a1206;font-size:30px;background:linear-gradient(#e6c88e,#c4a170);box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 4px 0 #000}'
-    + '#title .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}#title .tmenu .tb.main:hover::before{border-left-color:#1a1206}'
-    + '#title .tb.del{width:56px;height:56px;min-height:0;color:#e08a7a}#title .tb.del:hover{color:#ffb0a0}'
     + '#title .tver{position:absolute;bottom:18px;left:24px;color:#b3a083;font-size:18px;text-shadow:2px 2px 0 #000}'
-    // okna z klamrami (sloty, Settings, Credits, pytania): grafitowe jak plecak
-    + '#title .tframe{position:relative;background:#1c1c1e;border:3px solid #000;box-shadow:inset 0 0 0 2px #5a4c32,0 6px 0 #000}'
-    + '#title .tframe::before{content:"";position:absolute;inset:-6px;pointer-events:none;background:url(' + ASSETS_DIR + '/ui/stats/clasp_top.svg) center top/180px 30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_tl.svg) left top/30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_tr.svg) right top/30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_bl.svg) left bottom/30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_br.svg) right bottom/30px no-repeat}'
     // SELECT CHARACTER: nagłówek + 3 paski slotów
     + '#title .tslots{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(4vh,44px)}'
     + '#title .thd{font:700 min(54px,5vh) Silkscreen,monospace;color:#ecd29c;letter-spacing:4px;text-shadow:4px 4px 0 #000,-3px 0 0 #000,3px 0 0 #000,0 -3px 0 #000,0 3px 0 #000}'
@@ -4883,21 +4922,15 @@ function showTitle() {
     + '#title .tslot.empty .tnm{color:#b3a083}'
     + '#title .tbt{display:flex;gap:12px}#title .tslot .tb{height:56px;min-height:0;font-size:24px}#title .tslot .tb.main{width:200px;font-size:26px}#title .tslot .tb.new{width:268px}'
     + '#title .tback{position:absolute;left:60px;bottom:50px;width:200px;height:56px;min-height:0;font-size:24px}'
-    // okienka nad ekranem (Settings, Credits, pytania)
-    + '#title .tdim{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}'
-    + '#title .twin{padding:30px 34px 26px;max-height:84vh;display:flex;flex-direction:column;gap:16px;user-select:text}'
-    + '#title .twin h2{margin:0;text-align:center;font:700 28px Silkscreen,monospace;color:#ecd29c;letter-spacing:3px;text-shadow:3px 3px 0 #000}'
-    + '#title .twin .tbody{overflow:auto;padding-right:6px}#title .twin p{margin:0 0 10px;font-size:18px;line-height:1.45;color:#d8ccb4}#title .twin p b{color:#ecd29c}'
-    + '#title .twin .trow{display:flex;gap:14px;justify-content:center}#title .twin .tb{width:220px;height:52px;min-height:0;font-size:22px}'
     + '</style>');
-  const ov = document.createElement('div'); ov.id = 'title';
+  const ov = document.createElement('div'); ov.id = 'title'; ov.className = 'tscr';
   ov.innerHTML = `<div class="tbg"></div><div class="tvig"></div><div class="tin">`
     + `<div><div class="tlogo">ARENA</div><div class="tsub">A COZY PIXEL RPG</div></div>`
     + `<div class="tmenu"><button class="tb main" data-t="play">Play</button><button class="tb" data-t="set">Settings</button>`
     + `<button class="tb" data-t="cred">Credits</button>${window.arenaApp ? '<button class="tb" data-t="quit">Quit</button>' : ''}</div></div>`
     + `<div class="tslots" hidden></div><div class="tver">${GAME_VER}${DEV ? ' · DEV' : ''}</div>`;
   document.body.appendChild(ov);
-  const menu = ov.querySelector('.tin'), slots = ov.querySelector('.tslots');
+  const menu = ov.querySelector('.tin'), slots = ov.querySelector('.tslots'), W = tscrWins(ov);
   // tło: najmniejsza całkowita skala, która przykrywa okno (po ucięciu góry ściany)
   const bg = ov.querySelector('.tbg');
   const fit = () => { const W = innerWidth, H = innerHeight, B = TITLE_BG;
@@ -4916,41 +4949,61 @@ function showTitle() {
         + `<div class="tbt"><button class="tb main" data-t="slot" data-n="${n}">Play</button><button class="tb del" data-t="del" data-n="${n}" data-tip="Delete character">${TRASH_SVG}</button></div></div>`;
     }).join('')}</div><button class="tb tback" data-t="menu">Back</button>`;
   };
-  // okienko nad ekranem (Settings / Credits / pytanie)
-  let win = null;
-  const closeWin = () => { if (!win) return; const bs = win.querySelector('#body-set'); if (bs) $('v-set').appendChild(bs); win.remove(); win = null; };
-  const openWin = (title, body, btns) => { closeWin();
-    win = document.createElement('div'); win.className = 'tdim'; win.innerHTML = `<div class="twin tframe"><h2>${title}</h2><div class="tbody"></div><div class="trow">${btns}</div></div>`;
-    if (typeof body === 'string') win.querySelector('.tbody').innerHTML = body; else win.querySelector('.tbody').appendChild(body);
-    win.onclick = e => { if (e.target === win) closeWin(); };   // klik obok okienka = zamknij
-    ov.appendChild(win); return win; };
   let delN = 0;   // slot czekający na potwierdzenie usunięcia
   const act = {
     play: () => { drawSlots(); menu.hidden = true; slots.hidden = false; },
     menu: () => { slots.hidden = true; menu.hidden = false; },
     slot: b => chooseSlot(+b.dataset.n),   // przeładowanie gry na tym slocie (pusty slot → wybór klasy)
     del: b => { delN = +b.dataset.n; const s = slotInfo(delN); if (!s) return;
-      openWin('Delete Character', `<p style="text-align:center">Delete <b>${esc(s.name)}</b> (Level ${s.lvl})?<br>This cannot be undone.</p>`,
+      W.open('Delete Character', `<p style="text-align:center">Delete <b>${esc(s.name)}</b> (Level ${s.lvl})?<br>This cannot be undone.</p>`,
         '<button class="tb" data-t="back">Cancel</button><button class="tb main" data-t="wipe">Delete</button>'); },
-    wipe: () => { if (delN) deleteSlot(delN); delN = 0; closeWin(); drawSlots(); },
-    set: () => { const bs = $('body-set'); openWin('Settings', bs, '<button class="tb main" data-t="back">Back</button>');
-      win.querySelector('.twin').style.width = 'min(900px,90vw)'; renderSettings(); },
-    cred: () => openWin('Credits', `<div style="width:min(560px,80vw);text-align:center">`
-      + `<p><b>Arena</b><br>Game design and code: Veyrill</p>`
-      + `<p><b>Pixel art</b><br>Made with PixelLab</p>`
-      + `<p><b>Music and sounds</b><br>Generated live in the game (Web Audio)</p>`
-      + `<p><b>Fonts</b> (SIL Open Font License)<br>Pixelify Sans, Silkscreen, Teko, Alegreya Sans, Bebas Neue, Barlow Condensed, Bungee, Cascadia Mono</p>`
-      + `<p>Thank you for playing!</p></div>`, '<button class="tb main" data-t="back">Back</button>'),
-    back: closeWin,
+    wipe: () => { if (delN) deleteSlot(delN); delN = 0; W.close(); drawSlots(); },
+    set: W.settings, cred: W.credits, back: W.close,
     quit: () => window.close()
   };
-  ov.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && act[b.dataset.t]) { act[b.dataset.t](b); return; }
-    if (win && win.querySelector('#body-set') && e.target.closest('#body-set')) setTimeout(() => { if (win) renderSettings(); }, 0); });   // ustawienia: odśwież zaznaczenie po kliknięciu
+  ov.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && act[b.dataset.t]) act[b.dataset.t](b); });
   // klawisze: Enter = główny przycisk (w menu: Play; na liście slotów: pierwszy zajęty slot), Esc = zamknij okienko / wróć do menu;
   // skróty gry (atak, zakładki…) są zablokowane, dopóki ekran jest widoczny
   addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return;
     e.stopImmediatePropagation();
-    if (e.key === 'Escape') { e.preventDefault(); if (win) closeWin(); else if (!slots.hidden) act.menu(); }
-    else if (e.key === 'Enter') { e.preventDefault(); const m = (win || (slots.hidden ? menu : slots)).querySelector('.tb.main'); if (m && m.dataset.t !== 'wipe') m.click(); } }, true);   // usunięcia postaci nie da się potwierdzić Enterem
+    if (e.key === 'Escape') { e.preventDefault(); if (W.win) W.close(); else if (!slots.hidden) act.menu(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const m = (W.win || (slots.hidden ? menu : slots)).querySelector('.tb.main'); if (m && m.dataset.t !== 'wipe') m.click(); } }, true);   // usunięcia postaci nie da się potwierdzić Enterem
 }
 showTitle();
+// PANEL PAUZY (Esc w grze)
+let pauseEl = null, pauseW = null;
+function closePause() { if (!pauseEl) return; pauseW.close(); pauseEl.remove(); pauseEl = pauseW = null; }
+function openPause() {
+  addTscrCss();
+  if (!document.getElementById('pausecss')) document.head.insertAdjacentHTML('beforeend', '<style id="pausecss">'
+    + '#pause .pdim{position:absolute;inset:0;background:rgba(10,8,6,.72)}'
+    + '#pause .pwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:44px 50px 46px;display:flex;flex-direction:column;align-items:center;gap:18px}'
+    + `#pause .pwin::before{background:${CLASP('clasp_top')} center top/180px 30px no-repeat,${CLASP('clasp_bot')} center bottom/180px 30px no-repeat,${CLASP('clasp_nd_tl')} left top/30px no-repeat,${CLASP('clasp_nd_tr')} right top/30px no-repeat,${CLASP('clasp_nd_bl')} left bottom/30px no-repeat,${CLASP('clasp_nd_br')} right bottom/30px no-repeat}`
+    + '#pause h2{margin:0;text-align:center;font:700 40px Silkscreen,monospace;color:#ecd29c;letter-spacing:4px;text-shadow:4px 4px 0 #000,-3px 0 0 #000,3px 0 0 #000,0 -3px 0 #000,0 3px 0 #000}'
+    + '#pause .psm{color:#b3a083;font-size:18px;text-align:center}'
+    + '#pause .tmenu{display:flex;flex-direction:column;gap:18px}#pause .tmenu .tb{width:340px;height:60px;min-height:0;font-size:26px}#pause .tmenu .tb.main{font-size:28px}'
+    + '</style>');
+  pauseEl = document.createElement('div'); pauseEl.id = 'pause'; pauseEl.className = 'tscr';
+  pauseEl.innerHTML = `<div class="pdim"></div><div class="pwin tframe"><h2>PAUSED</h2><div class="psm">Fights and timers keep running</div>`
+    + `<div class="tmenu"><button class="tb main" data-t="res">Resume</button><button class="tb" data-t="set">Settings</button>`
+    + `<button class="tb" data-t="menu">Main Menu</button>${window.arenaApp ? '<button class="tb quit" data-t="quit">Quit Game</button>' : ''}</div></div>`;
+  document.body.appendChild(pauseEl); pauseW = tscrWins(pauseEl);
+  const tip = $('tip'); if (tip) tip.style.display = 'none';   // dymek spod kursora nie zostaje nad panelem
+  const act = {
+    res: closePause, set: pauseW.settings, back: pauseW.close,
+    menu: () => { saveGame(); try { sessionStorage.removeItem('arena_slot'); } catch (e) {} location.reload(); },   // zapis i powrót do ekranu startowego
+    quit: () => { saveGame(); window.close(); }
+  };
+  pauseEl.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && act[b.dataset.t]) act[b.dataset.t](b); });
+}
+// Esc: otwiera / zamyka panel pauzy. Gdy otwarty jest plecak / Quests, Esc zamyka je jak dotąd (obsługa wyżej), panel się nie otwiera.
+// Bez slotu (ekran startowy), przy wyborze klasy i w polach tekstowych – nic. Dopóki panel jest otwarty, skróty gry są zablokowane.
+addEventListener('keydown', e => {
+  if (!SLOT || document.getElementById('clsov') || (e.target.closest && e.target.closest('input,textarea,select'))) return;
+  if (pauseEl) { e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); if (pauseW.win) pauseW.close(); else closePause(); }
+    else if (e.key === 'Enter' && !pauseW.win) { e.preventDefault(); closePause(); }
+    return; }
+  if (e.key !== 'Escape' || e.popClosed || document.body.matches('.pop-bag,.pop-q')) return;
+  e.preventDefault(); e.stopImmediatePropagation(); openPause();
+}, true);
