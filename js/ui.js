@@ -674,8 +674,11 @@ function floatText(html, x, y, big, delay = 0) {
 // small = bycatch: mniejsza ryba (40 px) startuje z prawego dolnego rogu okna ryby, leci niższym łukiem
 function flyFish(id, delay, small) {
   const fr = document.querySelector('#fish-avatar .fish-av-frame'); if (!fr || !fr.offsetParent) return;
-  const n = inv.findIndex(x => x.mat && x.sl === id), cell = n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null;
-  const a = fr.getBoundingClientRect(), b = (cell || $('invcard')).getBoundingClientRect(), h = small ? 20 : 32;
+  const n = inv.findIndex(x => x.mat && x.sl === id), c0 = n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null, dock = $('lpc');
+  // cel: widoczna komórka ryby w plecaku; gdy okno plecaka zamknięte (układ New) albo ryba jest w innej torbie – ikona plecaka w prawym dolnym rogu
+  // (ukryta komórka ma prostokąt 0,0 – ryba leciała w lewy górny róg)
+  const tgt = c0 && c0.offsetParent ? c0 : dock && dock.offsetParent ? dock : $('invcard'); if (!tgt || !tgt.offsetParent) return;
+  const a = fr.getBoundingClientRect(), b = tgt.getBoundingClientRect(), h = small ? 20 : 32;
   const sx = (small ? a.right - 24 : a.left + a.width / 2) - h, sy = (small ? a.bottom - 24 : a.top + a.height / 2) - h, tx = b.left + b.width / 2 - h, ty = b.top + b.height / 2 - h;
   const e = document.createElement('div'); e.className = 'fx-fly'; e.innerHTML = matIco(id, h * 2, small ? 30 : 48);
   if (small) { e.style.width = e.style.height = h * 2 + 'px'; }
@@ -684,7 +687,7 @@ function flyFish(id, delay, small) {
   e.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${mx}px,${my}px) scale(.9)`, opacity: 1, offset: .45 }, { transform: `translate(${tx - sx}px,${ty - sy}px) scale(.45)`, opacity: .3 }],
     { duration: 750, delay, easing: 'ease-in', fill: 'both' }).onfinish = () => {
     e.remove();
-    const c = n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null;
+    const c = tgt === c0 ? document.querySelector(`#inv [data-n="${n}"]`) : tgt;   // komórka (po przerysowaniu plecaka) albo ikona plecaka
     if (c) { c.classList.remove('fx-pop'); void c.offsetWidth; c.classList.add('fx-pop'); }
   };
 }
@@ -733,7 +736,7 @@ function flyToInv(key, item) {
   e.animate([{ transform: 'translate(0,0) scale(1.1)', opacity: 1 }, { transform: `translate(${tx - sx}px,${ty - sy}px) scale(.6)`, opacity: .4 }],
     { duration: 600, easing: 'cubic-bezier(.55,0,1,.6)', fill: 'both' }).onfinish = () => {
     e.remove();
-    const c = n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null;
+    const c = tgt === c0 ? document.querySelector(`#inv [data-n="${n}"]`) : tgt;   // komórka (po przerysowaniu plecaka) albo ikona plecaka
     if (c) { c.classList.remove('fx-pop'); void c.offsetWidth; c.classList.add('fx-pop'); }
   };
   floatText(`<span style="color:${item.r ? RCOL(item.r) : '#fff'}">+1 ${item.name}</span>`, a.left + a.width / 2 + 60, a.top + a.height / 2, false, 250);   // obok ikony, z opóźnieniem – nie nachodzi na „+XP” nad paskiem Cooking
