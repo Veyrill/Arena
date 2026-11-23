@@ -1,7 +1,7 @@
 // ===== MUZYKA W TLE =====
-// 5 spokojnych utworów (ambient) generowanych w przeglądarce (Web Audio, bez plików). Grają po kolei w pętli, cicho pod dźwiękami walki.
-// Brzmienie: miękkie elektryczne pianino (synteza FM) gra akordy, ciepła plama smyczkowa i niski bas pod spodem,
-// a delikatne dzwonki dogrywają rzadkie nuty z gamy – w każdym przebiegu trochę inne (losowane z ziarnem), więc pętla się nie nudzi.
+// 5 utworów ambient generowanych w przeglądarce (Web Audio, bez plików). Grają po kolei w pętli, cicho pod dźwiękami walki.
+// Bez uderzeń i ostrych początków: każdy dźwięk powoli narasta i powoli gaśnie. Akordy jako miękkie klawisze + plama, pod spodem
+// cichy bas-bordun i szum wiatru, nad nimi rzadkie, szklane nuty z gamy – w każdym przebiegu trochę inne (losowane z ziarnem).
 // Każdy utwór trwa ok. 2,5–3 min (kilka przebiegów progresji), potem kilka sekund ciszy i następny.
 // Startuje przy pierwszym kliknięciu / klawiszu (blokada autoodtwarzania). Głośność: Settings → Music volume (localStorage 'arena_mvol', 0–100).
 
@@ -9,15 +9,15 @@
 // scale = gama melodii (półtony od toniki), tonic = tonika (midi), dens = gęstość nut dzwonków 0–1, bassAlt = kwinta basu na 3. mierze
 const SONGS = [
   // 1. EMBERS – d-moll (dorycka), ciepło jak przy ognisku
-  { n: 'Embers', bpm: 70, S: 8, chords: 'Dm9 G9 Fmaj7 Cmaj9 Dm9 Bbmaj7 Gm9 A7sus4', comp: [0, 5], scale: [0, 2, 3, 5, 7, 9, 10], tonic: 62, dens: .5, bassAlt: true },
+  { n: 'Embers', bpm: 46, S: 8, chords: 'Dm9 G9 Fmaj7 Cmaj9 Dm9 Bbmaj7 Gm9 A7sus4', comp: [0], scale: [0, 2, 3, 5, 7, 9, 10], tonic: 62, dens: .3 },
   // 2. LONG ROAD – G-dur, spokojny ruch do przodu (wyprawa)
-  { n: 'Long Road', bpm: 84, S: 8, chords: 'Gmaj9 Em9 Cmaj9 D6 Gmaj9 Bm7 Cmaj9 Dsus4', comp: [0, 3, 6], scale: [0, 2, 4, 7, 9], tonic: 67, dens: .6, bassAlt: true },
+  { n: 'Long Road', bpm: 52, S: 8, chords: 'Gmaj9 Em9 Cmaj9 D6 Gmaj9 Bm7 Cmaj9 Dsus4', comp: [0], scale: [0, 2, 4, 7, 9], tonic: 67, dens: .35 },
   // 3. MOSSY STONES – a-moll, wolno i tajemniczo (las, lochy)
-  { n: 'Mossy Stones', bpm: 60, S: 8, chords: 'Am9 Fmaj7 Dm9 E7sus4 Am9 Cmaj7 Fmaj9 E7', comp: [0], scale: [0, 2, 3, 5, 7, 8, 11], tonic: 69, dens: .35 },
+  { n: 'Mossy Stones', bpm: 40, S: 8, chords: 'Am9 Fmaj7 Dm9 E7sus4 Am9 Cmaj7 Fmaj9 E7', comp: [0], scale: [0, 2, 3, 5, 7, 8, 11], tonic: 69, dens: .25 },
   // 4. STILL WATER – F-dur (lidyjska), bardzo spokojnie (łowienie)
-  { n: 'Still Water', bpm: 56, S: 8, chords: 'Fmaj9 Am7 Bbmaj9 Csus2 Fmaj9 Dm9 Bbmaj7 C6', comp: [0, 4], scale: [0, 2, 4, 7, 9, 11], tonic: 65, dens: .4 },
+  { n: 'Still Water', bpm: 38, S: 8, chords: 'Fmaj9 Am7 Bbmaj9 Csus2 Fmaj9 Dm9 Bbmaj7 C6', comp: [0], scale: [0, 2, 4, 7, 9, 11], tonic: 65, dens: .25 },
   // 5. LANTERN HALL – C-dur, walc 3/4 (gospoda, odpoczynek)
-  { n: 'Lantern Hall', bpm: 92, S: 6, chords: 'Cmaj7 Am9 Dm9 G7sus4 Cmaj7 Em7 Fmaj9 G6', comp: [0, 2, 4], scale: [0, 2, 4, 5, 7, 9], tonic: 72, dens: .45, bassAlt: true }
+  { n: 'Lantern Hall', bpm: 56, S: 6, chords: 'Cmaj7 Am9 Dm9 G7sus4 Cmaj7 Em7 Fmaj9 G6', comp: [0], scale: [0, 2, 4, 5, 7, 9], tonic: 72, dens: .3 }
 ];
 export const SONG_NAMES = SONGS.map(s => s.n);
 
@@ -50,7 +50,8 @@ function build(song, pass) {
   ch.forEach((c, b) => { const s0 = b * S;
     // pianino: akord na pierwszej ósemce (pełny), potem lżejsze powtórzenia (comp); dźwięki rozrzucone o kilka ms (jak palce)
     song.comp.forEach((cs, j) => { const nxt = song.comp[j + 1] ?? S, v = j ? .55 + r() * .15 : .85;
-      c.voice.forEach((m, k) => ev.push({ s: s0 + cs, off: k * .012 + r() * .01, d: nxt - cs, k: 'ep', m, v: v * (k ? .8 : 1) })); });
+      c.voice.forEach((m, k) => ev.push({ s: s0 + cs, off: k * .06 + r() * .03, d: nxt - cs, k: 'ep', m, v: v * (k ? .8 : 1) })); });
+    ev.push({ s: s0, d: S, k: 'air', m: 0, v: 1 });   // szum wiatru pod całym taktem
     // plama i bas
     { const pr = 48 + c.root + (c.root < 5 ? 12 : 0); ev.push({ s: s0, d: S, k: 'pad', m: pr, v: 1 }, { s: s0, d: S, k: 'pad', m: pr + 7, v: .8 }); }   // plama: pusta kwinta (pryma + kwinta)
     const bm = 36 + c.root; if (song.bassAlt) { const h = Math.floor(S / 2); ev.push({ s: s0, d: h, k: 'bass', m: bm, v: 1 }, { s: s0 + h, d: S - h, k: 'bass', m: bm + (c.iv.includes(7) ? 7 : 0) - (bm + 7 > 50 ? 12 : 0), v: .8 }); }
@@ -74,20 +75,25 @@ const IRS = new WeakMap();   // pogłos: zanikający szum stereo (ok. 3,4 s) –
 function reverbIR(c) { let b = IRS.get(c); if (b) return b; const len = Math.floor(c.sampleRate * 3.4); b = c.createBuffer(2, len, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * .35; d[i] = lp * Math.pow(1 - i / len, 2.6); } }
   IRS.set(c, b); return b; }
-// ELEKTRYCZNE PIANINO (FM): sinus modulowany sinusem o tej samej częstotliwości (ciepły „rhodes”), modulacja szybko słabnie;
-// cichy wysoki alikwot (x14) daje miękkie „dzyń” na początku; dźwięk naturalnie wygasa, po puszczeniu klawisza szybciej
+// MIĘKKIE KLAWISZE: sinus + cichy trójkąt przez filtr, powolne narastanie (bez uderzenia), długie wygaszanie
 function ep(c, dst, f, t, d, v) {
-  const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), tine = c.createOscillator(), tg = c.createGain(), g = c.createGain();
-  car.frequency.value = f; mod.frequency.value = f; mg.gain.setValueAtTime(f * 1.1, t); mg.gain.exponentialRampToValueAtTime(f * .08, t + .8); mod.connect(mg).connect(car.frequency);
-  tine.frequency.value = f * 14; tg.gain.setValueAtTime(v * .05, t); tg.gain.exponentialRampToValueAtTime(.0001, t + .08); tine.connect(tg).connect(dst);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.setTargetAtTime(0, t + .005, 1.1); g.gain.setTargetAtTime(0, t + d, .35);
-  car.connect(g).connect(dst); const end = t + d + 1.6; [car, mod].forEach(o => { o.start(t); o.stop(end); }); tine.start(t); tine.stop(t + .1); }
-// DZWONKI (celesta): FM o stosunku 3,5 (metaliczny, ale miękki), długie wybrzmienie
+  const o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), fl = c.createBiquadFilter(), g = c.createGain();
+  o.frequency.value = f; o2.type = 'triangle'; o2.frequency.value = f; o2.detune.value = 4; g2.gain.value = .3; fl.type = 'lowpass'; fl.frequency.value = 1300;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .7); g.gain.setTargetAtTime(v * .55, t + .7, 1.5); g.gain.setTargetAtTime(0, t + d, .9);
+  o.connect(fl); o2.connect(g2).connect(fl); fl.connect(g).connect(dst); const end = t + d + 4; o.start(t); o2.start(t); o.stop(end); o2.stop(end); }
+// SZKŁO: czysty sinus z cichą oktawą, łagodne wejście (ok. 0,25 s) i długie wybrzmienie – jak palec na brzegu kieliszka
 function bell(c, dst, f, t, d, v) {
-  const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
-  car.frequency.value = f; mod.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * .9, t); mg.gain.exponentialRampToValueAtTime(f * .02, t + 1.2); mod.connect(mg).connect(car.frequency);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setTargetAtTime(0, t + .004, .7 + d * .15);
-  car.connect(g).connect(dst); const end = t + 3.5 + d; car.start(t); mod.start(t); car.stop(end); mod.stop(end); }
+  const o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), g = c.createGain(); o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = .12;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .25); g.gain.setTargetAtTime(0, t + .25, 1 + d * .2);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(dst); const end = t + 6 + d; o.start(t); o2.start(t); o.stop(end); o2.stop(end); }
+// WIATR: szum przez wąski filtr, którego częstotliwość powoli faluje; wchodzi i schodzi łagodnie (takty na siebie zachodzą)
+const NOISE = new WeakMap();
+const noiseBuf = c => { let b = NOISE.get(c); if (!b) { b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; NOISE.set(c, b); } return b; };
+function air(c, dst, t, d, v) {
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+  s.buffer = noiseBuf(c); s.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.value = 700; lfo.frequency.value = .07 + Math.random() * .05; lg.gain.value = 300; lfo.connect(lg).connect(fl.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 2); g.gain.setValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(0, t + d + 2);
+  s.connect(fl).connect(g).connect(dst); const end = t + d + 2.1; s.start(t, Math.random() * 1.5); lfo.start(t); s.stop(end); lfo.stop(end); }
 // PLAMA: trzy rozstrojone piły mocno przytłumione, bardzo powolne wejście i zejście, filtr lekko „oddycha”
 function pad(c, dst, f, t, d, v) {
   const fl = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); fl.type = 'lowpass'; fl.frequency.value = 520; fl.Q.value = .5;
@@ -99,8 +105,8 @@ function pad(c, dst, f, t, d, v) {
 // BAS: miękki sinus z odrobiną drugiej harmonicznej
 function bass(c, dst, f, t, d, v) {
   const o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), g = c.createGain(); o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = .18;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .04); g.gain.setTargetAtTime(v * .6, t + .04, .6); g.gain.setTargetAtTime(0, t + d - .05, .15);
-  o.connect(g); o2.connect(g2).connect(g); g.connect(dst); const end = t + d + .6; o.start(t); o2.start(t); o.stop(end); o2.stop(end); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .9); g.gain.setTargetAtTime(v * .7, t + .9, 2); g.gain.setTargetAtTime(0, t + d, .8);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(dst); const end = t + d + 3.5; o.start(t); o2.start(t); o.stop(end); o2.stop(end); }
 // szyna: wszystko przez łagodny filtr (bez ostrych góry), pianino i dzwonki mocniej w pogłos
 function makeBus(c, out) {
   const tone = c.createBiquadFilter(), rv = c.createConvolver(), wet = c.createGain(), dry = c.createGain(), send = c.createGain();
@@ -108,13 +114,14 @@ function makeBus(c, out) {
   rv.buffer = reverbIR(c); wet.gain.value = .5; send.connect(rv).connect(wet).connect(tone);
   dry.connect(tone);
   const mk = (dv, sv) => { const g = c.createGain(), a = c.createGain(), b = c.createGain(); a.gain.value = dv; b.gain.value = sv; g.connect(a).connect(dry); g.connect(b).connect(send); return g; };
-  return { ep: mk(1, .45), bell: mk(.7, .8), pad: mk(1, .4), bass: mk(1, .05) }; }
+  return { ep: mk(1, .5), bell: mk(.6, .9), pad: mk(1, .4), bass: mk(1, .05), air: mk(.8, .5) }; }
 function playEv(c, bus, e, t, sd) { const d = e.d * sd, f = hz(e.m);
   switch (e.k) {
-    case 'ep': ep(c, bus.ep, f, t + (e.off || 0), d, .1 * e.v); break;
-    case 'bell': { let dst = bus.bell; if (e.p && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = e.p; p.connect(bus.bell); dst = p; } bell(c, dst, f, t, d, .1 * e.v); break; }
+    case 'ep': ep(c, bus.ep, f, t + (e.off || 0), d, .07 * e.v); break;
+    case 'bell': { let dst = bus.bell; if (e.p && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = e.p; p.connect(bus.bell); dst = p; } bell(c, dst, f, t, d, .05 * e.v); break; }
     case 'pad': pad(c, bus.pad, f, t, d, .022 * e.v); break;
     case 'bass': bass(c, bus.bass, f, t, d, .085 * e.v); break;
+    case 'air': air(c, bus.air, t, d, .018); break;
   } }
 
 // ---------- ODTWARZANIE (planowanie z wyprzedzeniem) ----------
