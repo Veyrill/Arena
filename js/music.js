@@ -1,160 +1,134 @@
 // ===== MUZYKA W TLE =====
-// 5 utworów generowanych w przeglądarce (Web Audio, bez plików). Grają po kolei w pętli, cicho pod dźwiękami walki:
-// każdy utwór 2 razy, potem kilka sekund ciszy i następny. Startuje przy pierwszym kliknięciu / klawiszu (blokada autoodtwarzania).
-// Zapis nut: jeden token = ósemka; nuta (np. D5) zaczyna dźwięk, '-' przedłuża poprzedni, '.' = cisza.
-// Akordy (jeden na takt) dają bas, arpeggio i plamę (pad). Bas: R = pryma, 3 = tercja, 5 = kwinta, O = oktawa.
-// Arpeggio: 0–3 = dźwięki akordu (3 = pryma oktawę wyżej), c = cały akord (szarpnięcie). Perkusja: k = bęben ramowy, s = miotełka, h = grzechotka.
-// Brzmienie akustyczne, nie chiptune: flet (melodia), lutnia i harfa (szarpane), smyczki (pad), miękki bas; wszystko w lekkim pogłosie.
-// Głośność: Settings → Music volume (localStorage 'arena_mvol', 0–100).
+// 5 spokojnych utworów (ambient) generowanych w przeglądarce (Web Audio, bez plików). Grają po kolei w pętli, cicho pod dźwiękami walki.
+// Brzmienie: miękkie elektryczne pianino (synteza FM) gra akordy, ciepła plama smyczkowa i niski bas pod spodem,
+// a delikatne dzwonki dogrywają rzadkie nuty z gamy – w każdym przebiegu trochę inne (losowane z ziarnem), więc pętla się nie nudzi.
+// Każdy utwór trwa ok. 2,5–3 min (kilka przebiegów progresji), potem kilka sekund ciszy i następny.
+// Startuje przy pierwszym kliknięciu / klawiszu (blokada autoodtwarzania). Głośność: Settings → Music volume (localStorage 'arena_mvol', 0–100).
 
+// S = ósemek w takcie, chords = akord na takt, comp = ósemki, na których pianino uderza akord (pierwsze – pełne, kolejne ciszej),
+// scale = gama melodii (półtony od toniki), tonic = tonika (midi), dens = gęstość nut dzwonków 0–1, bassAlt = kwinta basu na 3. mierze
 const SONGS = [
-  // 1. HEARTHSIDE – d-moll, spokojnie, ciepło (jak przy ognisku w obozie)
-  { n: 'Hearthside', bpm: 84, S: 8, lead: 'flute', leadV: .16, bass: 'R . . . 5 . . .', arp: '0 1 2 1 3 1 2 1', arpT: 'lute', arpV: .07, pad: true, padV: .018,
-    chords: 'Dm C Bb C Dm F C Dm Bb F C Dm Bb C Dm Dm',
-    mel: ['A4 - D5 - E5 F5 E5 D5', 'E5 - - . C5 D5 E5 G5', 'F5 - D5 - Bb4 - C5 D5', 'E5 - - - . . . .',
-          'A4 - D5 - E5 F5 G5 A5', 'A5 - G5 F5 E5 - F5 G5', 'E5 - C5 - D5 E5 C5 -', 'D5 - - - . . . .',
-          'F5 - - G5 F5 E5 D5 -', 'C5 - F5 - A5 - G5 F5', 'E5 - - D5 C5 - D5 E5', 'F5 - E5 - D5 - . .',
-          'D5 - F5 - Bb5 - A5 G5', 'G5 - E5 - C5 - E5 G5', 'F5 - E5 D5 E5 - A4 -', 'D5 - - - - - . .'] },
-  // 2. OPEN ROAD – G-dur, żwawy marsz (wyruszanie na wyprawę)
-  { n: 'Open Road', bpm: 104, S: 8, lead: 'flute', leadV: .15, bass: 'R . R . 5 . O .', arp: '0 2 1 2 0 2 1 2', arpT: 'lute', arpV: .06, drums: 'k . h . s . h .',
-    chords: 'G D Em C G D C D Em C G D C D G G',
-    mel: ['G4 B4 D5 - G5 - D5 B4', 'A4 - F#4 A4 D5 - C5 A4', 'B4 - E5 - G5 - F#5 E5', 'E5 - D5 C5 D5 - - .',
-          'G4 B4 D5 - G5 - D5 B4', 'F#5 - E5 D5 A4 - D5 -', 'E5 - G5 - E5 D5 C5 E5', 'D5 - - - . . . .',
-          'G5 - F#5 E5 B4 - E5 -', 'E5 - D5 C5 G4 - C5 -', 'D5 - B4 G4 B4 - D5 -', 'A4 - B4 C5 D5 - - .',
-          'E5 - G5 - E5 - C5 -', 'F#5 - A5 - F#5 - D5 -', 'G5 - D5 B4 D5 - B4 A4', 'G4 - - - - - . .'] },
-  // 3. OLD FOREST – a-moll, wolno i tajemniczo (las, lochy)
-  { n: 'Old Forest', bpm: 72, S: 8, lead: 'flute', leadV: .15, bass: 'R - - - - - - -', bassV: .2, pad: true, padV: .025, arp: '0 . 1 . 2 . 1 .', arpV: .07, arpT: 'harp', arpO: 5,
-    chords: 'Am G F E Am G F E Dm Am E Am F G E Am',
-    mel: ['E5 - - - A4 - B4 C5', 'B4 - - - D5 - - .', 'C5 - A4 - F4 - A4 C5', 'B4 - - - G#4 - - .',
-          'E5 - - - A5 - G5 E5', 'D5 - - - B4 - D5 -', 'C5 - - B4 A4 - C5 -', 'B4 - - - - - . .',
-          'A4 - D5 - F5 - E5 D5', 'C5 - - - E5 - - .', 'B4 - G#4 - B4 - D5 -', 'C5 - - - A4 - - .',
-          'A4 - C5 - F5 - E5 D5', 'D5 - B4 - G4 - B4 D5', 'E5 - - - G#4 - B4 -', 'A4 - - - - - . .'] },
-  // 4. RIVERBANK – F-dur, bardzo spokojnie (łowienie, odpoczynek)
-  { n: 'Riverbank', bpm: 66, S: 8, lead: 'harp', leadV: .2, bass: 'R - - - 5 - - -', bassV: .18, pad: true, padV: .022, arp: '0 1 2 3 2 1 0 1', arpT: 'harp', arpV: .045,
-    chords: 'F Am Bb C F Am Bb C Dm Bb F C Bb C F F',
-    mel: ['C5 - - - A4 - C5 -', 'E5 - - - C5 - - .', 'D5 - - - F5 - D5 -', 'C5 - - - - - . .',
-          'A4 - C5 - F5 - E5 F5', 'E5 - - - C5 - A4 -', 'Bb4 - D5 - F5 - E5 D5', 'C5 - - - - - . .',
-          'D5 - F5 - A5 - G5 F5', 'F5 - - - D5 - - .', 'C5 - A4 - C5 - F5 -', 'E5 - - - G5 - - .',
-          'F5 - - D5 - - Bb4 -', 'C5 - - E5 - - G5 -', 'A5 - G5 - F5 - E5 -', 'F5 - - - - - . .'] },
-  // 5. TAVERN LIGHTS – C-dur, walc 3/4 (gospoda, nagrody)
-  { n: 'Tavern Lights', bpm: 132, S: 6, lead: 'flute', leadV: .15, bass: 'R . . . . .', bassV: .22, arp: '. . c . c .', arpT: 'lute', arpV: .05, drums: 'k . h . h .',
-    chords: 'C F G C Am Dm G C F C G Am F G C C',
-    mel: ['C5 - E5 - G5 -', 'A5 - - - G5 F5', 'D5 - - - B4 -', 'C5 - - - . .',
-          'E5 - A5 - G5 -', 'F5 - - - E5 D5', 'B4 - D5 - G5 -', 'E5 - - - . .',
-          'F5 - A5 - C6 -', 'G5 - - - E5 -', 'D5 - G5 - F5 -', 'E5 - - - C5 -',
-          'A4 - C5 - F5 -', 'D5 - B4 - D5 -', 'C5 - E5 - G5 -', 'C5 - - - . .'] }
+  // 1. EMBERS – d-moll (dorycka), ciepło jak przy ognisku
+  { n: 'Embers', bpm: 70, S: 8, chords: 'Dm9 G9 Fmaj7 Cmaj9 Dm9 Bbmaj7 Gm9 A7sus4', comp: [0, 5], scale: [0, 2, 3, 5, 7, 9, 10], tonic: 62, dens: .5, bassAlt: true },
+  // 2. LONG ROAD – G-dur, spokojny ruch do przodu (wyprawa)
+  { n: 'Long Road', bpm: 84, S: 8, chords: 'Gmaj9 Em9 Cmaj9 D6 Gmaj9 Bm7 Cmaj9 Dsus4', comp: [0, 3, 6], scale: [0, 2, 4, 7, 9], tonic: 67, dens: .6, bassAlt: true },
+  // 3. MOSSY STONES – a-moll, wolno i tajemniczo (las, lochy)
+  { n: 'Mossy Stones', bpm: 60, S: 8, chords: 'Am9 Fmaj7 Dm9 E7sus4 Am9 Cmaj7 Fmaj9 E7', comp: [0], scale: [0, 2, 3, 5, 7, 8, 11], tonic: 69, dens: .35 },
+  // 4. STILL WATER – F-dur (lidyjska), bardzo spokojnie (łowienie)
+  { n: 'Still Water', bpm: 56, S: 8, chords: 'Fmaj9 Am7 Bbmaj9 Csus2 Fmaj9 Dm9 Bbmaj7 C6', comp: [0, 4], scale: [0, 2, 4, 7, 9, 11], tonic: 65, dens: .4 },
+  // 5. LANTERN HALL – C-dur, walc 3/4 (gospoda, odpoczynek)
+  { n: 'Lantern Hall', bpm: 92, S: 6, chords: 'Cmaj7 Am9 Dm9 G7sus4 Cmaj7 Em7 Fmaj9 G6', comp: [0, 2, 4], scale: [0, 2, 4, 5, 7, 9], tonic: 72, dens: .45, bassAlt: true }
 ];
 export const SONG_NAMES = SONGS.map(s => s.n);
 
 // ---------- GŁOŚNOŚĆ ----------
 let MV = .4;
 try { const v = localStorage.getItem('arena_mvol'); if (v !== null && v !== '' && !isNaN(+v)) MV = Math.max(0, Math.min(1, +v / 100)); } catch (e) {}
-const LEVEL = .25;   // 100% suwaka = nadal cicho, pod dźwiękami walki
+const LEVEL = .3;   // 100% suwaka = nadal cicho, pod dźwiękami walki
 export const getMusVol = () => Math.round(MV * 100);
 export function setMusVol(p) { MV = Math.max(0, Math.min(100, +p || 0)) / 100; try { localStorage.setItem('arena_mvol', Math.round(MV * 100)); } catch (e) {}
   if (OUT) OUT.gain.setTargetAtTime(MV * LEVEL, AC.currentTime, .05); }
 
-// ---------- NUTY → ZDARZENIA ----------
+// ---------- AKORDY I NUTY ----------
 const NT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const midi = s => { const m = /^([A-G])([b#]?)(\d)$/.exec(s); return m ? 12 * (+m[3] + 1) + NT[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; };
+const Q = { '': [0, 4, 7], m: [0, 3, 7], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 7: [0, 4, 7, 10], m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14],
+  9: [0, 4, 7, 10, 14], add9: [0, 4, 7, 14], sus2: [0, 2, 7], sus4: [0, 5, 7], '7sus4': [0, 5, 7, 10], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9] };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
-const chordOf = (name, oct) => { const m = /^([A-G][b#]?)(m?)$/.exec(name), r = midi(m[1] + oct); return [r, r + (m[2] ? 3 : 4), r + 7, r + 12]; };
-const toks = s => s.trim().split(/\s+/);
-// linia nut z tokenów (takt po takcie); get(token, takt) → midi albo tablica midi (akord); '-' przedłuża wszystkie dźwięki poprzedniego tokenu
-function line(bars, S, get, k, out) { let cur = [];
-  bars.forEach((str, b) => { const t = toks(str); if (t.length !== S) console.warn('music: takt', b + 1, 'ma', t.length, 'tokenów zamiast', S, str);
-    t.forEach((x, i) => { if (x === '-') { cur.forEach(n => n.d++); return; } cur = []; if (x === '.') return;
-      const m = get(x, b); [].concat(m ?? []).forEach(v => { const n = { s: b * S + i, d: 1, m: v, k }; cur.push(n); out.push(n); }); }); }); }
-function build(song) {
-  const S = song.S, ch = toks(song.chords), B = ch.length, rep = p => Array(B).fill(p), ev = [];
-  line(song.mel, S, x => midi(x), 'lead', ev);
-  line(rep(song.bass), S, (x, b) => { const c = chordOf(ch[b], 2); return { R: c[0], 3: c[1], 5: c[2], O: c[3] }[x]; }, 'bass', ev);
-  if (song.arp) line(rep(song.arp), S, (x, b) => { const c = chordOf(ch[b], song.arpO || 4); return x === 'c' ? c.slice(0, 3) : c[+x]; }, 'arp', ev);
-  { const g = {}; ev.forEach(e => { if (e.k === 'arp') e.st = (g[e.s] = (g[e.s] ?? -1) + 1) * .018; }); }   // akord naraz = szarpnięcie (kolejne struny co 18 ms)
-  if (song.pad) ch.forEach((c, b) => chordOf(c, 4).slice(0, 3).forEach(m => ev.push({ s: b * S, d: S, m, k: 'pad' })));
-  if (song.drums) for (let b = 0; b < B; b++) toks(song.drums).forEach((x, i) => { if (x !== '.') ev.push({ s: b * S + i, d: 1, k: x }); });
+// akord → { root: pitch class, iv: interwały, voice: układ dla pianina (bez prymy, w zakresie E3–E5, od dołu) }
+function chord(name) { const m = /^([A-G])([b#]?)(.*)$/.exec(name), root = NT[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0), iv = Q[m[3]];
+  if (!iv) console.warn('music: nieznany akord', name);
+  const voice = (iv || [0, 4, 7]).filter(x => x !== 0).map(x => { let n = 48 + root + x; while (n < 53) n += 12; while (n > 76) n -= 12; return n; }).sort((a, b) => a - b);
+  return { root, iv: iv || [0, 4, 7], voice }; }
+// ziarniste losowanie (ten sam utwór i przebieg = te same nuty)
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// jeden przebieg progresji → zdarzenia { s: ósemka, d: długość w ósemkach, k: rodzaj, m: midi, v: siła 0–1, p: panorama }
+function build(song, pass) {
+  const S = song.S, ch = song.chords.trim().split(/\s+/).map(chord), B = ch.length, r = rng(song.bpm * 7919 + pass * 104729 + song.tonic), ev = [];
+  // gama melodii w zakresie ok. G4–D6
+  const sc = []; for (let o = -12; o <= 24; o += 12) song.scale.forEach(x => { const n = song.tonic + o + x; if (n >= 67 && n <= 86) sc.push(n); }); sc.sort((a, b) => a - b);
+  let mi = Math.floor(sc.length / 2);   // bieżąca pozycja melodii w gamie
+  ch.forEach((c, b) => { const s0 = b * S;
+    // pianino: akord na pierwszej ósemce (pełny), potem lżejsze powtórzenia (comp); dźwięki rozrzucone o kilka ms (jak palce)
+    song.comp.forEach((cs, j) => { const nxt = song.comp[j + 1] ?? S, v = j ? .55 + r() * .15 : .85;
+      c.voice.forEach((m, k) => ev.push({ s: s0 + cs, off: k * .012 + r() * .01, d: nxt - cs, k: 'ep', m, v: v * (k ? .8 : 1) })); });
+    // plama i bas
+    { const pr = 48 + c.root + (c.root < 5 ? 12 : 0); ev.push({ s: s0, d: S, k: 'pad', m: pr, v: 1 }, { s: s0, d: S, k: 'pad', m: pr + 7, v: .8 }); }   // plama: pusta kwinta (pryma + kwinta)
+    const bm = 36 + c.root; if (song.bassAlt) { const h = Math.floor(S / 2); ev.push({ s: s0, d: h, k: 'bass', m: bm, v: 1 }, { s: s0 + h, d: S - h, k: 'bass', m: bm + (c.iv.includes(7) ? 7 : 0) - (bm + 7 > 50 ? 12 : 0), v: .8 }); }
+    else ev.push({ s: s0, d: S, k: 'bass', m: bm, v: 1 });
+    // dzwonki: co druga para taktów gra (pytanie), druga odpoczywa (odpowiedź = cisza / pojedyncza nuta) – nie zagaduje
+    const active = (b >> 1) % 2 === (pass % 2), dens = song.dens * (active ? 1 : .25);
+    const W = S === 6 ? [.7, .1, .4, .1, .45, .15] : [.6, .1, .35, .12, .5, .1, .35, .15];
+    let last = null;
+    for (let i = 0; i < S; i++) { if (r() > W[i] * dens * 1.6) { if (last) last.d++; continue; }
+      mi = Math.max(0, Math.min(sc.length - 1, mi + [-2, -1, -1, 0, 1, 1, 2][Math.floor(r() * 7)]));
+      // mocne części taktu: przyciągnij do dźwięku akordu
+      let m = sc[mi]; if (i % 4 === 0) { const ct = sc.filter(n => c.iv.some(x => (n - c.root - x) % 12 === 0)); if (ct.length) m = ct.reduce((a, n) => Math.abs(n - m) < Math.abs(a - m) ? n : a, ct[0]); mi = sc.indexOf(m); }
+      last = { s: s0 + i, d: 1, k: 'bell', m, v: .6 + r() * .4, p: (r() - .5) * .6 }; ev.push(last); }
+  });
   ev.sort((a, b) => a.s - b.s);
   return { ev, len: B * S };
 }
 
 // ---------- INSTRUMENTY ----------
-// obwiednia: atak → lekki spadek → wybrzmienie po końcu nuty; zwraca chwilę, w której można zatrzymać oscylatory
-const envAt = (g, t, d, v, a, r) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(v * .7, t + a, .25); g.gain.setTargetAtTime(0, t + Math.max(a, d), r / 3); return t + Math.max(a, d) + r * 2 + .05; };
-const WAVES = new WeakMap();   // fale okresowe (barwy) – jedne na kontekst
-const wave = (c, k, re) => { let m = WAVES.get(c); if (!m) WAVES.set(c, m = {}); return m[k] || (m[k] = c.createPeriodicWave(new Float32Array(re.length), new Float32Array(re))); };
-const NOISE = new WeakMap();   // bufor szumu – jeden na kontekst
-const noiseBuf = c => { let b = NOISE.get(c); if (!b) { b = c.createBuffer(1, c.sampleRate * .3, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; NOISE.set(c, b); } return b; };
-function noise(c, dst, t, dur, v, type, f) { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = noiseBuf(c);
-  fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(fl).connect(g).connect(dst); s.start(t); s.stop(t + dur + .02); }
-// FLET: prawie czysty ton (mało alikwotów), miękki atak, vibrato wchodzące po chwili, cichy szum oddechu na początku
-function flute(c, dst, f, t, d, v) {
-  const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
-  o.setPeriodicWave(wave(c, 'flute', [0, 1, .22, .07, .025])); o.frequency.value = f;
-  lfo.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .004, t + Math.min(.45, d)); lfo.connect(lg).connect(o.frequency);
-  const end = envAt(g, t, d, v, .07, .18); o.connect(g).connect(dst); o.start(t); lfo.start(t); o.stop(end); lfo.stop(end);
-  noise(c, dst, t, .09, v * .12, 'bandpass', Math.min(f * 3, 6000)); }
-// LUTNIA: piła przez filtr, który szybko się domyka (szarpnięcie struny), krótkie wybrzmienie
-function lute(c, dst, f, t, d, v) {
-  const o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain(), tail = Math.max(d, .5);
-  o.type = 'sawtooth'; o.frequency.value = f; fl.type = 'lowpass'; fl.Q.value = 1.5;
-  fl.frequency.setValueAtTime(Math.min(f * 8, 5000), t); fl.frequency.exponentialRampToValueAtTime(Math.max(f * 1.2, 300), t + .35);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setTargetAtTime(0, t + .004, tail / 3.5);
-  o.connect(fl).connect(g).connect(dst); o.start(t); o.stop(t + tail * 1.6 + .05); }
-// HARFA: trójkąt + cicha oktawa (sinus), długie, miękkie wybrzmienie
-function harp(c, dst, f, t, d, v) {
-  const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), g2 = c.createGain(), tail = Math.max(d, .9);
-  o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = .25;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.setTargetAtTime(0, t + .006, tail / 3);
-  o.connect(g); o2.connect(g2).connect(g); g.connect(dst); o.start(t); o2.start(t); o.stop(t + tail * 1.8); o2.stop(t + tail * 1.8); }
-// SMYCZKI (pad): dwie lekko rozstrojone piły mocno przytłumione filtrem, powolny atak i zanik
-function strings(c, dst, f, t, d, v) {
-  const fl = c.createBiquadFilter(), g = c.createGain(); fl.type = 'lowpass'; fl.frequency.value = 900; fl.connect(g).connect(dst);
-  const end = envAt(g, t, d, v, .6, .9);
-  for (const det of [-7, 7]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det; o.connect(fl); o.start(t); o.stop(end); } }
-// BAS: sinus z odrobiną alikwotów (ciepły, bez brzęczenia)
-function bass(c, dst, f, t, d, v) {
-  const o = c.createOscillator(), g = c.createGain(); o.setPeriodicWave(wave(c, 'bass', [0, 1, .3, .08])); o.frequency.value = f;
-  const end = envAt(g, t, d * .92, v, .015, .12); o.connect(g).connect(dst); o.start(t); o.stop(end); }
-// BĘBEN RAMOWY: niski, miękki „bum” (bez twardego kliknięcia stopy)
-function drum(c, dst, t) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(58, t + .2);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .35); o.connect(g).connect(dst); o.start(t); o.stop(t + .4); }
-// POGŁOS: odpowiedź impulsowa z zanikającego szumu (stereo, ok. 2,4 s) – sala z drewna i kamienia
-const IRS = new WeakMap();
-function reverbIR(c) { let b = IRS.get(c); if (b) return b; const len = Math.floor(c.sampleRate * 2.4); b = c.createBuffer(2, len, c.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+const IRS = new WeakMap();   // pogłos: zanikający szum stereo (ok. 3,4 s) – miękka, duża sala
+function reverbIR(c) { let b = IRS.get(c); if (b) return b; const len = Math.floor(c.sampleRate * 3.4); b = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * .35; d[i] = lp * Math.pow(1 - i / len, 2.6); } }
   IRS.set(c, b); return b; }
-// szyna: sucho + pogłos; melodia i arpeggio dostają jeszcze ciche echo (3 ósemki), smyczki i perkusja – bez echa
+// ELEKTRYCZNE PIANINO (FM): sinus modulowany sinusem o tej samej częstotliwości (ciepły „rhodes”), modulacja szybko słabnie;
+// cichy wysoki alikwot (x14) daje miękkie „dzyń” na początku; dźwięk naturalnie wygasa, po puszczeniu klawisza szybciej
+function ep(c, dst, f, t, d, v) {
+  const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), tine = c.createOscillator(), tg = c.createGain(), g = c.createGain();
+  car.frequency.value = f; mod.frequency.value = f; mg.gain.setValueAtTime(f * 1.1, t); mg.gain.exponentialRampToValueAtTime(f * .08, t + .8); mod.connect(mg).connect(car.frequency);
+  tine.frequency.value = f * 14; tg.gain.setValueAtTime(v * .05, t); tg.gain.exponentialRampToValueAtTime(.0001, t + .08); tine.connect(tg).connect(dst);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.setTargetAtTime(0, t + .005, 1.1); g.gain.setTargetAtTime(0, t + d, .35);
+  car.connect(g).connect(dst); const end = t + d + 1.6; [car, mod].forEach(o => { o.start(t); o.stop(end); }); tine.start(t); tine.stop(t + .1); }
+// DZWONKI (celesta): FM o stosunku 3,5 (metaliczny, ale miękki), długie wybrzmienie
+function bell(c, dst, f, t, d, v) {
+  const car = c.createOscillator(), mod = c.createOscillator(), mg = c.createGain(), g = c.createGain();
+  car.frequency.value = f; mod.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * .9, t); mg.gain.exponentialRampToValueAtTime(f * .02, t + 1.2); mod.connect(mg).connect(car.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.setTargetAtTime(0, t + .004, .7 + d * .15);
+  car.connect(g).connect(dst); const end = t + 3.5 + d; car.start(t); mod.start(t); car.stop(end); mod.stop(end); }
+// PLAMA: trzy rozstrojone piły mocno przytłumione, bardzo powolne wejście i zejście, filtr lekko „oddycha”
+function pad(c, dst, f, t, d, v) {
+  const fl = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); fl.type = 'lowpass'; fl.frequency.value = 520; fl.Q.value = .5;
+  lfo.frequency.value = .13; lg.gain.value = 140; lfo.connect(lg).connect(fl.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(1.4, d * .5)); g.gain.setValueAtTime(v, t + d - .2); g.gain.linearRampToValueAtTime(0, t + d + 1.2);
+  fl.connect(g).connect(dst); const end = t + d + 1.3;
+  for (const det of [-9, 0, 9]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det; o.connect(fl); o.start(t); o.stop(end); }
+  lfo.start(t); lfo.stop(end); }
+// BAS: miękki sinus z odrobiną drugiej harmonicznej
+function bass(c, dst, f, t, d, v) {
+  const o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(), g = c.createGain(); o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = .18;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .04); g.gain.setTargetAtTime(v * .6, t + .04, .6); g.gain.setTargetAtTime(0, t + d - .05, .15);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(dst); const end = t + d + .6; o.start(t); o2.start(t); o.stop(end); o2.stop(end); }
+// szyna: wszystko przez łagodny filtr (bez ostrych góry), pianino i dzwonki mocniej w pogłos
 function makeBus(c, out) {
-  const lead = c.createGain(), soft = c.createGain(), rv = c.createConvolver(), rvIn = c.createGain(), wet = c.createGain();
-  const delay = c.createDelay(2), fb = c.createGain(), lp = c.createBiquadFilter(), dw = c.createGain();
-  rv.buffer = reverbIR(c); wet.gain.value = .32; rvIn.connect(rv).connect(wet).connect(out);
-  fb.gain.value = .22; lp.type = 'lowpass'; lp.frequency.value = 1800; dw.gain.value = .12;
-  lead.connect(out); lead.connect(rvIn); lead.connect(delay); delay.connect(lp).connect(fb).connect(delay); delay.connect(dw).connect(out);
-  soft.connect(out); soft.connect(rvIn);
-  return { dry: out, lead, soft, delay }; }
-const PLAY = { flute, lute, harp };
-function playEv(c, bus, e, t, sd, song) { const d = e.d * sd;
+  const tone = c.createBiquadFilter(), rv = c.createConvolver(), wet = c.createGain(), dry = c.createGain(), send = c.createGain();
+  tone.type = 'lowpass'; tone.frequency.value = 5200; tone.connect(out);
+  rv.buffer = reverbIR(c); wet.gain.value = .5; send.connect(rv).connect(wet).connect(tone);
+  dry.connect(tone);
+  const mk = (dv, sv) => { const g = c.createGain(), a = c.createGain(), b = c.createGain(); a.gain.value = dv; b.gain.value = sv; g.connect(a).connect(dry); g.connect(b).connect(send); return g; };
+  return { ep: mk(1, .45), bell: mk(.7, .8), pad: mk(1, .4), bass: mk(1, .05) }; }
+function playEv(c, bus, e, t, sd) { const d = e.d * sd, f = hz(e.m);
   switch (e.k) {
-    case 'lead': PLAY[song.lead](c, bus.lead, hz(e.m), t, d * .95, song.leadV); break;
-    case 'bass': bass(c, bus.dry, hz(e.m), t, d, song.bassV ?? .22); break;
-    case 'arp': PLAY[song.arpT || 'harp'](c, bus.lead, hz(e.m), t + (e.st || 0), d * .9, song.arpV ?? .05); break;
-    case 'pad': strings(c, bus.soft, hz(e.m), t, d, song.padV ?? .025); break;
-    case 'k': drum(c, bus.soft, t); break;
-    case 's': noise(c, bus.soft, t, .12, .035, 'bandpass', 2500); break;   // miotełka
-    case 'h': noise(c, bus.soft, t, .05, .014, 'bandpass', 5000); break;   // grzechotka
+    case 'ep': ep(c, bus.ep, f, t + (e.off || 0), d, .1 * e.v); break;
+    case 'bell': { let dst = bus.bell; if (e.p && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = e.p; p.connect(bus.bell); dst = p; } bell(c, dst, f, t, d, .1 * e.v); break; }
+    case 'pad': pad(c, bus.pad, f, t, d, .022 * e.v); break;
+    case 'bass': bass(c, bus.bass, f, t, d, .085 * e.v); break;
   } }
 
 // ---------- ODTWARZANIE (planowanie z wyprzedzeniem) ----------
-const LOOPS = 2, GAP = 3;   // każdy utwór 2 razy, potem 3 s ciszy
+const SONG_SEC = 160, GAP = 4;   // ok. 2,5–3 min na utwór (pełne przebiegi), potem 4 s ciszy
 let AC = null, OUT = null, BUS = null, st = null, timer = null, si = 0;
-function startSong(t0) { const song = SONGS[si], sd = 60 / song.bpm / 2; BUS.delay.delayTime.setValueAtTime(sd * 3, Math.max(t0, AC.currentTime)); st = { song, sd, ...build(song), i: 0, loop: 0, t0 }; }
+function startSong(t0) { const song = SONGS[si], sd = 60 / song.bpm / 2, b = build(song, 0); st = { song, sd, ...b, i: 0, pass: 0, passes: Math.max(2, Math.round(SONG_SEC / (b.len * sd))), t0 }; }
 function tick() {
-  if (!st) return; const now = AC.currentTime, ahead = now + (document.hidden ? 1.6 : .35);   // ukryte okno: przeglądarka rzadziej woła timer – planujemy dalej
-  for (let guard = 0; guard < 2000; guard++) {
-    if (st.i >= st.ev.length) { st.loop++; st.i = 0; st.t0 += st.len * st.sd;
-      if (st.loop >= LOOPS) { si = (si + 1) % SONGS.length; startSong(st.t0 + GAP); } continue; }
+  if (!st) return; const now = AC.currentTime, ahead = now + (document.hidden ? 1.6 : .4);   // ukryte okno: przeglądarka rzadziej woła timer – planujemy dalej
+  for (let guard = 0; guard < 4000; guard++) {
+    if (st.i >= st.ev.length) { st.pass++; st.t0 += st.len * st.sd;
+      if (st.pass >= st.passes) { si = (si + 1) % SONGS.length; startSong(st.t0 + GAP); }
+      else { st.ev = build(st.song, st.pass).ev; st.i = 0; } continue; }
     const e = st.ev[st.i], t = st.t0 + e.s * st.sd; if (t > ahead) break;
-    if (MV > 0 && t >= now - .02) playEv(AC, BUS, e, t, st.sd, st.song); st.i++;   // spóźnione nuty (np. po uśpieniu okna) pomijamy
+    if (MV > 0 && t >= now - .02) playEv(AC, BUS, e, t, st.sd); st.i++;   // spóźnione nuty (np. po uśpieniu okna) pomijamy
   } }
 // start przy pierwszej interakcji gracza (przeglądarka / Electron nie pozwala grać dźwięku przed kliknięciem)
 export function startMusic() {
@@ -164,7 +138,7 @@ export function startMusic() {
     if (AC.state === 'running') ['pointerdown', 'keydown'].forEach(n => removeEventListener(n, go, true)); };
   ['pointerdown', 'keydown'].forEach(n => addEventListener(n, go, true));
 }
-// PODGLĄD / TESTY: jeden przebieg utworu i (0–4) wyrenderowany offline → AudioBuffer (stereo)
-export function renderSong(i, sr = 22050) { const song = SONGS[i], sd = 60 / song.bpm / 2, b = build(song), c = new OfflineAudioContext(2, Math.ceil((b.len * sd + 3) * sr), sr);
-  const out = c.createGain(); out.connect(c.destination); const bus = makeBus(c, out); bus.delay.delayTime.value = sd * 3;
-  b.ev.forEach(e => playEv(c, bus, e, .1 + e.s * sd, sd, song)); return c.startRendering(); }
+// PODGLĄD / TESTY: utwór i (0–4) wyrenderowany offline (kolejne przebiegi przez ok. sec sekund) → AudioBuffer (stereo)
+export function renderSong(i, sr = 22050, sec = 70) { const song = SONGS[i], sd = 60 / song.bpm / 2, len0 = build(song, 0).len * sd, passes = Math.max(1, Math.round(sec / len0));
+  const c = new OfflineAudioContext(2, Math.ceil((passes * len0 + 4) * sr), sr), out = c.createGain(); out.connect(c.destination); const bus = makeBus(c, out);
+  for (let p = 0; p < passes; p++) build(song, p).ev.forEach(e => playEv(c, bus, e, .1 + p * len0 + e.s * sd, sd)); return c.startRendering(); }
