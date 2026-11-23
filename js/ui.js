@@ -53,7 +53,7 @@ new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData
 // UKŁAD „NEW” (TEST, Settings → Layout, wg makiety mockups/uklad-walki.html): 1920×1080 – górny pasek | zakładki | postać + questy | widok zakładki | plecak + panel kontekstu | pasek XP.
 // localStorage 'arena_layout' = 'new'. Klasa body.lay-new; istniejące elementy są tylko PRZENOSZONE do nowych kolumn (render() szuka ich po id, więc działa bez zmian).
 // CZCIONKA (TEST, Settings → Font): pixel = Pixelify Sans (obecna), big = Pixelify Sans większa, mix = tekst Alegreya Sans + nagłówki i liczby Pixelify, clean = Alegreya Sans
-const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['clean', 'Clean'], ['cascadia', 'Cascadia Mono']];   // cascadia – assets/fonts/CascadiaMono.ttf
+const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['clean', 'Clean'], ['cascadia', 'Cascadia Mono'], ['pixeloid', 'Pixeloid Sans'], ['pixelop', 'Pixel Operator'], ['m5x7', 'm5x7'], ['m6x11', 'm6x11']];   // cascadia – assets/fonts/CascadiaMono.ttf
 // domyślna czcionka: Cascadia Mono. Jednorazowo przestawia też wybór zapamiętany z testów (znacznik 'arena_font_v' = 2)
 const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '2') { localStorage.setItem('arena_font', 'cascadia'); localStorage.setItem('arena_font_v', '2'); }
   const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'cascadia'; } catch (e) { return 'cascadia'; } })();
@@ -79,7 +79,7 @@ document.body.dataset.fbg = (() => { try { const v = localStorage.getItem('arena
 document.body.dataset.storn = (() => { try { const v = localStorage.getItem('arena_storn'); return STORNS.some(x => x[0] === v) ? v : 'clasp'; } catch (e) { return 'clasp'; } })();
 // RAMKI SLOTÓW EKWIPUNKU (TEST, Settings → Slot frames, układ New): 'on' (domyślnie) = ramki PixelLab w kolorze rzadkości, 'off' = dawne sloty; localStorage 'arena_slotf'
 document.body.dataset.slotf = (() => { try { return localStorage.getItem('arena_slotf') === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; } })();
-const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['cascadia', 'Same as text']];
+const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['pixeloid', 'Pixeloid Sans'], ['pixelop', 'Pixel Operator'], ['m5x7', 'm5x7'], ['m6x11', 'm6x11'], ['cascadia', 'Same as text']];
 document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
 // hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
@@ -4890,7 +4890,7 @@ function tscrWins(root) {
     + `<p><b>Arena</b><br>Game design and code: Veyrill</p>`
     + `<p><b>Pixel art</b><br>Made with PixelLab</p>`
     + `<p><b>Music and sounds</b><br>Generated live in the game (Web Audio)</p>`
-    + `<p><b>Fonts</b> (SIL Open Font License)<br>Pixelify Sans, Silkscreen, Teko, Alegreya Sans, Bebas Neue, Barlow Condensed, Bungee, Cascadia Mono</p>`
+    + `<p><b>Fonts</b> (SIL Open Font License)<br>Pixelify Sans, Silkscreen, Teko, Alegreya Sans, Bebas Neue, Barlow Condensed, Bungee, Cascadia Mono, Pixeloid Sans (GGBotNet)<br>Pixel Operator by Jayvee Enaguas (CC0)<br>m5x7 and m6x11 by Daniel Linssen</p>`
     + `<p>Thank you for playing!</p></div>`, '<button class="tb main" data-t="back">Back</button>');
   // ustawienia: po kliknięciu odśwież zaznaczenie przycisków (render() gry nie rysuje Settings, gdy zakładka nie jest otwarta)
   root.addEventListener('click', e => { if (win && win.querySelector('#body-set') && e.target.closest('#body-set')) setTimeout(() => { if (win) renderSettings(); }, 0); });

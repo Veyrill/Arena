@@ -37,6 +37,20 @@ small{font-size:max(14px,.85em)}   /* <small> domyślnie ~83% – nigdy poniżej
 /* CASCADIA MONO (Settings → Font: „Cascadia Mono”) – czcionka o stałej szerokości znaków, licencja SIL OFL 1.1 (assets/fonts/CascadiaMono-OFL.txt); 14 px, żeby szersze znaki zmieściły się w panelach */
 @font-face{font-family:'Cascadia Mono';src:url(assets/fonts/CascadiaMono.ttf) format('truetype');font-weight:200 700;font-display:block}
 body[data-font=cascadia],body.lay-new[data-font=cascadia]{font-family:'Cascadia Mono',Consolas,monospace;font-size:14px}
+/* CZCIONKI PIKSELOWE (TEST – Settings → Font i Number font). Rozmiar zawsze w siatce fontu, inaczej piksele się rozmywają:
+   Pixeloid Sans (GGBotNet, SIL OFL) – 9 px na em → 18 / 27 / 36 px; Pixel Operator (Jayvee Enaguas, CC0) oraz m5x7 i m6x11 (Daniel Linssen, darmowe z podaniem autora) – 16 px na em → 16 / 32 px */
+@font-face{font-family:'Pixeloid Sans';src:url(assets/fonts/PixeloidSans.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Pixeloid Sans';font-weight:700;src:url(assets/fonts/PixeloidSans-Bold.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Pixel Operator';src:url(assets/fonts/PixelOperator.ttf) format('truetype');font-display:block}
+@font-face{font-family:'Pixel Operator';font-weight:700;src:url(assets/fonts/PixelOperator-Bold.ttf) format('truetype');font-display:block}
+@font-face{font-family:'m5x7';src:url(assets/fonts/m5x7.ttf) format('truetype');font-display:block}
+@font-face{font-family:'m6x11';src:url(assets/fonts/m6x11.ttf) format('truetype');font-display:block}
+body[data-font=pixeloid],body.lay-new[data-font=pixeloid]{font-family:'Pixeloid Sans',monospace;font-size:18px}
+body[data-font=pixelop],body.lay-new[data-font=pixelop]{font-family:'Pixel Operator',monospace;font-size:16px}
+body[data-font=m5x7],body.lay-new[data-font=m5x7]{font-family:'m5x7',monospace;font-size:16px;font-synthesis:none}   /* m5x7 i m6x11 nie mają wersji Bold – bez sztucznego pogrubienia */
+body[data-font=m6x11],body.lay-new[data-font=m6x11]{font-family:'m6x11',monospace;font-size:16px;font-synthesis:none}
+body:is([data-font=pixeloid],[data-font=pixelop],[data-font=m5x7],[data-font=m6x11]){-webkit-font-smoothing:none}
+body:is([data-font=pixelop],[data-font=m5x7],[data-font=m6x11]) small{font-size:16px}body[data-font=pixeloid] small{font-size:18px}   /* small: 14 px byłoby poza siatką */
 body[data-font=big]{font-size:16px}body.lay-new[data-font=big]{font-size:17px}
 body[data-font=big] :is(small,.lb,.sr,.dprow,.qrow,.cell .qty,#tip){font-size:1.12em}
 body[data-font=mix],body[data-font=clean]{font-family:'Alegreya Sans',system-ui,sans-serif;font-size:16px}
@@ -1024,6 +1038,17 @@ body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]).lay-new #tb-cur .
 body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .dmgnum:not(.burn):not(.bleed){font-size:26px}body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .dmgnum:is(.burn,.bleed){font-size:19px}body:is([data-numf=barlow],[data-numf=bebas],[data-numf=teko]) .dmgnum.crit{font-size:50px}
 body[data-numf=bebas].lay-new .stsheet .str b{font-size:25px}body[data-numf=bebas].lay-new .stsheet .str.key b{font-size:29px}body[data-numf=bebas].lay-new .pvst b{font-size:27px}   /* Bebas: niższe cyfry niż Barlow – odrobinę większe */
 body[data-numf=teko].lay-new .stsheet .str b{font-size:27px;line-height:.9}body[data-numf=teko].lay-new .stsheet .str.key b{font-size:31px}body[data-numf=teko].lay-new .pvst b{font-size:29px;line-height:.9}body[data-numf=teko].lay-new .pvrw{font-size:21px}   /* Teko: krótkie cyfry z dużym zapasem u góry – większe, ciaśniejsza linia */
+/* LICZBY CZCIONKĄ PIKSELOWĄ (Number font: Pixeloid / Pixel Operator / m5x7 / m6x11): rozmiary tylko w siatce fontu (--n1 mały, --n2 średni, --n3 duży, --n4 krytyk) */
+body[data-numf=pixeloid]{--numf:'Pixeloid Sans';--numw:700;--n1:18px;--n2:27px;--n3:36px;--n4:54px}
+body[data-numf=pixelop]{--numf:'Pixel Operator';--numw:700;--n1:16px;--n2:32px;--n3:32px;--n4:64px}
+body[data-numf=m5x7]{--numf:'m5x7';--numw:400;--n1:16px;--n2:32px;--n3:32px;--n4:64px}
+body[data-numf=m6x11]{--numf:'m6x11';--numw:400;--n1:16px;--n2:32px;--n3:32px;--n4:64px}
+body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,.pvh .mwin,#gv){font-family:var(--numf),monospace!important;font-weight:var(--numw);font-synthesis:none;letter-spacing:0;-webkit-font-smoothing:none}
+body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]).lay-new :is(.stsheet .str b,.stsheet .str.key b,.pvst b){font-size:var(--n2)}
+body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]).lay-new :is(.pvrw,#xptx,#tb-cur .gold b){font-size:var(--n1)}
+body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]).lay-new #xplv b{font-size:var(--n3)}
+body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .arena .bar :is(.hpp,.hpv){font-size:var(--n1)!important}
+body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .dmgnum:not(.burn):not(.bleed){font-size:var(--n2)}body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .dmgnum:is(.burn,.bleed){font-size:var(--n1)}body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .dmgnum.crit{font-size:var(--n4)}
 /* LICZBY NIE SKACZĄ: cyfry równej szerokości (Teko Num ma je wbudowane; inne kroje – tabular-nums, jeśli je mają) */
 :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,#gv){font-variant-numeric:tabular-nums}
 /* PASEK HP z dokładnymi wartościami (Settings → Percent + values): wartości przy lewej krawędzi, procent przy prawej – nigdy na siebie nie wchodzą */
