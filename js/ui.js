@@ -2437,7 +2437,7 @@ function renderInfo(m) {
 // PLACEHOLDERY PUSTYCH SLOTÓW: wyszarzona, przygaszona ikona typowego przedmiotu danego slotu (strona 1 – walka, strona 2 – łowienie)
 const SLOT_PH = {
   1: { weapon: 'weapon/weapon_sword.png', helm: 'helm/helm_helmet.png', armor: 'armor/armor_chainmail.png', shield: 'shield/shield_wood.png', gloves: 'gloves/gloves_leather.png',
-       ring: 'ring/ring_ring.png', ring2: 'ring/ring_band.png', amulet: 'amulet/amulet_emerald.png', boots: 'boots/boots_leather.png', trinket: 'trinket/trinket_chalice.png' },
+       ring: 'ring/ring_ring.png', ring2: 'ring/ring_ring.png', amulet: 'amulet/amulet_emerald.png', boots: 'boots/boots_leather.png', trinket: 'trinket/trinket_chalice.png' },
   2: { weapon: 'fishing_rods/rod1.png', helm: 'fishing_gear/helm_boonie.png', armor: 'fishing_gear/armor_parka.png', lantern: 'fishing_gear/lantern.png', hook: 'fishing_hook/fhook1.png',
        ring: 'fishing_gear/ring_whisker.png', ring2: 'fishing_gear/ring_whisker.png', amulet: 'fishing_gear/amulet_whisker.png', boots: 'fishing_gear/boots_wellies.png', trinket: 'fishing_gear/trinket_whisker_charm.png' }
 };
