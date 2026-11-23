@@ -4832,3 +4832,95 @@ function showClassPick() {
 }
 if (me.clsPick) showClassPick();
 
+
+// ===== EKRAN STARTOWY =====
+// Pokazuje się przy każdym uruchomieniu gry, nad wszystkim (także nad wyborem klasy i oknem postępu offline – te czekają pod spodem).
+// Tło: scena areny (assets/ui/fight/bg_arena.png) skalowana CAŁKOWITĄ wielokrotnością tak, żeby przykryła okno; winieta; logo; menu na środku.
+// Continue – zamyka ekran (gra jest już wczytana pod spodem); widoczny tylko, gdy jest zapis.
+// New Game – bez zapisu: zamyka ekran (pod spodem czeka wybór klasy); z zapisem: pytanie, potem resetSave() i przeładowanie
+//   (flaga w sessionStorage, żeby po przeładowaniu ekran startowy nie pokazał się drugi raz).
+// Settings – te same ustawienia co w zakładce Settings (#body-set przeniesiony na chwilę do okienka). Credits – okienko z podziękowaniami.
+// Quit – zamyka okno Electrona (w przeglądarce przycisku nie ma). Klawisze: Enter = główny przycisk, Esc = zamknięcie okienka.
+const GAME_VER = 'v0.1 demo';
+const TITLE_BG = { img: ASSETS_DIR + '/ui/fight/bg_arena.png', w: 240, h: 160, top: 25 };   // top: ile pikseli (natywnych) góry ściany ucinamy
+function showTitle() {
+  if (sessionStorage.getItem('arena_skiptitle')) { sessionStorage.removeItem('arena_skiptitle'); return; }   // tuż po New Game – od razu do gry
+  document.head.insertAdjacentHTML('beforeend', '<style>'
+    + '#title{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#141210;color:var(--tx);font-family:"Pixelify Sans",sans-serif;user-select:none}'
+    + '#title .tbg{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}'
+    + '#title .tvig{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 55%,rgba(0,0,0,0) 0,rgba(0,0,0,.55) 70%,rgba(0,0,0,.85) 100%)}'
+    + '#title .tin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,54px)}'
+    + '#title .tlogo{font:700 min(150px,14vh)/1 Silkscreen,monospace;color:#ecd29c;letter-spacing:6px;text-shadow:6px 6px 0 #000,-4px 0 0 #000,4px 0 0 #000,0 -4px 0 #000,0 4px 0 #000,10px 12px 0 rgba(0,0,0,.5)}'
+    + '#title .tsub{margin-top:min(2vh,22px);text-align:center;font:700 min(26px,2.4vh) Silkscreen,monospace;color:#c4a170;letter-spacing:8px;text-shadow:3px 3px 0 #000}'
+    + '#title .tmenu{display:flex;flex-direction:column;gap:min(1.7vh,18px)}'
+    + '#title .tb{position:relative;display:flex;align-items:center;justify-content:center;width:380px;height:min(64px,6vh);min-height:48px;padding:0;font:600 26px "Pixelify Sans",sans-serif;color:#f1e5cc;letter-spacing:1px;cursor:pointer;'
+    + 'background:linear-gradient(#3a2b1e,#2a1f15);border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
+    + '#title .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
+    + '#title .tb:hover::before{content:"";position:absolute;left:110px;border:9px solid transparent;border-left:12px solid #ecd29c;margin-left:-12px}'   // strzałka przy najechaniu
+    + '#title .tb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c4a170,inset 0 -4px 0 #1c140d,0 2px 0 #000}'
+    + '#title .tb.main{color:#1a1206;font-size:30px;background:linear-gradient(#e6c88e,#c4a170);box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 4px 0 #000}'
+    + '#title .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}#title .tb.main:hover::before{border-left-color:#1a1206}'
+    + '#title .tver,#title .tsave{position:absolute;bottom:18px;color:#b3a083;font-size:18px;text-shadow:2px 2px 0 #000}#title .tver{left:24px}#title .tsave{right:24px}'
+    // okienka (Settings, Credits, pytanie o New Game): grafitowe jak plecak, z klamrami
+    + '#title .tdim{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}'
+    + '#title .twin{position:relative;background:#1c1c1e;border:3px solid #000;box-shadow:inset 0 0 0 2px #5a4c32,0 6px 0 #000;padding:30px 34px 26px;max-height:84vh;display:flex;flex-direction:column;gap:16px;user-select:text}'
+    + '#title .twin::before{content:"";position:absolute;inset:-6px;pointer-events:none;background:url(' + ASSETS_DIR + '/ui/stats/clasp_top.svg) center top/180px 30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_tl.svg) left top/30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_tr.svg) right top/30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_bl.svg) left bottom/30px no-repeat,url(' + ASSETS_DIR + '/ui/stats/clasp_nd_br.svg) right bottom/30px no-repeat}'
+    + '#title .twin h2{margin:0;text-align:center;font:700 28px Silkscreen,monospace;color:#ecd29c;letter-spacing:3px;text-shadow:3px 3px 0 #000}'
+    + '#title .twin .tbody{overflow:auto;padding-right:6px}#title .twin p{margin:0 0 10px;font-size:18px;line-height:1.45;color:#d8ccb4}#title .twin p b{color:#ecd29c}'
+    + '#title .twin .trow{display:flex;gap:14px;justify-content:center}#title .twin .tb{width:220px;height:52px;min-height:0;font-size:22px}'
+    + '</style>');
+  const ov = document.createElement('div'); ov.id = 'title';
+  const hasSave = !!savedAt && !me.clsPick;
+  ov.innerHTML = `<div class="tbg"></div><div class="tvig"></div><div class="tin">`
+    + `<div><div class="tlogo">ARENA</div><div class="tsub">A COZY PIXEL RPG</div></div>`
+    + `<div class="tmenu">${hasSave ? '<button class="tb main" data-t="cont">Continue</button>' : ''}`
+    + `<button class="tb${hasSave ? '' : ' main'}" data-t="new">New Game</button><button class="tb" data-t="set">Settings</button>`
+    + `<button class="tb" data-t="cred">Credits</button>${window.arenaApp ? '<button class="tb" data-t="quit">Quit</button>' : ''}</div></div>`
+    + `<div class="tver">${GAME_VER}${DEV ? ' · DEV' : ''}</div>`
+    + (hasSave ? `<div class="tsave">${esc(me.name || 'Hero')} · Level ${me.lvl} ${me.cls ? me.cls[0].toUpperCase() + me.cls.slice(1) : 'Warrior'}</div>` : '');
+  document.body.appendChild(ov);
+  // tło: najmniejsza całkowita skala, która przykrywa okno (po ucięciu góry ściany)
+  const bg = ov.querySelector('.tbg');
+  const fit = () => { const W = innerWidth, H = innerHeight, B = TITLE_BG;
+    const k = Math.max(Math.ceil(W / B.w), Math.ceil(H / (B.h - B.top)));
+    bg.style.backgroundImage = `url(${B.img})`; bg.style.backgroundSize = `${B.w * k}px ${B.h * k}px`;
+    bg.style.backgroundPosition = `${Math.round((W - B.w * k) / 2)}px ${-B.top * k}px`; };
+  fit(); addEventListener('resize', fit);
+  // okienko nad menu (Settings / Credits / pytanie); zwraca element okienka
+  let win = null;
+  const closeWin = () => { if (!win) return; const bs = win.querySelector('#body-set'); if (bs) $('v-set').appendChild(bs); win.remove(); win = null; };
+  const openWin = (title, body, btns) => { closeWin();
+    win = document.createElement('div'); win.className = 'tdim'; win.innerHTML = `<div class="twin"><h2>${title}</h2><div class="tbody"></div><div class="trow">${btns}</div></div>`;
+    if (typeof body === 'string') win.querySelector('.tbody').innerHTML = body; else win.querySelector('.tbody').appendChild(body);
+    win.onclick = e => { if (e.target === win) closeWin(); };   // klik obok okienka = zamknij
+    ov.appendChild(win); return win; };
+  const close = () => { closeWin(); removeEventListener('resize', fit); removeEventListener('keydown', keys, true); ov.remove(); };
+  const act = {
+    cont: close,
+    new: () => {
+      if (!hasSave) return close();   // nowa gra: pod spodem czeka wybór klasy
+      openWin('New Game', `<p style="text-align:center">Start a new ${DEV ? 'DEV ' : ''}game?<br>Your current ${DEV ? 'DEV ' : ''}save will be <b>deleted</b>.</p>`,
+        '<button class="tb" data-t="back">Cancel</button><button class="tb main" data-t="wipe">Start over</button>');
+    },
+    wipe: () => { try { sessionStorage.setItem('arena_skiptitle', '1'); } catch (e) {} resetSave(); },
+    set: () => { const bs = $('body-set'); openWin('Settings', bs, '<button class="tb main" data-t="back">Back</button>');
+      win.querySelector('.twin').style.width = 'min(900px,90vw)'; renderSettings(); },
+    cred: () => openWin('Credits', `<div style="width:min(560px,80vw);text-align:center">`
+      + `<p><b>Arena</b><br>Game design and code: Veyrill</p>`
+      + `<p><b>Pixel art</b><br>Made with PixelLab</p>`
+      + `<p><b>Music and sounds</b><br>Generated live in the game (Web Audio)</p>`
+      + `<p><b>Fonts</b> (SIL Open Font License)<br>Pixelify Sans, Silkscreen, Teko, Alegreya Sans, Bebas Neue, Barlow Condensed, Bungee, Cascadia Mono</p>`
+      + `<p>Thank you for playing!</p></div>`, '<button class="tb main" data-t="back">Back</button>'),
+    back: closeWin,
+    quit: () => window.close()
+  };
+  ov.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && act[b.dataset.t]) { act[b.dataset.t](); return; }
+    if (win && win.querySelector('#body-set') && e.target.closest('#body-set')) setTimeout(() => { if (win) renderSettings(); }, 0); });   // ustawienia: odśwież zaznaczenie po kliknięciu
+  // klawisze: Enter = główny przycisk, Esc = zamknij okienko; skróty gry (atak, zakładki…) są zablokowane, dopóki ekran jest widoczny
+  const keys = e => { if (e.target.closest && e.target.closest('input,textarea')) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape' && win) { e.preventDefault(); closeWin(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const m = (win || ov).querySelector('.tb.main'); if (m && m.dataset.t !== 'wipe') m.click(); } };   // kasowania zapisu nie da się potwierdzić Enterem
+  addEventListener('keydown', keys, true);
+}
+showTitle();
