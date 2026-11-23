@@ -1049,6 +1049,17 @@ body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x
 body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]).lay-new #xplv b{font-size:var(--n3)}
 body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .arena .bar :is(.hpp,.hpv){font-size:var(--n1)!important}
 body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .dmgnum:not(.burn):not(.bleed){font-size:var(--n2)}body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .dmgnum:is(.burn,.bleed){font-size:var(--n1)}body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x11]) .dmgnum.crit{font-size:var(--n4)}
+/* ZESTAW m6x11 (Font: m6x11, liczby też – np. Number font „Same as text”): WSZYSTKIE napisy w siatce 16 px na em – 16 px (zwykłe), 32 px (duże), 64 px (krytyk).
+   Odstępy liter tylko w pełnych pikselach, wysokość linii 1.25 (20 / 40 px) – bez rozmytych pikseli. :is z #id – reguły wygrywają z rozmiarami w innych miejscach */
+body[data-font=m6x11]{line-height:1.25}
+/* 1) wszystko w grze, dymkach i efektach = 16 px; poza tym: ikony-emoji (.ic), strzałki ◀ ▶, „+”, numer poziomu (Settings → Level number), ekran startowy / pauza (.tscr) */
+body[data-font=m6x11] :is(.wrap *,#tip,#tip *,#tutbub,#tutbub *,.fx-float,.fx-float *,.fx-spark,.fx-setfull):not(.ic,.ic *,.larr,.plus,#xplv,#xplv *,#skillreset,.tscr *){font-size:16px!important}
+/* 2) duże napisy = 32 px, krytyk = 64 px (dodatkowe :not(#…) tylko podbijają ważność reguły ponad punkt 1) */
+body[data-font=m6x11] :is(.tlogo,.lmedal b,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
+body[data-font=m6x11] .dmgnum.crit:not(#_m6a):not(#_m6b):not(#_m6c):not(#_m6d){font-size:64px!important}
+body[data-font=m6x11] .wrap *{letter-spacing:0!important}
+body[data-font=m6x11] .wrap :is(#_m6,.card>h2,.stsheet h6,.eqsw-t,.abulth,.lnode b,.crsec,.fdrops-lbl,.lmedal b,.pvgo){letter-spacing:2px!important}
+body[data-font=m6x11] .wrap :is(#_m6,.tlogo){letter-spacing:4px!important}
 /* LICZBY NIE SKACZĄ: cyfry równej szerokości (Teko Num ma je wbudowane; inne kroje – tabular-nums, jeśli je mają) */
 :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,#gv){font-variant-numeric:tabular-nums}
 /* PASEK HP z dokładnymi wartościami (Settings → Percent + values): wartości przy lewej krawędzi, procent przy prawej – nigdy na siebie nie wchodzą */
