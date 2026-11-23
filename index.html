@@ -796,15 +796,14 @@ body.lay-new #locdial .lnode.lock .lart{filter:grayscale(1) brightness(.4)}body.
 body.lay-new #locdial .lnode.done::after{content:"✓";position:absolute;top:2px;right:28px;width:22px;height:22px;border-radius:50%;border:2px solid #000;background:#6f9a5a;color:#fff;font-weight:700;font-size:14px;line-height:18px;text-align:center}
 /* WYBÓR KRAINY – KARTY (test): ścieżka aktów nad rzędem wysokich kart krain (jak wybór postaci); obraz krainy ×4 (całkowita skala) */
 body.lay-new #loccards{padding:6px 0 10px}
-body.lay-new #loccards .lsteps{display:flex;align-items:center;justify-content:center;margin-bottom:22px}
-body.lay-new #loccards .lstep{width:80px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}   /* stała szerokość: podpisy ACT I / II / III mają różną długość – bez tego ACT II nie stał na środku panelu */
-body.lay-new #loccards .lstep:disabled{opacity:.45;cursor:not-allowed}body.lay-new #loccards .lstep.on{cursor:default}
-body.lay-new #loccards .lstep .dot{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #000;background:var(--b2);box-shadow:0 0 0 2px var(--fr2)}
-body.lay-new #loccards .lstep .dot img{width:14px;height:20px;image-rendering:pixelated}
-body.lay-new #loccards .lstep.on .dot{background:var(--sel);box-shadow:0 0 0 2px var(--gold),0 0 12px color-mix(in srgb,var(--gold) 50%,transparent)}
-body.lay-new #loccards .lstep:hover:not(:disabled):not(.on) .dot{box-shadow:0 0 0 2px var(--gold)}
-body.lay-new #loccards .lstep b{font-size:14px;letter-spacing:.08em}
-body.lay-new #loccards .lslink{width:140px;height:6px;margin:0 8px 22px;background:repeating-linear-gradient(90deg,var(--fr2) 0 10px,transparent 10px 16px);border-top:2px solid #000;border-bottom:2px solid #000}
+body.lay-new #loccards .lsteps{display:flex;align-items:center;justify-content:center;gap:28px;margin-bottom:22px}
+/* WYBÓR AKTU – TABLICZKI 120×56 (assets/ui/act: plaque / plaque_hi = najechanie / plaque_on = wybrany akt); cyfra aktu 7×10 ×3; zablokowany akt przygaszony */
+body.lay-new #loccards .lstep{width:120px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:0;border:0;border-radius:0;box-shadow:none;background:url(assets/ui/act/plaque.svg) center/120px 56px no-repeat;color:#a89676;font:inherit;cursor:pointer}
+body.lay-new #loccards .lstep img{width:21px;height:30px;image-rendering:pixelated}
+body.lay-new #loccards .lstep b{font-size:14px;font-weight:700;letter-spacing:.12em}
+body.lay-new #loccards .lstep:hover:not(:disabled):not(.on){background-image:url(assets/ui/act/plaque_hi.svg);color:#ecd29c}
+body.lay-new #loccards .lstep.on{background-image:url(assets/ui/act/plaque_on.svg);color:#ecd29c;cursor:default;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold) 55%,transparent))}
+body.lay-new #loccards .lstep:disabled{opacity:.45;cursor:not-allowed}body.lay-new #loccards .lstep:disabled img{filter:grayscale(1)}
 body.lay-new #loccards .lcards{display:flex;gap:12px;justify-content:center}
 body.lay-new #loccards .lcard{position:relative;width:168px;height:310px;display:flex;flex-direction:column;align-items:stretch;padding:0;border:3px solid #000;border-radius:6px;overflow:hidden;background:#0d0906;box-shadow:0 0 0 2px var(--fr2);color:var(--tx);font:inherit;cursor:pointer;transition:transform .1s}   /* align-items jawnie: Chromium w Electronie daje przyciskom flex-start (obraz krainy miał wtedy 0 px szerokości) */
 body.lay-new #loccards .lcard .lart{flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(var(--c),#0d0906)}

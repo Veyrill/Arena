@@ -2919,7 +2919,7 @@ function render() {
   const cards = () => { const L = ACTS[actI].locs || [], COLS = ['#2c4a24', '#3a2f4a', '#2a4a5e', '#6a5428', '#6a2a1c'], lockA = busy || fishing.active;
     const prog = i => Math.min(5, ((me.eprog || {})[i]) || 0), curI = Math.max(...L.map((_, j) => locOpen(off + j) ? off + j : -1));
     const actOpen = k => k === 0 || (actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked));
-    const steps = ACTS.map((a, k) => `${k ? '<span class="lslink"></span>' : ''}<button class="lstep${k === actI ? ' on' : ''}"${actOpen(k) && !lockA && k !== actI ? ` data-act="${k}"` : ''}${actOpen(k) ? '' : ' disabled'}><span class="dot"><img src="${ASSETS_DIR}/ui/act_${k + 1}.png" alt="" draggable="false"></span><b>ACT ${['I', 'II', 'III'][k]}</b></button>`).join('');
+    const steps = ACTS.map((a, k) => `<button class="lstep${k === actI ? ' on' : ''}"${actOpen(k) && !lockA && k !== actI ? ` data-act="${k}"` : ''}${actOpen(k) ? '' : ' disabled'}><img src="${ASSETS_DIR}/ui/act_${k + 1}.png" alt="" draggable="false"><b>ACT</b></button>`).join('');   // TABLICZKI: cyfra aktu ×3 + napis ACT w złotej ramce (assets/ui/act), bez kół i linii
     const cs = L.map((l, j) => { const i = off + j, open = locOpen(i), pr = prog(i), bg = l.bg || BIOME_IMG[l.n];
       const inner = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}</span>`
         + `<span class="foot"><b>${l.n}</b>${open ? '' : '<small>Locked</small>'}<span class="pips">${[0, 1, 2, 3, 4].map(k => `<i class="${k < pr ? 'd' : ''}"></i>`).join('')}</span></span>`;
