@@ -796,10 +796,10 @@ body.lay-new #locdial .lnode.lock .lart{filter:grayscale(1) brightness(.4)}body.
 body.lay-new #locdial .lnode.done::after{content:"✓";position:absolute;top:2px;right:28px;width:22px;height:22px;border-radius:50%;border:2px solid #000;background:#6f9a5a;color:#fff;font-weight:700;font-size:14px;line-height:18px;text-align:center}
 /* WYBÓR KRAINY – KARTY (test): ścieżka aktów nad rzędem wysokich kart krain (jak wybór postaci); obraz krainy ×4 (całkowita skala) */
 body.lay-new #loccards{padding:6px 0 10px}
-body.lay-new #loccards .lsteps{display:flex;align-items:center;justify-content:center;gap:28px;margin-bottom:22px}
+body.lay-new #loccards .lsteps{display:flex;align-items:center;justify-content:center;gap:28px;margin:6px 0 22px}   /* 6 px niżej – odstęp od klamry panelu */
 /* WYBÓR AKTU – TABLICZKI 120×56 (assets/ui/act: plaque / plaque_hi = najechanie / plaque_on = wybrany akt); cyfra aktu 7×10 ×3; zablokowany akt przygaszony */
 body.lay-new #loccards .lstep{width:120px;height:56px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:0;border:0;border-radius:0;box-shadow:none;background:url(assets/ui/act/plaque.svg) center/120px 56px no-repeat;color:#a89676;font:inherit;cursor:pointer}
-body.lay-new #loccards .lstep img{width:21px;height:30px;image-rendering:pixelated}
+body.lay-new #loccards .lstep img{width:auto;height:30px;image-rendering:pixelated}   /* tylko wysokość ×3 – cyfry II / III są szersze (13 / 19 px), szerokość z proporcji */
 body.lay-new #loccards .lstep b{font-size:14px;font-weight:700;letter-spacing:.12em}
 body.lay-new #loccards .lstep:hover:not(:disabled):not(.on){background-image:url(assets/ui/act/plaque_hi.svg);color:#ecd29c}
 body.lay-new #loccards .lstep.on{background-image:url(assets/ui/act/plaque_on.svg);color:#ecd29c;cursor:default;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold) 55%,transparent))}
