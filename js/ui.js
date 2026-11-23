@@ -3900,7 +3900,7 @@ function mobPick(back) {   // back = przycisk Back z render()
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
     + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
-    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvlv">Level ${m.l}${winTag(m)}</span></div><span class="pvbon">${mobBTag(m)}</span></div>`   // nazwa i poziom na środku, bonusy po prawej
+    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvlv">Level ${m.l}${winTag(m)}</span><span class="pvxp">+${mobXp(m)} XP</span></div><span class="pvbon">${mobBTag(m)}</span></div>`   // nazwa, poziom i XP za walkę na środku, bonusy po prawej
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/skills/${ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
