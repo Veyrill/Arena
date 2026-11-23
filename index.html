@@ -848,6 +848,7 @@ body.lay-new #popwin .card::before,body.lay-new #popwin .card::after{display:non
 body.lay-new #popwin .card>:first-child{padding-right:38px}   /* nagłówek nie wchodzi pod X */
 body.lay-new #invcap{display:none}   /* bez licznika „5 / 11” w oknie plecaka */
 body.lay-new #invfoot{display:flex;justify-content:flex-end;margin-top:8px}
+body.lay-new #popwin #invcard{background:#1c1c1e!important}   /* okno plecaka: grafitowe tło (jak tabliczka łupu) – brązowe sloty się odcinają */
 body.lay-new #bagbar{height:34px;margin:0 0 10px;padding:0!important;border-bottom:2px solid #5a4c32;box-shadow:0 1px 0 #000}   /* okno plecaka: pas na X oddzielony złotą linią */
 body.lay-new #quest-side>h2{height:34px;margin:0 0 10px!important;box-sizing:border-box;padding-bottom:8px;border-bottom:2px solid #5a4c32;box-shadow:0 1px 0 #000}   /* okno questów: nagłówek jak pas X w plecaku (złota linia pod spodem); padding-bottom 8 px – napis i licznik na wysokości środka X */
 body.lay-new:is(.pop-bag,.pop-q) #popwin .popx{top:11px;right:18px}   /* X w połowie między widoczną górną ramką okna a złotą linią (po 5 px) i równo z prawą krawędzią siatki */
@@ -949,7 +950,7 @@ body.lay-new :is(#inv .cell,#slots .slot).r3{box-shadow:inset 0 0 0 2px #c685f5}
 body.lay-new :is(#inv .cell,#slots .slot).r4{box-shadow:inset 0 0 0 2px #f2c200,0 0 6px #f2c20088}
 body.lay-new :is(#inv .cell,#slots .slot).r5{box-shadow:inset 0 0 0 2px #e53935,0 0 6px #e5393588}
 body.lay-new #inv .cell[hidden]{display:none}
-body.lay-new #inv .cell.lk{background:repeating-linear-gradient(45deg,#0c110b 0 5px,#111710 5px 10px);box-shadow:inset 0 0 0 1px #262f22;cursor:default!important}   /* miejsce zablokowane (ponad pojemność) */
+body.lay-new #inv .cell.lk{background:var(--pb);box-shadow:inset 0 0 0 1px var(--bd);opacity:.3;cursor:default!important}   /* miejsce zablokowane (ponad pojemność): wyblakły slot na grafitowym tle */
 body.lay-new #bagtabs{display:flex;flex-wrap:wrap;gap:4px;margin-left:10px}   /* wiele toreb – zakładki w kolejnych rzędach, nie rozpychają okna */
 body.lay-new #bagtabs button{display:flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #000;border-radius:3px;background:var(--b2);color:var(--mut);font-weight:700;font-size:14px;box-shadow:inset 0 0 0 1px var(--bd);position:relative}
 body.lay-new #bagtabs button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--ac)}
