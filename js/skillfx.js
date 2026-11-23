@@ -15,15 +15,15 @@ export function setVol(p) { VOL = Math.max(0, Math.min(100, +p || 0)) / 100; try
 let AC = null, MG = null;   // MG = główna głośność (wszystkie dźwięki przechodzą przez nią)
 const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = VOL; MG.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; };
 const on = () => VOL > 0;
-// LOSOWA WYSOKOŚĆ: każde odtworzenie dźwięku (SFX.*) losuje mnożnik częstotliwości ±8% i głośności ±10% – ciosy nie brzmią identycznie
-let PR = 1, PV = 1;
+// LOSOWA WYSOKOŚĆ: każde odtworzenie dźwięku (SFX.*) losuje mnożnik częstotliwości ±12% – ciosy nie brzmią identycznie (głośność stała)
+let PR = 1;
 const noise = (c, dur) => { const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
 const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
 const tone = (type, f0, f1, dur, vol, at = 0, filt) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0 * PR, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, .01, vol * PV, dur);
+  o.type = type; o.frequency.setValueAtTime(f0 * PR, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, .01, vol, dur);
   let n = o; if (filt) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; } n.connect(g).connect(MG); o.start(t); o.stop(t + dur + .05); };
 const hiss = (dur, vol, f0, f1, type = 'bandpass', q = 1.2, at = 0) => { if (!on()) return; const c = ac(), t = c.currentTime + at, n = noise(c, dur), f = c.createBiquadFilter(), g = c.createGain();
-  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0 * PR, t); f.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, dur * .35, vol * PV, dur); n.connect(f).connect(g).connect(MG); n.start(t); n.stop(t + dur); };
+  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0 * PR, t); f.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, dur * .35, vol, dur); n.connect(f).connect(g).connect(MG); n.start(t); n.stop(t + dur); };
 // ryk wojownika: piła z vibrato i opadającą wysokością + szum gardła (Battlecry)
 const roar = (at, dur) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
   o.type = 'sawtooth'; o.frequency.setValueAtTime(150 * PR, t); o.frequency.linearRampToValueAtTime(190 * PR, t + dur * .3); o.frequency.exponentialRampToValueAtTime(110 * PR, t + dur);
@@ -52,10 +52,10 @@ export const SFX = {
   exec: () => { tone('sine', 55, 30, .8, 1); tone('sine', 1250, 1150, .9, .18, .05); hiss(.2, .5, 2500, 600, 'bandpass', .8) },
   stun: () => { for (let k = 0; k < 3; k++) tone('sine', 1500 + k * 300, 0, .12, .12, k * .08) }
 };
-// każdy dźwięk z SFX dostaje własną losową wysokość i głośność (wszystkie warstwy jednego dźwięku – ten sam mnożnik, więc brzmi spójnie)
+// każdy dźwięk z SFX dostaje własną losową wysokość (wszystkie warstwy jednego dźwięku – ten sam mnożnik, więc brzmi spójnie)
 // wyjątek: róg / okrzyk / fanfara buffów (Call to Arms, Battlecry, Rally) brzmią zawsze tak samo – bez losowej wysokości
 const FIXED_PITCH = ['horn', 'cry', 'rally'];
-for (const key of Object.keys(SFX).filter(k => !FIXED_PITCH.includes(k))) { const f = SFX[key]; SFX[key] = (...a) => { PR = 1 + (Math.random() - .5) * .16; PV = 1 + (Math.random() - .5) * .2; try { f(...a); } finally { PR = 1; PV = 1; } }; }
+for (const key of Object.keys(SFX).filter(k => !FIXED_PITCH.includes(k))) { const f = SFX[key]; SFX[key] = (...a) => { PR = 1 + (Math.random() - .5) * .24; try { f(...a); } finally { PR = 1; } }; }
 // ---------- DŹWIĘKI TRAFIEŃ – STYL RETRO (8-bit) ----------
 // Grane przez rdzeń walki w chwili trafienia, bo dopiero wtedy wiadomo, czy był krytyk. Animacje grają tylko świsty i efekty (krople, ogłuszenie, znaki).
 // pseudo-8-bitowy szum: krótkie prostokąty o losowej wysokości co 12 ms
@@ -67,7 +67,7 @@ const retroHit = (w, crit) => { tone('square', 520 - w * 200, 90 - w * 30, .1 + 
 const HIT_W = { 'Attack': .1, 'Heavy Slash': .55, 'Cruel Blow': .6, 'Siphoning Strike': .55, 'Pommel Strike': .3, 'Marking Strike': .3, 'Crippling Strike': .3,
   'Decapitate': .85, 'Final Verdict': .85, "Executioner's Reach": .85, 'Bladestorm': .35, 'Skullsplitter': 1, 'Earthshaker': .9 };
 const EXEC = ['Decapitate', 'Final Verdict', "Executioner's Reach"];   // egzekucje: dodatkowe długie dudnienie
-const rndPitch = f => { PR = 1 + (Math.random() - .5) * .16; PV = 1 + (Math.random() - .5) * .2; try { f(); } catch (e) {} finally { PR = 1; PV = 1; } };   // losowa wysokość ±8%, głośność ±10%
+const rndPitch = f => { PR = 1 + (Math.random() - .5) * .24; try { f(); } catch (e) {} finally { PR = 1; } };   // losowa wysokość ±12% (głośność stała)
 export function hitSnd(name, crit) { rndPitch(() => { retroHit(HIT_W[name] ?? .3, crit); if (EXEC.includes(name)) tone('sine', 50, 28, .7, .8); }); }
 // otrzymane obrażenia (wróg trafia Ciebie): retro „ouch” – spadający dźwięk; krytyk: dłuższy, niższy + basowe uderzenie
 export function hurtSnd(crit) { rndPitch(() => { tone('square', 660, 165, .18, .28, 0, 3000); crunch(.05, .17);
