@@ -539,6 +539,14 @@ body.hpv-off .arena .bar .hpv{display:none}   /* Settings: tylko procenty */
 #tip .ethead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 4px}#tip .ethead b{display:inline;font-size:18px}#tip .ethead .mlvl{position:static;font-size:14px}
 #tip .etrow{display:flex;justify-content:space-between;gap:20px;padding:3px 0;border-bottom:1px dotted var(--bd);font-size:15px}#tip .etrow:last-child{border:0}#tip .etrow span{color:var(--mut)}#tip .etrow b{display:inline;font-size:15px}   /* dymek „i”: karta przeciwnika */
 #tip .drrow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px}#tip .drrow em{margin-left:auto;padding-left:14px;font-style:normal;font-weight:800}#tip .drrow img{width:32px!important;height:32px!important}
+/* dymek Drops: pikselowa rama z narożnikami (Klamra), nagłówek z rombami, wiersze rozdzielone kreskami, procenty złote */
+#tip:has(.drhd){border-radius:2px;border:2px solid #000;background:#1e1610;box-shadow:inset 0 0 0 1px #5a4c32,inset 0 0 0 3px #120d08,0 6px 0 #0009;padding:14px 16px;max-width:none}
+#tip:has(.drhd)::before{content:"";position:absolute;inset:-6px;pointer-events:none;background:url(assets/ui/stats/clasp_nd_tl.svg) left top/20px no-repeat,url(assets/ui/stats/clasp_nd_tr.svg) right top/20px no-repeat,url(assets/ui/stats/clasp_nd_bl.svg) left bottom/20px no-repeat,url(assets/ui/stats/clasp_nd_br.svg) right bottom/20px no-repeat}
+#tip .drhd{display:flex;align-items:center;gap:10px;margin:0 0 6px}#tip .drhd b{display:block;font-size:17px;line-height:1;letter-spacing:.18em;text-transform:uppercase;color:#ecd29c;text-shadow:2px 2px 0 #000}
+#tip .drhd i{flex:1;min-width:40px;height:10px;background:url(assets/ui/stats/dia.svg) right center/10px no-repeat,linear-gradient(#c4a170,#c4a170) left center/calc(100% - 14px) 2px no-repeat}#tip .drhd i:last-child{transform:scaleX(-1)}
+#tip:has(.drhd) .drrow{gap:10px;margin:0;height:42px;border-bottom:1px dashed #3a2f22;line-height:1;white-space:nowrap}#tip:has(.drhd) .drrow:last-child{border:0}
+#tip:has(.drhd) .drrow>:first-child{flex:none;display:block}#tip:has(.drhd) .drrow em{min-width:44px;text-align:right;font-size:20px;line-height:1;color:#ecd29c}
+body[data-numf=teko] #tip:has(.drhd) .drrow em{font-family:var(--numf),sans-serif!important;font-weight:var(--numw);letter-spacing:.02em;transform:translateY(2px)}   /* Teko ma zapas u góry – 2 px w dół, środek cyfr = środek wiersza */
 .tile.boss{border-color:#e0524a;box-shadow:0 0 10px 2px color-mix(in srgb,#e0524a 45%,transparent)}.fig.boss{filter:drop-shadow(0 0 7px #e0524a)}
 
 /* PRZYCISKI DRUGORZĘDNE (Sell, strony ekwipunku 1 / 2, opcje w Settings): jeden ciemny styl pikselowy – czarna obwódka, jasna krawędź u góry, cień u dołu;
