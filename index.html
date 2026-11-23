@@ -1082,8 +1082,9 @@ body.lay-new #dock button{border:0!important;border-radius:0!important;box-shado
 body.lay-new #dock button:hover:not(.on),body.lay-new #dock button.on{background-image:url(assets/ui/dock/frame_hi.svg)!important;box-shadow:none!important}
 body.lay-new #dock button.on{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold) 60%,transparent))}
 
-/* WYBÓR PRZECIWNIKA: XP za walkę pod poziomem (fioletowy, jak dawniej na liście) */
+/* WYBÓR PRZECIWNIKA: XP za walkę pod nazwą (fioletowy, jak dawniej na liście); poziom tylko na liście */
 body.lay-new .epv .pvxp{display:block;color:#c49cfa;font-weight:700;font-size:14px;margin-top:2px;text-shadow:1px 1px 0 #000}
+body.lay-new[data-numf=teko] .epv .pvst b{transform:translateY(2px)}   /* liczby Teko mają zapas u góry – 2 px w dół, środek cyfr = środek kafelka */
 </style></head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
