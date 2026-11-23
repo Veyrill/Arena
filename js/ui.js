@@ -3907,11 +3907,11 @@ let expRes = null;
 function mobPick(back) {   // back = przycisk Back z render()
   const L = ALL_LOCS[eloc], mobs = L.mobs, prog = UNLOCK() ? mobs.length : Math.min(mobs.length, (me.eprog || {})[eloc] || 0);
   if (!(epick >= 0 && epick < mobs.length && mobOpen(eloc, epick))) epick = Math.min(prog, mobs.length - 1);   // domyślnie: następny do pokonania
-  const r = Math.round, off = busy || fishing.active, done = i => i < ((me.eprog || {})[eloc] || 0), last = mobs.length - 1;
+  const r = Math.round, off = busy || fishing.active, last = mobs.length - 1;
   const rows = mobs.map((m, i) => { const open = mobOpen(eloc, i), boss = i === last;
     const inner = `<span class="pkic${open ? '' : ' sil'}">${mobIco(m, 64)}</span><span class="pkt"><b>${open ? m.n : '???'}</b>`
       + `<small>${lvlTag(m, boss)}</small></span>`   // sam poziom (XP za walkę – w innym miejscu, bez kropki)
-      + (done(i) ? '<span class="pkok">&#10003;</span>' : '<span></span>');   // bez kłódek przy zablokowanych (sylwetka i ??? wystarczą)
+      + '<span></span>';   // bez fajek przy pokonanych i bez kłódek przy zablokowanych (sylwetka i ??? wystarczą)
     return open ? `<button class="pkr${i === epick ? ' sel' : ''}" data-a="epick" data-i="${i}"${off ? ' disabled' : ''}>${inner}</button>` : `<div class="pkr lk">${inner}</div>`; }).join('');
   const m = mobs[epick], s = mstats(m);
   const ST = [['Health', 'skill_plus_vit', r(s.hp)], ['Damage', 'skill_empower', r(s.min) + '-' + r(s.max)], ['Armor', 'skill_armorbreak', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
