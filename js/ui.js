@@ -727,12 +727,14 @@ function flyToInv(key, item) {
   if (!item) return;
   const btn = document.querySelector(`[data-btn="${key}"]`), src = btn && btn.closest('.rrow, .crdet') ? btn.closest('.rrow, .crdet').querySelector('.cell') : null;
   if (!src || !src.offsetParent) return;
-  const n = inv.indexOf(item), cell = n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null;
-  const a = src.getBoundingClientRect(), b = (cell || $('invcard')).getBoundingClientRect(), h = 24;
+  const n = inv.indexOf(item), c0 = n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null, dock = $('lpc');
+  // cel: widoczna komórka w plecaku; gdy okno plecaka zamknięte (układ New) albo przedmiot jest w innej torbie – ikona plecaka (jak ryba i łup)
+  const tgt = c0 && c0.offsetParent ? c0 : dock && dock.offsetParent ? dock : $('invcard'); if (!tgt || !tgt.offsetParent) return;
+  const a = src.getBoundingClientRect(), b = tgt.getBoundingClientRect(), h = 24;
   const sx = a.left + a.width / 2 - h, sy = a.top + a.height / 2 - h, tx = b.left + b.width / 2 - h, ty = b.top + b.height / 2 - h;
   const e = document.createElement('div'); e.className = 'fx-fly'; e.style.width = e.style.height = h * 2 + 'px'; e.innerHTML = sizeIco(item, h * 2);
   e.style.left = sx + 'px'; e.style.top = sy + 'px'; e.style.opacity = '0'; fxLayer().appendChild(e);
-  // lot prosto w dół do komórki (bez łuku w górę jak przy rybie) – przyspiesza jak spadający przedmiot
+  // lot prosto do celu (bez łuku w górę jak przy rybie) – przyspiesza jak spadający przedmiot
   e.animate([{ transform: 'translate(0,0) scale(1.1)', opacity: 1 }, { transform: `translate(${tx - sx}px,${ty - sy}px) scale(.6)`, opacity: .4 }],
     { duration: 600, easing: 'cubic-bezier(.55,0,1,.6)', fill: 'both' }).onfinish = () => {
     e.remove();
