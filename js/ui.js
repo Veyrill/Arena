@@ -2569,15 +2569,15 @@ function render() {
       const key = row => sRow(row).replace('class="sr', 'class="sr key');   // Damage / Health – wyróżnione (większa wartość)
       $('stats').innerHTML = `<div class="stcol">${at}${key([0, 'Damage', r(d.min) + '-' + r(d.max)])}</div>`
         + `<div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}${key([0, 'Health', d.hp])}</div>`;
-      // ZAKŁADKA STATS (przycisk Stats pod lewą kolumną, w miejscu plecaka): ikona (assets/skills, 16 px ×2), nazwa, wartość, „+” przy atrybutach; pełny opis w dymku; Damage i Health wyróżnione
+      // ZAKŁADKA STATS (przycisk Stats pod lewą kolumną, w miejscu plecaka): ikona (assets/skills albo assets/ui/stat_* dla Damage i Armor, 16 px ×2), nazwa, wartość, „+” przy atrybutach; pełny opis w dymku; Damage i Health wyróżnione
       const ST = [
         { k: 'str', n: 'Strength', ic: 'skill_str', v: d.str }, { k: 'dex', n: 'Dexterity', ic: 'skill_dex', v: d.dex },
         { k: 'con', n: 'Vitality', ic: 'skill_con', v: d.con },
-        { n: 'Damage', ic: 'skill_empower', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_plus_vit', v: d.hp, key: 1 },
-        { n: 'Armor', ic: 'skill_armorbreak', v: d.arm }, { n: 'Crit chance', ic: 'skill_crit', v: r(d.crit) + '%' },
+        { n: 'Damage', ic: 'ui/stat_damage', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_plus_vit', v: d.hp, key: 1 },
+        { n: 'Armor', ic: 'ui/stat_armor', v: d.arm }, { n: 'Crit chance', ic: 'skill_crit', v: r(d.crit) + '%' },
         { n: 'Crit damage', ic: 'skill_surprise', v: Math.round(d.critMul * 100) + '%' }];
       const plusB = k => { const c = cost(k), ok = G0 >= c; return `<span class="plusw" data-tip="${(ok ? `Cost: ${goldAmt(c)}` : `Missing ${goldAmt(c - G0)} (cost: ${goldAmt(c)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>`; };
-      const ico = s => `<img class="stic" src="${ASSETS_DIR}/skills/${s.ic}.png" alt="" draggable="false">`, tip = s => `data-tip="<b>${s.n}</b>${tips[s.n]}"`;
+      const ico = s => `<img class="stic" src="${ASSETS_DIR}/${s.ic.includes('/') ? s.ic : 'skills/' + s.ic}.png" alt="" draggable="false">`, tip = s => `data-tip="<b>${s.n}</b>${tips[s.n]}"`;
       const box = document.querySelector('.stnew');
       if (box) box.innerHTML = [['Attributes', ST.slice(0, 3)], ['Combat', ST.slice(3)]].map(([h, g]) => `<h6>${h}</h6>${g.map(s => `<div class="str${s.key ? ' key' : ''}"><span class="stn" ${tip(s)}>${s.n}</span><b>${s.v}</b>${s.k ? plusB(s.k) : '<i class="stpl"></i>'}</div>`).join('')}`).join('');
     } else $('stats').innerHTML = '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
@@ -3925,13 +3925,13 @@ function mobPick(back) {   // back = przycisk Back z render()
       + '<span></span>';   // bez fajek przy pokonanych i bez kłódek przy zablokowanych (sylwetka i ??? wystarczą)
     return open ? `<button class="pkr${i === epick ? ' sel' : ''}" data-a="epick" data-i="${i}"${off ? ' disabled' : ''}>${inner}</button>` : `<div class="pkr lk">${inner}</div>`; }).join('');
   const m = mobs[epick], s = mstats(m);
-  const ST = [['Health', 'skill_plus_vit', r(s.hp)], ['Damage', 'skill_empower', r(s.min) + '-' + r(s.max)], ['Armor', 'skill_armorbreak', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
+  const ST = [['Health', 'skill_plus_vit', r(s.hp)], ['Damage', 'ui/stat_damage', r(s.min) + '-' + r(s.max)], ['Armor', 'ui/stat_armor', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
   return back('eback', `${L.e} ${L.n}`)   // bez licznika „x / y defeated”
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
     + `<div class="pvbig">${mobIco(m, 192)}</div><span class="pvbon">${mobBTag(m)}</span><div class="pvdet">`   // bonusy XP / Gold w lewym dolnym rogu obrazka (naprzeciw Drops)
     + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} XP${winTag(m)}</span></div><i></i></div>`   // nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
-    + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/skills/${ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
+    + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/${ic.includes('/') ? ic : 'skills/' + ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
