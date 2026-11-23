@@ -2987,7 +2987,12 @@ function render() {
   $('fbackrow').firstChild.style.display = showRes ? 'none' : '';
   $('fres').innerHTML = showRes ? (expRes.win ? '<span class="resv win">VICTORY</span><span class="ress">THE ENEMY HAS FALLEN</span>' : '<span class="resv lose">DEFEAT</span><span class="ress">YOU HAVE FALLEN</span>') : '';   // duży napis + mały podpis (jak w RPG)
   $('loot').hidden = !(expRes && expRes.win && !fightOn);
-  if (!$('loot').hidden) $('loot').innerHTML = (expRes.loot.length
+  // układ New: tabliczka łupu – rząd przedmiotów, pod nim kula XP + liczba i moneta + liczba (bez napisu XP)
+  if (!$('loot').hidden && LAY_NEW) $('loot').innerHTML = `<div class="li">${expRes.loot.length
+    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('')
+    : expRes.had ? '' : `<small>No loot</small>`}</div>`
+    + `<div class="lr">${expRes.xp ? `<span class="x"><i class="xporb"></i><b>+${expRes.xp}</b></span>` : ''}<span class="g"><img src="${ASSETS_DIR}/ui/ui_gold.png" alt="" draggable="false"><b>+${expRes.gold}</b></span></div>`;
+  else if (!$('loot').hidden) $('loot').innerHTML = (expRes.loot.length
     ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('')   // tylko podgląd (dymek, Shift = porównanie) – bez zakładania
     : expRes.had ? '' : `<small>No loot</small>`)
     + `<div class="rw">${expRes.xp ? `<span style="color:#8e44ad">+${expRes.xp} XP</span>` : ''}<span style="color:#e69500">+${expRes.gold} ${goldIco(16)}</span></div>`   // pod łupem: +XP i +złoto;

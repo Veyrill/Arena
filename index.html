@@ -375,6 +375,17 @@ body.hpv-off .arena .bar .hpv{display:none}   /* Settings: tylko procenty */
 #loot .cell{width:56px;height:56px;flex:none}#loot small{color:var(--mut)}
 /* nagroda nad łupem: +XP (fiolet jak pasek XP) i +złoto z monetą */
 #loot .rw{flex-basis:100%;display:flex;justify-content:center;gap:16px;font-weight:700;font-size:15px}
+/* TABLICZKA ŁUPU (układ New): ramka z narożnikami (jak dymek Drops), przedmioty, pod nimi kula XP i moneta z liczbami w Teko – ikony i cyfry na jednej osi */
+body.lay-new #loot{position:relative;flex-direction:column;flex-wrap:nowrap;gap:12px;padding:14px 22px 12px;margin:22px auto 6px;width:max-content;min-width:200px;box-sizing:border-box;
+  background:#1e1610;border:2px solid #000;box-shadow:inset 0 0 0 1px #5a4c32,inset 0 0 0 3px #120d08,0 6px 0 #0009}
+body.lay-new #loot::before{content:"";position:absolute;inset:-6px;pointer-events:none;background:url(assets/ui/stats/clasp_nd_tl.svg) left top/20px no-repeat,url(assets/ui/stats/clasp_nd_tr.svg) right top/20px no-repeat,url(assets/ui/stats/clasp_nd_bl.svg) left bottom/20px no-repeat,url(assets/ui/stats/clasp_nd_br.svg) right bottom/20px no-repeat}
+body.lay-new #loot .li{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:504px}body.lay-new #loot .li:empty{display:none}
+body.lay-new #loot .lr{display:flex;gap:24px;justify-content:center;align-items:center;height:24px}
+body.lay-new #loot .lr span{display:flex;align-items:center;gap:7px;height:24px}
+body.lay-new #loot .lr b{display:block;font-size:24px;line-height:24px;height:24px;font-family:var(--numf),sans-serif;font-weight:var(--numw);letter-spacing:.02em}
+body.lay-new[data-numf=teko] #loot .lr b{transform:translateY(2px)}   /* Teko ma zapas u góry – środek cyfr = środek ikon */
+body.lay-new #loot .lr .x b{color:#c49cfa}body.lay-new #loot .lr .g b{color:#f2c200}
+body.lay-new #loot .lr .xporb{width:16px;height:16px;flex:none}body.lay-new #loot .lr img{width:24px;height:24px;image-rendering:pixelated;display:block}
 /* Back w oknie walki (wyprawa): ten sam kolor co Fight! */
 #fbackrow button{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
 /* wynik walki w miejscu Back (po walce): Victory! zielone / Defeat czerwone; stała wysokość wiersza – okno nie skacze */
