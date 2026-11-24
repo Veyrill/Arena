@@ -84,8 +84,6 @@ document.body.dataset.numf = (() => { try { const v = localStorage.getItem('aren
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
 // hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
 const PALS = [['tavern', 'Tavern'], ['hearth', 'Hearth'], ['cottage', 'Cottage'], ['mulled', 'Mulled Wine'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
-// WYBÓR KRAINY (TEST, Settings → Location select, tylko układ New): 'medal' = medalion aktu ze strzałkami i krainy na łuku, 'cards' = wysokie karty krain pod ścieżką aktów, 'classic' = dotychczasowe kafelki; localStorage 'arena_locv'
-let LOCV = (() => { try { const v = localStorage.getItem('arena_locv'); return ['classic', 'cards'].includes(v) ? v : 'medal'; } catch (e) { return 'medal'; } })();   // 'cards' = karty krain + ścieżka aktów
 // domyślna paleta: Hearth (wybrana po testach). Jednorazowo przestawia też zapamiętany wcześniej wybór z testów (znacznik 'arena_pal_v' = 2)
 { let pal = 'hearth'; try { if (localStorage.getItem('arena_pal_v') !== '2') { localStorage.setItem('arena_pal', 'hearth'); localStorage.setItem('arena_pal_v', '2'); }
   const v = localStorage.getItem('arena_pal'); if (PALS.some(x => x[0] === v)) pal = v; } catch (e) {} document.body.dataset.pal = pal; }
@@ -1753,8 +1751,6 @@ function renderSettings() {
       + `<div class="setopt">${LVFS.map(([k, n]) => `<button data-lvf="${k}" class="${document.body.dataset.lvf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Background (test)</b><small>Color behind the panels. Changes right away.</small></div>`
       + `<div class="setopt">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
-    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Location select (test)</b><small>How you pick the act and region on expeditions. Changes right away.</small></div>`
-      + `<div class="setopt">${[['medal', 'Medallion'], ['cards', 'Cards'], ['classic', 'Classic']].map(([k, n]) => `<button data-locv="${k}" class="${LOCV === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Palette (test)</b><small>Colors of the New layout. Changes right away.</small></div>`
       + `<div class="setopt" style="flex-wrap:wrap">${PALS.map(([k, n]) => `<button data-pal="${k}" class="${document.body.dataset.pal === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '');
 }
@@ -1805,10 +1801,6 @@ document.addEventListener('click', e => {   // Settings → Background (test): z
 document.addEventListener('click', e => {   // Settings → Number font (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-numf]'); if (!b) return;   // button – body też ma data-numf
   document.body.dataset.numf = b.dataset.numf; try { localStorage.setItem('arena_numf', b.dataset.numf); } catch (er) {} renderSettings();
-});
-document.addEventListener('click', e => {   // Settings → Location select (test): zmiana od razu
-  const b = e.target.closest && e.target.closest('button[data-locv]'); if (!b) return;
-  LOCV = b.dataset.locv; try { localStorage.setItem('arena_locv', LOCV); } catch (er) {} render();
 });
 document.addEventListener('click', e => {   // Settings → Palette (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-pal]'); if (!b) return;   // button – body też ma data-pal
@@ -2372,7 +2364,7 @@ function renderActSide() {
   if (!side) return;
   // PANEL DPS: w trakcie walki (i na ekranie wyniku, do Collect / Back) zamiast wyboru aktu; także w lochach i raidach
   { const ds = $('dps-side'); if (ds) ds.hidden = !dpsSideOn(); }
-  side.hidden = !(view === 'exp' && actsOn()) || dpsSideOn() || (LAY_NEW && LOCV !== 'classic');   // medalion / karty: akt zmieniają strzałki albo ścieżka aktów
+  side.hidden = !(view === 'exp' && actsOn()) || dpsSideOn() || LAY_NEW;   // układ New: akt zmienia ścieżka aktów nad kartami krain
   if (side.hidden) return;
   const cur = eact ?? 0, lock = busy || fishing.active;
   // IKONA AKTU: złota cyfra rzymska pixel art (assets/ui/act_1–3.png, wysokość 10 px ×2); zablokowany akt – ta sama cyfra, wyszarzona
@@ -2924,24 +2916,12 @@ function render() {
   // lokacje wybranego aktu; data-i = indeks w ALL_LOCS (wspólny dla wszystkich aktów: Akt 1 = 0–4, Akt 2 = 5–9, Akt 3 = 10–14)
   const actI = actsOn() ? (eact ?? 0) : 0, off = ACT_START[actI];
   const BIOME_IMG = { Forest: 'biome_forest', Graveyard: 'biome_graveyard', Tundra: 'biome_tundra', Desert: 'biome_desert', Volcano: 'biome_volcano',
-    Swamp: 'biome_swamp', 'Lost Jungle': 'biome_lost_jungle', 'Mountain Pass': 'biome_mountain_pass', 'Orc Warcamp': 'biome_orc_warcamp', 'Abyssal Rift': 'biome_abyssal_rift' };   // obrazy krain w assets/biomes, 128×64 (pozostałe – kolor + emoji, do czasu grafik); wspólne dla widoków Classic / Medallion / Cards
+    Swamp: 'biome_swamp', 'Lost Jungle': 'biome_lost_jungle', 'Mountain Pass': 'biome_mountain_pass', 'Orc Warcamp': 'biome_orc_warcamp', 'Abyssal Rift': 'biome_abyssal_rift' };   // obrazy krain w assets/biomes, 128×64 (pozostałe – kolor + emoji, do czasu grafik); wspólne dla kart (układ New) i kafelków (układ Classic)
   const locTiles = `<div class="tiles">` + ACTS[actI].locs.map((l, j) => { const i = off + j; return !locOpen(i)
     ? `<div class="tile lock"><span class="ic">${l.e}</span><b>${l.n}</b></div>`   // zablokowana kraina: bez podpowiedzi „Defeat: …” (nie pokazujemy, którego bossa trzeba pokonać)
     : (l.bg || BIOME_IMG[l.n]) ? `<button class="tile biome" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''} style="--biome:url(${ASSETS_DIR}/biomes/${l.bg || BIOME_IMG[l.n]}.png)"><b>${l.n}</b></button>`   // KAFELEK Z GRAFIKĄ KRAINY (data.js: bg) zamiast emoji
     : `<button class="tile" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''}><span class="ic">${l.e}</span><b>${l.n}</b></button>`; }).join('') + `</div>`;
-  // MEDALION (test): akt w złotym medalionie, strzałki ◀ ▶ zmieniają akt (tylko odblokowane), 5 krain na łuku nad nim; obraz krainy (data.js: bg) albo kolor + emoji
-  const medal = () => { const L = ACTS[actI].locs || [], R = 290, ang = [190, 227, 270, 313, 350], COLS = ['#2c4a24', '#3a2f4a', '#2a4a5e', '#6a5428', '#6a2a1c'];
-    const prog = i => Math.min(5, ((me.eprog || {})[i]) || 0), cleared = L.filter((_, j) => prog(off + j) >= 5).length;
-    const actOpen = k => k >= 0 && k < ACTS.length && actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked), lockA = busy || fishing.active;
-    const curI = Math.max(...L.map((_, j) => locOpen(off + j) ? off + j : -1));   // aktualna = ostatnia odblokowana
-    const nodes = L.map((l, j) => { const i = off + j, a = ang[j] * Math.PI / 180, x = Math.round(R * Math.cos(a)), y = Math.round(380 + R * Math.sin(a) + 30), open = locOpen(i), pr = prog(i);
-      const bg = l.bg || BIOME_IMG[l.n], art = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}${open ? '' : '<span class="lk">Locked</span>'}</span>`;
-      const inner = `${art}<b>${l.n}</b><small>${open ? `Lv ${l.mobs[0].l}–${l.mobs[l.mobs.length - 1].l} · ${pr}/5` : 'Locked'}</small>`;
-      const cls = `lnode${open ? '' : ' lock'}${i === curI ? ' cur' : ''}${pr >= 5 ? ' done' : ''}`, pos = `style="left:calc(50% + ${x}px);top:${y}px"`;
-      return open && !fishing.active ? `<button class="${cls}" data-a="eloc" data-i="${i}" ${pos}>${inner}</button>` : `<div class="${cls}" ${pos}>${inner}</div>`; }).join('');
-    const arrow = (k, d) => `<button class="larr ${d}"${actOpen(k) && !lockA ? ` data-act="${k}"` : ' disabled'}>${d === 'l' ? '◀' : '▶'}</button>`;
-    return `<div id="locdial"><div class="larc"></div>${nodes}${arrow(actI - 1, 'l')}<div class="lmedal"><img src="${ASSETS_DIR}/ui/act_${actI + 1}.png" alt="" draggable="false"><b>ACT ${['I', 'II', 'III'][actI]}</b><small>${cleared} / ${L.length} cleared</small></div>${arrow(actI + 1, 'r')}</div>`; };
-  // KARTY (test): ścieżka aktów I → II → III (klik = zmiana aktu, tylko odblokowane), pod nią 5 wysokich kart krain; obraz krainy ×4 albo kolor + emoji
+  // KARTY (jedyny wybór krain w układzie New): ścieżka aktów I → II → III (klik = zmiana aktu, tylko odblokowane), pod nią 5 wysokich kart krain; obraz krainy ×4 albo kolor + emoji
   const cards = () => { const L = ACTS[actI].locs || [], COLS = ['#2c4a24', '#3a2f4a', '#2a4a5e', '#6a5428', '#6a2a1c'], lockA = busy || fishing.active;
     const prog = i => Math.min(5, ((me.eprog || {})[i]) || 0), curI = Math.max(...L.map((_, j) => locOpen(off + j) ? off + j : -1));
     const actOpen = k => k === 0 || (actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked));
@@ -2957,7 +2937,7 @@ function render() {
   // placeholdery Aktu 2 i 3: 5 zablokowanych lokacji
   const lockedLocs = `<div class="tiles">` + Array.from({ length: 5 }, () => `<div class="tile lock"><b>???</b><small>Coming soon</small></div>`).join('') + `</div>`;
   $('body-exp').innerHTML = eloc == null ? (
-      ACTS[actI].locs ? (LAY_NEW && LOCV === 'medal' ? medal() : LAY_NEW && LOCV === 'cards' ? cards() : locTiles) : lockedLocs
+      ACTS[actI].locs ? (LAY_NEW ? cards() : locTiles) : lockedLocs
     ) : LAY_NEW ? mobPick(back) : back('eback', `${ALL_LOCS[eloc].e} ${ALL_LOCS[eloc].n}`) + `<div class="tiles mobt">` + ALL_LOCS[eloc].mobs.map((m, i) => `<button class="tile${i == esel ? ' sel' : ''}${i == ALL_LOCS[eloc].mobs.length - 1 ? ' boss' : ''}${mobOpen(eloc, i) ? '' : ' mlock'}" data-a="esel" data-i="${i}"${busy || fishing.active || !mobOpen(eloc, i) ? ' disabled' : ''}>${lvlTag(m, i == ALL_LOCS[eloc].mobs.length - 1)}${winTag(m)}${mobBTag(m)}${mobIco(m, 64)}<b>${m.n}</b><small>+${mobXp(m)} XP</small></button>`).join('') + `</div>`;
   { const h = document.querySelector('#v-dun h2'); if (h) h.textContent = dloc != null && curDun().raid ? 'Raids' : 'Dungeons'; }
   // ZAKŁADKA RAIDS: kafelki raidów (od req poziomu); kliknięcie otwiera raid w widoku lochu (ten sam mechanizm: kolejni bossowie, przerwy, opisy)

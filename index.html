@@ -806,28 +806,7 @@ body.lay-new:not(.pop-bag) #popwin #invcard,body.lay-new:not(.pop-q) #popwin #qu
 body.lay-new #popwin>.card{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important;overflow:auto}
 body.lay-new #qlocked{display:none;padding:20px;text-align:center;color:var(--mut);background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--bd)}
 body.lay-new.pop-q #quest-side[hidden]+#qlocked{display:block}
-/* WYBÓR KRAINY – MEDALION (test, Settings → Location select): akt w złotym medalionie, strzałki ◀ ▶, 5 krain na łuku nad nim; obraz krainy ×2 (całkowita skala) albo kolor + emoji */
-body.lay-new #locdial{position:relative;height:500px;overflow:hidden}
-body.lay-new #locdial .larc{position:absolute;left:calc(50% - 290px);top:120px;width:580px;height:580px;border-radius:50%;border:4px dashed var(--fr2);clip-path:inset(0 0 50% 0);pointer-events:none}
-body.lay-new #locdial .lmedal{position:absolute;left:calc(50% - 75px);top:335px;width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#1a1206;
-  background:radial-gradient(circle at 50% 35%,var(--selhi),var(--sel) 55%,var(--sello));border:4px solid #000;box-shadow:0 0 0 3px var(--fr1),0 0 0 6px #000,0 0 22px color-mix(in srgb,var(--gold) 35%,transparent)}
-body.lay-new #locdial .lmedal img{width:21px;height:30px;image-rendering:pixelated}body.lay-new #locdial .lmedal b{font-size:18px;letter-spacing:.1em}body.lay-new #locdial .lmedal small{font-size:14px}
-body.lay-new #locdial .larr{position:absolute;top:387px;width:46px;height:46px;padding:0;border:2px solid #000;border-radius:4px;font-size:20px;color:var(--b2tx);background:var(--b2);box-shadow:inset 0 2px 0 var(--b2hi),inset 0 -3px 0 var(--b2lo)}
-body.lay-new #locdial .larr.l{left:calc(50% - 150px)}body.lay-new #locdial .larr.r{left:calc(50% + 104px)}body.lay-new #locdial .larr:disabled{opacity:.35}
-body.lay-new #locdial .larr:hover:not(:disabled){background:var(--b2hov)}
-body.lay-new #locdial .lnode{position:absolute;width:160px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;color:var(--tx);font:inherit;cursor:pointer}
-body.lay-new #locdial .lnode.lock{cursor:not-allowed}
-body.lay-new #locdial .lart{position:relative;width:104px;height:104px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;border:3px solid #000;box-shadow:0 0 0 3px var(--fr1),0 0 0 5px #000;background:linear-gradient(var(--c),#0d0906)}
-body.lay-new #locdial .lart.img{background:var(--img) center/auto 128px no-repeat,#0d0906;image-rendering:pixelated}   /* obraz 128×64 ×2 */
-body.lay-new #locdial .lart .em{font-size:44px;filter:drop-shadow(0 3px 0 #000)}
-body.lay-new #locdial .lart .lk{position:absolute;inset:auto 0 12px 0;text-align:center;font-size:14px;color:var(--mut)}
-body.lay-new #locdial .lnode b{font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:2px solid #000;border-radius:3px;background:var(--b2)}
-body.lay-new #locdial .lnode small{font-size:14px;color:var(--mut)}
-body.lay-new #locdial .lnode:hover:not(.lock) .lart{box-shadow:0 0 0 3px var(--gold),0 0 0 5px #000}
-body.lay-new #locdial .lnode.cur .lart{box-shadow:0 0 0 3px var(--gold),0 0 0 5px #000,0 0 14px var(--gold)}
-body.lay-new #locdial .lnode.lock .lart{filter:grayscale(1) brightness(.4)}body.lay-new #locdial .lnode.lock b{color:#6e5d48}
-body.lay-new #locdial .lnode.done::after{content:"✓";position:absolute;top:2px;right:28px;width:22px;height:22px;border-radius:50%;border:2px solid #000;background:#6f9a5a;color:#fff;font-weight:700;font-size:14px;line-height:18px;text-align:center}
-/* WYBÓR KRAINY – KARTY (test): ścieżka aktów nad rzędem wysokich kart krain (jak wybór postaci); obraz krainy ×4 (całkowita skala) */
+/* WYBÓR KRAINY – KARTY: ścieżka aktów nad rzędem wysokich kart krain (jak wybór postaci); obraz krainy ×4 (całkowita skala) */
 body.lay-new #loccards{padding:6px 0 10px}
 body.lay-new #loccards .lsteps{display:flex;align-items:center;justify-content:center;gap:28px;margin:6px 0 22px}   /* 6 px niżej – odstęp od klamry panelu */
 /* WYBÓR AKTU – TABLICZKI 120×56 (assets/ui/act: plaque / plaque_hi = najechanie / plaque_on = wybrany akt); cyfra aktu 7×10 ×3; zablokowany akt przygaszony */
@@ -1022,7 +1001,7 @@ body.lay-new .pvgo{position:relative}body.lay-new .pvgo::before{content:"";posit
 /* NAROŻNIKI NA PRZYCISKACH (jak przy FIGHT, mniejsze): złote kąty 12 px (assets/ui/stats/clasp_sm_*.svg) wystające 4 px poza przycisk.
    Bez: małych ikon (+, strzałki, X, ↺), przycisków DEV, okrągłych lokacji na mapie, kart przeciwników, ikon Backpack / Quests i FIGHT (ma własne, większe) */
 :where(body.lay-new button){position:relative}   /* :where – zero ważności, przyciski z własnym position (absolute / fixed) zostają bez zmian */
-body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgamebtn,.larr,.lnode,.pkr,[data-lp],.pvgo)::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:1;background:url(assets/ui/stats/clasp_sm_tl.svg) left top/12px no-repeat,url(assets/ui/stats/clasp_sm_tr.svg) right top/12px no-repeat,url(assets/ui/stats/clasp_sm_bl.svg) left bottom/12px no-repeat,url(assets/ui/stats/clasp_sm_br.svg) right bottom/12px no-repeat}
+body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgamebtn,.pkr,[data-lp],.pvgo)::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:1;background:url(assets/ui/stats/clasp_sm_tl.svg) left top/12px no-repeat,url(assets/ui/stats/clasp_sm_tr.svg) right top/12px no-repeat,url(assets/ui/stats/clasp_sm_bl.svg) left bottom/12px no-repeat,url(assets/ui/stats/clasp_sm_br.svg) right bottom/12px no-repeat}
 /* PRZYCISKI AKCJI (często klikane: FIGHT, AUTO, Go fishing, Craft, TRAIN, Sell) – złote, niezależnie od palety; zwykłe przyciski zostają w kolorach palety.
    Odcienie: jasny pasek u góry +35% bieli, ciemny u dołu −50%, najechanie +12% bieli (podgląd: mockups/przyciski/kolory.html, wariant 2 · Gold) */
 body.lay-new{--act:#c8962e;--acthi:#dbbb77;--actlo:#644b17;--acthov:#cfa347;--acttx:#2a1808}
@@ -1063,12 +1042,12 @@ body:is([data-numf=pixeloid],[data-numf=pixelop],[data-numf=m5x7],[data-numf=m6x
    Odstępy liter tylko w pełnych pikselach, wysokość linii 1.25 (20 / 40 px) – bez rozmytych pikseli. :is z #id – reguły wygrywają z rozmiarami w innych miejscach */
 body[data-font=m6x11]{line-height:1.25}
 /* 1) wszystko w grze, dymkach i efektach = 16 px; poza tym: ikony-emoji (.ic), strzałki ◀ ▶, „+”, numer poziomu (Settings → Level number), ekran startowy / pauza (.tscr) */
-body[data-font=m6x11] :is(.wrap *,#tutbub,#tutbub *,.fx-float,.fx-float *,.fx-spark,.fx-setfull):not(.ic,.ic *,.larr,.plus,#xplv,#xplv *,#skillreset,.tscr *){font-size:16px!important}
+body[data-font=m6x11] :is(.wrap *,#tutbub,#tutbub *,.fx-float,.fx-float *,.fx-spark,.fx-setfull):not(.ic,.ic *,.plus,#xplv,#xplv *,#skillreset,.tscr *){font-size:16px!important}
 /* 2) duże napisy = 32 px, krytyk = 64 px (dodatkowe :not(#…) tylko podbijają ważność reguły ponad punkt 1) */
-body[data-font=m6x11] :is(.tlogo,.epv .pvxp,.lmedal b,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
+body[data-font=m6x11] :is(.tlogo,.epv .pvxp,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
 body[data-font=m6x11] .dmgnum.crit:not(#_m6a):not(#_m6b):not(#_m6c):not(#_m6d){font-size:64px!important}
 body[data-font=m6x11] .wrap *{letter-spacing:0!important}
-body[data-font=m6x11] .wrap :is(#_m6,.card>h2,.stsheet h6,.eqsw-t,.abulth,.lnode b,.crsec,.fdrops-lbl,.lmedal b,.pvgo){letter-spacing:2px!important}
+body[data-font=m6x11] .wrap :is(#_m6,.card>h2,.stsheet h6,.eqsw-t,.abulth,.crsec,.fdrops-lbl,.pvgo){letter-spacing:2px!important}
 body[data-font=m6x11] .wrap :is(#_m6,.tlogo){letter-spacing:4px!important}
 /* DYMKI PO NAJECHANIU MYSZĄ (#tip, #tip2 – przedmioty, umiejętności, statystyki, przeciwnicy…): zawsze Cascadia Mono, niezależnie od Settings → Font / Number font */
 :is(#tip,#tip2),:is(#tip,#tip2) *{font-family:'Cascadia Mono',Consolas,monospace!important}
