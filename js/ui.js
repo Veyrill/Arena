@@ -1068,36 +1068,50 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 
 // ===== SAMOUCZEK: PIERWSZA WALKA =====
 // Tylko nowa postać: me.tutFight = 1 ustawiane po Accept w oknie wyboru klasy; 2 = ukończony albo pominięty (zapis w save). Stare zapisy (brak pola) – bez samouczka.
-// Reflektor (#tuthole: ramka z ogromnym cieniem przyciemniającym resztę ekranu, nie blokuje kliknięć) + dymek (#tutfb) z numerem kroku i „Skip tutorial”.
-// Krok 1: karta / kafelek Forest (poza Expedition – przycisk Expedition w menu). Krok 2: przycisk FIGHT (Classic: kafelek przeciwnika). Krok 3: ekran walki – przycisk Auto (#go).
-// Koniec: start walki (busy – Auto albo atak ręczny).
+// Przyciemnienie (#tutdim: SVG z dziurami nad podświetlonymi elementami, nie blokuje kliknięć) + pulsująca ramka głównego celu (#tuthole)
+// + spokojniejsze ramki elementów dodatkowych (.tutx) + dymek (#tutfb) z numerem kroku i „Skip tutorial”.
+// Krok 1: karta / kafelek Forest (poza Expedition – przycisk Expedition w menu).
+// Krok 2: przycisk FIGHT; dodatkowo podświetlone: przeciwnik na liście, jego grafika i statystyki (Classic: kafelek przeciwnika).
+// Krok 3: ekran walki – slot 1 (atak ręczny, domyślny sposób); dodatkowo przycisk Auto.
+// Koniec: start walki (busy – atak ręczny albo Auto).
 window.skipFightTut = () => { me.tutFight = 2; renderFightTut(); };
-let ftTgt = null;
+let ftTgt = null, ftExtra = [];
+const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.style.visibility !== 'hidden';
 function renderFightTut() {
   if (me.tutFight === 1 && busy) me.tutFight = 2;
-  let txt = '', step = 1; ftTgt = null;
+  let txt = '', step = 1; ftTgt = null; ftExtra = [];
   if (me.tutFight === 1 && !me.clsPick) {
     if (view !== 'exp') { ftTgt = document.querySelector('#nav button[data-v="exp"]'); txt = 'Open <b>Expedition</b> to start your first fight.'; }
-    else if (esel >= 0) { step = 3; const go = $('go'); ftTgt = go && !go.disabled && go.style.visibility !== 'hidden' && go.dataset.st === 'start' ? go : null; txt = 'Press <b>Auto</b> and the battle plays out by itself. You can also attack by hand with your skill in slot <b>1</b>.'; }
+    else if (esel >= 0) { step = 3; const go = $('go'), sk = document.querySelector('#skillbar .sk[data-key="1"]');
+      if (go && ftVis(go) && go.dataset.st === 'start' && ftVis(sk)) { ftTgt = sk; ftExtra = [go]; }
+      txt = 'Click your <b>Attack</b> in slot <b>1</b> to fight by hand &ndash; each click is one move.<br>Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; }
     else if (eloc == null) { ftTgt = document.querySelector('#body-exp button[data-a="eloc"][data-i="0"]'); txt = 'Click <b>Forest</b> to start your first <b>Expedition</b>.'; }
     else { step = 2; ftTgt = document.querySelector('#body-exp .pvgo:not([disabled])');
-      if (ftTgt) txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>. Press <b>FIGHT</b> to face it.`;
+      if (ftTgt) { ftExtra = ['.pkr.sel', '.pvbig', '.pvgrid'].map(q => document.querySelector('#body-exp ' + q)).filter(Boolean);
+        txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>, your first enemy. Check its stats, then press <b>FIGHT</b>.`; }
       else { ftTgt = document.querySelector('#body-exp .tile[data-a="esel"]:not([disabled])'); txt = 'Pick an enemy to face it.'; } }
   }
-  let hole = $('tuthole'), bub = $('tutfb');
-  if (!ftTgt) { hole?.remove(); bub?.remove(); return; }
+  let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
+  document.querySelectorAll('.tutx').forEach(e => e.remove());
+  if (!ftTgt) { dim?.remove(); hole?.remove(); bub?.remove(); return; }
+  if (!dim) { document.body.insertAdjacentHTML('beforeend', '<svg id="tutdim"><path fill-rule="evenodd"/></svg>'); dim = $('tutdim'); }
   if (!hole) { hole = document.createElement('div'); hole.id = 'tuthole'; document.body.appendChild(hole); }
+  ftExtra.forEach(() => { const x = document.createElement('div'); x.className = 'tutx'; document.body.appendChild(x); });
   if (!bub) { bub = document.createElement('div'); bub.id = 'tutfb'; document.body.appendChild(bub); }
   const html = `<div class="st">STEP ${step} OF 3</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.skipFightTut()">Skip tutorial</button></div>`;
   if (bub.dataset.h !== html) { bub.innerHTML = html; bub.dataset.h = html; }
   placeFightTut();
 }
-// pozycja reflektora i dymka (co klatkę – cel może się przesunąć)
+// pozycja przyciemnienia, ramek i dymka (co klatkę – cele mogą się przesunąć)
 function placeFightTut() {
-  const hole = $('tuthole'), bub = $('tutfb'); if (!hole || !bub || !ftTgt) return;
-  if (!ftTgt.isConnected) { renderFightTut(); return; }
-  const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight, p = 8;
-  Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
+  const dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb'); if (!dim || !hole || !bub || !ftTgt) return;
+  if (!ftTgt.isConnected || ftExtra.some(e => !e.isConnected)) { renderFightTut(); return; }
+  const p = 8, box = e => { const r = e.getBoundingClientRect(); return [r.left - p, r.top - p, r.width + 2 * p, r.height + 2 * p]; };
+  const set = (el, b) => Object.assign(el.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
+  const main = box(ftTgt), ex = ftExtra.map(box);
+  set(hole, main); document.querySelectorAll('.tutx').forEach((x, i) => ex[i] && set(x, ex[i]));
+  dim.querySelector('path').setAttribute('d', `M0 0H${innerWidth}V${innerHeight}H0Z` + [main, ...ex].map(b => `M${b[0]} ${b[1]}h${b[2]}v${b[3]}h${-b[2]}Z`).join(''));
+  const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight;
   const right = r.right + w + 40 < innerWidth && r.height > 200;   // wysoki cel (karta krainy) z miejscem obok → dymek po prawej, inaczej pod celem
   bub.className = right ? 'tf-right' : 'tf-below';
   const x = right ? r.right + 34 : r.left + r.width / 2 - w / 2, y = right ? r.top + Math.min(40, r.height / 2 - h / 2) : r.bottom + 34;
@@ -1106,7 +1120,10 @@ function placeFightTut() {
 }
 (function ftLoop() { if (me.tutFight === 1 && !(ftTgt && ftTgt.isConnected)) renderFightTut(); else placeFightTut(); requestAnimationFrame(ftLoop); })();   // brak celu (np. render() wołany przed wpisaniem nowej zawartości zakładki) → szukaj ponownie co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
-#tuthole{position:fixed;z-index:58;pointer-events:none;border:4px solid #ffd27a;box-shadow:0 0 0 9999px rgba(8,5,3,.74),0 0 0 8px rgba(255,210,122,.25);animation:tfP 1.2s steps(2) infinite}
+#tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
+#tuthole,.tutx{position:fixed;z-index:58;pointer-events:none;border:4px solid #ffd27a;box-shadow:0 0 0 8px rgba(255,210,122,.25)}
+#tuthole{animation:tfP 1.2s steps(2) infinite}
+.tutx{border-color:rgba(255,210,122,.55);box-shadow:none}
 @keyframes tfP{50%{border-color:#fff3cf}}
 #tutfb{position:fixed;z-index:59;width:360px;padding:18px 22px;font-size:21px;line-height:1.25;color:#f1e4c8;background:#2a1d14;border:4px solid #0d0906;box-shadow:inset 0 0 0 3px #7a5530,inset 0 0 0 6px #3b2a1c,0 10px 0 rgba(0,0,0,.45)}
 #tutfb b{color:#ffd27a;font-weight:normal}
