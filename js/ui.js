@@ -4623,6 +4623,7 @@ function spawnItem(id, r = 0, qty = 1) {
       + `<h4>Time skip</h4><div class="dvrow"><button data-dvt="10">+10 min</button><button data-dvt="60">+1 h</button><button data-dvt="480">+8 h</button><button data-dvt="1440">+24 h</button><button data-dva="treset">Reset</button></div>`
       + `<small style="color:var(--mut)">Time shift: +${fmtOff(DEV_TIME.off)}</small>`
       + `<h4>Save</h4><div class="dvrow"><button data-dva="export">⬇ Export</button><button data-dva="import">⬆ Import</button><input type="file" id="dvfile" accept=".json,application/json" hidden></div>`
+      + `<h4>UI editor</h4><div class="dvrow"><button data-dva="uied">Open UI editor</button><small style="color:var(--mut)">move and resize texts</small></div>`
       + `<h4>Spawn item</h4><div class="dvgrid"><span>Item ID</span><input type="number" data-dv="sid" value="${p.dataset.sid || 1001}" min="1000"><span>Rarity</span><select data-dv="srar">${['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'].map((n, r) => `<option value="${r}"${+(p.dataset.srar || 0) === r ? ' selected' : ''}>${n}</option>`).join('')}</select><span>Quantity</span><input type="number" data-dv="sqty" value="${p.dataset.sqty || 1}" min="1"></div>`
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="spawn">Spawn</button><small style="color:var(--mut)">rarity: IDs 1001–1036, qty: stackables</small></div>`
       + `<h4>Progress</h4><label><input type="checkbox" data-dvf="unlockall"${devFlag('unlockall', false) ? ' checked' : ''}> Unlock all content</label>`
@@ -4832,6 +4833,146 @@ function showClassPick() {
 }
 if (me.clsPick && SLOT) showClassPick();   // bez slotu (ekran startowy) wyboru klasy jeszcze nie ma
 
+
+// ===== EDYTOR UI (Panel → UI editor) =====
+// Najedź na napis (przerywana ramka) i kliknij – okienko po prawej: rozmiar fontu (przy fontach pikselowych tylko rozmiary z siatki),
+// wyrównanie, przesunięcie (przeciąganie myszą albo strzałki, Shift = 4 px), kolor. Zmiana obejmuje całą grupę elementów (selektor CSS,
+// np. „.pvnm > .pvxp” = nagroda XP u każdego przeciwnika); grupę można zawęzić / poszerzyć listą „Group”.
+// Zapis: localStorage 'arena_uied' = { selektor: { fs, ta, dx, dy, c } } – działa też po odświeżeniu, niezależnie od zapisu gry.
+// „Copy CSS” kopiuje reguły do schowka – po wklejeniu w czacie Claude wpisuje je na stałe do index.html.
+const UIED_KEY = 'arena_uied';
+let uiedData = (() => { try { return JSON.parse(localStorage.getItem(UIED_KEY)) || {}; } catch (e) { return {}; } })();
+const UIED_BOOST = ':not(#_u1):not(#_u2):not(#_u3):not(#_u4):not(#_u5)';   // podbija ważność ponad reguły gry (także te z !important)
+const uiedRule = (sel, o, boost) => {
+  const p = [];
+  if (o.fs) p.push(`font-size:${o.fs}px!important`);
+  if (o.ta) p.push(`text-align:${o.ta}!important`);
+  if (o.dx || o.dy) p.push(`translate:${o.dx || 0}px ${o.dy || 0}px!important`);
+  if (o.c) p.push(`color:${o.c}!important`);
+  return p.length ? `${boost ? sel + UIED_BOOST : sel}{${p.join(';')}}` : '';
+};
+const uiedApply = () => {
+  let st = document.getElementById('uied-css'); if (!st) { st = document.createElement('style'); st.id = 'uied-css'; document.head.appendChild(st); }
+  st.textContent = Object.entries(uiedData).map(([s, o]) => uiedRule(s, o, true)).filter(Boolean).join('\n');
+};
+const uiedSave = () => { for (const k in uiedData) if (!uiedRule(k, uiedData[k])) delete uiedData[k]; try { localStorage.setItem(UIED_KEY, JSON.stringify(uiedData)); } catch (e) {} uiedApply(); };
+uiedApply();
+{
+  document.head.insertAdjacentHTML('beforeend', '<style>'
+    + '#uied{position:fixed;right:16px;top:70px;z-index:300;width:320px;padding:12px 14px;background:#1e1610;border:2px solid #000;box-shadow:inset 0 0 0 1px #5a4c32,0 8px 24px #000a;color:#f1e5cc;font:14px/1.35 "Cascadia Mono",Consolas,monospace;letter-spacing:0}'
+    + '#uied.left{right:auto;left:16px}#uied *{font-family:inherit;letter-spacing:0}'
+    + '#uied .uh{display:flex;align-items:center;gap:6px;margin-bottom:6px}#uied .uh b{flex:1;font-size:16px;color:#ecd29c}'
+    + '#uied .us{color:#b3a083;font-size:13px;margin-bottom:8px}#uied .ur{display:flex;align-items:center;gap:6px;margin:6px 0}#uied .ur>span{width:52px;color:#b3a083}'
+    + '#uied button{all:unset;cursor:pointer;white-space:nowrap;padding:3px 8px;background:#3a2b1f;border:1px solid #000;box-shadow:inset 0 0 0 1px #5e4930;color:#f1e5cc;font-size:13px}#uied button:hover{background:#4a3a24}#uied button.on{background:#c8962e;color:#2a1808}'
+    + '#uied button::before{display:none!important}#uied select,#uied textarea{width:100%;box-sizing:border-box;background:#120d08;color:#f1e5cc;border:1px solid #5e4930;font-size:12px}#uied textarea{height:110px;margin-top:6px}'
+    + '#uied input[type=color]{width:36px;height:24px;padding:0;border:1px solid #000;background:none}#uied hr{border:0;border-top:1px dashed #5a4c32;margin:8px 0}'
+    + '#uied-hl{position:fixed;inset:0;pointer-events:none;z-index:299}#uied-hl i{position:fixed;box-sizing:border-box;border:2px solid #ffd23c;box-shadow:0 0 0 1px #000}#uied-hl i.hv{border:2px dashed #7fd6ff}'
+    + 'body.uied-on,body.uied-on *{cursor:crosshair!important}body.uied-on #uied,body.uied-on #uied *{cursor:default!important}body.uied-on #uied button{cursor:pointer!important}'
+    + '</style>');
+  let on = false, sel = '', cands = [], hov = null, drag = null, copied = '';
+  const box = document.createElement('div'); box.id = 'uied'; const hl = document.createElement('div'); hl.id = 'uied-hl';
+  const mine = el => el && el.closest && el.closest('#uied,#uied-hl');
+  // klasy stanu (zaznaczony, rzadkość…) pomijane w selektorze – zmiana ma obejmować grupę, nie jeden stan
+  const STATE = /^(on|sel|hov|new|cur|lock|lk|dis|disabled|main|active|open|r\d|t\d|navflash)$/;
+  const cls = el => [...el.classList].filter(c => !STATE.test(c)).map(c => '.' + CSS.escape(c)).join('');
+  const nm = el => el.id ? '#' + CSS.escape(el.id) : cls(el);
+  const count = s => { try { return document.querySelectorAll(s).length; } catch (e) { return 0; } };
+  // kandydaci na grupę: od najwęższej (id) do najszerszej (sama klasa)
+  const candsOf = el => {
+    const out = [], own = cls(el) || el.tagName.toLowerCase(), par = el.parentElement;
+    if (el.id) out.push('#' + CSS.escape(el.id));
+    if (par && par !== document.body && nm(par)) out.push(`${nm(par)} > ${own}`);
+    const anc = el.parentElement && el.parentElement.closest('[id]:not(body)');
+    if (anc && anc !== par) out.push(`#${CSS.escape(anc.id)} ${own}`);
+    if (cls(el)) out.push(cls(el));
+    return [...new Set(out)].filter(s => count(s) > 0);
+  };
+  const steps = () => { const f = document.body.dataset.font; return /^(m6x11|pixelop|m5x7)$/.test(f) ? [16, 32, 48, 64] : f === 'pixeloid' ? [18, 27, 36, 45, 54] : null; };
+  const first = () => { try { return sel && document.querySelector(sel); } catch (e) { return null; } };
+  const curFs = () => { const o = uiedData[sel] || {}; if (o.fs) return o.fs; const el = first(); return el ? Math.round(parseFloat(getComputedStyle(el).fontSize)) : 16; };
+  const set = (k, v) => { const o = uiedData[sel] = Object.assign({}, uiedData[sel]); if (v === '' || v == null || v === 0) delete o[k]; else o[k] = v; uiedSave(); draw(); };
+  const draw = () => {
+    const o = uiedData[sel] || {}, st = steps(), n = Object.keys(uiedData).length;
+    box.innerHTML = `<div class="uh"><b>UI editor</b><button data-u="side" title="Move this window to the other side">⇄</button><button data-u="close">Done</button></div>`
+      + `<div class="us">Hover and click any text. Drag it with the mouse or use arrows (Shift = 4 px). Esc = deselect / close.</div>`
+      + (sel ? `<label class="us" style="display:block;margin:0">Group (all matching elements change)</label><select data-u="cand">${cands.map(s => `<option value="${s.replace(/"/g, '&quot;')}"${s === sel ? ' selected' : ''}>${s} (${count(s)})</option>`).join('')}</select>`
+        + `<div class="ur"><span>Size</span><button data-u="fs" data-v="-1">−</button><b>${curFs()} px</b><button data-u="fs" data-v="1">+</button>${o.fs ? '<button data-u="fs0">auto</button>' : ''}</div>`
+        + `<div class="us" style="margin:0">${st ? `pixel font: only ${st.join(' / ')} px stay sharp` : 'any size'}</div>`
+        + `<div class="ur"><span>Align</span>${[['left', 'Left'], ['center', 'Center'], ['right', 'Right'], ['', 'auto']].map(([v, t]) => `<button data-u="ta" data-v="${v}"${(o.ta || '') === v ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`
+        + `<div class="ur"><span>Move</span><b>x ${o.dx || 0} · y ${o.dy || 0}</b>${o.dx || o.dy ? '<button data-u="mv0">0</button>' : ''}</div>`
+        + `<div class="ur"><span>Color</span><input type="color" data-u="c" value="${o.c || '#f1e5cc'}">${o.c ? '<button data-u="c0">auto</button>' : ''}</div>`
+        + `<div class="ur"><button data-u="reset">Reset this group</button></div>` : '')
+      + `<hr><div class="ur"><button data-u="copy">Copy CSS</button><button data-u="resetall">Reset all</button><small style="color:#b3a083">${n} group${n === 1 ? '' : 's'} changed</small></div>`
+      + (copied ? `<div class="us" style="margin:4px 0 0">Copied – paste it to Claude in the chat.</div><textarea readonly>${copied}</textarea>` : '');
+  };
+  // ramki: przerywana – pod kursorem, złota – wszystkie elementy wybranej grupy
+  const frame = () => {
+    if (!on) return;
+    let h = '';
+    const add = (el, c) => { const r = el.getBoundingClientRect(); if (r.width || r.height) h += `<i class="${c}" style="left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px"></i>`; };
+    if (sel) { try { document.querySelectorAll(sel).forEach(el => add(el, '')); } catch (e) {} }
+    if (hov && document.contains(hov) && !drag) add(hov, 'hv');
+    hl.innerHTML = h; requestAnimationFrame(frame);
+  };
+  const pick = el => { cands = candsOf(el); sel = cands.find(s => !s.startsWith('#') || cands.length === 1) || cands[0] || ''; copied = ''; draw(); };
+  const open = () => { if (on) return; on = true; document.body.classList.add('uied-on'); document.body.append(box, hl); draw(); requestAnimationFrame(frame); };
+  const close = () => { on = false; sel = ''; hov = null; drag = null; copied = ''; document.body.classList.remove('uied-on'); box.remove(); hl.remove(); };
+  window.uiedOpen = open;
+  // przycisk w Panelu
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-dva="uied"]')) open(); });
+  // w trybie edycji kliknięcia w grze tylko wybierają element (gra ich nie dostaje)
+  for (const t of ['click', 'dblclick', 'mousedown', 'mouseup', 'contextmenu', 'pointerup']) addEventListener(t, e => { if (on && !mine(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  addEventListener('pointerdown', e => {
+    if (!on || mine(e.target)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const el = e.target;
+    let inSel = false; try { inSel = !!(sel && el.closest(sel)); } catch (er) {}
+    if (!inSel) pick(el);
+    const o = uiedData[sel] || {};
+    drag = { x: e.clientX, y: e.clientY, dx: o.dx || 0, dy: o.dy || 0, moved: false };
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!on) return;
+    if (drag) { const dx = Math.round(drag.dx + e.clientX - drag.x), dy = Math.round(drag.dy + e.clientY - drag.y);
+      if (dx !== drag.dx || dy !== drag.dy || drag.moved) { drag.moved = true; const o = uiedData[sel] = Object.assign({}, uiedData[sel], { dx, dy }); if (!dx) delete o.dx; if (!dy) delete o.dy; uiedApply(); } return; }
+    hov = mine(e.target) ? null : e.target;
+  }, true);
+  addEventListener('pointerup', e => { if (on && drag) { const m = drag.moved; drag = null; if (m) { uiedSave(); draw(); } } }, true);
+  // klawisze: strzałki przesuwają, Esc odznacza / zamyka; skróty gry (1–5, Q W E R, Esc → pauza) w tym czasie nie działają
+  addEventListener('keydown', e => {
+    if (!on || (e.key !== 'Escape' && e.target.closest && e.target.closest('#uied input,#uied select,#uied textarea'))) return;
+    if (e.key === 'Escape' && document.activeElement && mine(document.activeElement)) document.activeElement.blur();   // Esc działa też z pola Copy CSS / listy Group
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); if (sel) { sel = ''; copied = ''; draw(); } else close(); return; }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (d && sel) { e.preventDefault(); const k = e.shiftKey ? 4 : 1, o = uiedData[sel] || {}; uiedData[sel] = Object.assign({}, o, { dx: (o.dx || 0) + d[0] * k, dy: (o.dy || 0) + d[1] * k }); uiedSave(); draw(); }
+  }, true);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-u]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+    const u = b.dataset.u, o = uiedData[sel] || {};
+    if (u === 'close') close();
+    else if (u === 'side') box.classList.toggle('left');
+    else if (u === 'fs') { const c = curFs(), dir = +b.dataset.v, st = steps();
+      const v = st ? (dir > 0 ? st.find(x => x > c) : [...st].reverse().find(x => x < c)) || c : Math.max(8, c + dir); set('fs', v); }
+    else if (u === 'fs0') set('fs', 0);
+    else if (u === 'ta') set('ta', b.dataset.v);
+    else if (u === 'mv0') { uiedData[sel] = Object.assign({}, o); delete uiedData[sel].dx; delete uiedData[sel].dy; uiedSave(); draw(); }
+    else if (u === 'c0') set('c', '');
+    else if (u === 'reset') { delete uiedData[sel]; uiedSave(); draw(); }
+    else if (u === 'resetall') { if (confirm('Reset all UI editor changes?')) { uiedData = {}; uiedSave(); draw(); } }
+    else if (u === 'copy') {
+      copied = `/* EDYTOR UI – zmiany do wpisania na stałe (layout: ${LAY}, font: ${document.body.dataset.font}) */\n` + Object.entries(uiedData).map(([s, x]) => uiedRule(s, x)).filter(Boolean).join('\n');
+      try { navigator.clipboard.writeText(copied); } catch (er) {}
+      draw(); const ta = box.querySelector('textarea'); if (ta) ta.select();
+    }
+  });
+  box.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.u === 'cand') { sel = t.value; draw(); }
+    else if (t.dataset.u === 'c') set('c', t.value);
+  });
+  box.addEventListener('input', e => { if (e.target.dataset.u === 'c') { uiedData[sel] = Object.assign({}, uiedData[sel], { c: e.target.value }); uiedApply(); } });
+}
 
 // ===== EKRAN STARTOWY I PANEL PAUZY (Esc) =====
 // EKRAN STARTOWY: pokazuje się po uruchomieniu gry, zanim gracz wybierze slot (save.js → SLOT = 0). Gdy slot jest wybrany, gra startuje od razu.
