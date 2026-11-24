@@ -840,7 +840,7 @@ body.lay-new #loccards .lstep:disabled{opacity:.45;cursor:not-allowed}body.lay-n
 body.lay-new #loccards .lcards{display:flex;gap:12px;justify-content:center}
 body.lay-new #loccards .lcard{position:relative;width:168px;height:310px;display:flex;flex-direction:column;align-items:stretch;padding:0;border:3px solid #000;border-radius:6px;overflow:hidden;background:#0d0906;box-shadow:0 0 0 2px var(--fr2);color:var(--tx);font:inherit;cursor:pointer;transition:transform .1s}   /* align-items jawnie: Chromium w Electronie daje przyciskom flex-start (obraz krainy miał wtedy 0 px szerokości) */
 body.lay-new #loccards .lcard .lart{flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(var(--c),#0d0906)}
-body.lay-new #loccards .lcard .lart.img{background:var(--img) center/auto 256px no-repeat,#0d0906;image-rendering:pixelated}   /* obraz 128×64 ×4 */
+body.lay-new #loccards .lcard .lart.img{background:var(--img) calc(50% + var(--bx,0px)) center/auto 256px no-repeat,#0d0906;image-rendering:pixelated}   /* obraz 128×64 ×4 */
 body.lay-new #loccards .lcard .lart .em{font-size:52px;filter:drop-shadow(0 3px 0 #000)}
 body.lay-new #loccards .lcard .foot{position:relative;margin-top:-44px;padding:10px 8px;text-align:center;background:linear-gradient(#0000,#000d 30%);display:flex;flex-direction:column;align-items:center;gap:3px}
 body.lay-new #loccards .lcard .foot b{font-size:16px;letter-spacing:.1em;text-transform:uppercase;text-shadow:2px 2px 0 #000}

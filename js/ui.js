@@ -2945,8 +2945,10 @@ function render() {
     const prog = i => Math.min(5, ((me.eprog || {})[i]) || 0), curI = Math.max(...L.map((_, j) => locOpen(off + j) ? off + j : -1));
     const actOpen = k => k === 0 || (actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked));
     const steps = ACTS.map((a, k) => `<button class="lstep${k === actI ? ' on' : ''}"${actOpen(k) && !lockA && k !== actI ? ` data-act="${k}"` : ''}${actOpen(k) ? '' : ' disabled'}><img src="${ASSETS_DIR}/ui/act_${k + 1}.png" alt="Act ${k + 1}" draggable="false"></button>`).join('');   // TABLICZKI: sama cyfra aktu ×3 w złotej ramce (assets/ui/act), bez napisu ACT, kół i linii
+    // przesunięcie kadru w poziomie (px na ekranie, wielokrotność 4 = 1 piksel obrazka ×4): karta pokazuje tylko środek obrazka, a sfinks / krater leżą bardziej w prawo
+    const BIOME_BX = { Desert: -96, Volcano: -96 };
     const cs = L.map((l, j) => { const i = off + j, open = locOpen(i), pr = prog(i), bg = l.bg || BIOME_IMG[l.n];
-      const inner = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}</span>`
+      const inner = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}${BIOME_BX[l.n] ? `;--bx:${BIOME_BX[l.n]}px` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}</span>`
         + `<span class="foot"><b>${l.n}</b>${open ? '' : '<small>Locked</small>'}<span class="pips">${[0, 1, 2, 3, 4].map(k => `<i class="${k < pr ? 'd' : ''}"></i>`).join('')}</span></span>`;
       const cls = `lcard${open ? '' : ' lock'}${i === curI ? ' cur' : ''}${pr >= 5 ? ' done' : ''}`;
       return open && !fishing.active ? `<button class="${cls}" data-a="eloc" data-i="${i}">${inner}</button>` : `<div class="${cls}">${inner}</div>`; }).join('');
