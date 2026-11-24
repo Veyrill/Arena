@@ -1105,7 +1105,7 @@ function renderFightTut() {
         txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>, your first enemy. Check its stats, then press <b>FIGHT</b>.`; }
       else { ftTgt = document.querySelector('#body-exp .tile[data-a="esel"]:not([disabled])'); txt = 'Pick an enemy to face it.'; } }
   }
-  document.body.classList.toggle('tut-tip', !!ftTgt && (step === 4 || step === 6));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
+  document.body.classList.toggle('tut-tip', !!ftTgt && (step === 3 || step === 4 || step === 6));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
   let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
   document.querySelectorAll('.tutx').forEach(e => e.remove());
   if (!ftTgt) { dim?.remove(); hole?.remove(); bub?.remove(); return; }

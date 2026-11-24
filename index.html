@@ -1006,6 +1006,9 @@ body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgam
 body.lay-new{--act:#c8962e;--acthi:#dbbb77;--actlo:#644b17;--acthov:#cfa347;--acttx:#2a1808}
 body.lay-new :is(.pvgo,#go,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled){background:var(--act)!important;color:var(--acttx)!important;border-color:#000!important;box-shadow:inset 0 2px 0 var(--acthi),inset 0 -4px 0 var(--actlo)!important;text-shadow:none!important}
 body.lay-new :is(.pvgo,#go,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled):hover{background:var(--acthov)!important;filter:none}
+/* AUTO (#go): czerwony jak dawniej (kolor przycisków palety Mulled Wine), niezależnie od palety */
+body.lay-new #go:not(:disabled){background:#87434d!important;color:#fbf0ea!important;box-shadow:inset 0 2px 0 #c07a83,inset 0 -4px 0 #45202a!important}
+body.lay-new #go:not(:disabled):hover{background:#954e58!important}
 body.lay-new #sellbtn.on{background:#9c7322!important;color:#fff2d0!important;box-shadow:inset 0 4px 0 var(--actlo),inset 0 -2px 0 var(--acthi)!important}   /* Sell włączony (tryb sprzedaży): wciśnięty, ciemniejszy */
 body.lay-new .pvgo:hover:not(:disabled){background:var(--b1hov,var(--b1));filter:brightness(1.1)}
 /* ===== CZCIONKA LICZB (TEST, Settings → Number font): Teko Num / Bebas Neue / Barlow Condensed (SIL OFL, licencje w assets/fonts/*-OFL.txt) – tylko liczby, tekst bez zmian =====
