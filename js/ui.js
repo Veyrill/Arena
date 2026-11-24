@@ -4836,8 +4836,8 @@ if (me.clsPick && SLOT) showClassPick();   // bez slotu (ekran startowy) wyboru 
 
 // ===== EDYTOR UI (Panel → UI editor) =====
 // Najedź na napis (przerywana ramka) i kliknij – okienko po prawej: rozmiar fontu (przy fontach pikselowych tylko rozmiary z siatki),
-// wyrównanie, przesunięcie (przeciąganie myszą albo strzałki, Shift = 4 px), kolor. Zmiana obejmuje całą grupę elementów (selektor CSS,
-// np. „.pvnm > .pvxp” = nagroda XP u każdego przeciwnika); grupę można zawęzić / poszerzyć listą „Group”.
+// wyrównanie, przesunięcie (przeciąganie myszą albo strzałki, Shift = 4 px), kolor. Domyślnie zmienia się tylko kliknięty element;
+// z listy można wybrać szerszą grupę (selektor CSS, np. „.pvnm > .pvxp” = nagroda XP u każdego przeciwnika).
 // Zapis: localStorage 'arena_uied' = { selektor: { fs, ta, dx, dy, c } } – działa też po odświeżeniu, niezależnie od zapisu gry.
 // „Copy CSS” kopiuje reguły do schowka – po wklejeniu w czacie Claude wpisuje je na stałe do index.html.
 const UIED_KEY = 'arena_uied';
@@ -4879,10 +4879,27 @@ uiedApply();
   const cls = el => [...el.classList].filter(c => !STATE.test(c)).map(c => '.' + CSS.escape(c)).join('');
   const nm = el => el.id ? '#' + CSS.escape(el.id) : cls(el);
   const count = s => { try { return document.querySelectorAll(s).length; } catch (e) { return 0; } };
-  // kandydaci na grupę: od najwęższej (id) do najszerszej (sama klasa)
+  // selektor tylko dla tego jednego elementu: ścieżka w górę (tag + klasy, :nth-child gdy rodzeństwo jest takie samo)
+  // aż do najbliższego przodka z id albo do chwili, gdy selektor pasuje do dokładnie 1 elementu
+  const uniq = el => {
+    const parts = []; let cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (cur.id) { parts.unshift('#' + CSS.escape(cur.id)); break; }
+      let s = cur.tagName.toLowerCase() + cls(cur); const par = cur.parentElement;
+      if (par && [...par.children].filter(c => c.matches(s)).length > 1) s += `:nth-child(${[...par.children].indexOf(cur) + 1})`;
+      parts.unshift(s);
+      if (count(parts.join(' > ')) === 1) break;
+      cur = par;
+    }
+    let s = parts.join(' > ');
+    // zakotwiczenie w najbliższym przodku z id – żeby selektor nie złapał później podobnego napisu na innym ekranie
+    if (!s.startsWith('#')) { const a = cur && cur.parentElement && cur.parentElement.closest('[id]:not(body)'); if (a && count(`#${CSS.escape(a.id)} ${s}`) === 1) s = `#${CSS.escape(a.id)} ${s}`; }
+    return count(s) === 1 ? s : '';
+  };
+  // kandydaci na grupę: najpierw „tylko ten element”, potem coraz szersze (rodzic > klasa, przodek z id, sama klasa)
   const candsOf = el => {
     const out = [], own = cls(el) || el.tagName.toLowerCase(), par = el.parentElement;
-    if (el.id) out.push('#' + CSS.escape(el.id));
+    if (el.id) out.push('#' + CSS.escape(el.id)); else { const u = uniq(el); if (u) out.push(u); }
     if (par && par !== document.body && nm(par)) out.push(`${nm(par)} > ${own}`);
     const anc = el.parentElement && el.parentElement.closest('[id]:not(body)');
     if (anc && anc !== par) out.push(`#${CSS.escape(anc.id)} ${own}`);
@@ -4897,7 +4914,7 @@ uiedApply();
     const o = uiedData[sel] || {}, st = steps(), n = Object.keys(uiedData).length;
     box.innerHTML = `<div class="uh"><b>UI editor</b><button data-u="side" title="Move this window to the other side">⇄</button><button data-u="close">Done</button></div>`
       + `<div class="us">Hover and click any text. Drag it with the mouse or use arrows (Shift = 4 px). Esc = deselect / close.</div>`
-      + (sel ? `<label class="us" style="display:block;margin:0">Group (all matching elements change)</label><select data-u="cand">${cands.map(s => `<option value="${s.replace(/"/g, '&quot;')}"${s === sel ? ' selected' : ''}>${s} (${count(s)})</option>`).join('')}</select>`
+      + (sel ? `<label class="us" style="display:block;margin:0">What changes (pick a wider group to change all similar)</label><select data-u="cand">${cands.map(s => { const n = count(s); return `<option value="${s.replace(/"/g, '&quot;')}"${s === sel ? ' selected' : ''}>${n === 1 ? 'Only this one' : 'All ' + n + ' similar'} · ${s}</option>`; }).join('')}</select>`
         + `<div class="ur"><span>Size</span><button data-u="fs" data-v="-1">−</button><b>${curFs()} px</b><button data-u="fs" data-v="1">+</button>${o.fs ? '<button data-u="fs0">auto</button>' : ''}</div>`
         + `<div class="us" style="margin:0">${st ? `pixel font: only ${st.join(' / ')} px stay sharp` : 'any size'}</div>`
         + `<div class="ur"><span>Align</span>${[['left', 'Left'], ['center', 'Center'], ['right', 'Right'], ['', 'auto']].map(([v, t]) => `<button data-u="ta" data-v="${v}"${(o.ta || '') === v ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`
@@ -4916,7 +4933,8 @@ uiedApply();
     if (hov && document.contains(hov) && !drag) add(hov, 'hv');
     hl.innerHTML = h; requestAnimationFrame(frame);
   };
-  const pick = el => { cands = candsOf(el); sel = cands.find(s => !s.startsWith('#') || cands.length === 1) || cands[0] || ''; copied = ''; draw(); };
+  // domyślnie zaznaczony jest tylko kliknięty element; całą grupę wybiera się z listy Group
+  const pick = el => { cands = candsOf(el); sel = cands.find(s => count(s) === 1) || cands[0] || ''; copied = ''; draw(); };
   const open = () => { if (on) return; on = true; document.body.classList.add('uied-on'); document.body.append(box, hl); draw(); requestAnimationFrame(frame); };
   const close = () => { endDrag(false); on = false; sel = ''; hov = null; copied = ''; document.body.classList.remove('uied-on'); box.remove(); hl.remove(); };
   window.uiedOpen = open;
