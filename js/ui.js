@@ -160,8 +160,6 @@ if (LAY_FS) {
 }
 // Własne ikony interfejsu (pixel art 16×16, plik 64×64) z assets/ui; gdy pliku brak – emoji. 32 px = ×2, ostre piksele.
 // ZŁOTO: ikona monety (pixel art 16×16, assets/ui/ui_coin.png – PixelLab) – przy cenach, Value, panelu Gold, przycisku Sell; brak pliku → 💰
-// kula XP (assets/ui/ui_xp.png, 16 px natywnie ×4) w tekście – zamiast napisu „XP”
-const xpIco = (px = 32) => `<img src='${ASSETS_DIR}/ui/ui_xp.png' alt='XP' draggable='false' style='width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:middle;margin:${-(px - 16) / 2}px 0'>`;   // 32 px = sprite ×2; ujemny margines – linia tekstu nie robi się wyższa   // apostrofy – działa też wewnątrz data-tip="…"
 const goldIco = (px = 16) => `<img src="${ASSETS_DIR}/ui/ui_coin.png" alt="" draggable="false" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:-3px" onerror="this.outerHTML='💰'">`;
 // kwota + moneta w dymku: moneta tuż przy liczbie (2 px), wyśrodkowana w pionie względem cyfr
 const goldAmt = n => `<span style="display:inline-flex;align-items:center;gap:2px;vertical-align:bottom">${n}${goldIco(16).replace('vertical-align:-3px', 'vertical-align:0')}</span>`;
@@ -421,7 +419,7 @@ function recipeRowCompact(o) {
   const gold = o.gold ? `<span data-tip="<b>Gold</b>Cost: ${o.gold}<br>You have: ${window.G_GLOBAL}" style="${window.G_GLOBAL >= o.gold ? '' : 'color:var(--lack)'}">${goldIco(16)} ${o.gold}</span>` : '';
   return `<div class="rrow compact${enough && !o.req ? '' : ' lack'}${o.req ? ' rlock' : ''}${isNew ? ' rnew' : ''}">`
     + `<div class="cell r${o.r}" style="width:52px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;cursor:help" data-it="${o.it}">${o.ico}</div>`
-    + `<b class="${enough && !o.req ? 't' + o.r : ''}" style="min-width:0;${enough && !o.req ? '' : 'color:var(--lack)'}">${o.name}${o.xp ? ` <small style="color:var(--mut);font-weight:400">+${o.xp} ${xpIco()}</small>` : ''}`
+    + `<b class="${enough && !o.req ? 't' + o.r : ''}" style="min-width:0;${enough && !o.req ? '' : 'color:var(--lack)'}">${o.name}${o.xp ? ` <small style="color:var(--mut);font-weight:400">+${o.xp} XP</small>` : ''}`
     + `${o.req ? `<br><small style="color:var(--lack);font-weight:700">${o.req}</small>` : ''}</b>`   // nazwa w pustym miejscu (kolor rarity; brak materiałów – czerwona)
     + `<div class="rmats">` + o.mats.map(m => `<span data-it="${m.it}" style="${m.have >= m.need ? '' : 'color:var(--lack)'}">${m.big}${Math.min(m.have, m.need)}/${m.need}</span>`).join('') + gold + `</div>`
     + `<button data-btn="${o.key}" onclick="${o.onclick}"${o.can && !busy ? '' : ' disabled'}>${o.btn}</button></div>`;
@@ -457,14 +455,14 @@ function updateCookBar() {
   const cbar = head.querySelector('.cbar'), bar = cbar.querySelector('i'), txt = head.querySelector('.ctxt'), lvEl = head.querySelector('.clv');
   const l = cookLvl(), x = cookXp(), max = l >= COOK_MAX;
   const pctOf = (lv, xp) => lv >= COOK_MAX ? 100 : Math.min(100, xp / cookNeed(lv) * 100);
-  const label = (lv, xp) => lv >= COOK_MAX ? 'Max level' : `${Math.round(xp)} / ${cookNeed(lv)} ${xpIco()}`;
+  const label = (lv, xp) => lv >= COOK_MAX ? 'Max level' : `${Math.round(xp)} / ${cookNeed(lv)} XP`;
   const prev = cookShown; cookShown = { l, xp: x };
   if (!prev || (prev.l === l && prev.xp === x)) {
-    if (!prev || !cbar.dataset.anim) { bar.style.transition = 'none'; bar.style.width = pctOf(l, x) + '%'; txt.innerHTML = label(l, x); lvEl.textContent = `Lv ${l}`; }
+    if (!prev || !cbar.dataset.anim) { bar.style.transition = 'none'; bar.style.width = pctOf(l, x) + '%'; txt.textContent = label(l, x); lvEl.textContent = `Lv ${l}`; }
     return;
   }
   // liczby XP doliczają się przez 0.6 s
-  const countTo = (lv, from, to) => { const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 600); txt.innerHTML = label(lv, from + (to - from) * k); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  const countTo = (lv, from, to) => { const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 600); txt.textContent = label(lv, from + (to - from) * k); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
   cbar.dataset.anim = 1; setTimeout(() => { delete cbar.dataset.anim; }, l > prev.l ? 1200 : 650);
   if (l > prev.l) {
     // awans: dobicie do końca → złoty błysk → od zera do nowej wartości
@@ -472,12 +470,12 @@ function updateCookBar() {
     setTimeout(() => {
       cbar.classList.remove('lvup'); void cbar.offsetWidth; cbar.classList.add('lvup');
       lvEl.textContent = `Lv ${l}`; bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth;
-      bar.style.transition = 'width .6s ease-out'; bar.style.width = pctOf(l, x) + '%'; if (max) txt.innerHTML = label(l, x); else countTo(l, 0, x);
+      bar.style.transition = 'width .6s ease-out'; bar.style.width = pctOf(l, x) + '%'; if (max) txt.textContent = label(l, x); else countTo(l, 0, x);
     }, 520);
   } else { bar.style.transition = 'width .6s ease-out'; bar.style.width = pctOf(l, x) + '%'; countTo(l, prev.xp, x); }
   // „+XP” / „Level X!” wylatuje nad paskiem
   const r = cbar.getBoundingClientRect();
-  if (r.width) floatText(`<span style="color:#3fdc3f">${l > prev.l ? `Level ${l}!` : `+${x - prev.xp} ${xpIco()}`}</span>`, r.left + r.width / 2, r.top - 6);
+  if (r.width) floatText(`<span style="color:#3fdc3f">${l > prev.l ? `Level ${l}!` : `+${x - prev.xp} XP`}</span>`, r.left + r.width / 2, r.top - 6);
 }
 document.head.insertAdjacentHTML('beforeend', '<style>'
   + '#cook-head .clv{font-size:15px;white-space:nowrap}'
@@ -523,7 +521,7 @@ window.cook = k => {
   m.qty -= COOK_QTY; if (m.qty <= 0) inv.splice(inv.indexOf(m), 1);
   const have = inv.find(x => x.isFood && x.kind === k);
   if (have) { have.qty = (have.qty || 1) + 1; have.fresh = 1; } else { const d = makeDish(k); d.fresh = 1; inv.push(d); }
-  say(`Cooked: <b class="t${RECIPES[k].r}">${DISHES[k].name}</b>! +${DISHES[k].xp} Cooking ${xpIco()}`, 'crit');
+  say(`Cooked: <b class="t${RECIPES[k].r}">${DISHES[k].name}</b>! +${DISHES[k].xp} Cooking XP`, 'crit');
   addCookXp(DISHES[k].xp);
   render();
   flyToInv('cook:' + k, inv.find(x => x.isFood && x.kind === k));   // danie wlatuje do plecaka
@@ -2526,10 +2524,10 @@ function render() {
   }
   lvlGo = false;
   if (showLvl >= MAX_LVL) { me.xp = 0; $('lvl').textContent = `Level ${showLvl} · MAX`; $('xpf').style.width = '100%'; $('xpf').style.background = 'var(--c3)'; }
-  else { $('lvl').innerHTML = `Level ${showLvl} · ${xpIco()} ${showXp}/${xpNeed(showLvl)}`; $('xpf').style.width = Math.min(100, showXp / xpNeed(showLvl) * 100) + '%'; $('xpf').style.background = ''; }
+  else { $('lvl').textContent = `Level ${showLvl} · XP ${showXp}/${xpNeed(showLvl)}`; $('xpf').style.width = Math.min(100, showXp / xpNeed(showLvl) * 100) + '%'; $('xpf').style.background = ''; }
   if (LAY_NEW) { const xt = $('xptx'); if (xt) xt.textContent = showLvl >= MAX_LVL ? 'MAX' : `${showXp} / ${xpNeed(showLvl)}`; }   // liczby XP w środku paska
   // poziom: <span>Level</span> + <b>numer</b> – w kółku na pasku XP widać sam numer (pełny opis w dymku)
-  if (LAY_NEW) { const xl = $('xplv'); if (xl) { xl.innerHTML = `<span>Level </span><b>${showLvl}</b>`; xl.dataset.tip = `<b>Level ${showLvl}</b>${showLvl >= MAX_LVL ? 'Max level' : `${xpIco()} ${showXp} / ${xpNeed(showLvl)}`}`; const xb = document.querySelector('#xpdock .xpbar'); if (xb) xb.dataset.tip = xl.dataset.tip; } }   // ten sam dymek na pasku XP (liczby XP tylko w dymku)   // układ New: poziom nad paskiem XP pod walką
+  if (LAY_NEW) { const xl = $('xplv'); if (xl) { xl.innerHTML = `<span>Level </span><b>${showLvl}</b>`; xl.dataset.tip = `<b>Level ${showLvl}</b>${showLvl >= MAX_LVL ? 'Max level' : `XP ${showXp} / ${xpNeed(showLvl)}`}`; const xb = document.querySelector('#xpdock .xpbar'); if (xb) xb.dataset.tip = xl.dataset.tip; } }   // ten sam dymek na pasku XP (liczby XP tylko w dymku)   // układ New: poziom nad paskiem XP pod walką
   if (showLvl > lastLvl) {
     const bar = $('xpf').parentElement;
     bar.classList.remove('lvlup'); void bar.offsetWidth; bar.classList.add('lvlup');
@@ -3009,7 +3007,7 @@ function render() {
   else if (!$('loot').hidden) $('loot').innerHTML = (expRes.loot.length
     ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('')   // tylko podgląd (dymek, Shift = porównanie) – bez zakładania
     : expRes.had ? '' : `<small>No loot</small>`)
-    + `<div class="rw">${expRes.xp ? `<span style="color:#8e44ad">+${expRes.xp} ${xpIco()}</span>` : ''}<span style="color:#e69500">+${expRes.gold} ${goldIco(16)}</span></div>`   // pod łupem: +XP i +złoto;
+    + `<div class="rw">${expRes.xp ? `<span style="color:#8e44ad">+${expRes.xp} XP</span>` : ''}<span style="color:#e69500">+${expRes.gold} ${goldIco(16)}</span></div>`   // pod łupem: +XP i +złoto;
   // walka niżej: pas na górze okna walki zarezerwowany na ikony buffów (lewo) i debuffów (prawo) – 6 px odstępu + 36 px kafelek,
   // żeby nie zasłaniały postaci ani nazwy przeciwnika
   const arenaEl = $('fightbox').querySelector('.arena');
@@ -3807,7 +3805,7 @@ const MOB_B_CH = 0.10, MOB_B_PCT = 50;
 const mobB = m => (me.mobB && me.mobB[m.n]) || {};
 const mobXp = m => Math.round(xpOf(m) * (1 + (mobB(m).x ? MOB_B_PCT / 100 : 0)));   // XP pokazywane na kafelku (z bonusem)
 const mobBTag = m => { const b = mobB(m), lk = `<br><span style='color:var(--mut)'>Locked – each victory has a ${MOB_B_CH * 100}% chance to unlock it</span>`;
-  return `<span class="mbon"><i class="mbq mbx${b.x ? ' on' : ''}" data-tip="<b>XP bonus</b>+${MOB_B_PCT}% ${xpIco()} from ${m.n}${b.x ? '' : lk}"><i class="xporb"></i></i>`
+  return `<span class="mbon"><i class="mbq mbx${b.x ? ' on' : ''}" data-tip="<b>XP bonus</b>+${MOB_B_PCT}% XP from ${m.n}${b.x ? '' : lk}"><i class="xporb"></i></i>`
     + `<i class="mbq mbg${b.g ? ' on' : ''}" data-tip="<b>Gold bonus</b>+${MOB_B_PCT}% gold from ${m.n}${b.g ? '' : lk}">${goldIco(16)}</i></span>`; };   // moneta 16 px (natywna skala) w kwadracie 24 px
 const winTag = m => DEV ? (() => { const w = winChance(m); return `<span class="mwin" style="color:${w >= 80 ? '#3fdc3f' : w >= 40 ? '#e6a700' : '#e53935'}">${w}%</span>`; })() : '';
 
@@ -3932,7 +3930,7 @@ function mobPick(back) {   // back = przycisk Back z render()
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
     + `<div class="pvbig">${mobIco(m, 192)}</div><span class="pvbon">${mobBTag(m)}</span><div class="pvdet">`   // bonusy XP / Gold w lewym dolnym rogu obrazka (naprzeciw Drops)
-    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} ${xpIco()}${winTag(m)}</span></div><i></i></div>`   // nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
+    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} XP${winTag(m)}</span></div><i></i></div>`   // nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/${ic.includes('/') ? ic : 'skills/' + ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
@@ -4004,13 +4002,13 @@ $('go').onclick = async ev => {
       const xp = Math.round(xpOf(mob) * (1 + ((expB ? tupVal('lore') : 0) + mbX) / 100)), rewardGold = Math.round(mob.l * 3 * (1 + ((expB ? tupVal('plunder') : 0) + mbG) / 100));
       // po nagrodzie: 10% szansy na odblokowanie każdego zablokowanego kwadratu (działa od następnej walki)
       if (expB) { const B = me.mobB = me.mobB || {}, o = B[mob.n] = B[mob.n] || {}, nw = [];
-        if (!o.x && Math.random() < MOB_B_CH) { o.x = 1; nw.push(`+${MOB_B_PCT}% ${xpIco()}`); }
+        if (!o.x && Math.random() < MOB_B_CH) { o.x = 1; nw.push(`+${MOB_B_PCT}% XP`); }
         if (!o.g && Math.random() < MOB_B_CH) { o.g = 1; nw.push(`+${MOB_B_PCT}% gold`); }
         if (nw.length) { say(`<b>${mob.n}</b> bonus unlocked: ${nw.join(', ')}`, 'crit'); { const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bonus unlocked!</span><br><span style="font-size:14px;color:#fff">${nw.join(' · ')}</span>`, r.left + r.width / 2, r.top + 10, false, 700); } } }
       const gainXp = me.lvl >= MAX_LVL ? 0 : xp;   // na 80 poziomie XP już się nie zbiera
       holdGold = window.G_GLOBAL; holdXp = { lvl: me.lvl, xp: me.xp };   // panel Gold i pasek XP czekają na animację
       rwXp = gainXp; rwGold = rewardGold;
-      window.G_GLOBAL += rewardGold; me.xp += gainXp; say(`<b>Victory!</b> ${gainXp ? `+${xp} ${xpIco()}, ` : ''}+${rewardGold} gold`);
+      window.G_GLOBAL += rewardGold; me.xp += gainXp; say(`<b>Victory!</b> ${gainXp ? `+${xp} XP, ` : ''}+${rewardGold} gold`);
       setTimeout(() => flyReward(rewardGold, gainXp), 60);   // animacja: złoto do panelu Gold, XP do paska doświadczenia (po odświeżeniu ekranu)
       while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++;   /* awans: +1 do każdej statystyki (było +2) */ spDot = true; say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
       if (me.lvl >= 10 && !showDunUnlockMsg) setShowDunUnlockMsg(true);
