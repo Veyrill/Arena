@@ -1019,6 +1019,10 @@ body.lay-new .pvst img{width:32px;height:32px;image-rendering:pixelated}body.lay
 body.lay-new .pvdet .pvgrid{margin-bottom:14px}
 body.lay-new .pvgo{display:block;width:100%;padding:11px 0 13px;font:inherit;font-size:22px;font-weight:700;letter-spacing:.08em;color:#e8f0d8;border:2px solid #000;border-radius:4px;background:var(--b1);box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo);cursor:pointer}
 body.lay-new .pvgo{position:relative}body.lay-new .pvgo::before{content:"";position:absolute;inset:-6px;pointer-events:none;background:url(assets/ui/stats/clasp_nd_tl.svg) left top/20px no-repeat,url(assets/ui/stats/clasp_nd_tr.svg) right top/20px no-repeat,url(assets/ui/stats/clasp_nd_bl.svg) left bottom/20px no-repeat,url(assets/ui/stats/clasp_nd_br.svg) right bottom/20px no-repeat}   /* FIGHT: złote narożniki jak ornament paneli (Klamra), bez kropek, kolor przycisku z palety */
+/* NAROŻNIKI NA PRZYCISKACH (jak przy FIGHT, mniejsze): złote kąty 12 px (assets/ui/stats/clasp_sm_*.svg) wystające 4 px poza przycisk.
+   Bez: małych ikon (+, strzałki, X, ↺), przycisków DEV, okrągłych lokacji na mapie, kart przeciwników, ikon Backpack / Quests i FIGHT (ma własne, większe) */
+:where(body.lay-new button){position:relative}   /* :where – zero ważności, przyciski z własnym position (absolute / fixed) zostają bez zmian */
+body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgamebtn,.larr,.lnode,.pkr,[data-lp],.pvgo)::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:1;background:url(assets/ui/stats/clasp_sm_tl.svg) left top/12px no-repeat,url(assets/ui/stats/clasp_sm_tr.svg) right top/12px no-repeat,url(assets/ui/stats/clasp_sm_bl.svg) left bottom/12px no-repeat,url(assets/ui/stats/clasp_sm_br.svg) right bottom/12px no-repeat}
 body.lay-new .pvgo:hover:not(:disabled){background:var(--b1hov,var(--b1));filter:brightness(1.1)}
 /* ===== CZCIONKA LICZB (TEST, Settings → Number font): Teko Num / Bebas Neue / Barlow Condensed (SIL OFL, licencje w assets/fonts/*-OFL.txt) – tylko liczby, tekst bez zmian =====
    krój wąski, więc liczby o ok. 15–20% większe niż w Cascadia */
