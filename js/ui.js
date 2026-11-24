@@ -1092,7 +1092,7 @@ function renderFightTut() {
     else if (n >= 0) { step = 6; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
       if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { bagPage = pg; render(); return; } }   // broń w innej torbie (pełny plecak) → pokaż tę torbę
       if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
-      txt = `Click the <b class="t${inv[n].r || 0}">${esc(inv[n].name || 'item')}</b> to equip it. Better gear means more damage and health.`; }
+      txt = `Click the <b>${esc(inv[n].name || 'item')}</b> to equip it.`; }
   }
   else if (me.tutFight === 1 && !me.clsPick) {
     if (view !== 'exp') { ftTgt = document.querySelector('#nav button[data-v="exp"]'); txt = 'Open <b>Expedition</b> to start your first fight.'; }
@@ -1126,13 +1126,26 @@ function placeFightTut() {
   const main = box(ftTgt), ex = ftExtra.map(box);
   set(hole, main); document.querySelectorAll('.tutx').forEach((x, i) => ex[i] && set(x, ex[i]));
   dim.querySelector('path').setAttribute('d', `M0 0H${innerWidth}V${innerHeight}H0Z` + [main, ...ex].map(b => `M${b[0]} ${b[1]}h${b[2]}v${b[3]}h${-b[2]}Z`).join(''));
-  const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight;
-  const right = r.right + w + 40 < innerWidth && r.height > 200;   // wysoki cel (karta krainy) z miejscem obok → dymek po prawej, inaczej pod celem
-  const above = !right && r.bottom + 34 + h + 6 > innerHeight;   // cel przy dolnej krawędzi (np. przycisk plecaka) → dymek nad celem, żeby go nie zasłaniał
-  bub.className = right ? 'tf-right' : above ? 'tf-above' : 'tf-below';
-  const x = right ? r.right + 34 : r.left + r.width / 2 - w / 2, y = right ? r.top + Math.min(40, r.height / 2 - h / 2) : above ? r.top - 34 - h : r.bottom + 34;
-  bub.style.left = Math.max(6, Math.min(innerWidth - w - 6, x)) + 'px'; bub.style.top = Math.max(6, Math.min(innerHeight - h - 6, y)) + 'px';
-  bub.style.setProperty('--ax', Math.max(20, Math.min(w - 44, r.left + r.width / 2 - parseFloat(bub.style.left) - 12)) + 'px');   // strzałka nad środkiem celu
+  // DYMEK: nie zasłania podświetlonych elementów ani otwartego okna (plecak). Kolejno: z prawej, pod, z lewej, nad celem;
+  // gdy miejsce koliduje z czymś ważnym – dymek przesuwa się za ten element (wtedy bez strzałki); pierwsza pozycja mieszcząca się w oknie wygrywa
+  const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight, g = 30, M = 6;
+  const pw = $('popwin'), avoid = [main, ...ex].map(b => ({ l: b[0], t: b[1], r: b[0] + b[2], b: b[1] + b[3] }));
+  if (pw && pw.offsetParent && document.body.matches('.pop-bag,.pop-q')) { const q = pw.getBoundingClientRect(); avoid.push({ l: q.left, t: q.top, r: q.right, b: q.bottom }); }
+  const hit = (x, y) => avoid.find(a => x < a.r + 4 && x + w > a.l - 4 && y < a.b + 4 && y + h > a.t - 4);
+  const cy = r.top + r.height / 2 - 40, cx = r.left + r.width / 2 - w / 2;   // 40 = wysokość strzałki bocznej od góry dymku
+  const cands = [['right', r.right + g, cy], ['below', cx, r.bottom + g], ['left', r.left - g - w, cy], ['above', cx, r.top - g - h]];
+  let pick = null;
+  for (const [side, x0, y0] of cands) {
+    let x = side === 'right' || side === 'left' ? x0 : Math.max(M, Math.min(innerWidth - w - M, x0)), y = side === 'below' || side === 'above' ? y0 : Math.max(M, Math.min(innerHeight - h - M, y0)), far = false, a;
+    for (let k = 0; k < 6 && (a = hit(x, y)); k++) { far = true; if (side === 'right') x = a.r + g; else if (side === 'left') x = a.l - g - w; else if (side === 'below') y = a.b + g; else y = a.t - g - h; }
+    if (!hit(x, y) && x >= M && y >= M && x + w <= innerWidth - M && y + h <= innerHeight - M) { pick = [side, x, y, far]; break; }
+  }
+  if (!pick) pick = ['below', Math.max(M, Math.min(innerWidth - w - M, cx)), Math.max(M, Math.min(innerHeight - h - M, r.bottom + g)), false];
+  const [side, x, y, far] = pick;
+  bub.className = 'tf-' + side + (far ? ' tf-far' : '');
+  bub.style.left = x + 'px'; bub.style.top = y + 'px';
+  bub.style.setProperty('--ax', Math.max(20, Math.min(w - 44, r.left + r.width / 2 - x - 12)) + 'px');   // strzałka nad / pod środkiem celu
+  bub.style.setProperty('--ay', Math.max(16, Math.min(h - 40, r.top + r.height / 2 - y - 12)) + 'px');   // strzałka boczna na wysokości środka celu
 }
 let ftT = 0;
 const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
@@ -1140,11 +1153,9 @@ requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są z
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
 #tuthole,.tutx{position:fixed;z-index:58;pointer-events:none;border:4px solid #ffd27a;box-shadow:0 0 0 8px rgba(255,210,122,.25)}
-#tuthole{animation:tfP 1.2s steps(2) infinite}
 .tutx{border-color:rgba(255,210,122,.55);box-shadow:none}
-@keyframes tfP{50%{border-color:#fff3cf}}
 #tutfb{position:fixed;z-index:59;width:360px;padding:18px 22px;font-size:21px;line-height:1.25;color:#f1e4c8;background:#2a1d14;border:4px solid #0d0906;box-shadow:inset 0 0 0 3px #7a5530,inset 0 0 0 6px #3b2a1c,0 10px 0 rgba(0,0,0,.45)}
-#tutfb b{color:#ffd27a;font-weight:normal}
+#tutfb b{color:inherit;font-weight:normal}
 #tutfb .st{font-size:16px;color:#a08c6a;margin-bottom:6px;letter-spacing:1px}
 #tutfb .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 #tutfb .ft button{font:inherit;font-size:17px;color:#a08c6a;background:none;border:0;padding:0;min-width:0;cursor:pointer;box-shadow:none}
@@ -1152,7 +1163,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tutfb .ft button::before,#tutfb .ft button::after{display:none!important}
 #tutfb .dots{display:flex;gap:6px}#tutfb .dots i{width:10px;height:10px;background:#5a3e24;display:block}#tutfb .dots i.on{background:#ffd27a}
 #tutfb::before{content:"";position:absolute;border:12px solid transparent}
-#tutfb.tf-right::before{right:100%;top:28px;border-left:0;border-right-color:#7a5530}
+#tutfb.tf-right::before{right:100%;top:var(--ay,28px);border-left:0;border-right-color:#7a5530}
+#tutfb.tf-left::before{left:100%;top:var(--ay,28px);border-right:0;border-left-color:#7a5530}
+#tutfb.tf-far::before{display:none}
 #tutfb.tf-below::before{bottom:100%;left:var(--ax,40px);border-top:0;border-bottom-color:#7a5530}
 #tutfb.tf-above::before{top:100%;left:var(--ax,40px);border-bottom:0;border-top-color:#7a5530}
 body.tut-tip #tip,body.tut-tip #tip2{z-index:61!important;box-shadow:0 0 0 4px #ffd27a,0 0 0 10px rgba(255,210,122,.25)!important}
