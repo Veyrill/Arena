@@ -2414,7 +2414,8 @@ const dropTip = m => { const L = mobMats(m), rd = LOCS[0].mobs.includes(m) && ro
     .concat(rd ? [row(ico(dz, 32), `t${dz.r}`, dz.name, ROD_DESIGN_CH * 100)] : [])   // + projekt wędki (Forest, dopóki nie zdobyty)
     .concat(bd ? [row(ico(bz, 32), `t${bz.r}`, bz.name, BANNER.ch * 100)] : [])   // + War Banner (dopóki nie wypadł w tym akcie)
     .concat(bagDropOk() ? (bz2 => [row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAG.ch * 100)])(makeBag()) : []);
-  return `<span class='drhd'><i></i><b>Drops</b><i></i></span>` + (rows.length ? rows.sort((a, b) => b[0] - a[0]).map(r => r[1]).join('') : '<small>No drops</small>'); };
+  // drhd: pusty znacznik dymku dropów (style #tip:has(.drhd)); bez napisu DROPS, linii i rombów
+  return `<span class='drhd'></span>` + (rows.length ? rows.sort((a, b) => b[0] - a[0]).map(r => r[1]).join('') : '<small>No drops</small>'); };
 function renderInfo(m) {
   const r = Math.round, d = der(), s = mstats(m);
   const L = live && live.mob === m ? live : null, c = L ? L.M : s;

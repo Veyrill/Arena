@@ -567,8 +567,7 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 /* dymek Drops: pikselowa rama z narożnikami (Klamra), nagłówek z rombami, wiersze rozdzielone kreskami, procenty złote */
 #tip:has(.drhd){border-radius:2px;border:2px solid #000;background:#1e1610;box-shadow:inset 0 0 0 1px #5a4c32,inset 0 0 0 3px #120d08,0 6px 0 #0009;padding:14px 16px;max-width:none}
 #tip:has(.drhd)::before{content:"";position:absolute;inset:-6px;pointer-events:none;background:url(assets/ui/stats/clasp_nd_tl.svg) left top/20px no-repeat,url(assets/ui/stats/clasp_nd_tr.svg) right top/20px no-repeat,url(assets/ui/stats/clasp_nd_bl.svg) left bottom/20px no-repeat,url(assets/ui/stats/clasp_nd_br.svg) right bottom/20px no-repeat}
-#tip .drhd{display:flex;align-items:center;gap:10px;margin:0 0 6px}#tip .drhd b{display:block;font-size:17px;line-height:1;letter-spacing:.18em;text-transform:uppercase;color:#ecd29c;text-shadow:2px 2px 0 #000}
-#tip .drhd i{flex:1;min-width:40px;height:10px;background:url(assets/ui/stats/dia.svg) right center/10px no-repeat,linear-gradient(#c4a170,#c4a170) left center/calc(100% - 14px) 2px no-repeat}#tip .drhd i:last-child{transform:scaleX(-1)}
+#tip .drhd{display:none}   /* tylko znacznik dymku dropów – bez nagłówka */
 #tip:has(.drhd) .drrow{gap:10px;margin:0;height:42px;border-bottom:1px dashed #3a2f22;line-height:1;white-space:nowrap}#tip:has(.drhd) .drrow:last-child{border:0}
 #tip:has(.drhd) .drrow>:first-child{flex:none;display:block}#tip:has(.drhd) .drrow em{min-width:44px;text-align:right;font-size:20px;line-height:1;color:#ecd29c}
 body[data-numf=teko] #tip:has(.drhd) .drrow em{font-family:var(--numf),sans-serif!important;font-weight:var(--numw);letter-spacing:.02em;transform:translateY(2px)}   /* Teko ma zapas u góry – 2 px w dół, środek cyfr = środek wiersza */
