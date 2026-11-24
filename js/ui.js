@@ -1072,18 +1072,32 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 // + spokojniejsze ramki elementów dodatkowych (.tutx) + dymek (#tutfb) z numerem kroku i „Skip tutorial”.
 // Krok 1: karta / kafelek Forest (poza Expedition – przycisk Expedition w menu).
 // Krok 2: przycisk FIGHT; dodatkowo podświetlone: przeciwnik na liście, jego grafika i statystyki (Classic: kafelek przeciwnika).
-// Krok 3: ekran walki – slot 1 (atak ręczny, domyślny sposób); dodatkowo przycisk Auto.
-// Koniec: start walki (busy – atak ręczny albo Auto).
+// Krok 3: ekran walki – slot 1 (atak ręczny, domyślny sposób); dodatkowo przycisk Auto i scena walki.
+// me.tutFight = 3 po starcie walki: krok 4 – Collect (łup pod przyciskiem), krok 5 – przycisk plecaka (układ New), krok 6 – kliknij broń w plecaku (= założenie).
+// Broń z samouczka: pierwszy łup nowej postaci to zawsze Common broń (me.firstWpn: 0 = jeszcze nie dana), oznaczona it.tut.
+// Przegrana (brak broni z samouczka) → wraca do kroku 1. Koniec: broń z samouczka założona.
 window.skipFightTut = () => { me.tutFight = 2; renderFightTut(); };
 let ftTgt = null, ftExtra = [];
 const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.style.visibility !== 'hidden';
 function renderFightTut() {
-  if (me.tutFight === 1 && busy) me.tutFight = 2;
+  if (me.tutFight === 1 && busy) me.tutFight = 3;
+  const tw = () => Object.values(eq1).find(i => i && i.tut), tl = () => (expRes && expRes.loot || []).some(i => i.tut), ti = () => inv.findIndex(i => i.tut);
+  if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
   let txt = '', step = 1; ftTgt = null; ftExtra = [];
-  if (me.tutFight === 1 && !me.clsPick) {
+  if (me.tutFight === 3 && !busy && !me.clsPick) {
+    const n = ti(), bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
+    if (tl() && view === 'exp') { step = 4; const go = $('go'); if (ftVis(go)) { ftTgt = go; ftExtra = [...document.querySelectorAll('[data-it^="loot:"]')].filter(e => e.offsetParent); }
+      txt = 'Victory! You found your first <b>weapon</b>. Press <b>Collect</b> to put your loot in the <b>Backpack</b>.'; }
+    else if (n >= 0 && !bagOpen) { step = 5; ftTgt = bag; txt = 'Open your <b>Backpack</b>.'; }
+    else if (n >= 0) { step = 6; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
+      if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { bagPage = pg; render(); return; } }   // broń w innej torbie (pełny plecak) → pokaż tę torbę
+      if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
+      txt = `Click the <b class="t${inv[n].r || 0}">${esc(inv[n].name || 'weapon')}</b> to equip it. Better gear means more damage and health.`; }
+  }
+  else if (me.tutFight === 1 && !me.clsPick) {
     if (view !== 'exp') { ftTgt = document.querySelector('#nav button[data-v="exp"]'); txt = 'Open <b>Expedition</b> to start your first fight.'; }
     else if (esel >= 0) { step = 3; const go = $('go'), sk = document.querySelector('#skillbar .sk[data-key="1"]');
-      if (go && ftVis(go) && go.dataset.st === 'start' && ftVis(sk)) { ftTgt = sk; ftExtra = [go]; }
+      if (go && ftVis(go) && go.dataset.st === 'start' && ftVis(sk)) { ftTgt = sk; ftExtra = [go, document.querySelector('#fightbox .arena')].filter(Boolean); }
       txt = 'Click your <b>Attack</b> in slot <b>1</b> to fight by hand &ndash; each click is one move.<br>Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; }
     else if (eloc == null) { ftTgt = document.querySelector('#body-exp button[data-a="eloc"][data-i="0"]'); txt = 'Click <b>Forest</b> to start your first <b>Expedition</b>.'; }
     else { step = 2; ftTgt = document.querySelector('#body-exp .pvgo:not([disabled])');
@@ -1098,7 +1112,7 @@ function renderFightTut() {
   if (!hole) { hole = document.createElement('div'); hole.id = 'tuthole'; document.body.appendChild(hole); }
   ftExtra.forEach(() => { const x = document.createElement('div'); x.className = 'tutx'; document.body.appendChild(x); });
   if (!bub) { bub = document.createElement('div'); bub.id = 'tutfb'; document.body.appendChild(bub); }
-  const html = `<div class="st">STEP ${step} OF 3</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.skipFightTut()">Skip tutorial</button></div>`;
+  const html = `<div class="st">STEP ${step} OF 6</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3, 4, 5, 6].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.skipFightTut()">Skip tutorial</button></div>`;
   if (bub.dataset.h !== html) { bub.innerHTML = html; bub.dataset.h = html; }
   placeFightTut();
 }
@@ -1118,7 +1132,9 @@ function placeFightTut() {
   bub.style.left = Math.max(6, Math.min(innerWidth - w - 6, x)) + 'px'; bub.style.top = Math.max(6, Math.min(innerHeight - h - 6, y)) + 'px';
   bub.style.setProperty('--ax', Math.max(20, Math.min(w - 44, r.left + r.width / 2 - parseFloat(bub.style.left) - 12)) + 'px');   // strzałka nad środkiem celu
 }
-(function ftLoop() { if (me.tutFight === 1 && !(ftTgt && ftTgt.isConnected)) renderFightTut(); else placeFightTut(); requestAnimationFrame(ftLoop); })();   // brak celu (np. render() wołany przed wpisaniem nowej zawartości zakładki) → szukaj ponownie co klatkę
+let ftT = 0;
+const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
+requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
 #tuthole,.tutx{position:fixed;z-index:58;pointer-events:none;border:4px solid #ffd27a;box-shadow:0 0 0 8px rgba(255,210,122,.25)}
@@ -4085,7 +4101,8 @@ $('go').onclick = async ev => {
       }
       // JEDEN DROP NA WALKĘ: jedno losowanie z listy (kolejność = od najrzadszych, szanse jak w liście dropów);
       // przedmiot ekwipunku = reszta do 100% (zawsze jakiś drop)
-      if (!gotSd) { const pool = dropPool(mob, view == 'exp' ? [...allLoot, ...loot] : [], loot);
+      if (view == 'exp' && me.firstWpn === 0) { me.firstWpn = 1; const it = mk([0], 'weapon', undefined, 0); it.tut = 1; it.fresh = 1; loot.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`); }   // SAMOUCZEK: pierwszy łup nowej postaci = Common broń
+      else if (!gotSd) { const pool = dropPool(mob, view == 'exp' ? [...allLoot, ...loot] : [], loot);
         let roll = Math.random(); const pick = pool.find(d => (roll -= d.p) < 0);
         if (pick) pick.give(); }
       if (view == 'dun') {
@@ -4888,7 +4905,7 @@ function showClassPick() {
   { const only = CLASSES.filter(c => !c.lock); if (only.length === 1) { pick = only[0].k; ov.querySelector(`.clsc[data-cls="${pick}"]`).classList.add('on'); } }   // jedyna dostępna klasa – zaznaczona od razu, wystarczy wpisać imię
   nm.oninput = () => { const c = clean(nm.value); if (c !== nm.value) nm.value = c; upd(); };
   nm.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !$('clsok').disabled) $('clsok').click(); };   // klawisze nie trafiają do skrótów gry
-  $('clsok').onclick = () => { if (!pick || !okName()) return; me.cls = pick; me.name = nm.value.trim(); delete me.clsPick; me.tutFight = 1; saveGame(); ov.remove(); render(); };   // tutFight = 1: nowa postać → samouczek pierwszej walki
+  $('clsok').onclick = () => { if (!pick || !okName()) return; me.cls = pick; me.name = nm.value.trim(); delete me.clsPick; me.tutFight = 1; me.firstWpn = 0; saveGame(); ov.remove(); render(); };   // tutFight = 1: nowa postać → samouczek pierwszej walki
 }
 if (me.clsPick && SLOT) showClassPick();   // bez slotu (ekran startowy) wyboru klasy jeszcze nie ma
 
