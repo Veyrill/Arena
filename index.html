@@ -1065,7 +1065,7 @@ body[data-font=m6x11]{line-height:1.25}
 /* 1) wszystko w grze, dymkach i efektach = 16 px; poza tym: ikony-emoji (.ic), strzałki ◀ ▶, „+”, numer poziomu (Settings → Level number), ekran startowy / pauza (.tscr) */
 body[data-font=m6x11] :is(.wrap *,#tutbub,#tutbub *,.fx-float,.fx-float *,.fx-spark,.fx-setfull):not(.ic,.ic *,.larr,.plus,#xplv,#xplv *,#skillreset,.tscr *){font-size:16px!important}
 /* 2) duże napisy = 32 px, krytyk = 64 px (dodatkowe :not(#…) tylko podbijają ważność reguły ponad punkt 1) */
-body[data-font=m6x11] :is(.tlogo,.lmedal b,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
+body[data-font=m6x11] :is(.tlogo,.epv .pvxp,.lmedal b,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
 body[data-font=m6x11] .dmgnum.crit:not(#_m6a):not(#_m6b):not(#_m6c):not(#_m6d){font-size:64px!important}
 body[data-font=m6x11] .wrap *{letter-spacing:0!important}
 body[data-font=m6x11] .wrap :is(#_m6,.card>h2,.stsheet h6,.eqsw-t,.abulth,.lnode b,.crsec,.fdrops-lbl,.lmedal b,.pvgo){letter-spacing:2px!important}
@@ -1164,6 +1164,7 @@ body.lay-new #dock button.on{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--
 
 /* WYBÓR PRZECIWNIKA: XP za walkę pod nazwą (fioletowy, jak dawniej na liście); poziom tylko na liście */
 body.lay-new .epv .pvxp{display:block;color:#c49cfa;font-weight:700;font-size:14px;margin-top:2px;text-shadow:1px 1px 0 #000}
+body.lay-new .epv .pvh{position:relative}body.lay-new .epv .pvxp{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;font-size:22px;white-space:nowrap;text-shadow:2px 2px 0 #000}   /* nagroda XP za walkę: po prawej stronie okna, na wysokości nazwy, większa */
 body.lay-new[data-numf=teko] .epv .pvst b{transform:translateY(2px)}   /* liczby Teko mają zapas u góry – 2 px w dół, środek cyfr = środek kafelka */
 body[data-numf=teko] .arena .bar :is(.hpp,.hpv){transform:translateY(2px)}   /* paski HP / Rage w walce: cyfry Teko 2 px w dół – środek cyfr = środek paska */
 </style></head><body>
