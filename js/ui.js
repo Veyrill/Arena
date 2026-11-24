@@ -1087,12 +1087,12 @@ function renderFightTut() {
   if (me.tutFight === 3 && !busy && !me.clsPick) {
     const n = ti(), bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
     if (tl() && view === 'exp') { step = 4; const go = $('go'); if (ftVis(go)) { ftTgt = go; ftExtra = [...document.querySelectorAll('[data-it^="loot:"]')].filter(e => e.offsetParent); }
-      txt = 'Victory! You found your first <b>weapon</b>. Press <b>Collect</b> to put your loot in the <b>Backpack</b>.'; }
+      txt = 'Victory! You found new <b>gear</b>. Hover over it to see its stats, then press <b>Collect</b> to put it in your <b>Backpack</b>.'; }
     else if (n >= 0 && !bagOpen) { step = 5; ftTgt = bag; txt = 'Open your <b>Backpack</b>.'; }
     else if (n >= 0) { step = 6; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
       if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { bagPage = pg; render(); return; } }   // broń w innej torbie (pełny plecak) → pokaż tę torbę
       if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
-      txt = `Click the <b class="t${inv[n].r || 0}">${esc(inv[n].name || 'weapon')}</b> to equip it. Better gear means more damage and health.`; }
+      txt = `Click the <b class="t${inv[n].r || 0}">${esc(inv[n].name || 'item')}</b> to equip it. Better gear means more damage and health.`; }
   }
   else if (me.tutFight === 1 && !me.clsPick) {
     if (view !== 'exp') { ftTgt = document.querySelector('#nav button[data-v="exp"]'); txt = 'Open <b>Expedition</b> to start your first fight.'; }
@@ -1105,6 +1105,7 @@ function renderFightTut() {
         txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>, your first enemy. Check its stats, then press <b>FIGHT</b>.`; }
       else { ftTgt = document.querySelector('#body-exp .tile[data-a="esel"]:not([disabled])'); txt = 'Pick an enemy to face it.'; } }
   }
+  document.body.classList.toggle('tut-tip', !!ftTgt && (step === 4 || step === 6));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
   let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
   document.querySelectorAll('.tutx').forEach(e => e.remove());
   if (!ftTgt) { dim?.remove(); hole?.remove(); bub?.remove(); return; }
@@ -1127,8 +1128,9 @@ function placeFightTut() {
   dim.querySelector('path').setAttribute('d', `M0 0H${innerWidth}V${innerHeight}H0Z` + [main, ...ex].map(b => `M${b[0]} ${b[1]}h${b[2]}v${b[3]}h${-b[2]}Z`).join(''));
   const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight;
   const right = r.right + w + 40 < innerWidth && r.height > 200;   // wysoki cel (karta krainy) z miejscem obok → dymek po prawej, inaczej pod celem
-  bub.className = right ? 'tf-right' : 'tf-below';
-  const x = right ? r.right + 34 : r.left + r.width / 2 - w / 2, y = right ? r.top + Math.min(40, r.height / 2 - h / 2) : r.bottom + 34;
+  const above = !right && r.bottom + 34 + h + 6 > innerHeight;   // cel przy dolnej krawędzi (np. przycisk plecaka) → dymek nad celem, żeby go nie zasłaniał
+  bub.className = right ? 'tf-right' : above ? 'tf-above' : 'tf-below';
+  const x = right ? r.right + 34 : r.left + r.width / 2 - w / 2, y = right ? r.top + Math.min(40, r.height / 2 - h / 2) : above ? r.top - 34 - h : r.bottom + 34;
   bub.style.left = Math.max(6, Math.min(innerWidth - w - 6, x)) + 'px'; bub.style.top = Math.max(6, Math.min(innerHeight - h - 6, y)) + 'px';
   bub.style.setProperty('--ax', Math.max(20, Math.min(w - 44, r.left + r.width / 2 - parseFloat(bub.style.left) - 12)) + 'px');   // strzałka nad środkiem celu
 }
@@ -1152,6 +1154,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tutfb::before{content:"";position:absolute;border:12px solid transparent}
 #tutfb.tf-right::before{right:100%;top:28px;border-left:0;border-right-color:#7a5530}
 #tutfb.tf-below::before{bottom:100%;left:var(--ax,40px);border-top:0;border-bottom-color:#7a5530}
+#tutfb.tf-above::before{top:100%;left:var(--ax,40px);border-bottom:0;border-top-color:#7a5530}
+body.tut-tip #tip,body.tut-tip #tip2{z-index:61!important;box-shadow:0 0 0 4px #ffd27a,0 0 0 10px rgba(255,210,122,.25)!important}
 </style>`);
 
 function addCatch(id, n) {
