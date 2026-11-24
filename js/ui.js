@@ -2929,8 +2929,7 @@ function render() {
     // przesunięcie kadru w poziomie (px na ekranie, wielokrotność 4 = 1 piksel obrazka ×4): karta pokazuje tylko środek obrazka, a sfinks / krater leżą bardziej w prawo
     const BIOME_BX = {};   // (Desert / Volcano mają już własne kadry kart – lista zostaje na przyszłe krainy bez pliku _card)
     // osobny pionowy kadr do karty (84×128 z obrazka 128×128, w grze ×2 = 168×256): widać ok. 4× więcej niż z pasa 128×64 ×4; plik <obraz>_card.png
-    // Forest i Graveyard nie mają obrazka 128×128 – zostają z pasa ×4
-    const BIOME_CARD = new Set(['Tundra', 'Desert', 'Volcano', 'Swamp', 'Lost Jungle', 'Mountain Pass', 'Orc Warcamp', 'Abyssal Rift']);
+    const BIOME_CARD = new Set(['Forest', 'Graveyard', 'Tundra', 'Desert', 'Volcano', 'Swamp', 'Lost Jungle', 'Mountain Pass', 'Orc Warcamp', 'Abyssal Rift']);
     const cs = L.map((l, j) => { const i = off + j, open = locOpen(i), pr = prog(i), bg0 = l.bg || BIOME_IMG[l.n], tall = bg0 && BIOME_CARD.has(l.n), bg = tall ? bg0 + '_card' : bg0;
       const inner = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}${!tall && BIOME_BX[l.n] ? `;--bx:${BIOME_BX[l.n]}px` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}</span>`
         + `<span class="foot"><b>${l.n}</b>${open ? '' : '<small>Locked</small>'}<span class="pips">${[0, 1, 2, 3, 4].map(k => `<i class="${k < pr ? 'd' : ''}"></i>`).join('')}</span></span>`;
