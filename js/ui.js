@@ -1066,6 +1066,61 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @keyframes tbR{to{translate:5px 0}}@keyframes tbL{to{translate:-5px 0}}@keyframes tbB{to{translate:0 5px}}
 </style>`);
 
+// ===== SAMOUCZEK: PIERWSZA WALKA =====
+// Tylko nowa postać: me.tutFight = 1 ustawiane po Accept w oknie wyboru klasy; 2 = ukończony albo pominięty (zapis w save). Stare zapisy (brak pola) – bez samouczka.
+// Reflektor (#tuthole: ramka z ogromnym cieniem przyciemniającym resztę ekranu, nie blokuje kliknięć) + dymek (#tutfb) z numerem kroku i „Skip tutorial”.
+// Krok 1: karta / kafelek Forest (poza Expedition – przycisk Expedition w menu). Krok 2: przycisk FIGHT (Classic: kafelek przeciwnika). Krok 3: ekran walki – przycisk Auto (#go).
+// Koniec: start walki (busy – Auto albo atak ręczny).
+window.skipFightTut = () => { me.tutFight = 2; renderFightTut(); };
+let ftTgt = null;
+function renderFightTut() {
+  if (me.tutFight === 1 && busy) me.tutFight = 2;
+  let txt = '', step = 1; ftTgt = null;
+  if (me.tutFight === 1 && !me.clsPick) {
+    if (view !== 'exp') { ftTgt = document.querySelector('#nav button[data-v="exp"]'); txt = 'Open <b>Expedition</b> to start your first fight.'; }
+    else if (esel >= 0) { step = 3; const go = $('go'); ftTgt = go && !go.disabled && go.style.visibility !== 'hidden' && go.dataset.st === 'start' ? go : null; txt = 'Press <b>Auto</b> and the battle plays out by itself. You can also attack by hand with your skill in slot <b>1</b>.'; }
+    else if (eloc == null) { ftTgt = document.querySelector('#body-exp button[data-a="eloc"][data-i="0"]'); txt = 'Click <b>Forest</b> to start your first <b>Expedition</b>.'; }
+    else { step = 2; ftTgt = document.querySelector('#body-exp .pvgo:not([disabled])');
+      if (ftTgt) txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>. Press <b>FIGHT</b> to face it.`;
+      else { ftTgt = document.querySelector('#body-exp .tile[data-a="esel"]:not([disabled])'); txt = 'Pick an enemy to face it.'; } }
+  }
+  let hole = $('tuthole'), bub = $('tutfb');
+  if (!ftTgt) { hole?.remove(); bub?.remove(); return; }
+  if (!hole) { hole = document.createElement('div'); hole.id = 'tuthole'; document.body.appendChild(hole); }
+  if (!bub) { bub = document.createElement('div'); bub.id = 'tutfb'; document.body.appendChild(bub); }
+  const html = `<div class="st">STEP ${step} OF 3</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.skipFightTut()">Skip tutorial</button></div>`;
+  if (bub.dataset.h !== html) { bub.innerHTML = html; bub.dataset.h = html; }
+  placeFightTut();
+}
+// pozycja reflektora i dymka (co klatkę – cel może się przesunąć)
+function placeFightTut() {
+  const hole = $('tuthole'), bub = $('tutfb'); if (!hole || !bub || !ftTgt) return;
+  if (!ftTgt.isConnected) { renderFightTut(); return; }
+  const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight, p = 8;
+  Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
+  const right = r.right + w + 40 < innerWidth && r.height > 200;   // wysoki cel (karta krainy) z miejscem obok → dymek po prawej, inaczej pod celem
+  bub.className = right ? 'tf-right' : 'tf-below';
+  const x = right ? r.right + 34 : r.left + r.width / 2 - w / 2, y = right ? r.top + Math.min(40, r.height / 2 - h / 2) : r.bottom + 34;
+  bub.style.left = Math.max(6, Math.min(innerWidth - w - 6, x)) + 'px'; bub.style.top = Math.max(6, Math.min(innerHeight - h - 6, y)) + 'px';
+  bub.style.setProperty('--ax', Math.max(20, Math.min(w - 44, r.left + r.width / 2 - parseFloat(bub.style.left) - 12)) + 'px');   // strzałka nad środkiem celu
+}
+(function ftLoop() { if (me.tutFight === 1 && !(ftTgt && ftTgt.isConnected)) renderFightTut(); else placeFightTut(); requestAnimationFrame(ftLoop); })();   // brak celu (np. render() wołany przed wpisaniem nowej zawartości zakładki) → szukaj ponownie co klatkę
+document.head.insertAdjacentHTML('beforeend', `<style>
+#tuthole{position:fixed;z-index:58;pointer-events:none;border:4px solid #ffd27a;box-shadow:0 0 0 9999px rgba(8,5,3,.74),0 0 0 8px rgba(255,210,122,.25);animation:tfP 1.2s steps(2) infinite}
+@keyframes tfP{50%{border-color:#fff3cf}}
+#tutfb{position:fixed;z-index:59;width:360px;padding:18px 22px;font-size:21px;line-height:1.25;color:#f1e4c8;background:#2a1d14;border:4px solid #0d0906;box-shadow:inset 0 0 0 3px #7a5530,inset 0 0 0 6px #3b2a1c,0 10px 0 rgba(0,0,0,.45)}
+#tutfb b{color:#ffd27a;font-weight:normal}
+#tutfb .st{font-size:16px;color:#a08c6a;margin-bottom:6px;letter-spacing:1px}
+#tutfb .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#tutfb .ft button{font:inherit;font-size:17px;color:#a08c6a;background:none;border:0;padding:0;min-width:0;cursor:pointer;box-shadow:none}
+#tutfb .ft button:hover{color:#f1e4c8}
+#tutfb .ft button::before,#tutfb .ft button::after{display:none!important}
+#tutfb .dots{display:flex;gap:6px}#tutfb .dots i{width:10px;height:10px;background:#5a3e24;display:block}#tutfb .dots i.on{background:#ffd27a}
+#tutfb::before{content:"";position:absolute;border:12px solid transparent}
+#tutfb.tf-right::before{right:100%;top:28px;border-left:0;border-right-color:#7a5530}
+#tutfb.tf-below::before{bottom:100%;left:var(--ax,40px);border-top:0;border-bottom-color:#7a5530}
+</style>`);
+
 function addCatch(id, n) {
   fishing.count = fishing.count || {}; fishing.pedia = fishing.pedia || {};
   fishing.count[id] = pediaCount(id) + n;
@@ -2762,6 +2817,7 @@ function render() {
   renderXpSide();   // licznik postępu umiejętności po lewej
   renderQuestSide();   // questy (tylko w Expedition, po prawej)
   renderTut();   // samouczek ulepszania wędki (dymek)
+  renderFightTut();   // samouczek pierwszej walki (reflektor + dymek)
   renderAtkSlot();   // slot 1: ikona obecnej broni
   renderBarAbils(); if (view === 'abil') renderAbilTab();   // ABILITIES: pasek + zakładka
   applySettings(); if (view === 'set') renderSettings();   // SETTINGS
@@ -4815,7 +4871,7 @@ function showClassPick() {
   { const only = CLASSES.filter(c => !c.lock); if (only.length === 1) { pick = only[0].k; ov.querySelector(`.clsc[data-cls="${pick}"]`).classList.add('on'); } }   // jedyna dostępna klasa – zaznaczona od razu, wystarczy wpisać imię
   nm.oninput = () => { const c = clean(nm.value); if (c !== nm.value) nm.value = c; upd(); };
   nm.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !$('clsok').disabled) $('clsok').click(); };   // klawisze nie trafiają do skrótów gry
-  $('clsok').onclick = () => { if (!pick || !okName()) return; me.cls = pick; me.name = nm.value.trim(); delete me.clsPick; saveGame(); ov.remove(); render(); };
+  $('clsok').onclick = () => { if (!pick || !okName()) return; me.cls = pick; me.name = nm.value.trim(); delete me.clsPick; me.tutFight = 1; saveGame(); ov.remove(); render(); };   // tutFight = 1: nowa postać → samouczek pierwszej walki
 }
 if (me.clsPick && SLOT) showClassPick();   // bez slotu (ekran startowy) wyboru klasy jeszcze nie ma
 
