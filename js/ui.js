@@ -2923,7 +2923,8 @@ function render() {
   // lokacja jest zablokowana, dopóki nie pokonasz bossa (czerwona poświata) poprzedniej lokacji
   // lokacje wybranego aktu; data-i = indeks w ALL_LOCS (wspólny dla wszystkich aktów: Akt 1 = 0–4, Akt 2 = 5–9, Akt 3 = 10–14)
   const actI = actsOn() ? (eact ?? 0) : 0, off = ACT_START[actI];
-  const BIOME_IMG = { Forest: 'biome_forest', Graveyard: 'biome_graveyard', Tundra: 'biome_tundra', Desert: 'biome_desert', Volcano: 'biome_volcano' };   // obrazy krain w assets/biomes, 128×64 (pozostałe – kolor + emoji, do czasu grafik); wspólne dla widoków Classic / Medallion / Cards
+  const BIOME_IMG = { Forest: 'biome_forest', Graveyard: 'biome_graveyard', Tundra: 'biome_tundra', Desert: 'biome_desert', Volcano: 'biome_volcano',
+    Swamp: 'biome_swamp', 'Lost Jungle': 'biome_lost_jungle', 'Mountain Pass': 'biome_mountain_pass', 'Orc Warcamp': 'biome_orc_warcamp', 'Abyssal Rift': 'biome_abyssal_rift' };   // obrazy krain w assets/biomes, 128×64 (pozostałe – kolor + emoji, do czasu grafik); wspólne dla widoków Classic / Medallion / Cards
   const locTiles = `<div class="tiles">` + ACTS[actI].locs.map((l, j) => { const i = off + j; return !locOpen(i)
     ? `<div class="tile lock"><span class="ic">${l.e}</span><b>${l.n}</b></div>`   // zablokowana kraina: bez podpowiedzi „Defeat: …” (nie pokazujemy, którego bossa trzeba pokonać)
     : (l.bg || BIOME_IMG[l.n]) ? `<button class="tile biome" data-a="eloc" data-i="${i}"${fishing.active ? ' disabled' : ''} style="--biome:url(${ASSETS_DIR}/biomes/${l.bg || BIOME_IMG[l.n]}.png)"><b>${l.n}</b></button>`   // KAFELEK Z GRAFIKĄ KRAINY (data.js: bg) zamiast emoji
@@ -2946,7 +2947,7 @@ function render() {
     const actOpen = k => k === 0 || (actsOn() && (UNLOCK() || ACT_START[k] <= locUnlocked));
     const steps = ACTS.map((a, k) => `<button class="lstep${k === actI ? ' on' : ''}"${actOpen(k) && !lockA && k !== actI ? ` data-act="${k}"` : ''}${actOpen(k) ? '' : ' disabled'}><img src="${ASSETS_DIR}/ui/act_${k + 1}.png" alt="Act ${k + 1}" draggable="false"></button>`).join('');   // TABLICZKI: sama cyfra aktu ×3 w złotej ramce (assets/ui/act), bez napisu ACT, kół i linii
     // przesunięcie kadru w poziomie (px na ekranie, wielokrotność 4 = 1 piksel obrazka ×4): karta pokazuje tylko środek obrazka, a sfinks / krater leżą bardziej w prawo
-    const BIOME_BX = { Desert: -96, Volcano: -96 };
+    const BIOME_BX = { Desert: -96, Volcano: -96, Swamp: -96, 'Mountain Pass': -156 };
     const cs = L.map((l, j) => { const i = off + j, open = locOpen(i), pr = prog(i), bg = l.bg || BIOME_IMG[l.n];
       const inner = `<span class="lart${bg ? ' img' : ''}" style="--c:${COLS[j % 5]};${bg ? `--img:url(${ASSETS_DIR}/biomes/${bg}.png)` : ''}${BIOME_BX[l.n] ? `;--bx:${BIOME_BX[l.n]}px` : ''}">${bg ? '' : `<span class="em">${l.e}</span>`}</span>`
         + `<span class="foot"><b>${l.n}</b>${open ? '' : '<small>Locked</small>'}<span class="pips">${[0, 1, 2, 3, 4].map(k => `<i class="${k < pr ? 'd' : ''}"></i>`).join('')}</span></span>`;
