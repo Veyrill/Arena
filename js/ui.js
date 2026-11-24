@@ -4851,7 +4851,9 @@ const uiedRule = (sel, o, boost) => {
   if (o.c) p.push(`color:${o.c}!important`);
   return p.length ? `${boost ? sel + UIED_BOOST : sel}{${p.join(';')}}` : '';
 };
+const uiedOk = s => { if (!s || typeof s !== 'string' || !s.trim()) return false; try { document.querySelector(s); return true; } catch (e) { return false; } };
 const uiedApply = () => {
+  for (const k in uiedData) if (!uiedOk(k)) delete uiedData[k];
   let st = document.getElementById('uied-css'); if (!st) { st = document.createElement('style'); st.id = 'uied-css'; document.head.appendChild(st); }
   st.textContent = Object.entries(uiedData).map(([s, o]) => uiedRule(s, o, true)).filter(Boolean).join('\n');
 };
@@ -4890,7 +4892,7 @@ uiedApply();
   const steps = () => { const f = document.body.dataset.font; return /^(m6x11|pixelop|m5x7)$/.test(f) ? [16, 32, 48, 64] : f === 'pixeloid' ? [18, 27, 36, 45, 54] : null; };
   const first = () => { try { return sel && document.querySelector(sel); } catch (e) { return null; } };
   const curFs = () => { const o = uiedData[sel] || {}; if (o.fs) return o.fs; const el = first(); return el ? Math.round(parseFloat(getComputedStyle(el).fontSize)) : 16; };
-  const set = (k, v) => { const o = uiedData[sel] = Object.assign({}, uiedData[sel]); if (v === '' || v == null || v === 0) delete o[k]; else o[k] = v; uiedSave(); draw(); };
+  const set = (k, v) => { if (!sel) return; const o = uiedData[sel] = Object.assign({}, uiedData[sel]); if (v === '' || v == null || v === 0) delete o[k]; else o[k] = v; uiedSave(); draw(); };
   const draw = () => {
     const o = uiedData[sel] || {}, st = steps(), n = Object.keys(uiedData).length;
     box.innerHTML = `<div class="uh"><b>UI editor</b><button data-u="side" title="Move this window to the other side">⇄</button><button data-u="close">Done</button></div>`
@@ -4916,36 +4918,46 @@ uiedApply();
   };
   const pick = el => { cands = candsOf(el); sel = cands.find(s => !s.startsWith('#') || cands.length === 1) || cands[0] || ''; copied = ''; draw(); };
   const open = () => { if (on) return; on = true; document.body.classList.add('uied-on'); document.body.append(box, hl); draw(); requestAnimationFrame(frame); };
-  const close = () => { on = false; sel = ''; hov = null; drag = null; copied = ''; document.body.classList.remove('uied-on'); box.remove(); hl.remove(); };
+  const close = () => { endDrag(false); on = false; sel = ''; hov = null; copied = ''; document.body.classList.remove('uied-on'); box.remove(); hl.remove(); };
   window.uiedOpen = open;
   // przycisk w Panelu
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-dva="uied"]')) open(); });
-  // w trybie edycji kliknięcia w grze tylko wybierają element (gra ich nie dostaje)
-  for (const t of ['click', 'dblclick', 'mousedown', 'mouseup', 'contextmenu', 'pointerup']) addEventListener(t, e => { if (on && !mine(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  // w trybie edycji kliknięcia w grze tylko wybierają element (gra ich nie dostaje); pointerup NIE jest tu blokowany – kończy przeciąganie niżej
+  for (const t of ['click', 'dblclick', 'mousedown', 'mouseup', 'contextmenu', 'dragstart']) addEventListener(t, e => { if (on && !mine(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  const putMove = (dx, dy) => { if (!sel) return; const o = uiedData[sel] = Object.assign({}, uiedData[sel], { dx, dy }); if (!dx) delete o.dx; if (!dy) delete o.dy; };
+  // koniec przeciągania: zapis (albo cofnięcie do pozycji sprzed przeciągania – Esc w trakcie)
+  const endDrag = cancel => { if (!drag) return; const d = drag; drag = null; if (cancel) putMove(d.dx, d.dy); if (d.moved || cancel) { uiedSave(); draw(); } };
   addEventListener('pointerdown', e => {
-    if (!on || mine(e.target)) return;
+    if (!on || mine(e.target) || e.button !== 0) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const el = e.target;
     let inSel = false; try { inSel = !!(sel && el.closest(sel)); } catch (er) {}
     if (!inSel) pick(el);
+    if (!sel) return;
     const o = uiedData[sel] || {};
     drag = { x: e.clientX, y: e.clientY, dx: o.dx || 0, dy: o.dy || 0, moved: false };
   }, true);
   addEventListener('pointermove', e => {
     if (!on) return;
-    if (drag) { const dx = Math.round(drag.dx + e.clientX - drag.x), dy = Math.round(drag.dy + e.clientY - drag.y);
-      if (dx !== drag.dx || dy !== drag.dy || drag.moved) { drag.moved = true; const o = uiedData[sel] = Object.assign({}, uiedData[sel], { dx, dy }); if (!dx) delete o.dx; if (!dy) delete o.dy; uiedApply(); } return; }
+    if (drag) {
+      if (!(e.buttons & 1)) { endDrag(false); return; }   // przycisk puszczony poza oknem – przeciąganie się kończy
+      const mx = e.clientX - drag.x, my = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(mx) < 3 && Math.abs(my) < 3) return;   // drgnięcie przy kliknięciu nie przesuwa
+      drag.moved = true; putMove(Math.round(drag.dx + mx), Math.round(drag.dy + my)); uiedApply(); return;
+    }
     hov = mine(e.target) ? null : e.target;
   }, true);
-  addEventListener('pointerup', e => { if (on && drag) { const m = drag.moved; drag = null; if (m) { uiedSave(); draw(); } } }, true);
+  addEventListener('pointerup', e => { if (!on) return; if (drag) endDrag(false); if (!mine(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  addEventListener('pointercancel', () => endDrag(true), true);
+  addEventListener('blur', () => endDrag(false));
   // klawisze: strzałki przesuwają, Esc odznacza / zamyka; skróty gry (1–5, Q W E R, Esc → pauza) w tym czasie nie działają
   addEventListener('keydown', e => {
     if (!on || (e.key !== 'Escape' && e.target.closest && e.target.closest('#uied input,#uied select,#uied textarea'))) return;
     if (e.key === 'Escape' && document.activeElement && mine(document.activeElement)) document.activeElement.blur();   // Esc działa też z pola Copy CSS / listy Group
     e.stopImmediatePropagation();
-    if (e.key === 'Escape') { e.preventDefault(); if (sel) { sel = ''; copied = ''; draw(); } else close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); if (drag) endDrag(true); if (sel) { sel = ''; cands = []; copied = ''; draw(); } else close(); return; }   // Esc: przerywa przeciąganie (wraca na miejsce), potem odznacza, potem zamyka
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (d && sel) { e.preventDefault(); const k = e.shiftKey ? 4 : 1, o = uiedData[sel] || {}; uiedData[sel] = Object.assign({}, o, { dx: (o.dx || 0) + d[0] * k, dy: (o.dy || 0) + d[1] * k }); uiedSave(); draw(); }
+    if (d && sel && !drag) { e.preventDefault(); const k = e.shiftKey ? 4 : 1, o = uiedData[sel] || {}; uiedData[sel] = Object.assign({}, o, { dx: (o.dx || 0) + d[0] * k, dy: (o.dy || 0) + d[1] * k }); uiedSave(); draw(); }
   }, true);
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-u]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
