@@ -1001,15 +1001,12 @@ body.lay-new .pvgo{position:relative}body.lay-new .pvgo::before{content:"";posit
    Bez: małych ikon (+, strzałki, X, ↺), przycisków DEV, okrągłych lokacji na mapie, kart przeciwników, ikon Backpack / Quests i FIGHT (ma własne, większe) */
 :where(body.lay-new button){position:relative}   /* :where – zero ważności, przyciski z własnym position (absolute / fixed) zostają bez zmian */
 body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgamebtn,.pkr,[data-lp],.pvgo)::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:1;background:url(assets/ui/stats/clasp_sm_tl.svg) left top/12px no-repeat,url(assets/ui/stats/clasp_sm_tr.svg) right top/12px no-repeat,url(assets/ui/stats/clasp_sm_bl.svg) left bottom/12px no-repeat,url(assets/ui/stats/clasp_sm_br.svg) right bottom/12px no-repeat}
-/* PRZYCISKI AKCJI (często klikane: FIGHT, AUTO, Go fishing, Craft, TRAIN, Sell) – złote, niezależnie od palety; zwykłe przyciski zostają w kolorach palety.
+/* PRZYCISKI AKCJI (często klikane: FIGHT, AUTO, Go fishing, Craft, TRAIN, Sell) – czerwone, niezależnie od palety; zwykłe przyciski zostają w kolorach palety.
    Odcienie: jasny pasek u góry +35% bieli, ciemny u dołu −50%, najechanie +12% bieli (podgląd: mockups/przyciski/kolory.html, wariant 2 · Gold) */
-body.lay-new{--act:#c8962e;--acthi:#dbbb77;--actlo:#644b17;--acthov:#cfa347;--acttx:#2a1808}
+body.lay-new{--act:#87434d;--acthi:#c07a83;--actlo:#45202a;--acthov:#954e58;--acttx:#fbf0ea}   /* czerwone (kolor przycisków palety Mulled Wine); wcześniej złote: #c8962e / #dbbb77 / #644b17 / #cfa347 / #2a1808 */
 body.lay-new :is(.pvgo,#go,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled){background:var(--act)!important;color:var(--acttx)!important;border-color:#000!important;box-shadow:inset 0 2px 0 var(--acthi),inset 0 -4px 0 var(--actlo)!important;text-shadow:none!important}
 body.lay-new :is(.pvgo,#go,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled):hover{background:var(--acthov)!important;filter:none}
-/* AUTO (#go): czerwony jak dawniej (kolor przycisków palety Mulled Wine), niezależnie od palety */
-body.lay-new #go:not(:disabled){background:#87434d!important;color:#fbf0ea!important;box-shadow:inset 0 2px 0 #c07a83,inset 0 -4px 0 #45202a!important}
-body.lay-new #go:not(:disabled):hover{background:#954e58!important}
-body.lay-new #sellbtn.on{background:#9c7322!important;color:#fff2d0!important;box-shadow:inset 0 4px 0 var(--actlo),inset 0 -2px 0 var(--acthi)!important}   /* Sell włączony (tryb sprzedaży): wciśnięty, ciemniejszy */
+body.lay-new #sellbtn.on{background:#6a3039!important;color:#fbf0ea!important;box-shadow:inset 0 4px 0 var(--actlo),inset 0 -2px 0 var(--acthi)!important}   /* Sell włączony (tryb sprzedaży): wciśnięty, ciemniejszy */
 body.lay-new .pvgo:hover:not(:disabled){background:var(--b1hov,var(--b1));filter:brightness(1.1)}
 /* ===== CZCIONKA LICZB (TEST, Settings → Number font): Teko Num / Bebas Neue / Barlow Condensed (SIL OFL, licencje w assets/fonts/*-OFL.txt) – tylko liczby, tekst bez zmian =====
    krój wąski, więc liczby o ok. 15–20% większe niż w Cascadia */
