@@ -5220,8 +5220,8 @@ function showTitle() {
     + '#title .tbg{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}'
     + '#title .tvig{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 55%,rgba(0,0,0,0) 0,rgba(0,0,0,.55) 70%,rgba(0,0,0,.85) 100%)}'
     + '#title .tin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,54px)}'
-    + '#title .tlogo{font:700 min(150px,14vh)/1 Silkscreen,monospace;color:#ecd29c;letter-spacing:6px;text-shadow:6px 6px 0 #000,-4px 0 0 #000,4px 0 0 #000,0 -4px 0 #000,0 4px 0 #000,10px 12px 0 rgba(0,0,0,.5)}'
-    + '#title .tsub{margin-top:min(2vh,22px);text-align:center;font:700 min(26px,2.4vh) Silkscreen,monospace;color:#c4a170;letter-spacing:8px;text-shadow:3px 3px 0 #000}'
+    + '#title .tlogo{width:auto;text-align:center;padding-left:6px;font:700 min(150px,14vh)/1 Silkscreen,monospace;color:#ecd29c;letter-spacing:6px;text-shadow:6px 6px 0 #000,-4px 0 0 #000,4px 0 0 #000,0 -4px 0 #000,0 4px 0 #000,10px 12px 0 rgba(0,0,0,.5)}'
+    + '#title .tsub{margin-top:min(2vh,22px);text-align:center;padding-left:8px;font:700 min(26px,2.4vh) Silkscreen,monospace;color:#c4a170;letter-spacing:8px;text-shadow:3px 3px 0 #000}'
     + '#title .tmenu{display:flex;flex-direction:column;gap:min(1.7vh,18px)}'
     + '#title .tver{position:absolute;bottom:18px;left:24px;color:#b3a083;font-size:18px;text-shadow:2px 2px 0 #000}'
     // SELECT CHARACTER: nagłówek + 3 paski slotów
@@ -5239,6 +5239,7 @@ function showTitle() {
     + '#title .tbt{display:flex;gap:12px}#title .tslot .tb{height:56px;min-height:0;font-size:24px}#title .tslot .tb.main{width:200px;font-size:26px}#title .tslot .tb.new{width:268px}'
     + '#title .tback{position:absolute;left:60px;bottom:50px;width:200px;height:56px;min-height:0;font-size:24px}'
     + '</style>');
+  // (tytuł: width:auto – bez tego dziedziczył szerokość 90 px z logo górnego paska i wystawał w prawo; padding-left = letter-spacing, żeby napis był na środku)
   const ov = document.createElement('div'); ov.id = 'title'; ov.className = 'tscr';
   ov.innerHTML = `<div class="tbg"></div><div class="tvig"></div><div class="tin">`
     + `<div><div class="tlogo">ARENA</div><div class="tsub">A COZY PIXEL RPG</div></div>`
