@@ -4963,10 +4963,40 @@ uiedApply();
     + '#uied button{all:unset;cursor:pointer;white-space:nowrap;padding:3px 8px;background:#3a2b1f;border:1px solid #000;box-shadow:inset 0 0 0 1px #5e4930;color:#f1e5cc;font-size:13px}#uied button:hover{background:#4a3a24}#uied button.on{background:#c8962e;color:#2a1808}'
     + '#uied button::before{display:none!important}#uied select,#uied textarea{width:100%;box-sizing:border-box;background:#120d08;color:#f1e5cc;border:1px solid #5e4930;font-size:12px}#uied textarea{height:110px;margin-top:6px}'
     + '#uied input[type=color]{width:36px;height:24px;padding:0;border:1px solid #000;background:none}#uied input[type=number]{width:56px;box-sizing:border-box;padding:2px 4px;background:#120d08;color:#f1e5cc;border:1px solid #5e4930;font:inherit;font-size:13px}#uied hr{border:0;border-top:1px dashed #5a4c32;margin:8px 0}'
-    + '#uied-hl{position:fixed;inset:0;pointer-events:none;z-index:299}#uied-hl i{position:fixed;box-sizing:border-box;border:2px solid #ffd23c;box-shadow:0 0 0 1px #000}#uied-hl i.hv{border:2px dashed #7fd6ff}'
+    + '#uied-hl i.gl{border:0;background:#ff3ea5;box-shadow:0 0 0 1px #0006}#uied-hl i.gm{border:0;background:none;color:#ff3ea5;font:11px/1 monospace;text-shadow:1px 1px 0 #000;white-space:nowrap}#uied-hl{position:fixed;inset:0;pointer-events:none;z-index:299}#uied-hl i{position:fixed;box-sizing:border-box;border:2px solid #ffd23c;box-shadow:0 0 0 1px #000}#uied-hl i.hv{border:2px dashed #7fd6ff}'
     + 'body.uied-on,body.uied-on *{cursor:crosshair!important}body.uied-on #uied,body.uied-on #uied *{cursor:default!important}body.uied-on #uied button{cursor:pointer!important}'
     + '</style>');
   let on = false, sel = '', cands = [], hov = null, drag = null, copied = '';
+  // LINIE POMOCNICZE (jak w Figmie): przy przeciąganiu krawędzie i środek elementu przyciągają się (do 5 px) do krawędzi / środków rodzica,
+  // przodków i sąsiadów; różowa linia = wyrównanie. Alt = bez przyciągania. Po przesunięciu strzałkami linie widać przez chwilę (bez przyciągania).
+  let gl = [], glEnd = 0;
+  const rc = r => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+  const refsOf = el => {
+    const out = new Set(), par = el.parentElement;
+    for (let a = par, k = 0; a && a !== document.body && k < 4; a = a.parentElement, k++) out.add(a);   // rodzic i przodkowie (środek panelu = symetria)
+    const idA = el.closest('[id]:not(body)'); if (idA && idA !== el) out.add(idA);
+    if (par) [...par.children].forEach(c => out.add(c));   // rodzeństwo
+    if (par && par.parentElement) [...par.parentElement.children].forEach(c => out.add(c));   // rodzeństwo rodzica
+    let moving = []; try { moving = [...document.querySelectorAll(sel)]; } catch (e) {}
+    return [...out].filter(x => x !== el && !el.contains(x) && !moving.some(m => m === x || m.contains(x)) && !mine(x)).map(x => x.getBoundingClientRect()).filter(r => r.width > 2 && r.height > 2).slice(0, 80).map(rc);
+  };
+  // dopasowanie: najbliższa para (krawędź / środek elementu ↔ krawędź / środek odniesienia) w osi x i y; tol = próg przyciągania
+  const align = (r, refs, tol) => {
+    const xs = q => [q.l, (q.l + q.r) / 2, q.r], ys = q => [q.t, (q.t + q.b) / 2, q.b];
+    let bx = null, by = null;
+    for (const f of refs) { for (const a of xs(r)) for (const c of xs(f)) { const d = c - a; if (Math.abs(d) <= tol && (!bx || Math.abs(d) < Math.abs(bx))) bx = d; }
+      for (const a of ys(r)) for (const c of ys(f)) { const d = c - a; if (Math.abs(d) <= tol && (!by || Math.abs(d) < Math.abs(by))) by = d; } }
+    return [bx || 0, by || 0];
+  };
+  // linie dla dokładnych wyrównań (po przyciągnięciu): pionowe – od góry do dołu obu prostokątów, poziome – od lewej do prawej
+  const lines = (r, refs) => {
+    const out = [], xs = q => [q.l, (q.l + q.r) / 2, q.r], ys = q => [q.t, (q.t + q.b) / 2, q.b], seen = new Set();
+    for (const f of refs) {
+      for (const a of xs(r)) for (const c of xs(f)) if (Math.abs(c - a) < 0.6) { const k = 'v' + Math.round(c); if (seen.has(k)) continue; seen.add(k); out.push({ v: 1, x: c, a: Math.min(r.t, f.t), b: Math.max(r.b, f.b) }); }
+      for (const a of ys(r)) for (const c of ys(f)) if (Math.abs(c - a) < 0.6) { const k = 'h' + Math.round(c); if (seen.has(k)) continue; seen.add(k); out.push({ v: 0, y: c, a: Math.min(r.l, f.l), b: Math.max(r.r, f.r) }); }
+    }
+    return out;
+  };
   const box = document.createElement('div'); box.id = 'uied'; const hl = document.createElement('div'); hl.id = 'uied-hl';
   const mine = el => el && el.closest && el.closest('#uied,#uied-hl');
   // klasy stanu (zaznaczony, rzadkość…) pomijane w selektorze – zmiana ma obejmować grupę, nie jeden stan
@@ -5008,7 +5038,7 @@ uiedApply();
   const draw = () => {
     const o = uiedData[sel] || {}, st = steps(), n = Object.keys(uiedData).length;
     box.innerHTML = `<div class="uh"><b>UI editor</b><button data-u="side" title="Move this window to the other side">⇄</button><button data-u="close">Done</button></div>`
-      + `<div class="us">Hover and click any text. Drag it with the mouse or use arrows (Shift = 4 px). Esc = deselect / close.</div>`
+      + `<div class="us">Hover and click any text. Drag it with the mouse or use arrows (Shift = 4 px). Pink lines = aligned (snaps within 5 px, hold Alt to drag freely). Esc = deselect / close.</div>`
       + (sel ? `<label class="us" style="display:block;margin:0">What changes (pick a wider group to change all similar)</label><select data-u="cand">${cands.map(s => { const n = count(s); return `<option value="${s.replace(/"/g, '&quot;')}"${s === sel ? ' selected' : ''}>${n === 1 ? 'Only this one' : 'All ' + n + ' similar'} · ${s}</option>`; }).join('')}</select>`
         + `<div class="ur"><span>Size</span><button data-u="fs" data-v="-1">−</button><input type="number" data-u="fsn" min="6" max="300" step="1" value="${curFs()}"> px<button data-u="fs" data-v="1">+</button>${o.fs ? '<button data-u="fs0">auto</button>' : ''}</div>`
         + `<div class="us" style="margin:0">${st ? `pixel font: only ${st.join(' / ')} px stay sharp` : 'any size'}</div>`
@@ -5026,6 +5056,8 @@ uiedApply();
     const add = (el, c) => { const r = el.getBoundingClientRect(); if (r.width || r.height) h += `<i class="${c}" style="left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px"></i>`; };
     if (sel) { try { document.querySelectorAll(sel).forEach(el => add(el, '')); } catch (e) {} }
     if (hov && document.contains(hov) && !drag) add(hov, 'hv');
+    if (drag || Date.now() < glEnd) for (const g of gl) h += g.v ? `<i class="gl" style="left:${g.x}px;top:${g.a}px;width:1px;height:${g.b - g.a}px"></i>` : `<i class="gl" style="left:${g.a}px;top:${g.y}px;width:${g.b - g.a}px;height:1px"></i>`;
+    if (drag && drag.moved) { const o = uiedData[sel] || {}, el = first(); if (el) { const r = el.getBoundingClientRect(); h += `<i class="gm" style="left:${r.left}px;top:${r.bottom + 6}px">x ${o.dx || 0} · y ${o.dy || 0}</i>`; } }   // podpis przesunięcia pod elementem
     hl.innerHTML = h; requestAnimationFrame(frame);
   };
   // domyślnie zaznaczony jest tylko kliknięty element; całą grupę wybiera się z listy Group
@@ -5039,7 +5071,7 @@ uiedApply();
   for (const t of ['click', 'dblclick', 'mousedown', 'mouseup', 'contextmenu', 'dragstart']) addEventListener(t, e => { if (on && !mine(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   const putMove = (dx, dy) => { if (!sel) return; const o = uiedData[sel] = Object.assign({}, uiedData[sel], { dx, dy }); if (!dx) delete o.dx; if (!dy) delete o.dy; };
   // koniec przeciągania: zapis (albo cofnięcie do pozycji sprzed przeciągania – Esc w trakcie)
-  const endDrag = cancel => { if (!drag) return; const d = drag; drag = null; if (cancel) putMove(d.dx, d.dy); if (d.moved || cancel) { uiedSave(); draw(); } };
+  const endDrag = cancel => { if (!drag) return; const d = drag; drag = null; gl = []; if (cancel) putMove(d.dx, d.dy); if (d.moved || cancel) { uiedSave(); draw(); } };
   addEventListener('pointerdown', e => {
     if (!on || mine(e.target) || e.button !== 0) return;
     e.preventDefault(); e.stopImmediatePropagation();
@@ -5048,7 +5080,7 @@ uiedApply();
     if (!inSel) pick(el);
     if (!sel) return;
     const o = uiedData[sel] || {};
-    drag = { x: e.clientX, y: e.clientY, dx: o.dx || 0, dy: o.dy || 0, moved: false };
+    const el0 = first(); drag = { x: e.clientX, y: e.clientY, dx: o.dx || 0, dy: o.dy || 0, moved: false, r0: el0 ? rc(el0.getBoundingClientRect()) : null, refs: el0 ? refsOf(el0) : [] }; gl = [];
   }, true);
   addEventListener('pointermove', e => {
     if (!on) return;
@@ -5056,7 +5088,11 @@ uiedApply();
       if (!(e.buttons & 1)) { endDrag(false); return; }   // przycisk puszczony poza oknem – przeciąganie się kończy
       const mx = e.clientX - drag.x, my = e.clientY - drag.y;
       if (!drag.moved && Math.abs(mx) < 3 && Math.abs(my) < 3) return;   // drgnięcie przy kliknięciu nie przesuwa
-      drag.moved = true; putMove(Math.round(drag.dx + mx), Math.round(drag.dy + my)); uiedApply(); return;
+      drag.moved = true; let nx = Math.round(drag.dx + mx), ny = Math.round(drag.dy + my);
+      if (drag.r0) { const sh = (q, x, y) => ({ l: q.l + x, r: q.r + x, t: q.t + y, b: q.b + y }), r = sh(drag.r0, nx - drag.dx, ny - drag.dy);
+        if (!e.altKey) { const [sx, sy] = align(r, drag.refs, 5); nx += Math.round(sx); ny += Math.round(sy); }   // przyciąganie do najbliższej linii
+        gl = lines(sh(drag.r0, nx - drag.dx, ny - drag.dy), drag.refs); }
+      putMove(nx, ny); uiedApply(); return;
     }
     hov = mine(e.target) ? null : e.target;
   }, true);
@@ -5070,7 +5106,7 @@ uiedApply();
     e.stopImmediatePropagation();
     if (e.key === 'Escape') { e.preventDefault(); if (drag) endDrag(true); if (sel) { sel = ''; cands = []; copied = ''; draw(); } else close(); return; }   // Esc: przerywa przeciąganie (wraca na miejsce), potem odznacza, potem zamyka
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (d && sel && !drag) { e.preventDefault(); const k = e.shiftKey ? 4 : 1, o = uiedData[sel] || {}; uiedData[sel] = Object.assign({}, o, { dx: (o.dx || 0) + d[0] * k, dy: (o.dy || 0) + d[1] * k }); uiedSave(); draw(); }
+    if (d && sel && !drag) { e.preventDefault(); const k = e.shiftKey ? 4 : 1, o = uiedData[sel] || {}; uiedData[sel] = Object.assign({}, o, { dx: (o.dx || 0) + d[0] * k, dy: (o.dy || 0) + d[1] * k }); uiedSave(); draw(); const el = first(); if (el) { gl = lines(rc(el.getBoundingClientRect()), refsOf(el)); glEnd = Date.now() + 900; } }   // linie wyrównania widoczne chwilę po ruchu strzałką
   }, true);
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-u]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
