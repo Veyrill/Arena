@@ -861,15 +861,15 @@ body.lay-new #dock button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--
 body.lay-new #dock button i{display:none;position:absolute;top:5px;right:6px;width:12px;height:12px;border-radius:50%;background:#e33;border:2px solid #000;box-shadow:0 0 8px #f44}
 body.lay-new #dock button.dot i{display:block}
 /* Efekt Press: przycisk zjeżdża o 3 px przy wciśnięciu, po puszczeniu lekko odbija (skokowo, jak pixel art).
-   Lista przycisków musi się zgadzać z PRESS_SEL w js/ui.js. Zakładki Bag mają tylko Lift (hover), bez wciskania */
-body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,#sellbtn,.popx,.plus):active:not(:disabled){translate:0 3px}
+   Lista przycisków musi się zgadzać z PRESS_SEL w js/ui.js. Menu po lewej (Expedition itd.) ma tylko Lift (hover), bez wciskania */
+body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):active:not(:disabled){translate:0 3px}
 body.lay-new #dock button:active img{filter:brightness(.85)}
 /* Efekt Lift (hover): przycisk unosi się o 2 px z twardym cieniem pod spodem – bez przejścia, od razu (pixel art) */
 body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):hover:not(:disabled):not(:active){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
-body.lay-new [data-bag]:hover:not(:disabled){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}   /* zakładki Bag: przy kliknięciu zostają uniesione (bez wciskania) */
+body.lay-new #nav button:hover:not(:disabled){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}   /* menu po lewej: przy kliknięciu zostaje uniesione (bez wciskania) */
 /* odbicie po puszczeniu: startuje od razu nad docelową pozycją i opada do niej (bez przytrzymania na dole = bez opóźnienia) */
-body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .09s ease-out}
-body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,#sellbtn,.popx,.plus).fx-rel:hover:not(:active){animation-name:pressRelH}
+body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .09s ease-out}
+body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:hover:not(:active){animation-name:pressRelH}
 @keyframes pressRel{0%{translate:0 -2px}100%{translate:0 0}}@keyframes pressRelH{0%{translate:0 -4px}100%{translate:0 -2px}}   /* czerwona kropka: quest do odebrania */
 body.lay-new #lcol>.card{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important}
 body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
