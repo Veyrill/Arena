@@ -146,7 +146,7 @@ const popSet = k => { const was = popKey; popKey = k; document.body.classList.to
 addEventListener('resize', popPlace);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#dock [data-lp]'); if (b) return popSet(b.classList.contains('on') ? null : b.dataset.lp); if (e.target.closest && e.target.closest('#popwin .popx')) popSet(null); });
 // EFEKT PRESS: po puszczeniu przycisku z listy – krótkie odbicie w górę (klasa fx-rel, CSS w index.html)
-const PRESS_SEL = '#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus';
+const PRESS_SEL = '#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,#sellbtn,.popx,.plus';
 const pressRel = b => { b.classList.remove('fx-rel'); void b.offsetWidth; b.classList.add('fx-rel'); setTimeout(() => b.classList.remove('fx-rel'), 120); };
 document.addEventListener('pointerup', e => { const b = e.button === 0 && e.target.closest && e.target.closest(PRESS_SEL); if (!b || b.disabled) return; pressRel(b);
   const at = ['bag', 'k', 'v', 'key', 'act'].find(a => b.dataset[a] != null), val = at && b.dataset[at], cls = b.classList[0];
