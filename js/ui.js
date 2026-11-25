@@ -1087,7 +1087,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 // Krok 1: karta / kafelek Forest (poza Expedition – przycisk Expedition w menu).
 // Krok 2: przycisk FIGHT; dodatkowo podświetlone: przeciwnik na liście, jego grafika i statystyki (Classic: kafelek przeciwnika).
 // Krok 3: ekran walki – slot 1 (atak ręczny, domyślny sposób); dodatkowo scena walki.
-// me.tutFight = 3 po starcie walki (ręcznej): krok 4 – damage meter (po pierwszym ruchu, przycisk Next), krok 5 – przycisk Auto (znika po kliknięciu Auto / Got it / końcu walki).
+// me.tutFight = 3 po starcie walki: krok 4 – damage meter (po pierwszym ruchu, czeka na Understood, też po końcu walki), krok 5 – przycisk Auto (tylko w ręcznej walce; znika po Auto / Got it / końcu walki).
 // Po walce: krok 6 – Collect (łup pod przyciskiem), krok 7 – przycisk plecaka (układ New), krok 8 – kliknij broń w plecaku (= założenie).
 // Broń z samouczka: pierwszy łup nowej postaci to zawsze Common broń (me.firstWpn: 0 = jeszcze nie dana), oznaczona it.tut.
 // Przegrana (brak broni z samouczka) → wraca do kroku 1. Koniec: broń z samouczka założona.
@@ -1101,14 +1101,15 @@ function renderFightTut() {
   if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
   let txt = '', step = 1, nxt = ''; ftTgt = null; ftExtra = [];
   if (me.tutFight === 1) ftMid = 0;   // przegrana → kroki w walce pokażą się znowu
-  if (me.tutFight === 3 && busy && !me.clsPick && ftMid < 2) {   // W TRAKCIE WALKI: damage meter, potem Auto
-    if (!fightOn || skipFight) ftMid = 2;   // walka w trybie auto → nie ma czego pokazywać
-    else if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length) { step = 4; ftTgt = d; nxt = 'Next';
-      txt = 'This is your <b>Damage meter</b>. The big number is your <b>average damage</b>, below is the damage of each move.'; } }
-    else { const go = $('go'); if (ftVis(go)) { step = 5; ftTgt = go; nxt = 'Got it';
-      txt = 'Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; } }
+  if (me.tutFight === 3 && !me.clsPick && ftMid < 2) {   // DAMAGE METER (krok 4) czeka na Understood – także gdy walka skończyła się po jednym ciosie; potem AUTO (krok 5) tylko w trakcie ręcznej walki
+    if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length) { step = 4; ftTgt = d; nxt = 'Understood';
+      txt = 'This is your <b>Damage meter</b>. The big number is your <b>average damage</b>, below is the damage of each move.'; }
+      else if (!busy) ftMid = 2; }   // po walce bez widocznego metera (np. inna zakładka) – nie blokuj dalszych kroków
+    if (ftMid === 1) { const go = $('go'); if (fightOn && !skipFight && ftVis(go)) { step = 5; ftTgt = go; nxt = 'Got it';
+      txt = 'Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; }
+      else if (!fightOn || skipFight) ftMid = 2; }   // walka skończona / już w trybie auto → Auto pominięte
   }
-  else if (me.tutFight === 3 && !busy && !me.clsPick) {
+  if (!ftTgt && me.tutFight === 3 && !busy && !me.clsPick) {
     const n = ti(), bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
     if (tl() && view === 'exp') { step = 6; const go = $('go'); if (ftVis(go)) { ftTgt = go; ftExtra = [...document.querySelectorAll('[data-it^="loot:"]')].filter(e => e.offsetParent); }
       txt = 'Victory! You found new <b>gear</b>. Hover over it to see its stats, then press <b>Collect</b> to put it in your <b>Backpack</b>.'; }
@@ -1185,7 +1186,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tutfb .ft button{font:inherit;font-size:17px;color:#a08c6a;background:none;border:0;padding:0;min-width:0;cursor:pointer;box-shadow:none}
 #tutfb .ft button:hover{color:#f1e4c8}
 #tutfb .ft button::before,#tutfb .ft button::after{display:none!important}
-#tutfb .ft button.nx{order:3;color:#2a1d14;background:#e8c96a;padding:4px 12px;box-shadow:inset 0 0 0 2px #0d0906}#tutfb .ft button.nx:hover{color:#2a1d14;background:#ffe08a}#tutfb .ft .dots{margin-right:auto}#tutfb .ft{gap:14px}#tutfb .ft button{white-space:nowrap}
+#tutfb .ft button.nx{order:3;color:#2a1d14;background:#e8c96a;padding:4px 8px;box-shadow:inset 0 0 0 2px #0d0906}#tutfb .ft button.nx:hover{color:#2a1d14;background:#ffe08a}#tutfb .ft .dots{margin-right:auto}#tutfb .ft{gap:10px}#tutfb .ft button{white-space:nowrap}
 #tutfb .dots{display:flex;gap:6px}#tutfb .dots i{width:10px;height:10px;background:#5a3e24;display:block}#tutfb .dots i.on{background:#ffd27a}
 #tutfb::before{content:"";position:absolute;border:12px solid transparent}
 #tutfb.tf-right::before{right:100%;top:var(--ay,28px);border-left:0;border-right-color:#7a5530}
