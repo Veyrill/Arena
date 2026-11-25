@@ -4960,7 +4960,7 @@ uiedApply();
     + '#uied .us{color:#b3a083;font-size:13px;margin-bottom:8px}#uied .ur{display:flex;align-items:center;gap:6px;margin:6px 0}#uied .ur>span{width:52px;color:#b3a083}'
     + '#uied button{all:unset;cursor:pointer;white-space:nowrap;padding:3px 8px;background:#3a2b1f;border:1px solid #000;box-shadow:inset 0 0 0 1px #5e4930;color:#f1e5cc;font-size:13px}#uied button:hover{background:#4a3a24}#uied button.on{background:#c8962e;color:#2a1808}'
     + '#uied button::before{display:none!important}#uied select,#uied textarea{width:100%;box-sizing:border-box;background:#120d08;color:#f1e5cc;border:1px solid #5e4930;font-size:12px}#uied textarea{height:110px;margin-top:6px}'
-    + '#uied input[type=color]{width:36px;height:24px;padding:0;border:1px solid #000;background:none}#uied hr{border:0;border-top:1px dashed #5a4c32;margin:8px 0}'
+    + '#uied input[type=color]{width:36px;height:24px;padding:0;border:1px solid #000;background:none}#uied input[type=number]{width:56px;box-sizing:border-box;padding:2px 4px;background:#120d08;color:#f1e5cc;border:1px solid #5e4930;font:inherit;font-size:13px}#uied hr{border:0;border-top:1px dashed #5a4c32;margin:8px 0}'
     + '#uied-hl{position:fixed;inset:0;pointer-events:none;z-index:299}#uied-hl i{position:fixed;box-sizing:border-box;border:2px solid #ffd23c;box-shadow:0 0 0 1px #000}#uied-hl i.hv{border:2px dashed #7fd6ff}'
     + 'body.uied-on,body.uied-on *{cursor:crosshair!important}body.uied-on #uied,body.uied-on #uied *{cursor:default!important}body.uied-on #uied button{cursor:pointer!important}'
     + '</style>');
@@ -5008,10 +5008,10 @@ uiedApply();
     box.innerHTML = `<div class="uh"><b>UI editor</b><button data-u="side" title="Move this window to the other side">⇄</button><button data-u="close">Done</button></div>`
       + `<div class="us">Hover and click any text. Drag it with the mouse or use arrows (Shift = 4 px). Esc = deselect / close.</div>`
       + (sel ? `<label class="us" style="display:block;margin:0">What changes (pick a wider group to change all similar)</label><select data-u="cand">${cands.map(s => { const n = count(s); return `<option value="${s.replace(/"/g, '&quot;')}"${s === sel ? ' selected' : ''}>${n === 1 ? 'Only this one' : 'All ' + n + ' similar'} · ${s}</option>`; }).join('')}</select>`
-        + `<div class="ur"><span>Size</span><button data-u="fs" data-v="-1">−</button><b>${curFs()} px</b><button data-u="fs" data-v="1">+</button>${o.fs ? '<button data-u="fs0">auto</button>' : ''}</div>`
+        + `<div class="ur"><span>Size</span><button data-u="fs" data-v="-1">−</button><input type="number" data-u="fsn" min="6" max="300" step="1" value="${curFs()}"> px<button data-u="fs" data-v="1">+</button>${o.fs ? '<button data-u="fs0">auto</button>' : ''}</div>`
         + `<div class="us" style="margin:0">${st ? `pixel font: only ${st.join(' / ')} px stay sharp` : 'any size'}</div>`
         + `<div class="ur"><span>Align</span>${[['left', 'Left'], ['center', 'Center'], ['right', 'Right'], ['', 'auto']].map(([v, t]) => `<button data-u="ta" data-v="${v}"${(o.ta || '') === v ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`
-        + `<div class="ur"><span>Move</span><b>x ${o.dx || 0} · y ${o.dy || 0}</b>${o.dx || o.dy ? '<button data-u="mv0">0</button>' : ''}</div>`
+        + `<div class="ur"><span>Move</span>x<input type="number" data-u="mvx" step="1" value="${o.dx || 0}">y<input type="number" data-u="mvy" step="1" value="${o.dy || 0}">${o.dx || o.dy ? '<button data-u="mv0">0</button>' : ''}</div>`
         + `<div class="ur"><span>Color</span><input type="color" data-u="c" value="${o.c || '#f1e5cc'}">${o.c ? '<button data-u="c0">auto</button>' : ''}</div>`
         + `<div class="ur"><button data-u="reset">Reset this group</button></div>` : '')
       + `<hr><div class="ur"><button data-u="copy">Copy CSS</button><button data-u="resetall">Reset all</button><small style="color:#b3a083">${n} group${n === 1 ? '' : 's'} changed</small></div>`
@@ -5093,6 +5093,8 @@ uiedApply();
     const t = e.target;
     if (t.dataset.u === 'cand') { sel = t.value; draw(); }
     else if (t.dataset.u === 'c') set('c', t.value);
+    else if (t.dataset.u === 'fsn') { const v = Math.round(+t.value); if (v >= 6) set('fs', Math.min(300, v)); else draw(); }   // wpisana wielkość w px (Enter / wyjście z pola)
+    else if (t.dataset.u === 'mvx' || t.dataset.u === 'mvy') { const o = uiedData[sel] || {}, v = Math.round(+t.value) || 0; putMove(t.dataset.u === 'mvx' ? v : o.dx || 0, t.dataset.u === 'mvy' ? v : o.dy || 0); uiedSave(); draw(); }   // wpisane przesunięcie w px
   });
   box.addEventListener('input', e => { if (e.target.dataset.u === 'c') { uiedData[sel] = Object.assign({}, uiedData[sel], { c: e.target.value }); uiedApply(); } });
 }
