@@ -754,6 +754,8 @@ body.lay-new #nav button{flex-direction:row;justify-content:flex-start;gap:10px;
   background:linear-gradient(var(--b2hov),var(--b2));box-shadow:inset 0 0 0 1px var(--bd);color:var(--mut);font-size:14px;font-weight:700;line-height:1.1;text-align:center}
 body.lay-new #nav button:hover:not(:disabled){color:var(--tx);filter:brightness(1.15)}
 body.lay-new #nav button.on{color:var(--gold);background:linear-gradient(color-mix(in srgb,var(--ac) 35%,var(--b2)),var(--b2));box-shadow:inset 0 0 0 1px var(--ac);border-color:#000}
+/* aktywna zakładka menu – wariant C (Bright frame): jaśniejsze złotawe tło i złota ramka 2 px, widoczne kątem oka */
+body.lay-new #nav#nav button.on{background:linear-gradient(#8a6a3a,#5e4527);box-shadow:inset 0 0 0 2px #e8c96a,inset 0 0 0 4px #000a;color:#ffe9a8}
 body.lay-new #nav button.new::after{top:4px;left:5px;right:auto;width:9px;height:9px;margin:0}
 /* C – PANEL BOHATERA: 4 sloty po lewej, 4 po prawej, w środku postać (32 px ×6), pod nią broń i zbroja obok siebie */
 body.lay-new #eqcard{flex:none;display:flex;flex-direction:column}
@@ -867,7 +869,7 @@ body.lay-new #dock button:active img{filter:brightness(.85)}
 /* Efekt Lift (hover): przycisk unosi się o 2 px z twardym cieniem pod spodem – bez przejścia, od razu (pixel art) */
 body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):hover:not(:disabled):not(:active){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
 body.lay-new #nav button:hover:not(:disabled){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}   /* menu po lewej: przy kliknięciu zostaje uniesione (bez wciskania) */
-body.lay-new #nav#nav button.on:hover{translate:none;filter:none;color:var(--gold)}   /* aktywna zakładka menu nie reaguje na najechanie – zostaje złota i na miejscu, żeby było widać, gdzie jesteśmy */
+body.lay-new #nav#nav button.on:hover{translate:none;filter:none;color:#ffe9a8}   /* aktywna zakładka menu nie reaguje na najechanie – zostaje złota i na miejscu, żeby było widać, gdzie jesteśmy */
 /* odbicie po puszczeniu: startuje od razu nad docelową pozycją i opada do niej (bez przytrzymania na dole = bez opóźnienia) */
 body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .09s ease-out}
 body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:hover:not(:active){animation-name:pressRelH}
