@@ -859,7 +859,10 @@ body.lay-new #dock button{position:relative;flex:1;height:48px;border:2px solid 
   background:linear-gradient(var(--b2hov),var(--b2));box-shadow:inset 0 0 0 1px var(--bd)}
 body.lay-new #dock button.on{color:var(--gold);box-shadow:inset 0 0 0 1px var(--ac)}
 body.lay-new #dock button i{display:none;position:absolute;top:5px;right:6px;width:12px;height:12px;border-radius:50%;background:#e33;border:2px solid #000;box-shadow:0 0 8px #f44}
-body.lay-new #dock button.dot i{display:block}   /* czerwona kropka: quest do odebrania */
+body.lay-new #dock button.dot i{display:block}
+/* Efekt Press: przycisk docku zjeżdża o 3 px przy wciśnięciu, po puszczeniu lekko odbija (skokowo, jak pixel art) */
+body.lay-new #dock button:active{translate:0 3px}body.lay-new #dock button:active img{filter:brightness(.85)}
+body.lay-new #dock button.fx-rel:not(:active){animation:dockRel .16s steps(4)}@keyframes dockRel{0%{translate:0 3px}50%{translate:0 -2px}100%{translate:0 0}}   /* czerwona kropka: quest do odebrania */
 body.lay-new #lcol>.card{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important}
 body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
 body.lay-new #xp-side{background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;padding:12px 14px;

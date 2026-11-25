@@ -144,7 +144,7 @@ const popSet = k => { const was = popKey; popKey = k; document.body.classList.to
   // OKNO „WYRASTA” Z IKONY (origin awareness): powiększenie od prawego dolnego rogu, który stoi przy klikniętej ikonie – 150 ms
   const w = $('popwin'); if (k && k !== was && w && w.animate) w.animate([{ transform: 'scale(.55)', opacity: 0 }, { transform: 'scale(1.02)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'ease-out' }); };
 addEventListener('resize', popPlace);
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#dock [data-lp]'); if (b) return popSet(b.classList.contains('on') ? null : b.dataset.lp); if (e.target.closest && e.target.closest('#popwin .popx')) popSet(null); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#dock [data-lp]'); if (b) { b.classList.remove('fx-rel'); void b.offsetWidth; b.classList.add('fx-rel'); return popSet(b.classList.contains('on') ? null : b.dataset.lp); } if (e.target.closest && e.target.closest('#popwin .popx')) popSet(null); });   // fx-rel = odbicie po puszczeniu (efekt Press)
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.matches('.pop-bag,.pop-q')) { popSet(null); e.popClosed = true; } });   // popClosed: to Esc nie otwiera już panelu pauzy
 // PLECAK W UKŁADZIE NEW: torba = 5 rzędów × 8 = 40 miejsc; więcej miejsc (lub przedmiotów w DEV) → kolejne torby jako zakładki
 const BAG_SLOTS = 40;   // torba: 8 kolumn × 5 rzędów
