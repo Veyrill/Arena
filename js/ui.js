@@ -1102,9 +1102,9 @@ function renderFightTut() {
   let txt = '', step = 1, nxt = ''; ftTgt = null; ftExtra = [];
   if (me.tutFight === 1) ftMid = 0;   // przegrana → kroki w walce pokażą się znowu
   if (me.tutFight === 3 && !me.clsPick && ftMid < 2) {   // DAMAGE METER (krok 4) czeka na Understood – także gdy walka skończyła się po jednym ciosie; potem AUTO (krok 5) tylko w trakcie ręcznej walki
-    if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length) { step = 4; ftTgt = d; nxt = 'Understood';
+    if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length && heroBackT && performance.now() - heroBackT >= 500) { step = 4; ftTgt = d; nxt = 'Understood';
       txt = 'This is your <b>Damage meter</b>. The big number is your <b>average damage</b>, below is the damage of each move.'; }
-      else if (!busy) ftMid = 2; }   // po walce bez widocznego metera (np. inna zakładka) – nie blokuj dalszych kroków
+      else if (!busy && !dpsHist.length) ftMid = 2; }   // po walce bez widocznego metera (np. inna zakładka) – nie blokuj dalszych kroków
     if (ftMid === 1) { const go = $('go'); if (fightOn && !skipFight && ftVis(go)) { step = 5; ftTgt = go; nxt = 'Got it';
       txt = 'Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; }
       else if (!fightOn || skipFight) ftMid = 2; }   // walka skończona / już w trybie auto → Auto pominięte
@@ -1990,7 +1990,7 @@ const dpsTip = k => {
 };
 const tipAttr = k => `data-tip="${dpsTip(k).replace(/"/g, '&quot;')}"`;
 // HISTORIA RUCHÓW nad listą obrażeń: 5 ostatnich Twoich ruchów (ikona, strzałka ›, obrażenia pod ikoną; krytyk – złota liczba; umiejętność bez obrażeń, np. Call to Arms – bez liczby)
-let dpsHist = [];
+let dpsHist = [], heroBackT = 0;   // heroBackT: chwila, w której bohater wrócił na miejsce po swoim ruchu (samouczek: damage meter dopiero potem)
 const histHtml = () => { const L = dpsHist.slice(-5);   // 5 ostatnich ruchów (ikony 32 px)
   return `<div class="dphist">${L.length ? L.map((h, i) => (i ? '<span class="dpar">›</span>' : '') + `<div class="dphc" ${tipAttr(h.k)}>${dpsIco(h.k, 32)}<em class="${h.cr ? 'cr' : ''}">${h.dm == null ? '&nbsp;' : fmtN(h.dm)}</em></div>`).join('') : '<small>No moves yet</small>'}</div>`; };
 function setDps(by, turns) {
@@ -3159,7 +3159,7 @@ function render() {
     // STATYSTYKI PRZECIWNIKA: ikona „i” (assets/ui/ui_info.png, jak w Fishing) na lewo od listy dropów – po najechaniu dymek z grafiką i statystykami
     { let ib = $('infobtn'); if (!ib) { ib = document.createElement('div'); ib.id = 'infobtn'; ib.innerHTML = uiIco('ui_info', 'ℹ️', 32); }
       if (ib.parentElement !== FIGHTBOX) FIGHTBOX.appendChild(ib); ib.classList.toggle('solo', view !== 'exp'); renderInfo(m); }   // dymek ze statystykami (bez rozwijanego panelu)   // LISTA DROPÓW – tylko wyprawa (lochy mają własny panel dropów)   // DPS meter (ramka ze smokami) w prawym górnym rogu okna walki – stała pozycja, niezależna od paska i panelu ℹ️
-    if (lastMob !== m && !busy) { setLastMob(m); setShowInfo(false); renderDebuffs({}); (dpsHist = [], setDps({}, 0)); const h0 = frailHp(s.hp);
+    if (lastMob !== m && !busy) { setLastMob(m); setShowInfo(false); renderDebuffs({}); (dpsHist = [], heroBackT = 0, setDps({}, 0)); const h0 = frailHp(s.hp);
       // Elemental Barrier widoczna już przed walką: niebieska końcówka paska i HP + tarcza / maks. HP (bez ikony buffa)
       const sh0 = Math.round(d.hp * (ub().barrier || 0) / 100), tot = d.hp + sh0;
       { const u0 = ub(), N = u0.elemMaster ? 4 : 5, pv = {};   // podgląd przed walką: ikony energii z ich stosami startowymi (wszystkie 1)
@@ -3574,7 +3574,7 @@ function* fightGen(mob, io) {
     // DPS METER: rejestr obrażeń zadanych wrogowi wg źródła (bez nadwyżki ponad pozostałe HP) i licznik Twoich tur
     const dmgBy = {}; let pTurns = 0;
     const dr = (src, v) => { dmgBy[src] = (dmgBy[src] || 0) + Math.max(0, v); if (UI) setDps(dmgBy, pTurns); return v; };   // DPS METER: pełne obrażenia ciosu (także nadwyżka ponad HP wroga – np. krytyk Ultimate kończący walkę liczy się w całości, jak liczba nad wrogiem)
-    if (UI) (dpsHist = [], setDps({}, 0));
+    if (UI) (dpsHist = [], heroBackT = 0, setDps({}, 0));
     const abReady = {}; io.ready = abReady; let furyT = 0, stunT = 0, rendT = 0, rendD = 0, markD = 0, cripT = 0, cripP = 0;   // markD: Mark of Death (% do następnego ciosu), cripT/cripP: Crippling Strike (tury wroga, % mniej obrażeń)   // stunT: Earthshaker (tury wroga do pominięcia); rendT/rendD: Skullsplitter (tury krwawienia, obrażenia na turę)   // abReady.crit = Revenge (tura po krytyku wroga), abReady.exec = Decapitate (wróg < 20% HP); furyT = tury Battle Fury
     const abOk = id => { const a = abEff(id); return !!a && rageBar >= a.cost && !abCd[id] && (!a.need || !!abReady[a.need]); };
     // BATTLE PLAN (Skip): pierwsza umiejętność z planu, która jest gotowa i spełnia warunki; noFree = Battle Fury już użyty w tej turze
@@ -3761,6 +3761,7 @@ function* fightGen(mob, io) {
           }
         }   // fp = Twoja postać wyskakuje do ataku; liczba obrażeń nad wrogiem
         if (fx) { yield fxMs(Math.max(0, fx.end - (fx.hits[fx.hits.length - 1] || 0))) + stopMs; yield 'sync'; }   // + zamrożenia klatki (animacja stała, więc wraca później)   // ANIMACJA: bohater wraca na miejsce; 'sync' = od teraz liczy się takt, więc wróg rusza pełny takt później (także w AUTO)
+        heroBackT = performance.now();   // bohater już na miejscu (samouczek: krok z damage meterem 0,5 s później)
         if (UI) questEv(ab ? (ab.ult ? 'ult' : '') : 'atk');   // QUEST: zwykły atak / użycie Ultimate
         if (!ab) { rageBar = Math.min(RAGE_MAX, rageBar + RAGE_HIT + (furyT > 0 ? 2 : 0) + (U.rageGen ? U.rageGen + 1 : 0)); if (UI) setRage(rageBar); }   // RAGE: +8 za zwykły atak (+2 z Battle Fury, +2/3/4 z Mounting Fury), maks. 100
         if (ab && ab.gain) { rageBar = Math.min(RAGE_MAX, rageBar + ab.gain); if (UI) setRage(rageBar); }   // Pommel Strike +25 (+30 na 5 poziomie)
@@ -4101,7 +4102,7 @@ $('go').onclick = async ev => {
   // try/finally: nawet jeśli w trakcie walki pojawi się błąd, gra zawsze odblokuje klikanie (busy = false)
   try {
    for (let run = 0; run < runs; run++) {
-    if (run) { deadMob = null; { const f = $('fm'); if (f) f.classList.remove('dead'); } seriesRun = run + 1; fightOn = true; skipFight = true; $('log').innerHTML = ''; live = null; renderDebuffs({}); renderPBuffs({}); (dpsHist = [], setDps({}, 0)); await slp(700); }   // kolejna walka serii – od nowa, pełne HP
+    if (run) { deadMob = null; { const f = $('fm'); if (f) f.classList.remove('dead'); } seriesRun = run + 1; fightOn = true; skipFight = true; $('log').innerHTML = ''; live = null; renderDebuffs({}); renderPBuffs({}); (dpsHist = [], heroBackT = 0, setDps({}, 0)); await slp(700); }   // kolejna walka serii – od nowa, pełne HP
     render();
     const io = { sim: false, manual: true }; fightIo = io;
     { const sb = $('skillbar'); if (sb) sb.classList.add('fighting'); }   // w trakcie walki slot ataku jest szary poza Twoją turą   // manual: atak gracza dopiero po kliknięciu slotu 1 / klawisza 1 (symulacja szans – bez czekania)
