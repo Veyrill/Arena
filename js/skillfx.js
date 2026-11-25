@@ -15,6 +15,8 @@ export function setVol(p) { VOL = Math.max(0, Math.min(100, +p || 0)) / 100; try
 let AC = null, MG = null;   // MG = główna głośność (wszystkie dźwięki przechodzą przez nią)
 const ac = () => { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); MG = AC.createGain(); MG.gain.value = VOL; MG.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; };
 const on = () => VOL > 0;
+// ROZGRZANIE DŹWIĘKU: AudioContext tworzony przy pierwszym kliknięciu w grze (tworzenie trwa ok. 60 ms – wcześniej robił to pierwszy cios w walce i dawał zacięcie)
+addEventListener('pointerdown', () => { try { if (on()) ac(); } catch (e) {} }, { once: true, capture: true });
 // LOSOWA WYSOKOŚĆ: każde odtworzenie dźwięku (SFX.*) losuje mnożnik częstotliwości ±12% – ciosy nie brzmią identycznie (głośność stała)
 let PR = 1;
 const noise = (c, dur) => { const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
@@ -111,10 +113,13 @@ export function impactFx(fp, fm, crit) {
 // Animacje na samym #fm (nie na obrazku) – przebudowa obrazka przy odświeżeniu ekranu ich nie przerywa. Po animacji wroga ukrywa klasa .dead (ui.js).
 export function deathFx(fm) {
   if (!fm || !fm.offsetParent) return;
-  const c = ctr(fm), s = c.w / 224, base = baseFilter(fm), W = 'brightness(0) invert(1)', O = '50% 100%';
-  fm.animate([{ filter: base || 'none' }, { filter: `${W} drop-shadow(0 0 10px #fff3c0)`, offset: .06 }, { filter: `${W} drop-shadow(0 0 18px #ffe08a)` }], { duration: 1300 });
-  fm.animate([{ transform: 'none', opacity: 1, transformOrigin: O }, { transform: 'none', opacity: 1, offset: .25, transformOrigin: O },
+  const c = ctr(fm), s = c.w / 224, W = 'brightness(0) invert(1)', O = '50% 100%';
+  // BEZ ZACIĘĆ: biały kolor z poświatą ustawiany RAZ (filtr z rozmytym cieniem animowany co klatkę liczy się na głównym wątku,
+  // więc każde przerysowanie ekranu wyniku w trakcie śmierci dawało lag); animowane są tylko transform i opacity – te liczy kompozytor
+  fm.style.filter = `${W} drop-shadow(0 0 14px #ffe08a)`; fm.style.willChange = 'transform, opacity';
+  const mv = fm.animate([{ transform: 'none', opacity: 1, transformOrigin: O }, { transform: 'none', opacity: 1, offset: .25, transformOrigin: O },
     { transform: `translateY(${-30 * s}px) scale(.9,1.1)`, opacity: .9, offset: .55, transformOrigin: O }, { transform: `translateY(${-90 * s}px) scale(.2,1.5)`, opacity: 0, transformOrigin: O }], { duration: 1300, easing: 'ease-in' });
+  const clr = () => { fm.style.filter = ''; fm.style.willChange = ''; }; mv.finished.then(clr, clr);   // po animacji (albo jej przerwaniu) filtr znika – wróg w następnej walce wygląda normalnie
   for (let i = 0; i < 6; i++) setTimeout(() => { for (let j = 0; j < 6; j++) {   // iskierki lecące w górę
     const col = ['#fff', '#ffe08a', '#fff3c0'][j % 3], d = add(`left:${c.x + (Math.random() - .5) * 120 * s}px;top:${c.y - i * 14 * s + (Math.random() - .5) * 120 * s}px;width:4px;height:4px;background:${col};box-shadow:0 0 4px #ffe08a`);
     d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-(60 + Math.random() * 60) * s}px)`, opacity: 0 }], { duration: 900 + Math.random() * 400, easing: 'ease-out' }).finished.then(() => d.remove()); } }, 330 + i * 120);
