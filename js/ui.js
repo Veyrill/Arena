@@ -4021,8 +4021,8 @@ function mobPick(back) {   // back = przycisk Back z render()
   return back('eback', `${L.e} ${L.n}`)   // bez licznika „x / y defeated”
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
-    + `<div class="pvbig">${mobIco(m, 192)}</div><span class="pvbon">${mobBTag(m)}</span><div class="pvdet">`   // bonusy XP / Gold w lewym dolnym rogu obrazka (naprzeciw Drops)
-    + `<div class="pvh"><i></i><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} XP${winTag(m)}</span></div><i></i></div>`   // nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
+    + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
+    + `<div class="pvh"><span class="pvbon">${mobBTag(m)}</span><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} XP${winTag(m)}</span></div><i></i></div>`   // po lewej bonusy XP / Gold (44 px), nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/${ic.includes('/') ? ic : 'skills/' + ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
