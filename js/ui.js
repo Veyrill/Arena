@@ -1094,22 +1094,25 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 window.skipFightTut = () => { me.tutFight = 2; renderFightTut(); };
 let ftTgt = null, ftExtra = [], ftMid = 0;   // ftMid: 0 = kroki 4–5 jeszcze nie pokazane, 1 = damage meter odhaczony (Next), 2 = Auto przedstawione (koniec kroków w walce)
 window.ftNext = () => { ftMid++; renderFightTut(); };
+// trwa jakaś skończona animacja w arenie (doskok, trafienie, liczby obrażeń)? zapętlone (np. oddech) się nie liczą
+const ftArenaAnim = () => { const ar = document.querySelector("#fightbox .arena"); return !!ar && document.getAnimations().some(a => { const t = a.effect && a.effect.target; return a.playState === "running" && t && t.nodeType === 1 && ar.contains(t) && isFinite(a.effect.getComputedTiming().endTime); }); };
 const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.style.visibility !== 'hidden';
 function renderFightTut() {
   if (me.tutFight === 1 && busy) me.tutFight = 3;
   const tw = () => Object.values(eq1).find(i => i && i.tut), tl = () => (expRes && expRes.loot || []).some(i => i.tut), ti = () => inv.findIndex(i => i.tut);
   if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
-  let txt = '', step = 1, nxt = ''; ftTgt = null; ftExtra = [];
+  let txt = '', step = 1, nxt = '', ftHold = false; ftTgt = null; ftExtra = [];
   if (me.tutFight === 1) ftMid = 0;   // przegrana → kroki w walce pokażą się znowu
   if (me.tutFight === 3 && !me.clsPick && ftMid < 2) {   // DAMAGE METER (krok 4) czeka na Understood – także gdy walka skończyła się po jednym ciosie; potem AUTO (krok 5) tylko w trakcie ręcznej walki
-    if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length && heroBackT && performance.now() - heroBackT >= 500) { step = 4; ftTgt = d; nxt = 'Understood';
+    if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length) ftHold = true;   /* meter czeka na swoją kolejkę – kroki po walce jeszcze nie */
+      if (ftVis(d) && dpsHist.length && heroBackT && performance.now() - heroBackT >= 500 && (atkResolve || !fightOn) && !ftArenaAnim()) { step = 4;   /* po turze przeciwnika: slot 1 znowu gotowy (albo walka skończona) i w arenie nic się już nie rusza */ ftTgt = d; nxt = 'Understood';
       txt = 'This is your <b>Damage meter</b>. The big number is your <b>average damage</b>, below is the damage of each move.'; }
       else if (!busy && !dpsHist.length) ftMid = 2; }   // po walce bez widocznego metera (np. inna zakładka) – nie blokuj dalszych kroków
     if (ftMid === 1) { const go = $('go'); if (fightOn && !skipFight && ftVis(go)) { step = 5; ftTgt = go; nxt = 'Got it';
       txt = 'Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; }
       else if (!fightOn || skipFight) ftMid = 2; }   // walka skończona / już w trybie auto → Auto pominięte
   }
-  if (!ftTgt && me.tutFight === 3 && !busy && !me.clsPick) {
+  if (!ftTgt && !ftHold && me.tutFight === 3 && !busy && !me.clsPick) {
     const n = ti(), bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
     if (tl() && view === 'exp') { step = 6; const go = $('go'); if (ftVis(go)) { ftTgt = go; ftExtra = [...document.querySelectorAll('[data-it^="loot:"]')].filter(e => e.offsetParent); }
       txt = 'Victory! You found new <b>gear</b>. Hover over it to see its stats, then press <b>Collect</b> to put it in your <b>Backpack</b>.'; }
