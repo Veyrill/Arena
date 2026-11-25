@@ -108,7 +108,7 @@ if (LAY_NEW) {
     l.append(eqCard, mk('div', 'stats-tab', '<div class="stnew stsheet"></div>'));
     // OKNO WYSKAKUJĄCE (prawy dolny róg, nad paskiem przycisków): plecak albo lista questów – otwierane przyciskami Backpack / Quests z paska
     const pop = mk('div', 'popwin', '<button class="popx">X</button>'); w.appendChild(pop); pop.append($('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'));
-    $('invcard').append(mk('div', 'invfoot')); $('invfoot').append($('sellbtn'));   // Sell w prawym dolnym rogu okna plecaka (X zajmuje prawy górny)
+    $('invcard').append(mk('div', 'invfoot')); $('invfoot').append($('gold'), $('sellbtn'));   // ZŁOTO: w dolnym pasku plecaka, po lewej (naprzeciw Sell)   // Sell w prawym dolnym rogu okna plecaka (X zajmuje prawy górny)
     $('invcard').prepend(mk('div', 'bagbar'));   // pusty pas u góry okna plecaka na X (X nie wchodzi na sloty)
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: przyciski stron 1 / 2
     // PRZEŁĄCZNIK STRON (układ New): „‹ COMBAT ›” / „‹ FISHING ›” ze strzałkami i kropkami stron zamiast przycisków 1 / 2 (obie strzałki przełączają na drugą stronę)
@@ -158,6 +158,8 @@ if (LAY_FS) {
 }
 // Własne ikony interfejsu (pixel art 16×16, plik 64×64) z assets/ui; gdy pliku brak – emoji. 32 px = ×2, ostre piksele.
 // ZŁOTO: ikona monety (pixel art 16×16, assets/ui/ui_coin.png – PixelLab) – przy cenach, Value, panelu Gold, przycisku Sell; brak pliku → 💰
+// cel lecących monet: licznik złota, a gdy jest schowany (zamknięty plecak w układzie New) – przycisk plecaka
+const goldTgt = () => { const g = $('gold'); return g && g.offsetParent ? g : ($('lpc') && $('lpc').offsetParent ? $('lpc') : g); };
 const goldIco = (px = 16) => `<img src="${ASSETS_DIR}/ui/ui_coin.png" alt="" draggable="false" style="width:${px}px;height:${px}px;image-rendering:pixelated;vertical-align:-3px" onerror="this.outerHTML='💰'">`;
 // kwota + moneta w dymku: moneta tuż przy liczbie (2 px), wyśrodkowana w pionie względem cyfr
 const goldAmt = n => `<span style="display:inline-flex;align-items:center;gap:2px;vertical-align:bottom">${n}${goldIco(16).replace('vertical-align:-3px', 'vertical-align:0')}</span>`;
@@ -716,7 +718,7 @@ function flyReward(gold, xp, from) {
   };
   const pop = el => { el.classList.remove('rwpop'); void el.offsetWidth; el.classList.add('rwpop'); };
   const nG = Math.max(2, Math.min(7, Math.round(2 + gold / 25))), nX = Math.max(2, Math.min(7, Math.round(2 + xp / 120)));
-  if (gold > 0) shoot(nG, $('gold'), () => goldIco(32), 32, b => { releaseGold(); if (b) { pop($('gold')); floatText(`<span style="color:#f2c200">+${gold}</span>`, b.right - 40, b.top - 4); } }, 0, true); else releaseGold();
+  if (gold > 0) shoot(nG, goldTgt(), () => goldIco(32), 32, b => { releaseGold(); if (b) { pop(goldTgt()); floatText(`<span style="color:#f2c200">+${gold}</span>`, b.right - 40, b.top - 4); } }, 0, true); else releaseGold();
   const bar = $('xpf') && $('xpf').parentElement;
   if (xp > 0) shoot(nX, bar, () => '<i class="xporb" style="width:32px;height:32px"></i>', 32, b => { releaseXp(); if (b) pop($('xpf').parentElement); }, 126); else releaseXp();   // bez napisu „+X XP” nad paskiem
 }
@@ -2683,7 +2685,7 @@ function render() {
   const spEl = $('sp');
   { const spShow = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl));   // punkty z poziomów jeszcze niepokazanych (XP leci / opóźnienie level-upu) dochodzą razem z animacją
     if (spEl) { spEl.hidden = spShow < 1; spEl.innerHTML = `<b>${spShow} ${spIco(16)}</b>`; } }   // tylko liczba + gwiazda (bez napisu)
-  $('gold').innerHTML = `<b>${holdGold ?? window.G_GLOBAL} ${goldIco(16)}</b>`;   // tylko liczba + moneta (bez napisu)   // holdGold: stara kwota, dopóki nie dolecą monety   // panel pod ekwipunkiem: ikona monety
+  $('gold').innerHTML = LAY_NEW ? `<b>${goldIco(32)}<span>${holdGold ?? window.G_GLOBAL}</span></b>` : `<b>${holdGold ?? window.G_GLOBAL} ${goldIco(16)}</b>`;   // New: moneta 32 px przed liczbą (pasek plecaka)   // tylko liczba + moneta (bez napisu)   // holdGold: stara kwota, dopóki nie dolecą monety   // panel pod ekwipunkiem: ikona monety
   $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}${(c => c > 0 ? '<b class="upg" title="Better than equipped">▲</b>' : c < 0 ? '<b class="upg dn" title="Worse than equipped">▼</b>' : '')(cmpGear(i))}</div>`).join('');
   { const free = invFree(), cap = invCap(); if (free > 0 && free !== Infinity) $('inv').insertAdjacentHTML('beforeend', '<div class="cell em"></div>'.repeat(free));   // wolne miejsca (bez kłódek)
     const ic = $('invcap'); if (ic) { ic.textContent = cap === Infinity ? '' : `${inv.length} / ${cap}`; ic.classList.toggle('full', inv.length >= cap); }
@@ -3494,7 +3496,7 @@ function sell(n, from) {   // from = miejsce sprzedaży: przycisk Sell przy upus
 }
 // SPRZEDAŻ: monety wylatują z miejsca sprzedanego przedmiotu prosto do panelu Gold (jak nagroda za walkę); panel podskakuje, „+złoto”
 function flyCoins(rc, gold) {
-  const target = $('gold'); if (!target || !target.offsetParent) { releaseGold(); return; }
+  const target = goldTgt(); if (!target || !target.offsetParent) { releaseGold(); return; }
   const b = target.getBoundingClientRect(), n = Math.max(1, Math.min(5, Math.round(1 + gold / 40))), size = 32;
   setTimeout(releaseGold, 1500);
   for (let k = 0; k < n; k++) {
@@ -3505,7 +3507,7 @@ function flyCoins(rc, gold) {
     e.animate([{ transform: 'translate(0,0) scale(.8)', opacity: 0 }, { transform: `translate(${(tx - sx) * .08}px,${(ty - sy) * .08}px) scale(1)`, opacity: 1, offset: .1 },
       { transform: `translate(${tx - sx}px,${ty - sy}px) scale(.7)`, opacity: .9 }], { duration: 595, delay: k * 49, easing: 'ease-in', fill: 'both' }).onfinish = () => {
       e.remove();
-      if (k === n - 1) { releaseGold(); const el = $('gold'); el.classList.remove('rwpop'); void el.offsetWidth; el.classList.add('rwpop'); floatText(`<span style="color:#f2c200">+${gold}</span>`, b.right - 40, b.top - 4); }
+      if (k === n - 1) { releaseGold(); const el = goldTgt(); el.classList.remove('rwpop'); void el.offsetWidth; el.classList.add('rwpop'); floatText(`<span style="color:#f2c200">+${gold}</span>`, b.right - 40, b.top - 4); }
     };
   }
 }
