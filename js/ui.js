@@ -1138,7 +1138,7 @@ function renderFightTut() {
   if (!hole) { hole = document.createElement('div'); hole.id = 'tuthole'; document.body.appendChild(hole); }
   ftExtra.forEach(() => { const x = document.createElement('div'); x.className = 'tutx'; document.body.appendChild(x); });
   if (!bub) { bub = document.createElement('div'); bub.id = 'tutfb'; document.body.appendChild(bub); }
-  const html = `<div class="st">STEP ${step} OF 8</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span>${nxt ? `<button class="nx" onclick="window.ftNext()">${nxt}</button>` : ''}<button onclick="window.skipFightTut()">Skip tutorial</button></div>`;
+  const html = `<div class="st">STEP ${step} OF 8</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.skipFightTut()">Skip tutorial</button></div>${nxt ? `<div class="nxr"><button class="nx" onclick="window.ftNext()">${nxt}</button></div>` : ''}`;
   if (bub.dataset.h !== html) { bub.innerHTML = html; bub.dataset.h = html; }
   placeFightTut();
 }
@@ -1186,7 +1186,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tutfb .ft button{font:inherit;font-size:17px;color:#a08c6a;background:none;border:0;padding:0;min-width:0;cursor:pointer;box-shadow:none}
 #tutfb .ft button:hover{color:#f1e4c8}
 #tutfb .ft button::before,#tutfb .ft button::after{display:none!important}
-#tutfb .ft button.nx{order:3;color:#2a1d14;background:#e8c96a;padding:4px 8px;box-shadow:inset 0 0 0 2px #0d0906}#tutfb .ft button.nx:hover{color:#2a1d14;background:#ffe08a}#tutfb .ft .dots{margin-right:auto}#tutfb .ft{gap:10px}#tutfb .ft button{white-space:nowrap}
+#tutfb .ft button{white-space:nowrap}
+/* przycisk Understood / Got it pod kropkami – czerwony jak Collect / Auto */
+#tutfb .nxr{display:flex;justify-content:center;margin-top:12px}
+#tutfb .nxr .nx{font:inherit;font-size:18px;text-transform:uppercase;letter-spacing:.05em;min-width:0;padding:8px 22px 10px;cursor:pointer;background:var(--act,#87434d);color:var(--acttx,#fbf0ea);border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 var(--acthi,#c07a83),inset 0 -4px 0 var(--actlo,#45202a)}
+#tutfb .nxr .nx:hover{background:var(--acthov,#954e58)}#tutfb .nxr .nx:active{translate:0 3px}#tutfb .nxr .nx::before,#tutfb .nxr .nx::after{display:none!important}
 #tutfb .dots{display:flex;gap:6px}#tutfb .dots i{width:10px;height:10px;background:#5a3e24;display:block}#tutfb .dots i.on{background:#ffd27a}
 #tutfb::before{content:"";position:absolute;border:12px solid transparent}
 #tutfb.tf-right::before{right:100%;top:var(--ay,28px);border-left:0;border-right-color:#7a5530}
