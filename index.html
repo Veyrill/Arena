@@ -867,6 +867,7 @@ body.lay-new #dock button:active img{filter:brightness(.85)}
 /* Efekt Lift (hover): przycisk unosi się o 2 px z twardym cieniem pod spodem – bez przejścia, od razu (pixel art) */
 body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):hover:not(:disabled):not(:active){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
 body.lay-new #nav button:hover:not(:disabled){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}   /* menu po lewej: przy kliknięciu zostaje uniesione (bez wciskania) */
+body.lay-new #nav#nav button.on:hover{translate:none;filter:none;color:var(--gold)}   /* aktywna zakładka menu nie reaguje na najechanie – zostaje złota i na miejscu, żeby było widać, gdzie jesteśmy */
 /* odbicie po puszczeniu: startuje od razu nad docelową pozycją i opada do niej (bez przytrzymania na dole = bez opóźnienia) */
 body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .09s ease-out}
 body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:hover:not(:active){animation-name:pressRelH}
