@@ -1109,7 +1109,7 @@ function renderFightTut() {
       txt = 'This is your <b>Damage meter</b>. The big number is your <b>average damage</b>, below is the damage of each move.'; }
       else if (!busy && !dpsHist.length) ftMid = 2; }   // po walce bez widocznego metera (np. inna zakładka) – nie blokuj dalszych kroków
     if (ftMid === 1) { const go = $('go'); if (fightOn && !skipFight && ftVis(go)) { step = 5; ftTgt = go; nxt = 'Got it';
-      txt = 'Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; }
+      txt = 'Press <b>Auto</b> and the battle plays out by itself.'; }
       else if (!fightOn || skipFight) ftMid = 2; }   // walka skończona / już w trybie auto → Auto pominięte
   }
   if (!ftTgt && !ftHold && me.tutFight === 3 && !busy && !me.clsPick) {
