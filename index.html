@@ -864,7 +864,12 @@ body.lay-new #dock button.dot i{display:block}
    Lista przycisków musi się zgadzać z PRESS_SEL w js/ui.js */
 body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):active:not(:disabled){translate:0 3px}
 body.lay-new #dock button:active img{filter:brightness(.85)}
-body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .16s steps(4)}@keyframes pressRel{0%{translate:0 3px}50%{translate:0 -2px}100%{translate:0 0}}   /* czerwona kropka: quest do odebrania */
+/* Efekt Lift (hover): przycisk unosi się o 2 px z twardym cieniem pod spodem – bez przejścia, od razu (pixel art) */
+body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):hover:not(:disabled):not(:active){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
+/* odbicie po puszczeniu: startuje od razu nad docelową pozycją i opada do niej (bez przytrzymania na dole = bez opóźnienia) */
+body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .09s ease-out}
+body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:hover:not(:active){animation-name:pressRelH}
+@keyframes pressRel{0%{translate:0 -2px}100%{translate:0 0}}@keyframes pressRelH{0%{translate:0 -4px}100%{translate:0 -2px}}   /* czerwona kropka: quest do odebrania */
 body.lay-new #lcol>.card{flex:none;position:static!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important}
 body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
 body.lay-new #xp-side{background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;padding:12px 14px;
