@@ -137,10 +137,16 @@ const setHead = (el, path, k, R) => { if (!el || !path) return; const p = String
   el.style.backgroundPosition = `${Math.round(R - (cx + .5) * k)}px ${Math.round(R - (cy + .5) * k)}px`; };
 // PASEK PRZYCISKÓW (układ New): Backpack / Quests otwierają okno wyskakujące w prawym dolnym rogu; drugi klik albo Esc – zamyka
 // okno przyklejone prawym dolnym rogiem do lewego górnego rogu klikniętej ikony (plecak przy ikonie plecaka, questy przy ikonie tokena); X lub Esc – zamyka
-let popKey = null;
+let popKey = null, popClosing = null;
 const popPlace = () => { const w = $('popwin'), b = popKey && document.querySelector(`#dock [data-lp="${popKey}"]`); if (!w || !b) return; const r = b.getBoundingClientRect();
   w.style.right = Math.max(4, innerWidth - r.left + 7) + 'px'; w.style.bottom = Math.max(4, innerHeight - r.top + 7) + 'px'; };   // prawy dolny róg okna 7 px od lewego górnego rogu ikony
-const popSet = k => { const was = popKey; popKey = k; document.body.classList.toggle('pop-bag', k === 'bag'); document.body.classList.toggle('pop-q', k === 'quests'); document.querySelectorAll('#dock [data-lp]').forEach(x => x.classList.toggle('on', x.dataset.lp === k)); popPlace();
+const popSet = k => { const was = popKey, w0 = $('popwin');
+  // ZAMYKANIE (X, drugi klik w ikonę, Esc): odwrotność otwierania – okno „chowa się” do ikony (150 ms), dopiero potem znika
+  if (!k && was && w0 && w0.animate && !popClosing) { popKey = null; document.querySelectorAll('#dock [data-lp]').forEach(x => x.classList.remove('on'));
+    popClosing = w0.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.02)', opacity: 1, offset: .2 }, { transform: 'scale(.55)', opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+    popClosing.onfinish = () => { popClosing.cancel(); popClosing = null; if (!popKey) document.body.classList.remove('pop-bag', 'pop-q'); }; return; }
+  if (popClosing) { popClosing.onfinish = null; popClosing.cancel(); popClosing = null; }   // ponowne otwarcie w trakcie zamykania – przerwij chowanie
+  popKey = k; document.body.classList.toggle('pop-bag', k === 'bag'); document.body.classList.toggle('pop-q', k === 'quests'); document.querySelectorAll('#dock [data-lp]').forEach(x => x.classList.toggle('on', x.dataset.lp === k)); popPlace();
   // OKNO „WYRASTA” Z IKONY (origin awareness): powiększenie od prawego dolnego rogu, który stoi przy klikniętej ikonie – 150 ms
   const w = $('popwin'); if (k && k !== was && w && w.animate) w.animate([{ transform: 'scale(.55)', opacity: 0 }, { transform: 'scale(1.02)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'ease-out' }); };
 addEventListener('resize', popPlace);
