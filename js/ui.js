@@ -1086,24 +1086,34 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 // + spokojniejsze ramki elementów dodatkowych (.tutx) + dymek (#tutfb) z numerem kroku i „Skip tutorial”.
 // Krok 1: karta / kafelek Forest (poza Expedition – przycisk Expedition w menu).
 // Krok 2: przycisk FIGHT; dodatkowo podświetlone: przeciwnik na liście, jego grafika i statystyki (Classic: kafelek przeciwnika).
-// Krok 3: ekran walki – slot 1 (atak ręczny, domyślny sposób); dodatkowo przycisk Auto i scena walki.
-// me.tutFight = 3 po starcie walki: krok 4 – Collect (łup pod przyciskiem), krok 5 – przycisk plecaka (układ New), krok 6 – kliknij broń w plecaku (= założenie).
+// Krok 3: ekran walki – slot 1 (atak ręczny, domyślny sposób); dodatkowo scena walki.
+// me.tutFight = 3 po starcie walki (ręcznej): krok 4 – damage meter (po pierwszym ruchu, przycisk Next), krok 5 – przycisk Auto (znika po kliknięciu Auto / Got it / końcu walki).
+// Po walce: krok 6 – Collect (łup pod przyciskiem), krok 7 – przycisk plecaka (układ New), krok 8 – kliknij broń w plecaku (= założenie).
 // Broń z samouczka: pierwszy łup nowej postaci to zawsze Common broń (me.firstWpn: 0 = jeszcze nie dana), oznaczona it.tut.
 // Przegrana (brak broni z samouczka) → wraca do kroku 1. Koniec: broń z samouczka założona.
 window.skipFightTut = () => { me.tutFight = 2; renderFightTut(); };
-let ftTgt = null, ftExtra = [];
+let ftTgt = null, ftExtra = [], ftMid = 0;   // ftMid: 0 = kroki 4–5 jeszcze nie pokazane, 1 = damage meter odhaczony (Next), 2 = Auto przedstawione (koniec kroków w walce)
+window.ftNext = () => { ftMid++; renderFightTut(); };
 const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.style.visibility !== 'hidden';
 function renderFightTut() {
   if (me.tutFight === 1 && busy) me.tutFight = 3;
   const tw = () => Object.values(eq1).find(i => i && i.tut), tl = () => (expRes && expRes.loot || []).some(i => i.tut), ti = () => inv.findIndex(i => i.tut);
   if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
-  let txt = '', step = 1; ftTgt = null; ftExtra = [];
-  if (me.tutFight === 3 && !busy && !me.clsPick) {
+  let txt = '', step = 1, nxt = ''; ftTgt = null; ftExtra = [];
+  if (me.tutFight === 1) ftMid = 0;   // przegrana → kroki w walce pokażą się znowu
+  if (me.tutFight === 3 && busy && !me.clsPick && ftMid < 2) {   // W TRAKCIE WALKI: damage meter, potem Auto
+    if (!fightOn || skipFight) ftMid = 2;   // walka w trybie auto → nie ma czego pokazywać
+    else if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length) { step = 4; ftTgt = d; nxt = 'Next';
+      txt = 'This is your <b>Damage meter</b>. The big number is your <b>average damage</b>, below is the damage of each move.'; } }
+    else { const go = $('go'); if (ftVis(go)) { step = 5; ftTgt = go; nxt = 'Got it';
+      txt = 'Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; } }
+  }
+  else if (me.tutFight === 3 && !busy && !me.clsPick) {
     const n = ti(), bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
-    if (tl() && view === 'exp') { step = 4; const go = $('go'); if (ftVis(go)) { ftTgt = go; ftExtra = [...document.querySelectorAll('[data-it^="loot:"]')].filter(e => e.offsetParent); }
+    if (tl() && view === 'exp') { step = 6; const go = $('go'); if (ftVis(go)) { ftTgt = go; ftExtra = [...document.querySelectorAll('[data-it^="loot:"]')].filter(e => e.offsetParent); }
       txt = 'Victory! You found new <b>gear</b>. Hover over it to see its stats, then press <b>Collect</b> to put it in your <b>Backpack</b>.'; }
-    else if (n >= 0 && !bagOpen) { step = 5; ftTgt = bag; txt = 'Open your <b>Backpack</b>.'; }
-    else if (n >= 0) { step = 6; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
+    else if (n >= 0 && !bagOpen) { step = 7; ftTgt = bag; txt = 'Open your <b>Backpack</b>.'; }
+    else if (n >= 0) { step = 8; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
       if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { bagPage = pg; render(); return; } }   // broń w innej torbie (pełny plecak) → pokaż tę torbę
       if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
       txt = `Click the <b>${esc(inv[n].name || 'item')}</b> to equip it.`; }
@@ -1111,15 +1121,15 @@ function renderFightTut() {
   else if (me.tutFight === 1 && !me.clsPick) {
     if (view !== 'exp') { ftTgt = document.querySelector('#nav button[data-v="exp"]'); txt = 'Open <b>Expedition</b> to start your first fight.'; }
     else if (esel >= 0) { step = 3; const go = $('go'), sk = document.querySelector('#skillbar .sk[data-key="1"]');
-      if (go && ftVis(go) && go.dataset.st === 'start' && ftVis(sk)) { ftTgt = sk; ftExtra = [go, document.querySelector('#fightbox .arena')].filter(Boolean); }
-      txt = 'Click your <b>Attack</b> in slot <b>1</b> to fight by hand &ndash; each click is one move.<br>Prefer to watch? Press <b>Auto</b> and the battle plays out by itself.'; }
+      if (go && ftVis(go) && go.dataset.st === 'start' && ftVis(sk)) { ftTgt = sk; ftExtra = [document.querySelector('#fightbox .arena')].filter(Boolean); }
+      txt = 'Click your <b>Attack</b> in slot <b>1</b> to start the fight &ndash; each click is one move.'; }
     else if (eloc == null) { ftTgt = document.querySelector('#body-exp button[data-a="eloc"][data-i="0"]'); txt = 'Click <b>Forest</b> to start your first <b>Expedition</b>.'; }
     else { step = 2; ftTgt = document.querySelector('#body-exp .pvgo:not([disabled])');
       if (ftTgt) { ftExtra = ['.pkr.sel', '.pvbig', '.pvgrid'].map(q => document.querySelector('#body-exp ' + q)).filter(Boolean);
         txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>, your first enemy. Check its stats, then press <b>FIGHT</b>.`; }
       else { ftTgt = document.querySelector('#body-exp .tile[data-a="esel"]:not([disabled])'); txt = 'Pick an enemy to face it.'; } }
   }
-  document.body.classList.toggle('tut-tip', !!ftTgt && (step === 3 || step === 4 || step === 6));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
+  document.body.classList.toggle('tut-tip', !!ftTgt && (step === 3 || step === 6 || step === 8));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
   let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
   document.querySelectorAll('.tutx').forEach(e => e.remove());
   if (!ftTgt) { dim?.remove(); hole?.remove(); bub?.remove(); return; }
@@ -1127,7 +1137,7 @@ function renderFightTut() {
   if (!hole) { hole = document.createElement('div'); hole.id = 'tuthole'; document.body.appendChild(hole); }
   ftExtra.forEach(() => { const x = document.createElement('div'); x.className = 'tutx'; document.body.appendChild(x); });
   if (!bub) { bub = document.createElement('div'); bub.id = 'tutfb'; document.body.appendChild(bub); }
-  const html = `<div class="st">STEP ${step} OF 6</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3, 4, 5, 6].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.skipFightTut()">Skip tutorial</button></div>`;
+  const html = `<div class="st">STEP ${step} OF 8</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span>${nxt ? `<button class="nx" onclick="window.ftNext()">${nxt}</button>` : ''}<button onclick="window.skipFightTut()">Skip tutorial</button></div>`;
   if (bub.dataset.h !== html) { bub.innerHTML = html; bub.dataset.h = html; }
   placeFightTut();
 }
@@ -1175,6 +1185,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tutfb .ft button{font:inherit;font-size:17px;color:#a08c6a;background:none;border:0;padding:0;min-width:0;cursor:pointer;box-shadow:none}
 #tutfb .ft button:hover{color:#f1e4c8}
 #tutfb .ft button::before,#tutfb .ft button::after{display:none!important}
+#tutfb .ft button.nx{order:3;color:#2a1d14;background:#e8c96a;padding:4px 12px;box-shadow:inset 0 0 0 2px #0d0906}#tutfb .ft button.nx:hover{color:#2a1d14;background:#ffe08a}#tutfb .ft .dots{margin-right:auto}#tutfb .ft{gap:14px}#tutfb .ft button{white-space:nowrap}
 #tutfb .dots{display:flex;gap:6px}#tutfb .dots i{width:10px;height:10px;background:#5a3e24;display:block}#tutfb .dots i.on{background:#ffd27a}
 #tutfb::before{content:"";position:absolute;border:12px solid transparent}
 #tutfb.tf-right::before{right:100%;top:var(--ay,28px);border-left:0;border-right-color:#7a5530}
