@@ -2702,7 +2702,7 @@ function render() {
         + `<div class="stcol">${[[0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('')}${key([0, 'Health', d.hp])}</div>`;
       // ZAKŁADKA STATS (przycisk Stats pod lewą kolumną, w miejscu plecaka): ikona (assets/skills albo assets/ui/stat_* dla Damage i Armor, 16 px ×2), nazwa, wartość, „+” przy atrybutach; pełny opis w dymku; Damage i Health wyróżnione
       const ST = [
-        { k: 'str', n: 'Strength', ic: 'ui/stat_str', v: d.str }, { k: 'dex', n: 'Dexterity', ic: 'skill_dex', v: d.dex },
+        { k: 'str', n: 'Strength', ic: 'ui/stat_str', v: d.str }, { k: 'dex', n: 'Dexterity', ic: 'ui/stat_dex', v: d.dex },
         { k: 'con', n: 'Vitality', ic: 'skill_plus_vit', v: d.con },
         { n: 'Damage', ic: 'ui/stat_damage', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_con', v: d.hp, key: 1 },
         { n: 'Armor', ic: 'ui/stat_armor', v: d.arm }, { n: 'Crit chance', ic: 'skill_crit', v: r(d.crit) + '%' },
@@ -4051,7 +4051,7 @@ function mobPick(back) {   // back = przycisk Back z render()
       + '<span></span>';   // bez fajek przy pokonanych i bez kłódek przy zablokowanych (sylwetka i ??? wystarczą)
     return open ? `<button class="pkr${i === epick ? ' sel' : ''}" data-a="epick" data-i="${i}"${off ? ' disabled' : ''}>${inner}</button>` : `<div class="pkr lk">${inner}</div>`; }).join('');
   const m = mobs[epick], s = mstats(m);
-  const ST = [['Health', 'skill_plus_vit', r(s.hp)], ['Damage', 'ui/stat_damage', r(s.min) + '-' + r(s.max)], ['Armor', 'ui/stat_armor', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
+  const ST = [['Health', 'skill_con', r(s.hp)], ['Damage', 'ui/stat_damage', r(s.min) + '-' + r(s.max)], ['Armor', 'ui/stat_armor', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
   return back('eback', `${L.e} ${L.n}`)   // bez licznika „x / y defeated”
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
