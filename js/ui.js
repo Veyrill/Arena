@@ -2209,7 +2209,8 @@ const NAME_SPRITE = {
 // OBRAŻENIA BRONI: średnia = (5 + poziom × 1.5) × 1.3 × losowo 0.8–1.2; ROZRZUT losowy: max = min × 1.05…1.9
 // (np. 34-36 albo 34-65 przy tym samym poziomie). Średnia nie zależy od rozrzutu – wąska broń ma wyższe minimum, szeroka niższe.
 function wpnDmg(lvl) { const avg = (5 + lvl * 1.5) * 1.3 * 0.9 * R(0.8, 1.2),   /* ×0.9: broń −10% obrażeń (poza bronią z lochów) */ k = R(1.05, 1.9), mn = 2 * avg / (1 + k); return [Math.max(1, Math.round(mn)), Math.max(2, Math.round(mn * k))]; }   // deklaracja funkcji – dostępna też w migracji na górze pliku
-const ARM_TIER = [1, 1.8, 2.8, 4.2, 5.9];   // mnożnik pancerza za rzadkość: common, uncommon, rare, epic, legendary
+const ARM_TIER = [1, 1.8, 2.8, 4.2, 5.9];
+const WPN_RAR = [1, 1.05, 1.12, 1.2, 1.3];   // mnożnik obrażeń broni za rzadkość: common, uncommon, rare, epic, legendary (tylko nowe przedmioty; stare bronie bez zmian)   // mnożnik pancerza za rzadkość: common, uncommon, rare, epic, legendary
 // AKT PRZEDMIOTU (tylko wygląd): akt lokacji przeciwnika; przeciwnik spoza wyprawy (loch) / brak → akt najlepszego pokonanego przeciwnika
 const actOfMob = m => { const li = m ? ALL_LOCS.findIndex(l => l.mobs.includes(m)) : -1; return li < 0 ? (m === bestBeatenMob() ? 0 : actOfMob(bestBeatenMob())) : ACT_START.filter(s => s <= li).length - 1; };
 function mk(pool, fSl, fBase, act) {   // fSl / fBase = wymuszony slot i nazwa bazowa (spawn po ID w panelu DEV); act = akt (0 = akt 1) – decyduje o nazwie i grafice
@@ -2219,8 +2220,8 @@ function mk(pool, fSl, fBase, act) {   // fSl / fBase = wymuszony slot i nazwa b
   while (!fSl && (sl == 'amulet' || sl == 'ring' || sl == 'trinket') && r === 0) sl = P(Object.keys(SL));
   const s = {}, j = () => R(0.8, 1.2); let d = null;   // losowy mnożnik 0.8–1.2 (jak pula statystyk) – obrażenia broni i pancerz
   if (sl == 'weapon') {
-    // obrażenia broni rosną z POZIOMEM, ale NIE z rzadkością (losowo 0.8–1.2); Strength mnoży je: × (1 + STR/100)
-    d = wpnDmg(me.lvl);
+    // obrażenia broni rosną z POZIOMEM (losowo 0.8–1.2) i lekko z RZADKOŚCIĄ (WPN_RAR: zielona +5%, niebieska +12%…); Strength mnoży je: × (1 + STR/100)
+    d = wpnDmg(me.lvl).map((v, n) => Math.max(n + 1, Math.round(v * WPN_RAR[r])));
   } else if (sl !== 'amulet' && sl !== 'ring' && sl !== 'trinket') {
     // pancerz: własny mnożnik za rzadkość (szary 1 → złoty 5.9) – pełny złoty zestaw na 80 poziomie ≈ 3000 pancerza
     s.arm = Math.max(1, Math.round((2 + me.lvl * 1.3) * { helm: 1, armor: 1.4, shield: 1.1, boots: .6, gloves: .7 }[sl] * j() * ARM_TIER[r]));
