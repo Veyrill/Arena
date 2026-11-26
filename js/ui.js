@@ -4637,7 +4637,7 @@ function gameConfirm(msg, okTx = 'OK', onOk) {
 // Przycisk DEV: przełącza tryb i restartuje grę od zera (WYŁ = pusto, WŁ = wszystkie materiały itd.)
 const devBtn = $('devbtn');
 if (devBtn) {
-  devBtn.textContent = DEV ? '🛠️ DEV: ON' : '🛠️ DEV: OFF';
+  devBtn.textContent = DEV ? 'DEV: ON' : 'DEV: OFF';
   devBtn.classList.toggle('on', DEV);
   devBtn.onclick = () => {
     const msg = DEV
@@ -4761,7 +4761,7 @@ function spawnItem(id, r = 0, qty = 1) {
 // Przycisk „🧪 Panel” obok „DEV: ON”: przewijanie czasu, eksport / import zapisu, przełączniki przeciwników, ustawianie statystyk.
 {
   document.head.insertAdjacentHTML('beforeend', '<style>#devpbtn{position:fixed;left:126px;bottom:12px;z-index:60;font-weight:700;font-size:14px}#devpanel{position:fixed;left:12px;bottom:52px;z-index:61;width:300px;max-height:calc(100vh - 70px);overflow:auto;background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0007;font-size:14px}#devpanel h4{margin:10px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--ac)}#devpanel .dvrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#devpanel button{font-size:14px;padding:3px 8px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}#devpanel button:disabled{opacity:.5}#devpanel label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}#devpanel .dvgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}#devpanel input[type=number],#devpanel select{width:100%;box-sizing:border-box;padding:2px 4px;font:inherit}</style>');
-  const pb = document.createElement('button'); pb.id = 'devpbtn'; pb.textContent = '🧪 Panel'; document.body.appendChild(pb);
+  const pb = document.createElement('button'); pb.id = 'devpbtn'; pb.textContent = 'Panel'; document.body.appendChild(pb);
   let open = false;
   const setFlag = (k, v) => { try { localStorage.setItem(PANEL_KEY + k, v ? '1' : '0'); } catch (e) {} };
   const fmtOff = ms => { const m = Math.round(ms / 60000); return m <= 0 ? '0 min' : (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60 ? m % 60 + ' min' : ''); };
@@ -4932,8 +4932,7 @@ processOffline(savedAt);
 startAutosave();
 // NEW GAME: kasuje zapis bieżącego trybu (DEV i zwykła gra mają osobne zapisy) i zaczyna od nowa
 const newBtn = document.createElement('button');
-newBtn.id = 'newgamebtn'; newBtn.textContent = '↺ New game'; newBtn.title = 'Deletes the save of this mode and starts over';
-newBtn.style.cssText = 'position:fixed;left:12px;bottom:46px;z-index:60;font-weight:700;font-size:14px;opacity:.85';
+newBtn.id = 'newgamebtn'; newBtn.textContent = 'New game'; newBtn.title = 'Deletes the save of this mode and starts over';
 newBtn.onclick = () => gameConfirm(`Start a new ${DEV ? 'DEV ' : ''}game? Your current ${DEV ? 'DEV ' : ''}save will be deleted.`, 'New game', resetSave);
 document.body.appendChild(newBtn);
 // niezebrany łup z wyprawy (strona odświeżona przed Collect) → plecak

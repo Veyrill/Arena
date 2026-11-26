@@ -990,6 +990,11 @@ body.lay-new #xprow{grid-column:1/-1;grid-row:3;margin:0 -10px}
 body.lay-new #xprow .xpbar{height:16px;margin:0;border-radius:0;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 var(--fr2)}
 body.lay-new #xprow .xpbar i{background:linear-gradient(#b48cff,#5a2fc0)}
 body.lay-new #devbtn{bottom:24px}
+/* PRZYCISKI DEWELOPERSKIE (lewy dolny róg): kolumna 120 px – New game, DEV, Panel; ciemne jak X w oknach, DEV: ON zielony; okno Panel obok kolumny */
+#newgamebtn#newgamebtn,#devbtn#devbtn,#devpbtn#devpbtn{position:fixed;left:16px;z-index:60;width:120px;height:32px;padding:0 8px 3px;font-size:16px!important;font-weight:700;line-height:1;background:#2e2219;color:#e6d6bd;border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 #4a3a28,inset 0 -3px 0 #1a120c;opacity:1;white-space:nowrap;justify-content:center}
+#newgamebtn#newgamebtn{bottom:92px}#devbtn#devbtn{bottom:54px}#devpbtn#devpbtn{bottom:16px}
+#newgamebtn#newgamebtn:hover,#devbtn#devbtn:hover,#devpbtn#devpbtn:hover{background:#3a2c1d}#devbtn#devbtn.on{background:#4d6b3a;color:#f0f7e6;box-shadow:inset 0 2px 0 #77995c,inset 0 -3px 0 #2c3f20}#devbtn#devbtn.on:hover{background:#587a43}
+#devpanel#devpanel{left:148px;bottom:16px}
 /* ===== ODSTĘPY – JEDNA SKALA (układ New): 12 px między kolumnami i panelami, wewnątrz paneli 12 px góra/dół i 16 px po bokach =====
    (wcześniej: 8 / 10 / 12 / 14 / 16 px w różnych panelach). Kolumny mają 6 px u góry na romby w rogach kart, więc odstęp wiersza siatki to 6 px (razem 12). */
 body.lay-new .wrap{gap:6px 12px;padding:0 12px 12px}
