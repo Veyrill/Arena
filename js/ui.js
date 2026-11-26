@@ -2546,16 +2546,17 @@ function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walk
 }
 const dropTip = m => { const L = mobMats(m), rd = LOCS[0].mobs.includes(m) && rodDesignInPool(), dz = rd ? makeDesign('rod') : null, bd = bannerDropOk(m), bz = bd ? makeBanner() : null;
   const gp = (dropPool(m).find(d => d.k == 'gear') || {}).p;   // szansa na przedmiot ekwipunku (jedno losowanie na walkę – dropPool)
-  // wiersze jako [szansa %, html] – na końcu sortowane od najbardziej prawdopodobnego
-  const row = (icn, cls, name, p) => [p, `<span class='drrow'>${icn}<span class='${cls}'>${name}</span><em>${+p.toFixed(1)}%</em></span>`];
+  // wiersze jako [rodzina, rzadkość, szansa %, html] – sortowanie: rodzinami (0 ekwipunek, 1 materiały, 2 przedmioty specjalne),
+  // w rodzinie od najsłabszej rzadkości do najlepszej (najlepsza na dole), przy tej samej rzadkości – od najbardziej prawdopodobnego
+  const row = (icn, cls, name, p, f = 0, r = 0) => [f, r, p, `<span class='drrow'>${icn}<span class='${cls}'>${name}</span><em>${+p.toFixed(1)}%</em></span>`];
   const rows = (gp ? [0, 1, 2, 3, 4, 5].map(r => [r, m.drop.filter(x => Math.min(5, x) === r).length / m.drop.length]).filter(([, f]) => f)   // osobny wiersz na każdą rzadkość z puli przeciwnika (Common / Uncommon / Rare …)
-    .map(([r, f]) => row(`<img src="${ASSETS_DIR}/weapon/weapon_sword.png" alt="" style="display:block;image-rendering:pixelated" onerror="this.outerHTML='🗡️'">`, `t${r}`, `${RAR[r][0]} Equipment`, gp * f * 100)) : [])   // ikona: Sword (16 px ×2)
-    .concat(L.map(([k, p]) => row(matIco(k, 32, 24), `t${MATS[k].r || 0}`, MATS[k].name, p * 100)))
-    .concat(rd ? [row(ico(dz, 32), `t${dz.r}`, dz.name, ROD_DESIGN_CH * 100)] : [])   // + projekt wędki (Forest, dopóki nie zdobyty)
-    .concat(bd ? [row(ico(bz, 32), `t${bz.r}`, bz.name, BANNER.ch * 100)] : [])   // + War Banner (dopóki nie wypadł w tym akcie)
-    .concat(bagDropOk() ? (bz2 => [row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAG.ch * 100)])(makeBag()) : []);
+    .map(([r, f]) => row(`<img src="${ASSETS_DIR}/weapon/weapon_sword.png" alt="" style="display:block;image-rendering:pixelated" onerror="this.outerHTML='🗡️'">`, `t${r}`, `${RAR[r][0]} Equipment`, gp * f * 100, 0, r)) : [])   // ikona: Sword (16 px ×2)
+    .concat(L.map(([k, p]) => row(matIco(k, 32, 24), `t${MATS[k].r || 0}`, MATS[k].name, p * 100, 1, MATS[k].r || 0)))
+    .concat(rd ? [row(ico(dz, 32), `t${dz.r}`, dz.name, ROD_DESIGN_CH * 100, 2, dz.r)] : [])   // + projekt wędki (Forest, dopóki nie zdobyty)
+    .concat(bd ? [row(ico(bz, 32), `t${bz.r}`, bz.name, BANNER.ch * 100, 2, bz.r)] : [])   // + War Banner (dopóki nie wypadł w tym akcie)
+    .concat(bagDropOk() ? (bz2 => [row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAG.ch * 100, 2, bz2.r)])(makeBag()) : []);
   // drhd: pusty znacznik dymku dropów (style #tip:has(.drhd)); bez napisu DROPS, linii i rombów
-  return `<span class='drhd'></span>` + (rows.length ? rows.sort((a, b) => b[0] - a[0]).map(r => r[1]).join('') : '<small>No drops</small>'); };
+  return `<span class='drhd'></span>` + (rows.length ? rows.sort((a, b) => a[0] - b[0] || a[1] - b[1] || b[2] - a[2]).map(r => r[3]).join('') : '<small>No drops</small>'); };
 function renderInfo(m) {
   const r = Math.round, d = der(), s = mstats(m);
   const L = live && live.mob === m ? live : null, c = L ? L.M : s;
