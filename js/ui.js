@@ -2533,12 +2533,12 @@ const mobMats = m => [...(m.mats || []), ...(tokenMob(m) ? [['upgrade_token', TO
 // LISTA DROPÓW (wyprawa): ikona skrzyni (assets/ui/tup_plunder.png) w prawym górnym rogu okna walki, w wierszu Back;
 // dymek po najechaniu: materiały przeciwnika i Upgrade Token z szansami (ikona, nazwa, %)
 // OSOBNE LOSOWANIA NA KAŻDY TYP ŁUPU (od 2026-11-26; dawniej jedno losowanie na walkę):
-//  • ekwipunek: GEAR_CH (30%) + OCHRONA PRZED PECHEM: każda walka bez ekwipunku +GEAR_PITY (10 pkt proc.), drop ekwipunku zeruje licznik (me.gearDry);
+//  • ekwipunek: GEAR_CH (80%) + OCHRONA PRZED PECHEM: każda walka bez ekwipunku +GEAR_PITY (10 pkt proc.), drop ekwipunku zeruje licznik (me.gearDry);
 //    przeciwnik bez materiałów (na razie Tundra → Volcano): GEAR_SOLO (90%), żeby pustych walk też było ok. 10%;
-//  • materiał: jedno losowanie MAT_CH (83%), który materiał – w proporcji szans z data.js (np. Meat 20 : Wood 10);
+//  • materiał: jedno losowanie MAT_CH (45%), który materiał – w proporcji szans z data.js (np. Meat 20 : Wood 10);
 //  • przedmioty specjalne (Upgrade Token, Light Bag, War Banner, projekt wędki): każdy własne losowanie ze swoją szansą.
-// Średnio: ekwipunek ok. 41% walk, materiał 83%, walka bez niczego (poza złotem i XP) ok. 10%.
-const GEAR_CH = 0.30, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.83;
+// Średnio: ekwipunek ok. 82% walk (maks. 2 walki z rzędu bez), materiał 45%, walka bez niczego (poza złotem i XP) ok. 10%.
+const GEAR_CH = 0.80, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.45;
 function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walki (wyprawa)
   const exp = view == 'exp', P = [], put = (it, crit) => { it.fresh = 1; if (exp) loot.push(it); else inv.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`, crit); };
   if (exp && LOCS[0].mobs.includes(mob) && rodDesignInPool()) P.push({ p: ROD_DESIGN_CH, k: 'design', give: () => { fishing.rodDesignGot = true; put(makeDesign('rod'), 'crit'); } });
