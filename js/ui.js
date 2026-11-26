@@ -4,7 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY, SLOT, SAVE_SLOTS, slotInfo, chooseSlot, deleteSlot } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
-import { playSkill, impactFx, deathFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { playSkill, impactFx, deathFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol, typeSnd } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 import { startMusic, getMusVol, setMusVol } from './music.js';   // muzyka w tle (5 utworów w pętli), głośność: Settings → Music volume
 startMusic();
 
@@ -4980,7 +4980,14 @@ function showClassPick() {
   { const only = CLASSES.filter(c => !c.lock); if (only.length === 1) { pick = only[0].k; ov.querySelector(`.clsc[data-cls="${pick}"]`).classList.add('on'); } }   // jedyna dostępna klasa – zaznaczona od razu, wystarczy wpisać imię
   setTimeout(() => nm.focus(), 50);   // kursor od razu w polu imienia
   nm.oninput = () => { const c = clean(nm.value); if (c !== nm.value) nm.value = c; upd(); };
-  nm.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !$('clsok').disabled) $('clsok').click(); };   // klawisze nie trafiają do skrótów gry
+  nm.onkeydown = e => { e.stopPropagation();
+    // dźwięk pisania (Soft tick): litera / spacja / Backspace – tylko gdy coś się zmieni (pełne pole, puste pole = cisza); Enter – gdy Accept aktywny
+    const v = nm.value, sel = nm.selectionStart !== nm.selectionEnd;
+    if (e.key === 'Enter') { if (!$('clsok').disabled) { typeSnd('enter'); $('clsok').click(); } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat && e.key.length === 1) return;
+    if (e.key === 'Backspace' || e.key === 'Delete') { if (v || sel) typeSnd('del'); return; }
+    if (e.key.length === 1 && (v.length < 16 || sel) && clean(e.key)) typeSnd(e.key === ' ' ? 'space' : 'key');
+  };   // klawisze nie trafiają do skrótów gry
   $('clsok').onclick = () => { if (!pick || !okName()) return; me.cls = pick; me.name = nm.value.trim(); delete me.clsPick; me.tutFight = 1; me.firstWpn = 0; saveGame(); ov.remove(); render(); };   // tutFight = 1: nowa postać → samouczek pierwszej walki
 }
 if (me.clsPick && SLOT) showClassPick();   // bez slotu (ekran startowy) wyboru klasy jeszcze nie ma

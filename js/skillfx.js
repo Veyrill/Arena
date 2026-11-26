@@ -124,6 +124,18 @@ export function deathFx(fm) {
     const col = ['#fff', '#ffe08a', '#fff3c0'][j % 3], d = add(`left:${c.x + (Math.random() - .5) * 120 * s}px;top:${c.y - i * 14 * s + (Math.random() - .5) * 120 * s}px;width:4px;height:4px;background:${col};box-shadow:0 0 4px #ffe08a`);
     d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-(60 + Math.random() * 60) * s}px)`, opacity: 0 }], { duration: 900 + Math.random() * 400, easing: 'ease-out' }).finished.then(() => d.remove()); } }, 330 + i * 120);
 }
+// ---------- PISANIE (pole Character name): Soft tick – ciche kliknięcie; osobno litera, spacja, Backspace i Enter ----------
+// krótki atak (3 ms) zamiast zwykłego 10 ms – inaczej kliknięcie się rozmywa; wysokość losowa ±8%
+const tick = (type, f0, f1, dur, v, at = 0) => { const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0 * PR, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, .003, v, dur); o.connect(g).connect(MG); o.start(t); o.stop(t + dur + .05); };
+const tickN = (dur, v, f0, f1) => { const c = ac(), t = c.currentTime, n = noise(c, dur), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(f0 * PR, t); f.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, Math.max(.001, dur * .05), v, dur); n.connect(f).connect(g).connect(MG); n.start(t); n.stop(t + dur); };
+export function typeSnd(kind) { if (!on()) return; try { PR = 1 + (Math.random() - .5) * .16;
+  if (kind === 'key') { tickN(.018, .35, 3500, 3000); tick('sine', 1800, 1200, .02, .08); }
+  else if (kind === 'space') tickN(.025, .35, 2200, 1800);
+  else if (kind === 'del') { tickN(.02, .3, 2000, 2600); tick('sine', 900, 1300, .03, .07); }
+  else if (kind === 'enter') { tickN(.03, .4, 2500, 2000); tick('sine', 880, 0, .12, .12, .02); tick('sine', 1318, 0, .18, .1, .08); }
+} catch (e) {} finally { PR = 1; } }
 // ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
 // pasek treningu pełny: krótkie retro „ding-ding”
 export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
