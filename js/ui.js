@@ -4951,7 +4951,7 @@ function showClassPick() {
   document.head.insertAdjacentHTML('beforeend', '<style>'
     + '#clsov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center}'
     + '#clsbox{background:var(--card);color:var(--tx);border:4px solid #111;border-radius:10px;box-shadow:0 6px 0 rgba(0,0,0,.4);padding:26px 34px 24px;text-align:center;max-width:94vw}'
-    + '#clsbox h2{margin:0 0 4px;font-size:24px;letter-spacing:.06em}#clsbox>small{color:var(--mut)}'
+    + '#clsbox h2{margin:0 0 4px;font-size:24px;letter-spacing:.06em}#clsbox#clsbox h2{font-size:48px!important;line-height:1;letter-spacing:2px}'   // tytuł 48 px (3× m6x11), bez podtytułu
     + '.clsrow{display:flex;gap:26px;justify-content:center;margin:22px 0 24px;flex-wrap:wrap}'
     + '.clsc{position:relative;width:170px;min-height:260px;padding:14px 12px;box-sizing:border-box;border:4px solid #111;border-radius:8px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}'
     + '.clsc:not(.lock):hover{transform:translateY(-3px)}'
@@ -4965,7 +4965,7 @@ function showClassPick() {
     + '#clsok{font-size:16px;font-weight:700;padding:6px 26px;background:var(--ac);color:var(--on-ac);border-color:var(--ac)}#clsok:disabled{opacity:.4;cursor:default}'
     + '</style>');
   const ov = document.createElement('div'); ov.id = 'clsov';
-  ov.innerHTML = `<div id="clsbox"><h2>CHOOSE YOUR CLASS</h2><small>This choice shapes your abilities.</small><div class="clsrow">`
+  ov.innerHTML = `<div id="clsbox"><h2>CHOOSE YOUR CLASS</h2><div class="clsrow">`
     + CLASSES.map(c => `<div class="clsc${c.lock ? ' lock' : ''}" data-cls="${c.k}">${c.ico}<b>${c.n}</b><small>${c.d}</small>${c.lock ? '<span class="clk">COMING SOON</span>' : ''}</div>`).join('')
     + `</div><div class="clsname"><label for="clsnm">Character name</label><input id="clsnm" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter a name"></div><button id="clsok" disabled>Accept</button></div>`;
   document.body.appendChild(ov);
