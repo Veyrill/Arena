@@ -94,7 +94,7 @@ const DP=w=>w.length==1?[0]:w.flatMap((n,r)=>Array(n).fill(r));
 const D1=DP([100]),D2=DP([70,30]),D3=DP([50,30,20]),D4=DP([50,30,20,10]);
 
 // DROPY (rzadkość przedmiotu po walce; procenty widać w oknie ℹ️ przeciwnika):
-//   Akt 1 (~30 poz.): Forest – tylko szare; od Skeletona zielone 20% → 60% (Fire Lord), reszta szare; Fire Lord dodatkowo 15% niebieskie
+//   Akt 1 (~30 poz.): zielone od Deer (2%), niebieskie od Skeletona (1%); Fire Lord 10% szare / 80% zielone / 10% niebieskie – szczegóły przy ACT1_DROP
 //   Akt 2 (~60 poz.): 70% zielone / 30% niebieskie; Abyss Lord (boss 2.5) – 35% zielone / 50% niebieskie / 15% fioletowe
 //   Akt 3 (80 poz.):  70% niebieskie / 30% fioletowe; Chaos Emperor (boss 3.5) – 35% niebieskie / 50% fioletowe / 15% złote
 const DFL=DP([35,50,15]);
@@ -107,11 +107,15 @@ export const LOCS=[
 // Volcano: Lava Golem → Fire Serpent, Fire Demon → Ashen Warrior (tylko nazwa i emoji; statystyki, poziomy i dropy bez zmian; grafiki: enemies/enemy_fire_serpent.png, enemy_ashen_warrior.png)
 {n:'Volcano',e:'🌋',mobs:[M_('Salamander','🦎',21,D2),M_('Imp','😈',22,D2),M_('Fire Serpent','🐍',23,D2),M_('Ashen Warrior','🗡️',24,D2),M_('Fire Lord','🔥',25,DFL)]}];
 
-// AKT 1: Forest – tylko szare. Od Skeletona szansa na ZIELONY rośnie z każdym kolejnym przeciwnikiem – od 20% do 60% (Fire Lord), liniowo.
-// Reszta to szare; Fire Lord dodatkowo 15% na niebieski (25% szare / 60% zielone / 15% niebieskie).
-LOCS.slice(1).flatMap(l => l.mobs).forEach((m, i, all) => {
-  const g = Math.round(20 + 40 * i / (all.length - 1)), last = i === all.length - 1;
-  m.drop = last ? DP([100 - g - 15, g, 15]) : DP([100 - g, g]);
+// AKT 1 – RZADKOŚĆ PRZEDMIOTU [szary, zielony, niebieski] w % (plan z 2026-11-26, plik Drop_rates.xlsx):
+// Lynx → Skeleton Mage – wartości stałe (ACT1_DROP); dalej LINIOWO od Skeleton Mage (65/34/1) do Fire Lorda (10/80/10):
+// szary 65 → 10, niebieski 1 → 10 (zaokrąglone), zielony = reszta do 100.
+const ACT1_DROP = [[100, 0, 0], [100, 0, 0], [98, 2, 0], [96, 4, 0], [90, 10, 0], [80, 19, 1], [70, 29, 1], [65, 34, 1]],
+  ACT1_FL = [10, 80, 10];   // Fire Lord
+LOCS.flatMap(l => l.mobs).forEach((m, i, all) => {
+  const k = ACT1_DROP.length - 1, t = (i - k) / (all.length - 1 - k), A = ACT1_DROP[k];
+  const gr = i <= k ? ACT1_DROP[i][0] : Math.round(A[0] + (ACT1_FL[0] - A[0]) * t), bl = i <= k ? ACT1_DROP[i][2] : Math.round(A[2] + (ACT1_FL[2] - A[2]) * t);
+  m.drop = DP([gr, 100 - gr - bl, bl]);
 });
 
 // POZIOMY PRZECIWNIKÓW (widoczne w prawym górnym rogu kafelka): Akt 1: 1 → 30 (Fire Lord), Akt 2: 31 → 60 (Abyss Lord), Akt 3: 61 → 80 (Chaos Emperor).
