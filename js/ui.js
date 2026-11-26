@@ -54,11 +54,11 @@ new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData
 // localStorage 'arena_layout' = 'new'. Klasa body.lay-new; istniejące elementy są tylko PRZENOSZONE do nowych kolumn (render() szuka ich po id, więc działa bez zmian).
 // CZCIONKA (TEST, Settings → Font): pixel = Pixelify Sans (obecna), big = Pixelify Sans większa, mix = tekst Alegreya Sans + nagłówki i liczby Pixelify, clean = Alegreya Sans
 const FONTS = [['pixel', 'Pixel'], ['big', 'Pixel large'], ['mix', 'Mixed'], ['clean', 'Clean'], ['cascadia', 'Cascadia Mono'], ['pixeloid', 'Pixeloid Sans'], ['pixelop', 'Pixel Operator'], ['m5x7', 'm5x7'], ['m6x11', 'm6x11']];   // cascadia – assets/fonts/CascadiaMono.ttf
-// domyślna czcionka: Cascadia Mono. Jednorazowo przestawia też wybór zapamiętany z testów (znacznik 'arena_font_v' = 2)
-const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '2') { localStorage.setItem('arena_font', 'cascadia'); localStorage.setItem('arena_font_v', '2'); }
-  const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'cascadia'; } catch (e) { return 'cascadia'; } })();
+// domyślna czcionka: m6x11 (tekst i liczby). Jednorazowo przestawia też wybór zapamiętany z testów (znacznik 'arena_font_v' = 3)
+const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '3') { localStorage.setItem('arena_font', 'm6x11'); localStorage.setItem('arena_numf', 'm6x11'); localStorage.setItem('arena_font_v', '3'); }
+  const f = localStorage.getItem('arena_font'); return FONTS.some(x => x[0] === f) ? f : 'm6x11'; } catch (e) { return 'm6x11'; } })();
 document.body.dataset.font = FONT;
-// CZCIONKA LICZB (TEST, Settings → Number font): Teko Num – Teko z cyframi równej szerokości (domyślna na czas testu) / Bebas Neue / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
+// CZCIONKA LICZB (TEST, Settings → Number font): m6x11 jak tekst (domyślna) / Teko Num – Teko z cyframi równej szerokości / Bebas Neue / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
 // tekst zostaje w czcionce z „Font”. localStorage 'arena_numf' = 'teko' / 'bebas' / 'barlow' / 'cascadia' (bez zmiany)
 // TŁO STRONY (TEST, Settings → Background, układ New): czarne (domyślnie na czas testu) albo kolor palety; localStorage 'arena_bgk'
 const BGKS = [['black', 'Black'], ['palette', 'Palette color']];
@@ -80,7 +80,7 @@ document.body.dataset.storn = (() => { try { const v = localStorage.getItem('are
 // RAMKI SLOTÓW EKWIPUNKU (TEST, Settings → Slot frames, układ New): 'on' (domyślnie) = ramki PixelLab w kolorze rzadkości, 'off' = dawne sloty; localStorage 'arena_slotf'
 document.body.dataset.slotf = (() => { try { return localStorage.getItem('arena_slotf') === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; } })();
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['pixeloid', 'Pixeloid Sans'], ['pixelop', 'Pixel Operator'], ['m5x7', 'm5x7'], ['m6x11', 'm6x11'], ['cascadia', 'Same as text']];
-document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'teko'; } catch (e) { return 'teko'; } })();
+document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'm6x11'; } catch (e) { return 'm6x11'; } })();   // domyślnie m6x11 (jak tekst)
 // PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
 // hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
 const PALS = [['tavern', 'Tavern'], ['hearth', 'Hearth'], ['cottage', 'Cottage'], ['mulled', 'Mulled Wine'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
