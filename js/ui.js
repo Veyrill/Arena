@@ -4621,6 +4621,19 @@ $('skillreset').onclick = () => {
   render();
 };
 
+// POTWIERDZENIE W GRZE zamiast natywnego confirm(): w Electronie (Windows) systemowe okno zabiera fokus klawiatury
+// i po nim nie da się pisać w polach gry (np. imię postaci po New game), dopóki nie zrobi się Alt+Tab
+function gameConfirm(msg, okTx = 'OK', onOk) {
+  const ov = document.createElement('div'); ov.id = 'gcf-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#000b;display:flex;align-items:center;justify-content:center';
+  ov.innerHTML = `<div class="off-box" style="max-width:420px;text-align:center"><div style="line-height:20px">${msg}</div>`
+    + `<div style="display:flex;gap:12px;justify-content:center;margin-top:18px"><button data-gc="0">Cancel</button>`
+    + `<button data-gc="1" style="background:var(--act);color:var(--acttx);border:2px solid #000;box-shadow:inset 0 2px 0 var(--acthi),inset 0 -4px 0 var(--actlo)">${okTx}</button></div></div>`;
+  const close = ok => { ov.remove(); document.removeEventListener('keydown', key, true); if (ok) onOk(); };
+  const key = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(e.key === 'Enter'); } };   // Enter = potwierdź, Esc = anuluj
+  ov.onclick = e => { const b = e.target.closest('[data-gc]'); if (b) close(b.dataset.gc === '1'); else if (e.target === ov) close(false); };
+  document.addEventListener('keydown', key, true); document.body.appendChild(ov); ov.querySelector('[data-gc="1"]').focus();
+}
 // Przycisk DEV: przełącza tryb i restartuje grę od zera (WYŁ = pusto, WŁ = wszystkie materiały itd.)
 const devBtn = $('devbtn');
 if (devBtn) {
@@ -4630,9 +4643,7 @@ if (devBtn) {
     const msg = DEV
       ? 'Turn DEV mode off? You will go back to your normal game. DEV and normal games are saved separately.'
       : 'Turn DEV mode on? You will switch to the DEV game (999 of every material, 100,000 gold, etc.). DEV and normal games are saved separately.';
-    if (!confirm(msg)) return;
-    try { localStorage.setItem('arena_dev', DEV ? '0' : '1'); } catch (e) {}
-    location.reload();
+    gameConfirm(msg, DEV ? 'Turn off' : 'Turn on', () => { try { localStorage.setItem('arena_dev', DEV ? '0' : '1'); } catch (e) {} location.reload(); });
   };
 }
 
@@ -4923,7 +4934,7 @@ startAutosave();
 const newBtn = document.createElement('button');
 newBtn.id = 'newgamebtn'; newBtn.textContent = '↺ New game'; newBtn.title = 'Deletes the save of this mode and starts over';
 newBtn.style.cssText = 'position:fixed;left:12px;bottom:46px;z-index:60;font-weight:700;font-size:14px;opacity:.85';
-newBtn.onclick = () => { if (confirm(`Start a new ${DEV ? 'DEV ' : ''}game? Your current ${DEV ? 'DEV ' : ''}save will be deleted.`)) resetSave(); };
+newBtn.onclick = () => gameConfirm(`Start a new ${DEV ? 'DEV ' : ''}game? Your current ${DEV ? 'DEV ' : ''}save will be deleted.`, 'New game', resetSave);
 document.body.appendChild(newBtn);
 // niezebrany łup z wyprawy (strona odświeżona przed Collect) → plecak
 inv.forEach(x => { if (x.mat && x.sl === 'gold_medal') { x.sl = 'upgrade_token'; x.name = MATS.upgrade_token.name; } });   // stary zapis: Gold Medal → Upgrade Token
@@ -4967,6 +4978,7 @@ function showClassPick() {
     pick = el.dataset.cls; ov.querySelectorAll('.clsc').forEach(x => x.classList.toggle('on', x === el)); upd(); nm.focus();
   });
   { const only = CLASSES.filter(c => !c.lock); if (only.length === 1) { pick = only[0].k; ov.querySelector(`.clsc[data-cls="${pick}"]`).classList.add('on'); } }   // jedyna dostępna klasa – zaznaczona od razu, wystarczy wpisać imię
+  setTimeout(() => nm.focus(), 50);   // kursor od razu w polu imienia
   nm.oninput = () => { const c = clean(nm.value); if (c !== nm.value) nm.value = c; upd(); };
   nm.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !$('clsok').disabled) $('clsok').click(); };   // klawisze nie trafiają do skrótów gry
   $('clsok').onclick = () => { if (!pick || !okName()) return; me.cls = pick; me.name = nm.value.trim(); delete me.clsPick; me.tutFight = 1; me.firstWpn = 0; saveGame(); ov.remove(); render(); };   // tutFight = 1: nowa postać → samouczek pierwszej walki
