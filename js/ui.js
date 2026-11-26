@@ -4961,6 +4961,7 @@ function showClassPick() {
     + '.clsc .clk{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;padding:4px 10px;font-size:14px;font-weight:800;letter-spacing:.1em;color:#fff;background:#2a2430;border:2px solid #111;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.4);opacity:1}'   // pieczątka COMING SOON na środku karty
     + '.clsname{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 18px}.clsname label{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}'
     + '#clsnm{width:260px;padding:8px 12px;font:700 18px inherit;font-family:inherit;text-align:center;color:var(--tx);background:var(--bg);border:3px solid #111;border-radius:8px;outline:none}#clsnm:focus{border-color:#111;box-shadow:none}'
+    + '#clsnm#clsnm{width:420px;height:60px;padding:0 14px 4px;font-size:32px!important;line-height:1}'   // większe pole imienia: tekst 32 px (2× m6x11), mieści 16 znaków
     + '#clsok{font-size:16px;font-weight:700;padding:6px 26px;background:var(--ac);color:var(--on-ac);border-color:var(--ac)}#clsok:disabled{opacity:.4;cursor:default}'
     + '</style>');
   const ov = document.createElement('div'); ov.id = 'clsov';
