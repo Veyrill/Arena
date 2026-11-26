@@ -2180,7 +2180,7 @@ const questsLeft = () => me.quests.list.filter(q => QUEST_KINDS[q.k] && (q.got <
 const questCollectOne = q => { if (!q || q.got < q.need || q.col !== 0) return false; q.col = 1; giveMatQuiet('upgrade_token'); say(`+1 <b class="t${MATS.upgrade_token.r}">${MATS.upgrade_token.name}</b>`, 'crit'); return true; };
 window.questCollect = i => { if (me.quests && questCollectOne(me.quests.list[i])) { saveGame(); render(); } };
 const qRerollBtn = () => { const rdy = Date.now() >= me.quests.t;
-  return `<button class="qreroll" onclick="window.resetQuests()"${rdy ? '' : ' disabled'}><img src="${ASSETS_DIR}/ui/ui_reset.png" alt=""><span data-qrr>${rdy ? 'Reroll' : fmtCd(me.quests.t - Date.now())}</span></button>`; };
+  return `<button class="qreroll" onclick="window.resetQuests()"${rdy ? '' : ' disabled'}><span data-qrr>${rdy ? 'New quests' : fmtCd(me.quests.t - Date.now())}</span></button>`; };
 // przycisk Fight pod Special drops: aktywny dla wybranego przeciwnika (pokonanego albo kolejnego niepokonanego), z licznikiem przerwy po wygranej
 function dunFightBtn(i) {
   const ok = dsel === i && dsel >= 0, cd = ok ? dunCd(i) : 0;   // przycisk zawsze na dole panelu dropów (margin-top:auto), w tym samym miejscu dla każdego przeciwnika
@@ -4847,7 +4847,7 @@ setInterval(() => { if (fishTick()) { render(); playFx(); } }, 100);
 // QUESTY: co sekundę licznik do resetu; po czasie – przycisk Reset w nagłówku (nowa pula dopiero po kliknięciu)
 setInterval(() => {
   if (!me.quests || !me.quests.t) return;
-  const rr = document.querySelector('#quest-side .qreroll');   // okienko „All quests completed”: odliczanie na przycisku, po czasie – aktywny Reroll
+  const rr = document.querySelector('#quest-side .qreroll');   // okienko „All quests completed”: odliczanie na przycisku, po czasie – aktywny NEW QUESTS
   if (rr) { if (Date.now() >= me.quests.t) { if (rr.disabled) renderQuestSide(); } else rr.querySelector('[data-qrr]').textContent = fmtCd(me.quests.t - Date.now()); return; }
   const e = document.querySelector('#quest-side [data-questcd]'); if (!e) return;
   if (Date.now() >= me.quests.t) { if (!e.querySelector('.qreset')) e.innerHTML = questHead(); return; }

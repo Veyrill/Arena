@@ -863,6 +863,13 @@ body.lay-new.pop-q:not([data-storn=off]) #popwin::before{background:url(assets/u
 /* RESET QUESTÓW (po upływie czasu): czerwony przycisk NEW QUESTS jak Collect / Auto, bez ikony i narożników */
 body.lay-new #quest-side .qreset.qreset{width:auto;height:32px;padding:0 12px 3px;margin:0 8px 0 0;background:var(--act);color:var(--acttx);border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 var(--acthi),inset 0 -4px 0 var(--actlo);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;line-height:1}
 body.lay-new #quest-side .qreset.qreset:hover{background:var(--acthov)}body.lay-new #quest-side .qreset.qreset:active{translate:0 2px}
+/* quest ukończony: Collect na środku wiersza */
+body.lay-new #quest-side .qrow .qcol.qcol{display:flex;margin:6px auto 0}
+/* All quests completed: duży czerwony NEW QUESTS na środku (jak w nagłówku); w trakcie odliczania wyszarzony z licznikiem */
+body.lay-new #quest-side .qempty{opacity:1}
+body.lay-new #quest-side .qreroll.qreroll{height:40px;padding:0 20px 3px;background:var(--act);color:var(--acttx);border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 var(--acthi),inset 0 -4px 0 var(--actlo);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;line-height:1}
+body.lay-new #quest-side .qreroll.qreroll:hover:not(:disabled){background:var(--acthov)}body.lay-new #quest-side .qreroll.qreroll:active:not(:disabled){translate:0 2px}
+body.lay-new #quest-side .qreroll.qreroll:disabled{filter:grayscale(.85) brightness(.75);cursor:default;opacity:1}
 /* ikony w pasku: bez dymków; najechanie – jaśniejsza ikona, lekko w górę, mosiężna ramka */
 body.lay-new #dock button img{transition:filter .08s}
 body.lay-new #dock button:hover:not(.on){box-shadow:inset 0 0 0 2px var(--fr1)!important;background:var(--b2hov)}
@@ -1035,7 +1042,7 @@ body.lay-new .pvgo{position:relative}body.lay-new .pvgo::before{content:"";posit
 /* NAROŻNIKI NA PRZYCISKACH (jak przy FIGHT, mniejsze): złote kąty 12 px (assets/ui/stats/clasp_sm_*.svg) wystające 4 px poza przycisk.
    Bez: małych ikon (+, strzałki, X, ↺), przycisków DEV, okrągłych lokacji na mapie, kart przeciwników, ikon Backpack / Quests i FIGHT (ma własne, większe) */
 :where(body.lay-new button){position:relative}   /* :where – zero ważności, przyciski z własnym position (absolute / fixed) zostają bez zmian */
-body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgamebtn,.pkr,[data-lp],.pvgo,.qreset)::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:1;background:url(assets/ui/stats/clasp_sm_tl.svg) left top/12px no-repeat,url(assets/ui/stats/clasp_sm_tr.svg) right top/12px no-repeat,url(assets/ui/stats/clasp_sm_bl.svg) left bottom/12px no-repeat,url(assets/ui/stats/clasp_sm_br.svg) right bottom/12px no-repeat}
+body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgamebtn,.pkr,[data-lp],.pvgo,.qreset,.qreroll)::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:1;background:url(assets/ui/stats/clasp_sm_tl.svg) left top/12px no-repeat,url(assets/ui/stats/clasp_sm_tr.svg) right top/12px no-repeat,url(assets/ui/stats/clasp_sm_bl.svg) left bottom/12px no-repeat,url(assets/ui/stats/clasp_sm_br.svg) right bottom/12px no-repeat}
 /* PRZYCISKI AKCJI (często klikane: FIGHT, AUTO, Go fishing, Craft, TRAIN, Sell) – czerwone, niezależnie od palety; zwykłe przyciski zostają w kolorach palety.
    Odcienie: jasny pasek u góry +35% bieli, ciemny u dołu −50%, najechanie +12% bieli (podgląd: mockups/przyciski/kolory.html, wariant 2 · Gold) */
 body.lay-new{--act:#87434d;--acthi:#c07a83;--actlo:#45202a;--acthov:#954e58;--acttx:#fbf0ea}   /* czerwone (kolor przycisków palety Mulled Wine); wcześniej złote: #c8962e / #dbbb77 / #644b17 / #cfa347 / #2a1808 */
