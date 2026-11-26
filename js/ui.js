@@ -3686,19 +3686,19 @@ function* fightGen(mob, io) {
     while (ph > 0 && mh > 0 && rounds++ < 200) {   // limit 200 rund (było 120) – długie walki z przeciwnikami Aktu 3
       if (turn == 0) { for (const k in abCd) if (abCd[k] > 0) abCd[k]--; if (UI) refreshAb(); }   // odnowienie: −1 na początku każdej Twojej tury
       if (turn == 0) abReady.exec = mh < M.hp * ((abEff('decap').execP || 20) / 100);   // Decapitate: wróg poniżej progu (20% → 25% na 10 poziomie; Executioner's Reach 30%)
-      if (io.manual && turn == 0) {
+      if ((io.manual || io.plan) && turn == 0) {   // io.plan: symulator walk – ruchy jak w Auto (Battle Plan)
         // UMIEJĘTNOŚCI BEZ TURY (Battle Fury): użyta → efekt od razu, a walka dalej czeka na Twój ruch w tej samej turze
         let planFree = 0;   // Battle Plan: maks. 1 Battle Fury na turę
         for (;;) {
           if (UI) refreshAb();
           yield 'wait';
-          if (skipFight) { io.act = planPick(planFree > 0); if (ABILS[io.act] && ABILS[io.act].free) planFree++; }   // SKIP: ruch wybiera Battle Plan
+          if (skipFight || io.plan) { io.act = planPick(planFree > 0); if (ABILS[io.act] && ABILS[io.act].free) planFree++; }   // SKIP: ruch wybiera Battle Plan
           const fa = io.act; if (!(fa && ABILS[fa] && ABILS[fa].free)) break;
           io.act = 'atk';
           if (abOk(fa)) { yield { beat: 0.5 }; const a = abEff(fa); if (UI) abUse(fa);
             // ANIMACJA buffa (Call to Arms / Battlecry / Rally) – walka czeka, aż bohater skończy ruch (resztę poświaty widać już przy kolejnym ruchu)
             const fx = UI ? playSkill(a.n, fp, fm) : null; if (fx) yield fxMs(fx.icon);   // ikona buffa w rogu okna walki pojawia się w tej samej chwili co ikona nad bohaterem
-            dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) { setRage(rageBar); questEv('abil'); if (a.cost > 0) questEv('rage', a.cost); } furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit');
+            if (UI) { dpsHist.push({ k: a.n, dm: null }); setDps(dmgBy, pTurns); } rageBar -= a.cost; abCd[fa] = a.cd; if (UI) { setRage(rageBar); questEv('abil'); if (a.cost > 0) questEv('rage', a.cost); } furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit');
             if (fx) { yield fxMs(Math.max(0, fx.end * 0.7 - fx.icon)); yield 'sync'; } }   // reszta animacji, potem pełny takt do następnego ruchu
         }
       } else yield 'beat';   // TAKT: tura wroga zaczyna się równy takt po Twoim ruchu (WALKA RĘCZNA: w Twojej turze walka czeka na atak – slot 1 / klawisz 1)
@@ -3747,7 +3747,7 @@ function* fightGen(mob, io) {
         firstHit = false;
         pTurns++;   // DPS METER: Twoja tura
         let abDealt = 0, stopMs = 0;   // stopMs: suma zamrożeń klatki (hit-stop) z trafień tej tury; suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
-        const hrec = { k: ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm: 0, cr: false }; dpsHist.push(hrec);   // HISTORIA RUCHÓW (panel DPS)
+        const hrec = { k: ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm: 0, cr: false }; if (UI) dpsHist.push(hrec);   // HISTORIA RUCHÓW (panel DPS)
         // ANIMACJA UMIEJĘTNOŚCI (skillfx.js): bohater rusza od razu, obrażenia liczone dopiero w chwili trafienia (fx.hits); bez animacji – stary wyskok
         const fx = UI ? playSkill(ab ? ab.n : 'Attack', fp, fm, { gain: ab && ab.gain }) : null;   // zwykły atak też ma animację (doskok + małe cięcie)
         if (fx && fx.hits.length) yield fxMs(fx.hits[0]);
@@ -3921,6 +3921,81 @@ function winChance(mob, over) {   // over = podmieniony slot (porównywarka prze
   winHp[id] = w ? hpLeft / w : 0;   // średnio ile HP zostaje po wygranej (0–1) – do koloru „szary”
   return (winCache[id] = Math.round(w / N * 100));
 }
+// ===== SYMULATOR WALK (Panel → Battle simulator) =====
+// N walk OBECNĄ postacią (statystyki, sprzęt, Passives, umiejętności, buffy) z każdym przeciwnikiem aktu 1 i lochu Spider's Den.
+// Ruchy jak w Auto (Battle Plan) albo sam zwykły atak. Bez wpływu na grę: io.sim = bez ekranu, logu, questów, treningu umiejętności i Damage metera.
+// CZAS WALKI: takty Auto (FIGHT_TAKT × FIGHT_SLOW × AUTO_SPEED) × SIM_TIME_MUL + SIM_EXTRA_S – animacje ciosów i umiejętności (w symulacji ich nie ma).
+// Kalibracja 2026-11-26 na prawdziwych walkach Auto (Bear 4.5 s, Necromancer 7.0 s, Scorpion 16.1 s): rzeczywisty czas ≈ 2.3 × takty + 0.2 s. Bez czasu na kliknięcie Collect.
+const SIM_TIME_MUL = 2.3, SIM_EXTRA_S = 0.2;
+function simFights(mob, N, plan) {
+  const maxHp = der().hp, k = FIGHT_SLOW * AUTO_SPEED; let w = 0, turns = 0, hpL = 0, ms = 0;
+  for (let n = 0; n < N; n++) {
+    const io = { sim: true, plan }; let t = 0, lb = 0;
+    for (const y of fightGen(mob, io)) {
+      if (y === 'sync') lb = t;
+      else if (y === 'beat' || (y && y.beat)) { t = Math.max(t, lb + FIGHT_TAKT * (y.beat || 1) * k); lb = t; }
+      else if (typeof y === 'number') t += y * k;
+    }
+    ms += t; turns += io.res.turns || 0; if (io.res.ph > 0) { w++; hpL += Math.min(1, io.res.ph / maxHp); }
+  }
+  return { win: w / N, turns: turns / N, hp: w ? hpL / w : 0, sec: ms / N / 1000 * SIM_TIME_MUL + SIM_EXTRA_S };
+}
+// nagroda za wygraną (jak w walce na wyprawie: Battle Lore / Plunder i bonusy przeciwnika; loch – bez bonusów)
+const simReward = (m, exp) => { const b = exp ? mobB(m) : {};
+  return { xp: Math.round(xpOf(m) * (1 + ((exp ? tupVal('lore') : 0) + (b.x ? MOB_B_PCT : 0)) / 100)), gold: Math.round(m.l * 3 * (1 + ((exp ? tupVal('plunder') : 0) + (b.g ? MOB_B_PCT : 0)) / 100)) }; };
+let simRun = 0;
+function openSim() {
+  if (!$('simcss')) document.head.insertAdjacentHTML('beforeend', '<style id="simcss">'
+    + '#simov{position:fixed;inset:0;z-index:9000;background:#000b;display:flex;align-items:center;justify-content:center}'
+    + '#simbox{width:1180px;max-width:96vw;max-height:94vh;overflow:auto;background:var(--card);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--fr1,#bf9d6e),inset 0 0 0 4px #000;padding:16px 20px}'
+    + '#simbox h3{margin:0 0 4px;font-weight:normal;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}#simbox .sm{color:var(--mut);line-height:20px}'
+    + '#simbox .sr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}#simbox .sr button.on{box-shadow:inset 0 0 0 2px var(--corner,#d8b98a)}'
+    + '#simbox table{width:100%;border-collapse:collapse;margin-top:8px}#simbox th{font-weight:normal;color:var(--mut);text-align:right;padding:4px 8px;border-bottom:2px solid var(--bd)}#simbox th:first-child,#simbox td:first-child{text-align:left}'
+    + '#simbox td{padding:3px 8px;text-align:right;border-bottom:1px solid #0004;white-space:nowrap}#simbox tr.loc td{color:var(--gold);letter-spacing:2px;text-transform:uppercase;text-align:left;padding-top:10px}'
+    + '#simbox tr.cur td{background:#ffffff0d}#simbox .x{float:right}</style>');
+  const ov = document.createElement('div'); ov.id = 'simov'; document.body.appendChild(ov);
+  let N = 300, plan = true;
+  const d = der(), need = xpNeed(me.lvl), left = Math.max(1, need - me.xp);
+  const draw = () => {
+    ov.innerHTML = `<div id="simbox"><button class="x" data-sim="close">X</button><h3>Battle simulator</h3>`
+      + `<div class="sm">Your current character: level ${me.lvl}, HP ${d.hp}, damage ${Math.round(d.min)}–${Math.round(d.max)}, armor ${d.arm}, crit ${d.crit.toFixed(1)}%. XP to next level: ${left} of ${need}.<br>`
+      + `Each enemy: ${N} simulated fights (same combat logic as the game, enemy with real HP). Time per fight = real Auto fight with animations (clicking Collect not counted).</div>`
+      + `<div class="sr">Fights per enemy ${[100, 300, 1000].map(v => `<button data-sim="n" data-v="${v}" class="${v === N ? 'on' : ''}">${v}</button>`).join('')}`
+      + `<span style="width:16px"></span>Moves <button data-sim="plan" data-v="1" class="${plan ? 'on' : ''}">Battle Plan (Auto)</button><button data-sim="plan" data-v="0" class="${plan ? '' : 'on'}">Attack only</button>`
+      + `<span style="width:16px"></span><button data-sim="run" style="background:var(--b1);color:var(--b1tx)">Run</button><button data-sim="copy">Copy as text</button><span class="sm" data-simst></span></div>`
+      + `<table><thead><tr><th>Enemy</th><th>Lv</th><th>Win</th><th>Turns</th><th>HP left</th><th>Sec / fight</th><th>XP / win</th><th>Gold / win</th><th>Fights to level up</th><th>Min to level up</th></tr></thead><tbody data-simtb></tbody></table></div>`;
+  };
+  // lista: krainy aktu 1 + loch Spider's Den (DUN)
+  const rows = [...LOCS.map(l => ({ n: l.n, exp: true, mobs: l.mobs })), { n: DUN.n, exp: false, mobs: DUN.mobs }];
+  let out = [];
+  const run = () => {
+    const id = ++simRun, tb = ov.querySelector('[data-simtb]'), stEl = ov.querySelector('[data-simst]'); tb.innerHTML = ''; out = [];
+    const all = rows.flatMap(g => [{ head: g.n }, ...g.mobs.map(m => ({ m, exp: g.exp }))]); let i = 0;
+    const step = () => {
+      if (id !== simRun || !document.body.contains(ov)) return;   // zamknięte okno albo nowe uruchomienie – przerwij
+      const e = all[i++]; if (!e) { stEl.textContent = 'Done.'; return; }
+      if (e.head) { tb.insertAdjacentHTML('beforeend', `<tr class="loc"><td colspan="10">${e.head}</td></tr>`); out.push('', e.head); return setTimeout(step, 0); }
+      const R = simFights(e.m, N, plan), rw = simReward(e.m, e.exp), xpF = rw.xp * R.win;   // średnio XP na walkę (przegrane bez nagrody)
+      const fights = xpF > 0 ? Math.ceil(left / xpF) : Infinity, mins = fights * R.sec / 60;
+      const col = R.win >= .99 && R.hp > .8 ? 'var(--mut)' : R.win >= .8 ? '#2fae3f' : R.win >= .4 ? '#d49a00' : '#e53935';
+      const cells = [e.m.n, e.m.l, Math.round(R.win * 100) + '%', R.turns.toFixed(1), Math.round(R.hp * 100) + '%', R.sec.toFixed(1), rw.xp, rw.gold, isFinite(fights) ? fights : '–', isFinite(mins) ? mins.toFixed(1) : '–'];
+      tb.insertAdjacentHTML('beforeend', `<tr${e.m.l === me.lvl ? ' class="cur"' : ''}>${cells.map((c, j) => `<td${j === 2 ? ` style="color:${col}"` : ''}>${c}</td>`).join('')}</tr>`);
+      out.push(cells.join('\t')); stEl.textContent = `Running… ${i} / ${all.length}`; setTimeout(step, 0);
+    };
+    step();
+  };
+  draw();
+  ov.onclick = e => { const b = e.target.closest('[data-sim]'); if (!b) { if (e.target === ov) ov.remove(); return; }
+    const k = b.dataset.sim;
+    if (k === 'close') { simRun++; ov.remove(); }
+    else if (k === 'n') { N = +b.dataset.v; draw(); }
+    else if (k === 'plan') { plan = b.dataset.v === '1'; draw(); }
+    else if (k === 'run') run();
+    else if (k === 'copy') { const t = `Battle simulator – level ${me.lvl}, HP ${d.hp}, dmg ${Math.round(d.min)}-${Math.round(d.max)}, armor ${d.arm}, crit ${d.crit.toFixed(1)}%, ${N} fights, ${plan ? 'Battle Plan' : 'Attack only'}\nEnemy\tLv\tWin\tTurns\tHP left\tSec\tXP\tGold\tFights to lvl\tMin to lvl` + out.join('\n');
+      try { navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (er) { console.log(t); } }
+  };
+}
+window.openSim = openSim;
 // TRUDNOŚĆ (kolor poziomu „Lv X”): szary – bardzo słaby (≥99% wygranych i średnio >80% HP zostaje), zielony ≥80%, żółty 40–80%, czerwony <40%
 function diffColor(mob) {
   const w = winChance(mob), h = winHp[mob.n + '|' + mob.l] || 0;
@@ -4768,6 +4843,7 @@ function spawnItem(id, r = 0, qty = 1) {
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="spawn">Spawn</button><small style="color:var(--mut)">rarity: IDs 1001–1036, qty: stackables</small></div>`
       + `<h4>Progress</h4><label><input type="checkbox" data-dvf="unlockall"${devFlag('unlockall', false) ? ' checked' : ''}> Unlock all content</label>`
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="abmax">Max all abilities</button><small style="color:var(--mut)">learn + level 5</small></div>`
+      + `<h4>Balance</h4><div class="dvrow"><button data-dva="sim">Battle simulator</button><small style="color:var(--mut)">win chance and time vs act 1</small></div>`
       + `<h4>Enemies</h4><label><input type="checkbox" data-dvf="onehp"${devFlag('onehp', true) ? ' checked' : ''}> 1 HP enemies</label>${DEV ? `<label><input type="checkbox" data-dvf="dcd"${devFlag('dcd', false) ? ' checked' : ''}> Dungeon cooldowns (1 h)</label>` : ''}`
       + `<h4>Character</h4><div class="dvgrid"><span>Level</span>${num('lvl', me.lvl)}<span>Gold</span>${num('gold', Math.floor(window.G_GLOBAL))}<span>Strength</span>${num('str', me.str)}<span>Dexterity</span>${num('dex', me.dex)}<span>Vitality</span>${num('con', me.con)}<span>Skill Points</span>${num('sp', me.sp)}</div>`
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="apply">Apply</button><small style="color:var(--mut)">base stats, without items</small></div>`;
@@ -4785,6 +4861,7 @@ function spawnItem(id, r = 0, qty = 1) {
     if (!a) return;
     const act = a.dataset.dva;
     if (act === 'close') { open = false; draw(); }
+    else if (act === 'sim') { open = false; draw(); openSim(); }   // SYMULATOR WALK: osobne szerokie okno
     else if (act === 'treset') { setTimeOff(0); render(); draw(); }
     else if (act === 'abmax') {   // wszystkie umiejętności Twojej klasy wytrenowane (bez wymogu poziomu) i na 5 poziomie; Ultimate – tylko już wybrany (build)
       if (busy) return;
