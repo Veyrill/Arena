@@ -136,6 +136,17 @@ export function typeSnd(kind) { if (!on()) return; try { PR = 1 + (Math.random()
   else if (kind === 'del') { tickN(.02, .3, 2000, 2600); tick('sine', 900, 1300, .03, .07); }
   else if (kind === 'enter') { tickN(.03, .4, 2500, 2000); tick('sine', 880, 0, .12, .12, .02); tick('sine', 1318, 0, .18, .1, .08); }
 } catch (e) {} finally { PR = 1; } }
+// ---------- PRZYCISKI (Soft click): główny czerwony / zwykły / zakładka menu / zamknięcie X / zablokowany ----------
+const tickF = (type, f0, f1, dur, v, filt) => { const c = ac(), t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0 * PR, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, .003, v, dur);
+  let n = o; if (filt) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; } n.connect(g).connect(MG); o.start(t); o.stop(t + dur + .05); };
+export function btnSnd(kind) { if (!on()) return; try { PR = 1 + (Math.random() - .5) * .12;   // wysokość losowa ±6%
+  if (kind === 'main') { tickN(.02, .45, 2600, 2000); tickF('sine', 700, 450, .05, .16); }
+  else if (kind === 'tab') tickN(.015, .32, 3800, 3200);
+  else if (kind === 'close') { tickN(.02, .35, 2400, 3200); tickF('sine', 600, 900, .04, .08); }
+  else if (kind === 'locked') tickF('square', 140, 120, .08, .1, 900);
+  else { tickN(.018, .38, 3200, 2600); tickF('sine', 1100, 800, .03, .08); }
+} catch (e) {} finally { PR = 1; } }
 // ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
 // pasek treningu pełny: krótkie retro „ding-ding”
 export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }

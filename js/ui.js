@@ -4,7 +4,7 @@ import { hasRod, upgradeRod, upgradeGear, upgradeCost, makeRod, makeHook, isRod,
 import { hit, armorRed, ARMOR_K } from './combat.js';
 import { loadGame, saveGame, resetSave, startAutosave, SAVE_KEY, SLOT, SAVE_SLOTS, slotInfo, chooseSlot, deleteSlot } from './save.js';
 import { headOf } from './heads.js';   // środek głowy w sprite – okrągłe portrety (układ New)
-import { playSkill, impactFx, deathFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol, typeSnd } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
+import { playSkill, impactFx, deathFx, attackSnd, hitSnd, hurtSnd, hurtFx, readySnd, levelUpSnd, shineFx, getVol, setVol, typeSnd, btnSnd } from './skillfx.js';   // animacje umiejętności + dźwięk walki, głośność (Settings → Sound volume)
 import { startMusic, getMusVol, setMusVol } from './music.js';   // muzyka w tle (5 utworów w pętli), głośność: Settings → Music volume
 startMusic();
 
@@ -4919,6 +4919,14 @@ function processOffline(t0) {
 }
 processOffline(savedAt);
 startAutosave();
+// DŹWIĘK PRZYCISKÓW (Soft click): tylko prawdziwe kliknięcia myszą (e.detail > 0 – bez Enter / spacji i kliknięć z kodu, np. Accept po Enter);
+// rodzaj: czerwony przycisk akcji (Fight, Collect, Auto…) / zakładka menu i ikony w doku / X zamykający okno / zwykły; zablokowany – przy wciśnięciu
+const redBg = (() => { let set = null; return () => { if (set) return set; const cs = getComputedStyle(document.body), d = document.createElement('i'); document.body.appendChild(d); set = new Set();
+  for (const v of ['--act', '--acthov', '--b1', '--b1hov']) { const c = cs.getPropertyValue(v).trim(); if (c) { d.style.color = c; set.add(getComputedStyle(d).color); } } d.remove(); return set; }; })();
+const btnKind = b => b.matches('.popx') || b.textContent.trim() === 'X' ? 'close' : b.closest('#nav, #dock') ? 'tab' : redBg().has(getComputedStyle(b).backgroundColor) ? 'main' : 'btn';
+document.addEventListener('click', e => { if (!e.detail) return; const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled) btnSnd(btnKind(b)); }, true);
+// zablokowany przycisk: przeglądarka wysyła zdarzenie do rodzica, więc szukamy przycisku pod kursorem
+document.addEventListener('pointerdown', e => { if (e.button) return; const b = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.tagName === 'BUTTON'); if (b && b.disabled || e.target.closest && e.target.closest('.plusw:has(.plus:disabled)')) btnSnd('locked'); }, true);   // .plus:disabled ma pointer-events:none – klik trafia w .plusw
 // NEW GAME: kasuje zapis bieżącego trybu (DEV i zwykła gra mają osobne zapisy) i zaczyna od nowa
 const newBtn = document.createElement('button');
 newBtn.id = 'newgamebtn'; newBtn.textContent = 'New game'; newBtn.title = 'Deletes the save of this mode and starts over';
