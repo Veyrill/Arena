@@ -2102,7 +2102,17 @@ const QUEST_KINDS = {
   ult: { r: [7, 10], t: n => `Use your Ultimate ${n} times`, ok: () => !!ultOf() },
   fish: { r: [20, 40], t: (n, q) => `Catch ${n}× ${MATS[q.fish] ? MATS[q.fish].name : 'fish'}` },   // ryba: tylko złowiona już choć raz (nic → Crucian Carp)
   atk: { r: [30, 50], t: n => `Use basic Attack ${n} times` },
+  // seria wygranych: przegrana zeruje postęp (questLost)
+  streak: { r: [8, 12], t: n => `Win ${n} fights in a row` },
+  // 3 krytyki w jednej walce – liczy się raz na walkę (przy trzecim krytyku)
+  crit3: { r: [2, 3], t: n => `Land 3 critical hits in one fight, ${n} times` },
+  // obrażenia: cel = losowo 40–60 × poziom gracza w chwili losowania (lvl: 1)
+  dmg: { r: [40, 60], lvl: 1, t: n => `Deal ${n} damage` },
+  // umiejętności (wszystko poza zwykłym atakiem, także buffy i Ultimate) i wydany Rage – tylko gdy gracz ma jakąś umiejętność
+  abil: { r: [25, 40], t: n => `Use abilities ${n} times`, ok: () => hasAbil() },
+  rage: { r: [300, 500], t: n => `Spend ${n} Rage`, ok: () => hasAbil() },
 };
+const hasAbil = () => Object.keys(ABILS).some(id => myAb(id) && me.abils && me.abils[id]);
 function genQuests() {
   const kinds = Object.keys(QUEST_KINDS).filter(k => !QUEST_KINDS[k].ok || QUEST_KINDS[k].ok());
   for (let i = kinds.length - 1; i > 0; i--) { const j = I(0, i); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
@@ -2110,7 +2120,7 @@ function genQuests() {
   me.quests = { v: 2, t: Date.now() + questReset(), list: kinds.slice(0, questN()).map(k => newQuest(k, caught)) };
 }
 function newQuest(k, caught) {
-  const q = { k, need: I(...QUEST_KINDS[k].r), got: 0 };
+  const q = { k, need: I(...QUEST_KINDS[k].r) * (QUEST_KINDS[k].lvl ? me.lvl : 1), got: 0 };
   if (k === 'fish') q.fish = caught.length ? caught[I(0, caught.length - 1)] : 'fish_carp';
   return q;
 }
@@ -2144,6 +2154,8 @@ function questEv(k, n = 1, fish) {
   }
   if (ch) renderQuestSide();
 }
+// przegrana walka: quest „Win N fights in a row” wraca do zera (ukończony zostaje)
+function questLost() { const Q = me.quests; if (!Q || Q.v !== 2) return; let ch = false; for (const q of Q.list) if (q.k === 'streak' && q.got < q.need && q.got) { q.got = 0; ch = true; } if (ch) renderQuestSide(); }
 function renderQuestSide() {
   const side = $('quest-side'); if (!side) return;
   side.hidden = (!LAY_NEW && view !== 'exp') || me.lvl < QUEST_LVL; if (side.hidden) return;   // od 5 poziomu; w układzie New na każdej zakładce (panel Quests po lewej)
@@ -3611,7 +3623,7 @@ function* fightGen(mob, io) {
     upd(); say(`Fight against: ${mob.e} ${mob.n}!`);
     // KLĄTWY (Curses): stan na czas tej jednej walki
     const U = ub(), baseArm = M.arm;
-    let sunder = 0, bleed = 0, bleedT = 0, doomSaid = false, firstHit = true;   // firstHit – Determination
+    let sunder = 0, bleed = 0, bleedT = 0, doomSaid = false, firstHit = true, fCrits = 0;   // firstHit – Determination; fCrits – krytyki w tej walce (quest crit3)
     let warcry = U.warcry ? 4 : 0, endured = false;   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
     p.critBonus = U.critBonus || 0;   // Bloodlust: krytyk +10% / 20% / 30% obrażeń
     // SUNDER: zmniejszenie pancerza na cios i limit (w %), liczba stosów = limit / zmniejszenie na cios
@@ -3697,7 +3709,7 @@ function* fightGen(mob, io) {
           if (abOk(fa)) { yield { beat: 0.5 }; const a = abEff(fa); if (UI) abUse(fa);
             // ANIMACJA buffa (Call to Arms / Battlecry / Rally) – walka czeka, aż bohater skończy ruch (resztę poświaty widać już przy kolejnym ruchu)
             const fx = UI ? playSkill(a.n, fp, fm) : null; if (fx) yield fxMs(fx.icon);   // ikona buffa w rogu okna walki pojawia się w tej samej chwili co ikona nad bohaterem
-            dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) setRage(rageBar); furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit');
+            dpsHist.push({ k: a.n, dm: null }); if (UI) setDps(dmgBy, pTurns); rageBar -= a.cost; abCd[fa] = a.cd; if (UI) { setRage(rageBar); questEv('abil'); if (a.cost > 0) questEv('rage', a.cost); } furyT = a.buffT; furyP = a.buffD || 0; furyDex = a.dexUp || 0; furyKey = { 'Battlecry': 'cry', 'Rally': 'rfury' }[a.n] || 'fury'; furyCrit(true); pbuf[furyK()] = { st: furyT, tip: furyTip() }; renderPBuffs(pbuf); say(`<b>${a.n}!</b>${a.cost ? ` (−${a.cost} Rage)` : ''}`, 'crit');
             if (fx) { yield fxMs(Math.max(0, fx.end * 0.7 - fx.icon)); yield 'sync'; } }   // reszta animacji, potem pełny takt do następnego ruchu
         }
       } else yield 'beat';   // TAKT: tura wroga zaczyna się równy takt po Twoim ruchu (WALKA RĘCZNA: w Twojej turze walka czeka na atak – slot 1 / klawisz 1)
@@ -3742,7 +3754,7 @@ function* fightGen(mob, io) {
         if (ab && UI) abUse(act);   // poziom umiejętności: +1 użycie
         if (ab) { A = Object.assign({}, A, { min: A.min * ab.mul, max: A.max * ab.mul });   // umiejętność: losowo z zakresu obrażeń × mnożnik
            if (ab.critUp) { const f = 1 + ab.critUp / 100; A = Object.assign({}, A, { crit: A.crit * f, critMul: (A.critMul || 1.8) * f }); }   // Cruel Blow: szansa i obrażenia krytyka ×1.2
-           rageBar -= ab.cost; abCd[act] = ab.cd; if (UI) setRage(rageBar); say(`<b>${ab.n}!</b> (${ab.gain ? '+' + ab.gain : '−' + ab.cost} Rage)`, 'crit'); }
+           rageBar -= ab.cost; abCd[act] = ab.cd; if (UI) { setRage(rageBar); questEv('abil'); if (ab.cost > 0) questEv('rage', ab.cost); } say(`<b>${ab.n}!</b> (${ab.gain ? '+' + ab.gain : '−' + ab.cost} Rage)`, 'crit'); }
         firstHit = false;
         pTurns++;   // DPS METER: Twoja tura
         let abDealt = 0, stopMs = 0;   // stopMs: suma zamrożeń klatki (hit-stop) z trafień tej tury; suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
@@ -3753,7 +3765,7 @@ function* fightGen(mob, io) {
         for (let h = 0, nh = ab && ab.hits || 1; h < nh && mh > 0; h++) {   // Bladestorm: 3 ciosy, każdy z osobną szansą na krytyk
           if (h) yield fx && fx.hits[h] ? fxMs(fx.hits[h] - fx.hits[h - 1]) : 230;
           // dźwięk trafienia (retro, skillfx.js) – w chwili ciosu, bo dopiero teraz wiadomo, czy był krytyk; każde cięcie Bladestorm osobno
-          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) questEv('crit'); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { if (fx && dm > 0) stopMs += impactFx(fp, fm, hit.crit); dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); if (mh <= 0) killFx(fm, mob, stopMs); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
+          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) { questEv('crit'); if (++fCrits === 3) questEv('crit3'); } if (UI && dm > 0) questEv('dmg', dm); abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { if (fx && dm > 0) stopMs += impactFx(fp, fm, hit.crit); dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); if (mh <= 0) killFx(fm, mob, stopMs); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
           // BLADESTORM: każdy cios oprócz ostatniego liczy się osobno dla pasywek „za cios / za krytyk” (ostatni obsługuje kod niżej, jak przy zwykłym ataku);
           // nowe stosy Battle Fervor działają już od następnego ciosu tej samej serii
           if (h < nh - 1 && mh > 0) {
@@ -4165,6 +4177,7 @@ $('go').onclick = async ev => {
       { const li = ALL_LOCS.findIndex(l => l.mobs.includes(mob)); if (li >= 0) { const mi = ALL_LOCS[li].mobs.indexOf(mob); me.eprog = me.eprog || {}; if (mi === (me.eprog[li] || 0)) me.eprog[li] = mi + 1; } }
       if (io.res.phMin >= io.res.hp * 0.5) questEv('safe');   // QUEST: wygrana bez spadku poniżej 50% HP
       if (io.res.turns <= 4) questEv('fast');   // QUEST: wygrana w maks. 4 Twoich turach
+      questEv('streak');   // QUEST: seria wygranych
       // pokonanie bossa lokacji (ostatni przeciwnik) odblokowuje następną lokację
       const bossLoc = ALL_LOCS.findIndex(l => l.mobs[l.mobs.length - 1] === mob);
       if (bossLoc >= 0 && bossLoc === locUnlocked && bossLoc + 1 < ALL_LOCS.length) {
@@ -4178,7 +4191,7 @@ $('go').onclick = async ev => {
         setActsUnlocked(true); setEact(0);
         say('<b>Act 1 complete!</b> Act selection unlocked in Expedition.', 'crit');
       }
-    } else { say('<b>You lost.</b> Get stronger and try again.'); }
+    } else { say('<b>You lost.</b> Get stronger and try again.'); questLost(); }   // QUEST: przegrana zeruje serię wygranych
     if (view == 'dun') dunRes = { win: ph > 0 };   // LOCH: napis wyniku nad oknem walki
     for (const it of loot) { const same = it._mk && allLoot.find(x => x._mk === it._mk); if (same) same.qty = (same.qty || 1) + (it.qty || 1); else allLoot.push(it); }   // materiały w stos (np. 3× Meat jako jedno pole)
     totXp += rwXp; totGold += rwGold; if (ph > 0) wins++;
