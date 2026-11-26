@@ -2703,14 +2703,14 @@ function render() {
       // ZAKŁADKA STATS (przycisk Stats pod lewą kolumną, w miejscu plecaka): ikona (assets/skills albo assets/ui/stat_* dla Damage i Armor, 16 px ×2), nazwa, wartość, „+” przy atrybutach; pełny opis w dymku; Damage i Health wyróżnione
       const ST = [
         { k: 'str', n: 'Strength', ic: 'skill_str', v: d.str }, { k: 'dex', n: 'Dexterity', ic: 'skill_dex', v: d.dex },
-        { k: 'con', n: 'Vitality', ic: 'skill_con', v: d.con },
-        { n: 'Damage', ic: 'ui/stat_damage', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_plus_vit', v: d.hp, key: 1 },
+        { k: 'con', n: 'Vitality', ic: 'skill_plus_vit', v: d.con },
+        { n: 'Damage', ic: 'ui/stat_damage', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_con', v: d.hp, key: 1 },
         { n: 'Armor', ic: 'ui/stat_armor', v: d.arm }, { n: 'Crit chance', ic: 'skill_crit', v: r(d.crit) + '%' },
-        { n: 'Crit damage', ic: 'skill_surprise', v: Math.round(d.critMul * 100) + '%' }];
+        { n: 'Crit damage', ic: 'skill_mark', v: Math.round(d.critMul * 100) + '%' }];
       const plusB = k => { const c = cost(k), ok = G0 >= c; return `<span class="plusw" data-tip="${(ok ? `Cost: ${goldAmt(c)}` : `Missing ${goldAmt(c - G0)} (cost: ${goldAmt(c)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>`; };
       const ico = s => `<img class="stic" src="${ASSETS_DIR}/${s.ic.includes('/') ? s.ic : 'skills/' + s.ic}.png" alt="" draggable="false">`, tip = s => `data-tip="<b>${s.n}</b>${tips[s.n]}"`;
       const box = document.querySelector('.stnew');
-      if (box) box.innerHTML = [['Attributes', ST.slice(0, 3)], ['Combat', ST.slice(3)]].map(([h, g]) => `<h6>${h}</h6>${g.map(s => `<div class="str${s.key ? ' key' : ''}"><span class="stn" ${tip(s)}>${s.n}</span><b>${s.v}</b>${s.k ? plusB(s.k) : '<i class="stpl"></i>'}</div>`).join('')}`).join('');
+      if (box) box.innerHTML = [['Attributes', ST.slice(0, 3)], ['Combat', ST.slice(3)]].map(([h, g]) => `<h6>${h}</h6>${g.map(s => `<div class="str${s.key ? ' key' : ''}">${ico(s)}<span class="stn" ${tip(s)}>${s.n}</span><b>${s.v}</b>${s.k ? plusB(s.k) : '<i class="stpl"></i>'}</div>`).join('')}`).join('');
     } else $('stats').innerHTML = '<h6 class="sth">ATTRIBUTES</h6>' + at + '<h6 class="sth">COMBAT</h6>' + cb; }
   // skill pointy nad złotem – widoczne tylko, gdy gracz ma co najmniej 1
   const spEl = $('sp');
