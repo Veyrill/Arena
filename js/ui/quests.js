@@ -1,0 +1,182 @@
+// Artifacts (Upgrade Token), questy, Battle Series, loch – powtarzanie
+import { ABILS, dsel, myAb, ultOf } from './abilities.js';
+import { $, ASSETS_DIR, LAY_NEW, curDun, dKey, dunProg, giveMatQuiet, goldIco, mobOpen, uiIco } from './core.js';
+import { MAX_LVL, __set_spDot, matIco, placeQuestSide, spDot, xpNeed } from './items.js';
+import { render, say } from './render.js';
+import { busy, dloc, eloc, esel, fishing, inv, me, view } from '../state.js';
+import { ALL_LOCS, DEV, FISH, FIXED_ITEMS, I, MATS, TOKEN_UPG, devFlag } from '../data.js';
+import { saveGame } from '../save.js';
+// ===== ULEPSZENIA ZA UPGRADE TOKEN (zakładka Artifacts) =====
+// 5 kafelków w rzędzie: nazwa, poziom, efekt teraz → po ulepszeniu, przycisk z kosztem (liczba + ikona Upgrade Token). Kupno zabiera tokeny z plecaka.
+// Zapis: me.tup = { plunder, lore, bounty, couriers, medic: poziom }. Efekty:
+//   Plunder +5% złota z wypraw / poz., Battle Lore +5% XP z wypraw / poz., Bounty Board +1 quest w puli / poz.,
+//   Swift Couriers −3 min odnowienia questów / poz., Dungeon Explorer −10% przerwy po walce w lochu / poz.
+const tupLvl = k => (me.tup && me.tup[k]) || 0;
+const tupVal = k => { const u = TOKEN_UPG.find(x => x.k === k); return u ? u.per * tupLvl(k) : 0; };   // suma efektu (np. 15 = +15%)
+const artTokens = () => (inv.find(x => x.mat && x.sl === 'upgrade_token') || {}).qty || 0;
+const tupFmt = (u, l) => `${u.sign}${u.per * l}${u.unit}`;
+function renderArt() {
+  const body = $('body-art'); if (!body) return;
+  const tok = artTokens();
+  // u.gold = ulepszenie za złoto (Battle Series), inaczej koszt w Upgrade Token; u.fmt = własny zapis efektu (np. x2)
+  const fx = (u, l) => u.fmt ? u.fmt(l) : l ? tupFmt(u, l) : '0' + u.unit;
+  const tiles = TOKEN_UPG.map(u => { const l = tupLvl(u.k), mx = l >= u.max, c = mx ? 0 : (u.gold || u.cost)[l], can = u.gold ? window.G_GLOBAL >= c : tok >= c;
+    return `<div class="tupc${mx ? ' max' : ''}"><div class="tupico"><img src="${ASSETS_DIR}/${u.img}" alt="" onerror="this.remove()"></div><b class="tupn">${u.n}</b><span class="tupl">${l} / ${u.max}</span>`
+      + `<div class="tupd">${u.d}</div><div class="tupe">${fx(u, l)}${mx ? '' : ` <span>→</span> <em>${fx(u, l + 1)}</em>`}</div>`
+      + `<button class="bkac tupbtn" onclick="window.tupBuy('${u.k}')"${mx || !can || busy ? ' disabled' : ''}>${mx ? 'MAX' : u.gold ? c.toLocaleString('en-US') + goldIco(18) : c + matIco('upgrade_token', 32, 24)}</button></div>`; }).join('');
+  body.innerHTML = `<div class="tuptok">${matIco('upgrade_token', 32, 24)}<b>${tok}</b> Upgrade Tokens</div><div class="tuprow">${tiles}</div>`;
+}
+// kupno poziomu: zabiera koszt w Upgrade Token (albo w złocie – Battle Series); Bounty Board od razu dokłada quest do puli, Swift Couriers skraca obecny licznik
+window.tupBuy = k => {
+  const u = TOKEN_UPG.find(x => x.k === k); if (!u || busy) return;
+  const l = tupLvl(k); if (l >= u.max) return;
+  if (u.gold) { const c = u.gold[l]; if (window.G_GLOBAL < c) return; window.G_GLOBAL -= c; }
+  else { const c = u.cost[l], ti = inv.findIndex(x => x.mat && x.sl === 'upgrade_token');
+    if (ti < 0 || inv[ti].qty < c) return;
+    if ((inv[ti].qty -= c) <= 0) inv.splice(ti, 1); }
+  me.tup = me.tup || {}; me.tup[k] = l + 1;
+  if (k === 'bounty' && me.quests && me.quests.list) addQuest();
+  if (k === 'couriers' && me.quests && me.quests.t) me.quests.t -= u.per * 60e3;
+  say(`<b>${u.n}</b> upgraded to level ${l + 1}`);
+  saveGame(); render();
+};
+// BATTLE SERIES: wybrana liczba walk z rzędu (me.series = 2 / 3 / 4; brak = 1), maks. = poziom (me.tup.series, z War Banner) + 1
+const seriesMax = () => tupLvl('series') + 1;
+const seriesN = () => Math.max(1, Math.min(me.series || 1, seriesMax()));
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ser]'); if (!b || busy) return;
+  const n = +b.dataset.ser; me.series = seriesN() === n ? 1 : n; saveGame(); render(); });   // klik w zaznaczony = wyłączenie (1 walka)
+delete me.arts; delete me.artSlots;   // stary zapis: dane usuniętych artefaktów
+
+// ===== QUESTY =====
+// Co 30 min można wylosować nową pulę: 3 losowe z 6 rodzajów. Po upływie czasu w nagłówku pojawia się przycisk Reset –
+// nowe questy dopiero po jego kliknięciu (do tego czasu stare dalej się liczą). Questów się NIE aktywuje – wszystkie 3 liczą się od razu, równolegle.
+// Nagroda: dokładnie 1 Upgrade Token (materiał, na razie bez zastosowania) – od razu do plecaka, gdy licznik dojdzie do celu.
+// Bez złota, XP i przedmiotów. Liczą się prawdziwe walki (wyprawa i loch, bez symulacji szans) oraz łowienie.
+// Reset kasuje nieukończone questy (postęp przepada). Ultimate: tylko gdy gracz ma wytrenowany Ultimate.
+const QUEST_LVL = 5;   // questy dostępne od 5 poziomu
+// liczba questów w puli (3 + Bounty Board) i czas do nowej puli (30 min − Swift Couriers)
+const questN = () => 3 + tupVal('bounty');
+const questReset = () => (30 - tupVal('couriers')) * 60e3;
+const QUEST_KINDS = {
+  safe: { r: [5, 7], t: n => `Win ${n} fights without dropping below 50% health` },
+  crit: { r: [17, 27], t: n => `Land ${n} critical hits` },
+  fast: { r: [6, 8], t: n => `Win ${n} fights in 4 turns or less` },
+  ult: { r: [7, 10], t: n => `Use your Ultimate ${n} times`, ok: () => !!ultOf() },
+  fish: { r: [20, 40], t: (n, q) => `Catch ${n}× ${MATS[q.fish] ? MATS[q.fish].name : 'fish'}` },   // ryba: tylko złowiona już choć raz (nic → Crucian Carp)
+  atk: { r: [30, 50], t: n => `Use basic Attack ${n} times` },
+  // seria wygranych: przegrana zeruje postęp (questLost)
+  streak: { r: [8, 12], t: n => `Win ${n} fights in a row` },
+  // 3 krytyki w jednej walce – liczy się raz na walkę (przy trzecim krytyku)
+  crit3: { r: [2, 3], t: n => `Land 3 critical hits in one fight, ${n} times` },
+  // obrażenia: cel = losowo 40–60 × poziom gracza w chwili losowania (lvl: 1)
+  dmg: { r: [40, 60], lvl: 1, t: n => `Deal ${n} damage` },
+  // umiejętności (wszystko poza zwykłym atakiem, także buffy i Ultimate) i wydany Rage – tylko gdy gracz ma jakąś umiejętność
+  abil: { r: [25, 40], t: n => `Use abilities ${n} times`, ok: () => hasAbil() },
+  rage: { r: [300, 500], t: n => `Spend ${n} Rage`, ok: () => hasAbil() },
+};
+const hasAbil = () => Object.keys(ABILS).some(id => myAb(id) && me.abils && me.abils[id]);
+function genQuests() {
+  const kinds = Object.keys(QUEST_KINDS).filter(k => !QUEST_KINDS[k].ok || QUEST_KINDS[k].ok());
+  for (let i = kinds.length - 1; i > 0; i--) { const j = I(0, i); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+  const caught = FISH.filter(f => fishing.caught && fishing.caught[f.id]).map(f => f.id);
+  me.quests = { v: 2, t: Date.now() + questReset(), list: kinds.slice(0, questN()).map(k => newQuest(k, caught)) };
+}
+function newQuest(k, caught) {
+  const q = { k, need: I(...QUEST_KINDS[k].r) * (QUEST_KINDS[k].lvl ? me.lvl : 1), got: 0 };
+  if (k === 'fish') q.fish = caught.length ? caught[I(0, caught.length - 1)] : 'fish_carp';
+  return q;
+}
+// Bounty Board: dodatkowy quest od razu po kupnie (rodzaj, którego nie ma jeszcze w puli)
+function addQuest() {
+  const have = me.quests.list.map(q => q.k), caught = FISH.filter(f => fishing.caught && fishing.caught[f.id]).map(f => f.id);
+  const free = Object.keys(QUEST_KINDS).filter(k => !have.includes(k) && (!QUEST_KINDS[k].ok || QUEST_KINDS[k].ok()));
+  if (free.length) me.quests.list.push(newQuest(free[I(0, free.length - 1)], caught));
+}
+function ensureQuests() { if (!me.quests || me.quests.v !== 2 || !me.quests.list) genQuests(); me.quests.list.forEach(q => { if (q.got >= q.need && q.col == null) q.col = 1; }); }   // stary zapis: ukończone questy miały nagrodę od razu (col = 1)   // v: 2 – stary zapis (Kill X×) → nowa pula; po czasie NIE losuje sama (przycisk Reset)
+// RESET: dostępny dopiero po upływie 30 min (nie w trakcie walki) – nowa pula 3 questów
+window.resetQuests = () => { if (busy || !me.quests || Date.now() < me.quests.t) return; me.quests.list.forEach(questCollectOne); genQuests(); render(); };   // nieodebrane nagrody trafiają do plecaka przed nową pulą
+// nagłówek panelu: licznik do resetu albo (po czasie) czerwony przycisk NEW QUESTS (jak Collect / Auto)
+const questHead = () => Date.now() >= me.quests.t ? `<button class="qreset" onclick="window.resetQuests()" title="Reset quests – draw ${questN()} new quests">New quests</button>` : fmtCd(me.quests.t - Date.now());
+// XP z nagrody (poza walką też): awanse jak po walce (+1 do statystyk, +1 skill point)
+function addXp(x) {
+  if (me.lvl >= MAX_LVL) return 0;
+  me.xp += x;
+  while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++; __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
+  return x;
+}
+// postęp questów: k = rodzaj, n = ile, fish = id ryby (quest łowienia liczy tylko swoją rybę); cel osiągnięty → +1 Upgrade Token od razu
+// po upływie czasu (przed kliknięciem Reset) questy dalej się liczą
+function questEv(k, n = 1, fish) {
+  const Q = me.quests; if (me.lvl < QUEST_LVL || !Q || Q.v !== 2) return;
+  let ch = false;
+  for (const q of Q.list) {
+    if (q.k !== k || q.got >= q.need || (k === 'fish' && q.fish !== fish)) continue;
+    q.got = Math.min(q.need, q.got + n); ch = true;
+    if (q.got >= q.need) { q.col = 0; say(`<b>Quest complete!</b> ${QUEST_KINDS[k].t(q.need, q)} – collect your <b class="t${MATS.upgrade_token.r}">${MATS.upgrade_token.name}</b> in the Quests panel`, 'crit'); }   // nagroda czeka na przycisk Collect
+  }
+  if (ch) renderQuestSide();
+}
+// przegrana walka: quest „Win N fights in a row” wraca do zera (ukończony zostaje)
+function questLost() { const Q = me.quests; if (!Q || Q.v !== 2) return; let ch = false; for (const q of Q.list) if (q.k === 'streak' && q.got < q.need && q.got) { q.got = 0; ch = true; } if (ch) renderQuestSide(); }
+function renderQuestSide() {
+  const side = $('quest-side'); if (!side) return;
+  side.hidden = (!LAY_NEW && view !== 'exp') || me.lvl < QUEST_LVL; if (side.hidden) return;   // od 5 poziomu; w układzie New na każdej zakładce (panel Quests po lewej)
+  ensureQuests();
+  placeQuestSide();
+  const Q = me.quests, cd = side.querySelector('[data-questcd]'), left = questsLeft();
+  if (cd) cd.innerHTML = left.length ? questHead() : '';   // wszystko zrobione – licznik / Reroll tylko w okienku niżej
+  // wiersz: opis, pasek postępu, licznik; po prawej nagroda (Upgrade Token, dymek jak materiał). Ukończone questy znikają od razu.
+  const rows = left.map(q => {
+    const K = QUEST_KINDS[q.k];
+    const done = q.got >= q.need, i = me.quests.list.indexOf(q);
+    return `<div class="qrow${done ? ' qdone' : ''}"><div class="qtx"><b>${K.t(q.need, q)}</b><div class="qbar"><i style="width:${q.got / q.need * 100}%"></i></div>${done ? `<button class="bkac qcol" onclick="window.questCollect(${i})">Collect</button>` : `<small>${q.got}/${q.need}</small>`}</div>`
+      + `<div class="qic" data-it="mat:upgrade_token">${matIco('upgrade_token', 32, 24)}</div></div>`;   // ukończony: Collect pod paskiem (zamiast licznika)
+  }).join('');
+  // brak questów do zrobienia: lekko wyszarzone okienko z samym przyciskiem Reroll (aktywny dopiero po upływie czasu, wcześniej odlicza)
+  $('body-quest-side').innerHTML = rows || `<div class="qempty"><small>All quests completed</small>${qRerollBtn()}</div>`;
+  if (LAY_NEW) { const b = $('lpq'); if (b) b.classList.toggle('dot', left.some(q => q.got >= q.need)); }   // czerwona kropka: jest quest do odebrania
+}
+// questy do pokazania: nieukończone + ukończone, ale nieodebrane (przycisk Collect); odebrane znikają
+const questsLeft = () => me.quests.list.filter(q => QUEST_KINDS[q.k] && (q.got < q.need || q.col === 0));
+// COLLECT: odebranie nagrody za ukończony quest – 1 Upgrade Token do plecaka
+const questCollectOne = q => { if (!q || q.got < q.need || q.col !== 0) return false; q.col = 1; giveMatQuiet('upgrade_token'); say(`+1 <b class="t${MATS.upgrade_token.r}">${MATS.upgrade_token.name}</b>`, 'crit'); return true; };
+window.questCollect = i => { if (me.quests && questCollectOne(me.quests.list[i])) { saveGame(); render(); } };
+const qRerollBtn = () => { const rdy = Date.now() >= me.quests.t;
+  return `<button class="qreroll" onclick="window.resetQuests()"${rdy ? '' : ' disabled'}><span data-qrr>${rdy ? 'New quests' : fmtCd(me.quests.t - Date.now())}</span></button>`; };
+// przycisk Fight pod Special drops: aktywny dla wybranego przeciwnika (pokonanego albo kolejnego niepokonanego), z licznikiem przerwy po wygranej
+function dunFightBtn(i) {
+  const ok = dsel === i && dsel >= 0, cd = ok ? dunCd(i) : 0;   // przycisk zawsze na dole panelu dropów (margin-top:auto), w tym samym miejscu dla każdego przeciwnika
+  return `<button class="dfbtn" data-a="dfight"${!ok || cd || busy || fishing.active ? ' disabled' : ''}>${cd ? `<span class="dcd" data-cd="${i}">${fmtCd(cd)}</span>` : 'Fight!'}</button>`;
+}
+function dunDrops(m, mi) {
+  const sd = m.sd || [];
+  const cells = sd.length ? `<div class="fdrops-lbl">Special drops</div><div class="fdrops">` + sd.map((x, n) => {
+    const u = FIXED_ITEMS[x.k], k = true;   // przedmioty z lochów zawsze widoczne (bez „?”)
+    const pic = k ? `<img src="${ASSETS_DIR}/${u.img}" alt="" draggable="false" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span style=&quot;font-size:22px&quot;>${u.e}</span>'">` : uiIco('ui_question', '❔', 32, 'opacity:.4');
+    return `<div class="fdrop" ${k ? `data-it="dsd:${mi}:${n}"` : `data-tip="<b>???</b>Not discovered yet<br>Chance: ${x.pct}%"`}><div class="cell${k ? ' r' + u.r : ' undisc'}${k && u.req && me.lvl < u.req ? ' noreq' : ''}">${pic}</div><small>${x.pct}%</small></div>`;
+  }).join('') + `</div>` : `<div class="fdrops-lbl">Special drops</div><small style="color:var(--mut)">None</small>`;
+  return cells;   // bez nagłówka z nazwą przeciwnika
+}   // przeciwnik, którego dropy widać w lewym panelu lochu (można kliknąć każdego)
+const curMob = () => view == 'exp' ? (eloc != null && esel >= 0 && mobOpen(eloc, esel) ? ALL_LOCS[eloc].mobs[esel] : null) : view == 'dun' ? (dloc != null && dsel >= 0 && dsel <= dunProg() && dsel < curDun().mobs.length ? curDun().mobs[dsel] : null) : null;
+// LOCH – powtarzanie walk: każdy pokonany (i kolejny niepokonany) przeciwnik może być atakowany wielokrotnie.
+// Zwykły tryb: po WYGRANEJ 1 h przerwy dla tego przeciwnika (me.dcd[i] = koniec przerwy, zapisywane w save). DEV: bez przerw.
+const DUN_CD = 3600e3;
+const dunCd = i => DEV && !devFlag('dcd', false) ? 0 : Math.max(0, ((me.dcd || {})[dKey(i)] || 0) - Date.now());
+const fmtCd = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+
+// NAZWA → GRAFIKA (akt 1): jedna grafika na nazwę z NAMES (data.js)
+const NAME_SPRITE = {
+  Sword: 'weapon_sword', Axe: 'weapon_axe', Mace: 'weapon_mace',
+  Tunic: 'armor_tunic', Chainmail: 'armor_chainmail', Cuirass: 'armor_cuirass',
+  'Plate Armor': 'armor_plate', 'Scale Mail': 'armor_scale', Brigandine: 'armor_brigandine',   // akt 2
+  Hood: 'helm_hood', Cap: 'helm_cap', Helmet: 'helm_helmet',
+  'Knight Helm': 'helm_knight', 'Drake Helm': 'helm_drake', 'Shadow Helm': 'helm_shadow',   // akt 2
+  Band: 'ring_band', Ring: 'ring_ring', Signet: 'ring_signet',
+  Chalice: 'trinket_chalice', 'Stone of Hope': 'trinket_stone', 'Lucky Clover': 'trinket_clover',
+  'Leather Boots': 'boots_leather', 'Steel Boots': 'boots_steel', 'Fur Boots': 'boots_fur',
+  'Leather Gloves': 'gloves_leather', 'Steel Gauntlets': 'gloves_steel', 'Fur Mittens': 'gloves_fur',
+  'Wooden Shield': 'shield_wood', 'Ruby Shield': 'shield_ruby', 'Emerald Shield': 'shield_emerald',
+  'Knight Shield': 'shield_knight', 'Drake Shield': 'shield_drake', 'Shadow Shield': 'shield_shadow',   // akt 2
+  'Emerald Amulet': 'amulet_emerald', 'Frost Amulet': 'amulet_frost', 'Ruby Amulet': 'amulet_ruby'
+};
+export { DUN_CD, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunCd, dunDrops, dunFightBtn, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };
