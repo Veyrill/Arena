@@ -81,12 +81,8 @@ document.body.dataset.storn = (() => { try { const v = localStorage.getItem('are
 document.body.dataset.slotf = (() => { try { return localStorage.getItem('arena_slotf') === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; } })();
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['pixeloid', 'Pixeloid Sans'], ['pixelop', 'Pixel Operator'], ['m5x7', 'm5x7'], ['m6x11', 'm6x11'], ['cascadia', 'Same as text']];
 document.body.dataset.numf = (() => { try { const v = localStorage.getItem('arena_numf'); return NUMFS.some(x => x[0] === v) ? v : 'm6x11'; } catch (e) { return 'm6x11'; } })();   // domyślnie m6x11 (jak tekst)
-// PALETA (TEST, Settings → Palette, tylko układ New): tavern (obecna) + propozycje; zmienne w index.html (body.lay-new[data-pal=…]), localStorage 'arena_pal'
-// hearth / cottage / mulled – przytulne propozycje (ciepłe drewno, świece, bez pomarańczu)
-const PALS = [['tavern', 'Tavern'], ['hearth', 'Hearth'], ['cottage', 'Cottage'], ['mulled', 'Mulled Wine'], ['slate', 'Slate'], ['dungeon', 'Dungeon'], ['night', 'Night Forest'], ['plum', 'Plum'], ['arctic', 'Arctic']];
-// domyślna paleta: Hearth (wybrana po testach). Jednorazowo przestawia też zapamiętany wcześniej wybór z testów (znacznik 'arena_pal_v' = 2)
-{ let pal = 'hearth'; try { if (localStorage.getItem('arena_pal_v') !== '2') { localStorage.setItem('arena_pal', 'hearth'); localStorage.setItem('arena_pal_v', '2'); }
-  const v = localStorage.getItem('arena_pal'); if (PALS.some(x => x[0] === v)) pal = v; } catch (e) {} document.body.dataset.pal = pal; }
+// PALETA: tylko Cottage (zmienne w index.html, body.lay-new); dawny wybór 'arena_pal' usunięty
+try { localStorage.removeItem('arena_pal'); localStorage.removeItem('arena_pal_v'); } catch (e) {}
 const LAY = (() => { try { return localStorage.getItem('arena_layout') || 'classic'; } catch (e) { return 'classic'; } })();
 const LAY_FS = LAY === 'fs', LAY_NEW = LAY === 'new';
 if (LAY_NEW) {
@@ -1888,9 +1884,7 @@ function renderSettings() {
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level number (test)</b><small>Font of the level number in the badge on the XP bar. Changes right away.</small></div>`
       + `<div class="setopt">${LVFS.map(([k, n]) => `<button data-lvf="${k}" class="${document.body.dataset.lvf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Background (test)</b><small>Color behind the panels. Changes right away.</small></div>`
-      + `<div class="setopt">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
-    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Palette (test)</b><small>Colors of the New layout. Changes right away.</small></div>`
-      + `<div class="setopt" style="flex-wrap:wrap">${PALS.map(([k, n]) => `<button data-pal="${k}" class="${document.body.dataset.pal === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '');
+      + `<div class="setopt">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '');
 }
 // TRYB WYŚWIETLANIA (Settings → Display mode): Windowed / Fullscreen.
 // Aplikacja (Electron): przez window.arenaApp z preload.js – zmienia tryb okna, zapamiętuje go w pliku ustawień i przywraca przy starcie (F11 też działa).
@@ -1939,11 +1933,6 @@ document.addEventListener('click', e => {   // Settings → Background (test): z
 document.addEventListener('click', e => {   // Settings → Number font (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-numf]'); if (!b) return;   // button – body też ma data-numf
   document.body.dataset.numf = b.dataset.numf; try { localStorage.setItem('arena_numf', b.dataset.numf); } catch (er) {} renderSettings();
-});
-document.addEventListener('click', e => {   // Settings → Palette (test): zmiana od razu
-  const b = e.target.closest && e.target.closest('button[data-pal]'); if (!b) return;   // button – body też ma data-pal
-  document.body.dataset.pal = b.dataset.pal; try { localStorage.setItem('arena_pal', b.dataset.pal); } catch (er) {}
-  renderSettings();
 });
 document.addEventListener('click', e => {   // Settings → Font (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-font]'); if (!b) return;   // button – body też ma data-font
@@ -4955,7 +4944,7 @@ function showClassPick() {
     + '.clsrow{display:flex;gap:26px;justify-content:center;margin:22px 0 24px;flex-wrap:wrap}'
     + '.clsc{position:relative;width:170px;min-height:260px;padding:14px 12px;box-sizing:border-box;border:4px solid #111;border-radius:8px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}'
     + '.clsc:not(.lock):hover{transform:translateY(-3px)}'
-    + '.clsc.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac),0 0 18px var(--ac)}'
+    + '.clsc.on{border-color:var(--corner);box-shadow:0 0 0 3px var(--corner),0 0 18px var(--corner)}'   // wybrana klasa: złota ramka
     + '.clsc b{font-size:18px}.clsc small{color:var(--mut);font-size:14px;line-height:1.35}'
     + '.clsc.lock{cursor:not-allowed;transform:scale(.92)}.clsc.lock>*{opacity:.45}.clsc.lock>img{opacity:.6;filter:grayscale(1)}'   // zablokowana klasa: szara, mniejsza, przygaszona
     + '.clsc .clk{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;padding:4px 10px;font-size:14px;font-weight:800;letter-spacing:.1em;color:#fff;background:#2a2430;border:2px solid #111;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.4);opacity:1}'   // pieczątka COMING SOON na środku karty
