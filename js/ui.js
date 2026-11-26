@@ -3950,7 +3950,10 @@ const simReward = (m, exp) => { const b = exp ? mobB(m) : {};
 //  • sprzęt: start = Rusty Sword; potem KAŻDA wygrana walka po drodze losuje drop jak w grze (szansa na przedmiot z dropPool, przedmiot z mk()
 //    na poziomie postaci w chwili walki, pierwszy łup = Common broń z samouczka); gracz zakłada przedmiot, jeśli jest lepszy (suma statystyk / obrażenia);
 //  • Passives: wszystkie skill pointy (L − 1), kupowane po kolei wg drzewka (Fortitude, potem ścieżki od góry);
-//  • umiejętności: wszystkie dostępne do poziomu L (jeden Ultimate – pierwszy z listy), poziom umiejętności z liczby użyć ≈ 2 na walkę od nauki.
+//  • umiejętności: wszystkie dostępne do poziomu L (jeden Ultimate – pierwszy z listy), poziom umiejętności z liczby użyć ≈ 2 na walkę od nauki;
+//  • loch Spider's Den (dw = wygrane z każdym przeciwnikiem lochu, 0 = bez lochu): od 10 poziomu, po kolei Spiderling → Spider Servant → Spider Queen;
+//    przeciwnik liczy się, jeśli postać zbudowana do tej chwili ma z nim min. 30% wygranych (40 próbnych walk) – przegrane nie mają przerwy 1 h, więc gracz próbuje do skutku;
+//    każda wygrana = jedno losowanie special dropu jak w grze (tabela sd, maks. 1 przedmiot), przedmiot zakładany, jeśli lepszy i wolno go nosić (req); bonusy setów liczą się same.
 // Budowa i walki odbywają się na podmienionym stanie (me, eq1, upgTree, up) – prawdziwa postać wraca zawsze w finally, zapis gry nietknięty.
 const SIM_EQ_SL = ['weapon', 'helm', 'armor', 'shield', 'gloves', 'boots', 'ring', 'ring2', 'amulet', 'trinket'];
 const simSnap = () => JSON.parse(JSON.stringify({ me, eq1, upgTree, up, pg: equipPage }));
@@ -3960,7 +3963,7 @@ function simPut(s) {   // wstawia stan w miejsce obiektów z state.js (te same r
 }
 function simWith(s, fn) { if (!s) return fn(); const real = simSnap(); try { simPut(s); return fn(); } finally { simPut(real); } }
 const simItemVal = it => !it ? -1 : Object.values(it.s || {}).reduce((a, v) => a + v, 0) + (it.d ? (it.d[0] + it.d[1]) / 2 * 3 : 0);   // „widać, że lepszy”: suma statystyk + pancerz, broń wg średnich obrażeń
-function simTypical(L) {
+function simTypical(L, dw = 0) {
   const real = simSnap();
   try {
     const keep = { cls: me.cls, opts: me.opts, name: me.name };
@@ -3997,7 +4000,16 @@ function simTypical(L) {
       me.abils[id] = true; const k = a.ult && !me.bar.R ? 'R' : BAR_KEYS.find(x => !me.bar[x]); if (k) me.bar[k] = id;
       if (!a.ult) { const uses = Math.round(2 * (fights - (cum[Math.max(1, a.lvl)] || 0))); let l = 1, r = uses; while (l < AB_MAX_LVL && r >= abNeed(l)) { r -= abNeed(l); l++; } me.abLv[id] = l; me.abXp[id] = uses; }
     }
-    const out = simSnap(); out.info = { fights: Math.round(fights), bought: up.str + up.dex + up.con, items };
+    // loch Spider's Den
+    const dun = [];
+    if (dw > 0 && L >= 10) for (const m of DUN.mobs) {
+      if (simFights(m, 40, true).win < .3) break;   // za silny – dalsze komnaty zamknięte
+      const got = [];
+      for (let n = 0; n < dw; n++) { let roll = Math.random() * 100; const x = m.sd.find(d => (roll -= d.pct) < 0);
+        if (x) { const it = makeFixed(x.k); got.push(it.name); if (!it.req || it.req <= L) wear(it); } }
+      dun.push({ n: m.n, got });
+    }
+    const out = simSnap(); out.info = { fights: Math.round(fights), bought: up.str + up.dex + up.con, items, dun };
     return out;
   } finally { simPut(real); }
 }
@@ -4015,23 +4027,25 @@ function openSim() {
     + '#simbox tr.cur td{background:#ffffff0d}#simbox .x{float:right}</style>');
   const ov = document.createElement('div'); ov.id = 'simov'; document.body.appendChild(ov);
   // who: 'me' = obecna postać, 'typ' = typowa postać na poziomie tL (5 wylosowanych postaci, walki dzielone po równo – mniej przypadku w sprzęcie)
-  let N = 300, plan = true, who = 'me', tL = me.lvl, chars = null, out = [];
+  let N = 300, plan = true, who = 'me', tL = me.lvl, dw = 3, chars = null, out = [];   // dw = wygrane w Spider's Den z każdym przeciwnikiem lochu
   const TYP_N = 5;
-  const charsFor = () => who === 'me' ? [null] : (chars && chars.L === tL ? chars.list : (chars = { L: tL, list: Array.from({ length: TYP_N }, () => simTypical(tL)) }).list);
+  const charsFor = () => who === 'me' ? [null] : (chars && chars.L === tL && chars.dw === dw ? chars.list : (chars = { L: tL, dw, list: Array.from({ length: TYP_N }, () => simTypical(tL, dw)) }).list);
   const desc = () => {
     const cs = charsFor(), st = cs.map(c => simWith(c, () => { const d = der(); return { hp: d.hp, min: d.min, max: d.max, arm: d.arm, crit: d.crit }; })), avg = k => st.reduce((a, s) => a + s[k], 0) / st.length;
     const lv = who === 'me' ? me.lvl : tL, need = xpNeed(lv), left = who === 'me' ? Math.max(1, need - me.xp) : need;
     let t = `${who === 'me' ? 'Your current character' : `Typical character (average of ${TYP_N})`}: level ${lv}, HP ${Math.round(avg('hp'))}, damage ${Math.round(avg('min'))}–${Math.round(avg('max'))}, armor ${Math.round(avg('arm'))}, crit ${avg('crit').toFixed(1)}%. XP to next level: ${left} of ${need}.`;
     if (who === 'typ') { const c = cs[0], it = SIM_EQ_SL.map(k => c.eq1[k]).filter(Boolean);
       t += `<br>Example gear: ${it.map(i => `<span class="t${i.r}">${i.name}${i.d ? ` ${i.d[0]}–${i.d[1]}` : ''}</span>`).join(', ')}.`
-        + `<br>Stats ${c.me.str} / ${c.me.dex} / ${c.me.con} (${c.info.bought} bought with gold from about ${c.info.fights} fights), ${Object.keys(c.me.abils).length} abilities, ${c.info.items} items dropped on the way, all ${tL - 1} skill points in Passives. No dungeon items, quests or food.`; }
+        + `<br>Stats ${c.me.str} / ${c.me.dex} / ${c.me.con} (${c.info.bought} bought with gold from about ${c.info.fights} fights), ${Object.keys(c.me.abils).length} abilities, ${c.info.items} items dropped on the way, all ${tL - 1} skill points in Passives. No quests or food.`
+        + `<br>Spiders Den: ${!dw ? 'not used' : tL < 10 ? 'opens at level 10' : !c.info.dun.length ? 'too strong (under 30% wins vs Spiderling)' : c.info.dun.map(x => `${dw} wins vs ${x.n} (${x.got.length ? x.got.join(', ') : 'no drop'})`).join(', ')}.`; }
     return { t, left };
   };
   const draw = () => {
     const D = desc();
     ov.innerHTML = `<div id="simbox"><button class="x" data-sim="close">X</button><h3>Battle simulator</h3>`
       + `<div class="sr">Character <button data-sim="who" data-v="me" class="${who === 'me' ? 'on' : ''}">Current</button><button data-sim="who" data-v="typ" class="${who === 'typ' ? 'on' : ''}">Typical at level</button>`
-      + `<input type="number" min="1" max="30" value="${tL}" data-simlv>${who === 'typ' ? '<button data-sim="reroll">New random gear</button>' : ''}</div>`
+      + `<input type="number" min="1" max="30" value="${tL}" data-simlv>${who === 'typ' ? '<button data-sim="reroll">New random gear</button>' : ''}`
+      + (who === 'typ' ? `<span style="width:16px"></span>Dungeon gear ${[[0, 'None'], [3, '3 wins each'], [10, '10 wins each']].map(([v, t]) => `<button data-sim="dw" data-v="${v}" class="${v === dw ? 'on' : ''}">${t}</button>`).join('')}` : '') + `</div>`
       + `<div class="sm">${D.t}<br>Each enemy: ${N} simulated fights (same combat logic as the game, enemy with real HP). Time per fight = real Auto speed, without clicking Collect.</div>`
       + `<div class="sr">Fights per enemy ${[100, 300, 1000].map(v => `<button data-sim="n" data-v="${v}" class="${v === N ? 'on' : ''}">${v}</button>`).join('')}`
       + `<span style="width:16px"></span>Moves <button data-sim="plan" data-v="1" class="${plan ? 'on' : ''}">Battle Plan (Auto)</button><button data-sim="plan" data-v="0" class="${plan ? '' : 'on'}">Attack only</button>`
@@ -4083,6 +4097,7 @@ function openSim() {
     else if (k === 'plan') { plan = b.dataset.v === '1'; draw(); }
     else if (k === 'who') { who = b.dataset.v; simRun++; draw(); }
     else if (k === 'reroll') { chars = null; simRun++; draw(); }
+    else if (k === 'dw') { dw = +b.dataset.v; simRun++; draw(); }
     else if (k === 'run') run();
     else if (k === 'copy') { const t = `Battle simulator – ${desc().t.replace(/<br>/g, ' | ').replace(/<[^>]+>/g, '')} ${N} fights, ${plan ? 'Battle Plan' : 'Attack only'}\n${(ov.querySelector('[data-simsum]').innerText || '').trim()}\nEnemy\tLv\tWin\tTurns\tHP left\tSec\tXP\tGold\tFights to lvl\tMin to lvl` + out.join('\n');
       try { navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (er) { console.log(t); } }
