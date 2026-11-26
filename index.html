@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Arena – prototype</title>
+<html lang="en" class="boot"><head><meta charset="utf-8"><title>Arena – prototype</title>
+<!-- START: czarny ekran, dopóki gra nie zbuduje układu (bez mignięcia pustych paneli); klasę boot zdejmuje loader na końcu pliku -->
+<style>html.boot,html.boot body{background:#000!important}html.boot body{visibility:hidden!important}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f3ecdd;--card:#fffaf0;--tx:#2b2118;--mut:#7a6a58;--bd:#d4c3a3;--ac:#b5541c;--on-ac:#fff;--hp:#c0392b;--c0:#7a6a58;--c1:#2e8b3d;--c2:#2a6fd0;--c3:#9b3fd0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1201,6 +1203,8 @@ body[data-numf=teko] .arena .bar :is(.hpp,.hpv){transform:translateY(2px)}   /* 
     console.error('ui.js not found in:', candidates);
   } else {
     console.log('Loading game from', found);
-    await import(found);
+    try { await import(found); } catch (e) { console.error(e); }
   }
+  // gra zbudowana – pokaż stronę (2 klatki: przeglądarka zdąży narysować nowy układ)
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('boot')));
 </script></body></html>

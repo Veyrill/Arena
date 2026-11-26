@@ -15,7 +15,7 @@ function createWindow() {
     width: 1600, height: 950,          // rozmiar startowy okna
     minWidth: 1280, minHeight: 720,    // mniejsze okno rozjeżdżałoby układ gry
     fullscreen: !!settings.fullscreen, // ostatnio wybrany tryb
-    backgroundColor: '#1d1812',        // ciemne tło od razu (bez białego błysku przy starcie)
+    backgroundColor: '#000000',        // czarne tło od razu (bez białego błysku przy starcie; strona też jest czarna, dopóki gra się nie zbuduje)
     autoHideMenuBar: true,
     title: 'Arena',
     webPreferences: {
