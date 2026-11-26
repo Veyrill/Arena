@@ -3943,6 +3943,64 @@ function simFights(mob, N, plan) {
 // nagroda za wygraną (jak w walce na wyprawie: Battle Lore / Plunder i bonusy przeciwnika; loch – bez bonusów)
 const simReward = (m, exp) => { const b = exp ? mobB(m) : {};
   return { xp: Math.round(xpOf(m) * (1 + ((exp ? tupVal('lore') : 0) + (b.x ? MOB_B_PCT : 0)) / 100)), gold: Math.round(m.l * 3 * (1 + ((exp ? tupVal('plunder') : 0) + (b.g ? MOB_B_PCT : 0)) / 100)) }; };
+// ===== TYPOWA POSTAĆ (symulator) =====
+// Postać na poziomie L z tym, co gracz zwykle ma po drodze przez akt 1 (bez lochów, questów, jedzenia, craftingu):
+//  • statystyki: start 10 + 1 za każdy awans, do tego statystyki kupione za złoto z walk (po równo Strength / Dexterity / Vitality, zawsze najtańsza);
+//    złoto = walki potrzebne na każdy poziom × złoto za wygraną z najlepszego przeciwnika do tego poziomu;
+//  • sprzęt: start = Rusty Sword; potem KAŻDA wygrana walka po drodze losuje drop jak w grze (szansa na przedmiot z dropPool, przedmiot z mk()
+//    na poziomie postaci w chwili walki, pierwszy łup = Common broń z samouczka); gracz zakłada przedmiot, jeśli jest lepszy (suma statystyk / obrażenia);
+//  • Passives: wszystkie skill pointy (L − 1), kupowane po kolei wg drzewka (Fortitude, potem ścieżki od góry);
+//  • umiejętności: wszystkie dostępne do poziomu L (jeden Ultimate – pierwszy z listy), poziom umiejętności z liczby użyć ≈ 2 na walkę od nauki.
+// Budowa i walki odbywają się na podmienionym stanie (me, eq1, upgTree, up) – prawdziwa postać wraca zawsze w finally, zapis gry nietknięty.
+const SIM_EQ_SL = ['weapon', 'helm', 'armor', 'shield', 'gloves', 'boots', 'ring', 'ring2', 'amulet', 'trinket'];
+const simSnap = () => JSON.parse(JSON.stringify({ me, eq1, upgTree, up, pg: equipPage }));
+function simPut(s) {   // wstawia stan w miejsce obiektów z state.js (te same referencje – reszta kodu widzi zmianę)
+  for (const [o, v] of [[me, s.me], [eq1, s.eq1], [upgTree, s.upgTree], [up, s.up]]) { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, JSON.parse(JSON.stringify(v))); }
+  setEquipPage(s.pg);
+}
+function simWith(s, fn) { if (!s) return fn(); const real = simSnap(); try { simPut(s); return fn(); } finally { simPut(real); } }
+const simItemVal = it => !it ? -1 : Object.values(it.s || {}).reduce((a, v) => a + v, 0) + (it.d ? (it.d[0] + it.d[1]) / 2 * 3 : 0);   // „widać, że lepszy”: suma statystyk + pancerz, broń wg średnich obrażeń
+function simTypical(L) {
+  const real = simSnap();
+  try {
+    const keep = { cls: me.cls, opts: me.opts, name: me.name };
+    for (const k of Object.keys(me)) delete me[k];
+    Object.assign(me, keep, { lvl: L, xp: 0, str: 9 + L, dex: 9 + L, con: 9 + L, sp: L - 1 });
+    setEquipPage(1);
+    const mobs = LOCS.flatMap(l => l.mobs), farm = l => mobs.filter(m => m.l <= l).pop() || mobs[0];
+    // walki i złoto do poziomu L (zawsze najlepszy przeciwnik do danego poziomu – tak jak w Min to level up)
+    let gold = 0, fights = 0; const cum = [0, 0];
+    for (let l = 1; l < L; l++) { const m = farm(l), f = xpNeed(l) / ((m.l * 20 + 10) * xpMul(l)); fights += f; gold += f * m.l * 3; cum[l + 1] = fights; }
+    for (const k of Object.keys(up)) up[k] = 0;
+    for (;;) { const k = ['str', 'dex', 'con'].sort((a, b) => up[a] - up[b])[0], c = cost(k); if (gold < c) break; gold -= c; up[k]++; me[k]++; }
+    // sprzęt: dropy z kolejnych walk (fights = wygrane do poziomu L; walka nr j odbywa się na poziomie lvAt(j))
+    for (const k of Object.keys(eq1)) delete eq1[k];
+    eq1.weapon = { sl: 'weapon', r: 0, name: 'Rusty Sword', ic: 'sword_bronze', rust: 1, s: {}, d: [4, 6], dv: 2 };   // jak w nowej grze (state.js)
+    let items = 0;
+    const lvAt = j => { let l = 1; while (l < L && cum[l + 1] <= j) l++; return l; };
+    const wear = it => { const k = it.sl === 'ring' ? (!eq1.ring ? 'ring' : !eq1.ring2 ? 'ring2' : simItemVal(eq1.ring) <= simItemVal(eq1.ring2) ? 'ring' : 'ring2') : it.sl;
+      if (!eq1[k] || simItemVal(it) > simItemVal(eq1[k])) eq1[k] = it; };
+    for (let j = 0; j < Math.round(fights); j++) {
+      const l = lvAt(j), m = farm(l); me.lvl = l;
+      if (j === 0) { items++; wear(mk([0], 'weapon', undefined, 0)); }   // SAMOUCZEK: pierwszy łup = Common broń
+      else { const gp = (dropPool(m).find(d => d.k == 'gear') || {}).p || 0; if (Math.random() < gp) { items++; wear(mk(m.drop, l < 10 && Math.random() < 0.10 ? 'weapon' : undefined, undefined, 0)); } }
+    }
+    me.lvl = L;
+    // Passives
+    upgTree.centerHp = 0; upgTree.nodes = {};
+    if (me.sp >= SKILL_COST) { me.sp -= SKILL_COST; upgTree.centerHp = 1; }
+    for (let g = 0; g < 500 && me.sp >= SKILL_COST; g++) { const n = UPG.find(n => !n.ph && !isMaxed(n.id) && reqOk(n)); if (!n) break; me.sp -= SKILL_COST; upgTree.nodes[n.id] = (upgTree.nodes[n.id] || 0) + 1; }
+    // umiejętności
+    me.abils = {}; me.bar = {}; me.abLv = {}; me.abXp = {};
+    for (const id of Object.keys(ABILS).filter(id => myAb(id) && ABILS[id].lvl <= L).sort((a, b) => ABILS[a].lvl - ABILS[b].lvl)) {
+      const a = ABILS[id]; if (a.ult && Object.keys(me.abils).some(x => ABILS[x].ult)) continue;
+      me.abils[id] = true; const k = a.ult && !me.bar.R ? 'R' : BAR_KEYS.find(x => !me.bar[x]); if (k) me.bar[k] = id;
+      if (!a.ult) { const uses = Math.round(2 * (fights - (cum[Math.max(1, a.lvl)] || 0))); let l = 1, r = uses; while (l < AB_MAX_LVL && r >= abNeed(l)) { r -= abNeed(l); l++; } me.abLv[id] = l; me.abXp[id] = uses; }
+    }
+    const out = simSnap(); out.info = { fights: Math.round(fights), bought: up.str + up.dex + up.con, items };
+    return out;
+  } finally { simPut(real); }
+}
 let simRun = 0;
 function openSim() {
   if (!$('simcss')) document.head.insertAdjacentHTML('beforeend', '<style id="simcss">'
@@ -3950,39 +4008,72 @@ function openSim() {
     + '#simbox{width:1180px;max-width:96vw;max-height:94vh;overflow:auto;background:var(--card);border:2px solid #000;box-shadow:inset 0 0 0 2px var(--fr1,#bf9d6e),inset 0 0 0 4px #000;padding:16px 20px}'
     + '#simbox h3{margin:0 0 4px;font-weight:normal;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}#simbox .sm{color:var(--mut);line-height:20px}'
     + '#simbox .sr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}#simbox .sr button.on{box-shadow:inset 0 0 0 2px var(--corner,#d8b98a)}'
+    + '#simbox .sr input{width:56px;font:inherit;font-size:18px;text-align:center;background:#0003;color:inherit;border:2px solid var(--bd);padding:2px}'
+    + '#simbox .ssum{margin:8px 0 0;padding:8px 12px;background:#0002;border-left:4px solid var(--corner,#d8b98a);line-height:22px}#simbox .ssum:empty{display:none}'
     + '#simbox table{width:100%;border-collapse:collapse;margin-top:8px}#simbox th{font-weight:normal;color:var(--mut);text-align:right;padding:4px 8px;border-bottom:2px solid var(--bd)}#simbox th:first-child,#simbox td:first-child{text-align:left}'
     + '#simbox td{padding:3px 8px;text-align:right;border-bottom:1px solid #0004;white-space:nowrap}#simbox tr.loc td{color:var(--gold);letter-spacing:2px;text-transform:uppercase;text-align:left;padding-top:10px}'
     + '#simbox tr.cur td{background:#ffffff0d}#simbox .x{float:right}</style>');
   const ov = document.createElement('div'); ov.id = 'simov'; document.body.appendChild(ov);
-  let N = 300, plan = true;
-  const d = der(), need = xpNeed(me.lvl), left = Math.max(1, need - me.xp);
+  // who: 'me' = obecna postać, 'typ' = typowa postać na poziomie tL (5 wylosowanych postaci, walki dzielone po równo – mniej przypadku w sprzęcie)
+  let N = 300, plan = true, who = 'me', tL = me.lvl, chars = null, out = [];
+  const TYP_N = 5;
+  const charsFor = () => who === 'me' ? [null] : (chars && chars.L === tL ? chars.list : (chars = { L: tL, list: Array.from({ length: TYP_N }, () => simTypical(tL)) }).list);
+  const desc = () => {
+    const cs = charsFor(), st = cs.map(c => simWith(c, () => { const d = der(); return { hp: d.hp, min: d.min, max: d.max, arm: d.arm, crit: d.crit }; })), avg = k => st.reduce((a, s) => a + s[k], 0) / st.length;
+    const lv = who === 'me' ? me.lvl : tL, need = xpNeed(lv), left = who === 'me' ? Math.max(1, need - me.xp) : need;
+    let t = `${who === 'me' ? 'Your current character' : `Typical character (average of ${TYP_N})`}: level ${lv}, HP ${Math.round(avg('hp'))}, damage ${Math.round(avg('min'))}–${Math.round(avg('max'))}, armor ${Math.round(avg('arm'))}, crit ${avg('crit').toFixed(1)}%. XP to next level: ${left} of ${need}.`;
+    if (who === 'typ') { const c = cs[0], it = SIM_EQ_SL.map(k => c.eq1[k]).filter(Boolean);
+      t += `<br>Example gear: ${it.map(i => `<span class="t${i.r}">${i.name}${i.d ? ` ${i.d[0]}–${i.d[1]}` : ''}</span>`).join(', ')}.`
+        + `<br>Stats ${c.me.str} / ${c.me.dex} / ${c.me.con} (${c.info.bought} bought with gold from about ${c.info.fights} fights), ${Object.keys(c.me.abils).length} abilities, ${c.info.items} items dropped on the way, all ${tL - 1} skill points in Passives. No dungeon items, quests or food.`; }
+    return { t, left };
+  };
   const draw = () => {
+    const D = desc();
     ov.innerHTML = `<div id="simbox"><button class="x" data-sim="close">X</button><h3>Battle simulator</h3>`
-      + `<div class="sm">Your current character: level ${me.lvl}, HP ${d.hp}, damage ${Math.round(d.min)}–${Math.round(d.max)}, armor ${d.arm}, crit ${d.crit.toFixed(1)}%. XP to next level: ${left} of ${need}.<br>`
-      + `Each enemy: ${N} simulated fights (same combat logic as the game, enemy with real HP). Time per fight = real Auto fight with animations (clicking Collect not counted).</div>`
+      + `<div class="sr">Character <button data-sim="who" data-v="me" class="${who === 'me' ? 'on' : ''}">Current</button><button data-sim="who" data-v="typ" class="${who === 'typ' ? 'on' : ''}">Typical at level</button>`
+      + `<input type="number" min="1" max="30" value="${tL}" data-simlv>${who === 'typ' ? '<button data-sim="reroll">New random gear</button>' : ''}</div>`
+      + `<div class="sm">${D.t}<br>Each enemy: ${N} simulated fights (same combat logic as the game, enemy with real HP). Time per fight = real Auto speed, without clicking Collect.</div>`
       + `<div class="sr">Fights per enemy ${[100, 300, 1000].map(v => `<button data-sim="n" data-v="${v}" class="${v === N ? 'on' : ''}">${v}</button>`).join('')}`
       + `<span style="width:16px"></span>Moves <button data-sim="plan" data-v="1" class="${plan ? 'on' : ''}">Battle Plan (Auto)</button><button data-sim="plan" data-v="0" class="${plan ? '' : 'on'}">Attack only</button>`
       + `<span style="width:16px"></span><button data-sim="run" style="background:var(--b1);color:var(--b1tx)">Run</button><button data-sim="copy">Copy as text</button><span class="sm" data-simst></span></div>`
+      + `<div class="ssum" data-simsum></div>`
       + `<table><thead><tr><th>Enemy</th><th>Lv</th><th>Win</th><th>Turns</th><th>HP left</th><th>Sec / fight</th><th>XP / win</th><th>Gold / win</th><th>Fights to level up</th><th>Min to level up</th></tr></thead><tbody data-simtb></tbody></table></div>`;
+    const inp = ov.querySelector('[data-simlv]');
+    inp.onchange = () => { tL = Math.max(1, Math.min(30, Math.round(+inp.value) || 1)); who = 'typ'; draw(); };
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') inp.onchange(); };   // klawisze nie trafiają do skrótów gry (pasek umiejętności)
   };
   // lista: krainy aktu 1 + loch Spider's Den (DUN)
   const rows = [...LOCS.map(l => ({ n: l.n, exp: true, mobs: l.mobs })), { n: DUN.n, exp: false, mobs: DUN.mobs }];
-  let out = [];
   const run = () => {
-    const id = ++simRun, tb = ov.querySelector('[data-simtb]'), stEl = ov.querySelector('[data-simst]'); tb.innerHTML = ''; out = [];
+    const id = ++simRun, tb = ov.querySelector('[data-simtb]'), stEl = ov.querySelector('[data-simst]'), sum = ov.querySelector('[data-simsum]');
+    tb.innerHTML = ''; sum.innerHTML = ''; out = [];
+    const cs = charsFor(), lv = who === 'me' ? me.lvl : tL, left = desc().left, per = Math.max(1, Math.round(N / cs.length)), res = [];
     const all = rows.flatMap(g => [{ head: g.n }, ...g.mobs.map(m => ({ m, exp: g.exp }))]); let i = 0;
     const step = () => {
       if (id !== simRun || !document.body.contains(ov)) return;   // zamknięte okno albo nowe uruchomienie – przerwij
-      const e = all[i++]; if (!e) { stEl.textContent = 'Done.'; return; }
+      const e = all[i++];
+      if (!e) { stEl.textContent = 'Done.'; sum.innerHTML = summary(res, lv); return; }
       if (e.head) { tb.insertAdjacentHTML('beforeend', `<tr class="loc"><td colspan="10">${e.head}</td></tr>`); out.push('', e.head); return setTimeout(step, 0); }
-      const R = simFights(e.m, N, plan), rw = simReward(e.m, e.exp), xpF = rw.xp * R.win;   // średnio XP na walkę (przegrane bez nagrody)
+      // średnia z postaci (typowa: 5 postaci po N/5 walk); nagroda liczona na podmienionej postaci (XP zależy od jej poziomu)
+      const rs = cs.map(c => simWith(c, () => ({ R: simFights(e.m, per, plan), rw: simReward(e.m, e.exp) }))), av = k => rs.reduce((a, x) => a + x.R[k], 0) / rs.length;
+      const R = { win: av('win'), turns: av('turns'), sec: av('sec'), hp: rs.reduce((a, x) => a + x.R.hp * x.R.win, 0) / Math.max(1e-9, rs.reduce((a, x) => a + x.R.win, 0)) }, rw = rs[0].rw, xpF = rw.xp * R.win;   // średnio XP na walkę (przegrane bez nagrody)
       const fights = xpF > 0 ? Math.ceil(left / xpF) : Infinity, mins = fights * R.sec / 60;
+      res.push({ m: e.m, exp: e.exp, win: R.win, mins, fights });
       const col = R.win >= .99 && R.hp > .8 ? 'var(--mut)' : R.win >= .8 ? '#2fae3f' : R.win >= .4 ? '#d49a00' : '#e53935';
       const cells = [e.m.n, e.m.l, Math.round(R.win * 100) + '%', R.turns.toFixed(1), Math.round(R.hp * 100) + '%', R.sec.toFixed(1), rw.xp, rw.gold, isFinite(fights) ? fights : '–', isFinite(mins) ? mins.toFixed(1) : '–'];
-      tb.insertAdjacentHTML('beforeend', `<tr${e.m.l === me.lvl ? ' class="cur"' : ''}>${cells.map((c, j) => `<td${j === 2 ? ` style="color:${col}"` : ''}>${c}</td>`).join('')}</tr>`);
+      tb.insertAdjacentHTML('beforeend', `<tr${e.m.l === lv ? ' class="cur"' : ''}>${cells.map((c, j) => `<td${j === 2 ? ` style="color:${col}"` : ''}>${c}</td>`).join('')}</tr>`);
       out.push(cells.join('\t')); stEl.textContent = `Running… ${i} / ${all.length}`; setTimeout(step, 0);
     };
     step();
+  };
+  // PODSUMOWANIE (najważniejsze liczby): ściana = pierwszy przeciwnik wyprawy poniżej 70% wygranych; najszybszy awans = najmniej minut do poziomu (min. 70% wygranych)
+  const summary = (res, lv) => {
+    const ex = res.filter(r => r.exp), wall = ex.find(r => r.win < .7), ok = ex.filter(r => r.win >= .7 && isFinite(r.mins)), best = ok.sort((a, b) => a.mins - b.mins)[0];
+    const lastOk = wall ? ex[ex.indexOf(wall) - 1] : ex[ex.length - 1];
+    return `<b>Wall:</b> ${wall ? `${wall.m.n} (Lv ${wall.m.l}) – ${Math.round(wall.win * 100)}% wins` : 'none, every enemy of act 1 is 70%+'}`
+      + `${lastOk ? ` · <b>Strongest safe enemy:</b> ${lastOk.m.n} (Lv ${lastOk.m.l})` : ''}`
+      + `<br><b>Fastest level up:</b> ${best ? `${best.m.n} – ${best.fights} fights, ${best.mins.toFixed(1)} min` : 'no enemy with 70%+ wins'}`
+      + ` · level ${lv}${wall && wall.m.l <= lv ? ' <span style="color:#e53935">– the wall is at or below your level</span>' : ''}`;
   };
   draw();
   ov.onclick = e => { const b = e.target.closest('[data-sim]'); if (!b) { if (e.target === ov) ov.remove(); return; }
@@ -3990,8 +4081,10 @@ function openSim() {
     if (k === 'close') { simRun++; ov.remove(); }
     else if (k === 'n') { N = +b.dataset.v; draw(); }
     else if (k === 'plan') { plan = b.dataset.v === '1'; draw(); }
+    else if (k === 'who') { who = b.dataset.v; simRun++; draw(); }
+    else if (k === 'reroll') { chars = null; simRun++; draw(); }
     else if (k === 'run') run();
-    else if (k === 'copy') { const t = `Battle simulator – level ${me.lvl}, HP ${d.hp}, dmg ${Math.round(d.min)}-${Math.round(d.max)}, armor ${d.arm}, crit ${d.crit.toFixed(1)}%, ${N} fights, ${plan ? 'Battle Plan' : 'Attack only'}\nEnemy\tLv\tWin\tTurns\tHP left\tSec\tXP\tGold\tFights to lvl\tMin to lvl` + out.join('\n');
+    else if (k === 'copy') { const t = `Battle simulator – ${desc().t.replace(/<br>/g, ' | ').replace(/<[^>]+>/g, '')} ${N} fights, ${plan ? 'Battle Plan' : 'Attack only'}\n${(ov.querySelector('[data-simsum]').innerText || '').trim()}\nEnemy\tLv\tWin\tTurns\tHP left\tSec\tXP\tGold\tFights to lvl\tMin to lvl` + out.join('\n');
       try { navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (er) { console.log(t); } }
   };
 }
