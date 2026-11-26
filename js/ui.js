@@ -2133,8 +2133,8 @@ function addQuest() {
 function ensureQuests() { if (!me.quests || me.quests.v !== 2 || !me.quests.list) genQuests(); me.quests.list.forEach(q => { if (q.got >= q.need && q.col == null) q.col = 1; }); }   // stary zapis: ukończone questy miały nagrodę od razu (col = 1)   // v: 2 – stary zapis (Kill X×) → nowa pula; po czasie NIE losuje sama (przycisk Reset)
 // RESET: dostępny dopiero po upływie 30 min (nie w trakcie walki) – nowa pula 3 questów
 window.resetQuests = () => { if (busy || !me.quests || Date.now() < me.quests.t) return; me.quests.list.forEach(questCollectOne); genQuests(); render(); };   // nieodebrane nagrody trafiają do plecaka przed nową pulą
-// nagłówek panelu: licznik do resetu albo (po czasie) przycisk z okrągłą strzałką (assets/ui/ui_reset.png)
-const questHead = () => Date.now() >= me.quests.t ? `<button class="qreset" onclick="window.resetQuests()" title="Reset quests – draw ${questN()} new quests"><img src="${ASSETS_DIR}/ui/ui_reset.png" alt="Reset"></button>` : fmtCd(me.quests.t - Date.now());
+// nagłówek panelu: licznik do resetu albo (po czasie) czerwony przycisk NEW QUESTS (jak Collect / Auto)
+const questHead = () => Date.now() >= me.quests.t ? `<button class="qreset" onclick="window.resetQuests()" title="Reset quests – draw ${questN()} new quests">New quests</button>` : fmtCd(me.quests.t - Date.now());
 // XP z nagrody (poza walką też): awanse jak po walce (+1 do statystyk, +1 skill point)
 function addXp(x) {
   if (me.lvl >= MAX_LVL) return 0;
