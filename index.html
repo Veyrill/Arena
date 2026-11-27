@@ -641,11 +641,9 @@ body.lay-new{color-scheme:dark;height:100vh;overflow:hidden;color:var(--tx);font
 body.lay-new .wrap{max-width:none;width:100vw;height:100vh;margin:0;padding:0 10px;box-sizing:border-box;display:grid;
   grid-template-columns:180px 370px minmax(0,1fr) 350px;grid-template-rows:52px minmax(0,1fr);padding-bottom:10px;gap:10px;align-items:stretch}
 @media(max-width:1700px){body.lay-new .wrap{grid-template-columns:150px 370px minmax(0,1fr) 290px}}   /* mniejsze okno (min. 1280 px): węższe kolumny boczne */
-/* RAMKA fantasy dla wszystkich kart: podwójna ramka + romby w górnych rogach */
+/* RAMKA fantasy dla wszystkich kart: podwójna ramka (romby w górnych rogach usunięte) */
 body.lay-new .card{margin:0;padding:14px;background:linear-gradient(var(--pa),var(--pb));border:2px solid #000;border-radius:4px;
   box-shadow:inset 0 0 0 1px var(--fr1),inset 0 0 0 3px #000,inset 0 0 0 4px var(--fr2),0 6px 18px #000c}
-body.lay-new .card::before,body.lay-new .card::after{content:"";position:absolute;top:-6px;width:12px;height:12px;background:var(--corner);transform:rotate(45deg);border:2px solid #000;z-index:6;pointer-events:none}
-body.lay-new .card::before{left:-6px}body.lay-new .card::after{right:-6px}
 body.lay-new h1,body.lay-new h2{color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:800;text-shadow:1px 1px 0 #000}
 body.lay-new button{font-family:inherit}
 body.lay-new .tile.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}
