@@ -37,9 +37,17 @@ export const MATS={
   wood:{sl:'wood',grp:'upg',name:'Wood',val:5,e:'🪵',img:'materials/mat_wood.png',source:'Forest (all enemies)',desc:'Crafting material (Stick and String)'},
   fish_carp:{sl:'fish_carp',grp:'fish',name:'Crucian Carp',val:15,e:'🐟',img:'fish/fish_carp.png',source:'Fishing (requires 20 FP)'},
   // Kość: ulepszacz (jakość Zwykła). Wypada ze szkieletów na Cmentarzu.
-  bone:{sl:'bone',grp:'upg',name:'Bone',val:10,e:'🦴',img:'materials/mat_bone.png',source:'Graveyard (Skeleton, Skeleton Warrior, Skeleton Mage, Ghoul)'},
+  bone:{sl:'bone',grp:'upg',name:'Bone',val:10,e:'🦴',img:'materials/mat_bone.png',source:'Graveyard (all enemies)'},
   // Czaszka: ulepszacz (jakość Zwykła), jak kość. Wypada z Nekromanty na Cmentarzu.
   skull:{sl:'skull',grp:'upg',name:'Skull',val:25,e:'💀',img:'materials/mat_skull.png',source:'Graveyard (Necromancer)'},
+  // MATERIAŁY TUNDRA / DESERT / VOLCANO (ID 5006–5011): zwykły materiał biomu (50% z każdego przeciwnika, także z bossa) + materiał z bossa (10%, osobne losowanie).
+  // Zastosowanie: do ustalenia (plan: kowal – ulepszanie ekwipunku). r = rzadkość: zwykłe Common, z Ice Dragon / Sphinx Uncommon, z Fire Lorda Rare.
+  frost_shard:{sl:'frost_shard',grp:'upg',name:'Frost Shard',val:15,e:'❄️',img:'materials/mat_frost_shard.png',source:'Tundra (all enemies)'},
+  ice_dragon_scale:{sl:'ice_dragon_scale',grp:'upg',name:'Ice Dragon Scale',val:40,e:'🔷',r:1,img:'materials/mat_ice_dragon_scale.png',source:'Tundra (Ice Dragon)'},
+  scarab_shell:{sl:'scarab_shell',grp:'upg',name:'Scarab Shell',val:20,e:'🪲',img:'materials/mat_scarab_shell.png',source:'Desert (all enemies)'},
+  sphinx_eye:{sl:'sphinx_eye',grp:'upg',name:'Sphinx Eye',val:50,e:'👁️',r:1,img:'materials/mat_sphinx_eye.png',source:'Desert (Sphinx)'},
+  obsidian:{sl:'obsidian',grp:'upg',name:'Obsidian',val:25,e:'🪨',img:'materials/mat_obsidian.png',source:'Volcano (all enemies)'},
+  ember_core:{sl:'ember_core',grp:'upg',name:'Ember Core',val:80,e:'🔥',r:2,img:'materials/mat_ember_core.png',source:'Volcano (Fire Lord)'},
   // r:1 = Niezwykły (zielona ramka). desc = dodatkowa linia w opisie.
   // Oko dorsza – materiał (uncommon); 5% z każdego złowionego Dorsza (wielokrotnie, łączy się w stos). Zastosowanie: do ustalenia
   eye_of_cod:{sl:'eye_of_cod',grp:'fish',name:'Eye of Cod',val:30,e:'👁️',r:1,img:'materials/eye_of_cod.png',source:'Fishing (Cod)'},
@@ -129,19 +137,16 @@ LOCS.forEach(l => l.mobs.forEach(m => {
   m.mats = [];
   if(l.n === 'Forest') {
     m.mats = [['meat', 0.2]];   // Meat 20% (było 40%)
-    if(m.n === 'Bear') {
-      m.mats.push(['claw', 0.25]);
-      m.matsOne = true;   // Bear: Meat 20% ALBO Bear Paw 25% (materiał = jedno losowanie na walkę, proporcje z tych szans – dropPool w ui.js)
-    }
     m.mats.push(['wood', 0.1, true]);   // Wood z każdego przeciwnika w lesie (waga 10 w losowaniu materiału – dropPool w ui.js)
   }
-  // Cmentarz: kości ze szkieletów i Ghoula (50% szansy), czaszka z Nekromanty (30% szansy)
-  if(l.n === 'Graveyard' && ['Skeleton','Skeleton Warrior','Skeleton Mage','Ghoul'].includes(m.n)) {
-    m.mats = [['bone', 0.5]];
-  }
-  if(l.n === 'Graveyard' && m.n === 'Necromancer') {
-    m.mats = [['skull', 0.3]];
-  }
+  // Cmentarz: kości z każdego przeciwnika (także z Nekromanty)
+  if(l.n === 'Graveyard') m.mats = [['bone', 0.5]];
+  // Tundra / Desert / Volcano: jeden zwykły materiał biomu, 50% na walkę (m.matCh zamiast MAT_CH 45%)
+  const BIO = { Tundra: 'frost_shard', Desert: 'scarab_shell', Volcano: 'obsidian' }[l.n];
+  if(BIO) { m.mats = [[BIO, 1]]; m.matCh = 0.5; }
+  // BOSS biomu (ostatni przeciwnik): materiał z bossa 10% – OSOBNE losowanie, niezależne od zwykłego materiału (czasem oba naraz)
+  const BOSS = { Bear: 'claw', Necromancer: 'skull', 'Ice Dragon': 'ice_dragon_scale', Sphinx: 'sphinx_eye', 'Fire Lord': 'ember_core' }[m.n];
+  if(BOSS) m.bossMat = [BOSS, 0.10];
 }));
 
 // AKTY 2 i 3 – przeciwnicy ze stałymi statystykami (st), skalowani od Fire Lorda (ostatni boss Aktu 1) do ostatniego przeciwnika Aktu 3.

@@ -197,6 +197,12 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 5003 | Bone (stos) |
 | 5004 | Skull (stos) |
 | 5005 | Wood (stos; Forest 10%, do wędki Stick and String) |
+| 5006 | Frost Shard (stos; Tundra 50%) |
+| 5007 | Ice Dragon Scale (stos; Ice Dragon 10%) |
+| 5008 | Scarab Shell (stos; Desert 50%) |
+| 5009 | Sphinx Eye (stos; Sphinx 10%) |
+| 5010 | Obsidian (stos; Volcano 50%) |
+| 5011 | Ember Core (stos; Fire Lord 10%) |
 | 5101 | Crucian Carp (stos) |
 | 5102 | Cod (stos) |
 | 5103 | Catfish (stos) |

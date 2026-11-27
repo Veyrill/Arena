@@ -13,6 +13,13 @@ export let inv = DEV ? [
   { sl: 'wood', r: 0, name: 'Wood', mat: 1, qty: 999, val: 5, s: {} },   // DEV: drewno (Forest) – do wędki Stick and String
   { sl: 'bone', r: 0, name: 'Bone', mat: 1, qty: 999, val: 10, s: {} },
   { sl: 'skull', r: 0, name: 'Skull', mat: 1, qty: 999, val: 25, s: {} },
+  // DEV: materiały Tundra / Desert / Volcano i z bossów (ID 5006–5011)
+  { sl: 'frost_shard', r: 0, name: 'Frost Shard', mat: 1, qty: 999, val: 15, s: {} },
+  { sl: 'ice_dragon_scale', r: 1, name: 'Ice Dragon Scale', mat: 1, qty: 999, val: 40, s: {} },
+  { sl: 'scarab_shell', r: 0, name: 'Scarab Shell', mat: 1, qty: 999, val: 20, s: {} },
+  { sl: 'sphinx_eye', r: 1, name: 'Sphinx Eye', mat: 1, qty: 999, val: 50, s: {} },
+  { sl: 'obsidian', r: 0, name: 'Obsidian', mat: 1, qty: 999, val: 25, s: {} },
+  { sl: 'ember_core', r: 2, name: 'Ember Core', mat: 1, qty: 999, val: 80, s: {} },
   { sl: 'fish_carp', r: 0, name: 'Crucian Carp', mat: 1, qty: 999, val: 15, s: {} },
   { sl: 'fish_cod', r: 1, name: 'Cod', mat: 1, qty: 999, val: 40, s: {} },
   // DEV: każda ryba po 999

@@ -72,6 +72,7 @@ regI(4001, 'Unique', UNIQUES.lure_hood.name, () => makeUnique('lure_hood'), { un
 const matI = (id, k) => regI(id, 'Material', MATS[k].name, () => ({ sl: MATS[k].sl, r: MATS[k].r || 0, name: MATS[k].name, mat: 1, qty: 1, val: MATS[k].val, s: {} }), { mat: k, stack: true });
 ['meat', 'claw', 'bone', 'skull'].forEach((k, n) => matI(5001 + n, k));
 matI(5005, 'wood');   // Wood (Forest, 10%)
+['frost_shard', 'ice_dragon_scale', 'scarab_shell', 'sphinx_eye', 'obsidian', 'ember_core'].forEach((k, n) => matI(5006 + n, k));   // Tundra / Desert / Volcano + materiały z bossów
 ['fish_carp', 'fish_cod', 'fish_catfish', 'fish_barracuda', 'fish_anglerfish', 'fish_shark', 'fish_leviathan'].forEach((k, n) => matI(5101 + n, k));
 ['eye_of_cod', 'catfish_scale', 'barracuda_fang', 'light_of_anglerfish', 'pearl_of_the_deep', 'shark_fin'].forEach((k, n) => matI(5201 + n, k));
 matI(5301, 'upgrade_token');   // 53xx – tokeny (nagrody z questów)
