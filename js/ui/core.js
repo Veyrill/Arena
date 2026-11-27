@@ -262,7 +262,7 @@ window.craftScroll = (k = 'str') => {
 };
 
 // aktywna zakładka w Wytwarzaniu, wybrany przepis w każdej zakładce i licznik ilości (układ A: lista + szczegóły)
-let craftTab = 'scrolls';
+let craftTab = 'eq';   // domyślna zakładka Crafting: Gear (kolejność kart: Gear / Fishing / Scrolls)
 const craftSel = { scrolls: 'scroll:str', gear: null };
 let craftQty = 1;
 // Craft xN: wykonuje przepis N razy z rzędu (przerywa, gdy zabraknie materiałów); licznik wraca do 1

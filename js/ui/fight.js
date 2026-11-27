@@ -610,7 +610,7 @@ document.addEventListener('click', e => {
     if (fishing.active && targetView === 'exp') return;
     setView(targetView);
     setEloc(null); setEsel(-1); setDloc(null);
-    if (targetView === 'craft') __set_craftTab('scrolls');
+    if (targetView === 'craft') __set_craftTab('eq');   // wejście w Crafting = zakładka Gear
     // automatyczna zmiana setu ekwipunku
     if (targetView === 'fish' || targetView === 'upgrade') setEquipPage(2);
     else if (targetView === 'exp') setEquipPage(1);
