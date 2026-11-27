@@ -222,7 +222,7 @@ function render() {
   const crGrid = () => `<div class="crgrid">` + [...new Set(CRAFT_EQ.map(r => r.biome))].map(b => `<div class="crgb">${b}</div>` + CRAFT_EQ.filter(r => r.biome === b).map(r => {
     const it = FIXED_ITEMS[r.to], id = 'gear:' + r.to, L = LOCS.find(l => l.n === b), src = r.boss ? `First ${L.mobs[L.mobs.length - 1].n} kill` : `${b} enemies (5%)`;
     if (!knowsDesign(r.to)) return `<div class="cell crt lock" data-tip="<b>???</b><br>Crafting Design<br><span style='color:var(--mut)'>Drops from: ${src}</span>">${fixedIco(r.to, 48)}</div>`;
-    return `<div class="cell r${it.r} crt${canCraftGear(r.to) ? ' ok' : ''}${craftSel[craftTab] === id ? ' sel' : ''}" data-crsel="${id}" data-it="fixed:${r.to}">${fixedIco(r.to, 48)}</div>`; }).join('')).join('') + `</div><div class="crgn">Left: enemies (5%) · Right: first boss kill</div>`;
+    return `<div class="cell r${it.r} crt${canCraftGear(r.to) ? ' ok' : ''}${craftSel[craftTab] === id ? ' sel' : ''}" data-crsel="${id}" data-it="fixed:${r.to}">${fixedIco(r.to, 48)}</div>`; }).join('')).join('') + `</div>`;
   const craftSt = (($('body-craft') || document).querySelector('.crlist') || {}).scrollTop || 0;   // pozycja przewinięcia listy Crafting
   $('body-craft').innerHTML = `<div class="crwrap"><div><div class="ctabs"><button data-ctab="scrolls" class="${craftTab === 'scrolls' ? 'on' : ''}">Scrolls</button><button data-ctab="gear" class="${craftTab === 'gear' ? 'on' : ''}">Fishing</button><button data-ctab="eq" class="${craftTab === 'eq' ? 'on' : ''}">Gear</button></div>`
     + (craftTab === 'eq' ? crGrid() : `<div class="crlist rlist">${crList.map(crItem).join('')}</div>`) + `</div>${crDet}</div>`;
