@@ -183,7 +183,7 @@ const ATTACK_MS = 380;   // długość animacji zwykłego ataku ('Attack' poniż
 export function playSkill(name, fp, fm, o = {}) {
   const run = SK[name]; if (!run || !fp || !fm || !fp.offsetParent || !fm.offsetParent) return null;
   // animacje zawsze w pełnym tempie (także w AUTO – przyspieszone były nieczytelne); AUTO skraca tylko pauzy między ruchami
-  // TEMPO: każda animacja trwa tyle co zwykły atak (ATTACK_MS) – oprócz Call to Arms, która gra 1,5× wolniej niż w oryginale.
+  // TEMPO: każda animacja (także buffy Call to Arms / Battlecry / Rally) trwa tyle co zwykły atak (ATTACK_MS).
   // Długość animacji znamy dopiero po run(k), więc: run startuje w tempie 1, opóźnione kroki (k.at) czekają w kolejce,
   // a po run ustawiamy k.T i przyspieszamy animacje, które run już uruchomił (playbackRate).
   const hc = ctr(fp), fc = ctr(fm), s = hc.w / 224, queue = [];
@@ -191,7 +191,7 @@ export function playSkill(name, fp, fm, o = {}) {
     at: (ms, fn) => { const go = () => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * k.T); queue.push(go); } };
   const pre = new Set(document.getAnimations());
   let r; try { r = run(k); } catch (e) { console.error(e); return null; }
-  const T = ANIM_SLOW * (name === 'Call to Arms' ? 1.5 : r.end > 0 ? ATTACK_MS / r.end : 1) / (window.FIGHT_SPD || 1);   // FIGHT_SPD: Settings → Fight speed (test)
+  const T = ANIM_SLOW * (r.end > 0 ? ATTACK_MS / r.end : 1) / (window.FIGHT_SPD || 1);   // także Call to Arms / Battlecry / Rally: tyle co zwykły atak (dawniej Call to Arms 1,5× wolniej)   // FIGHT_SPD: Settings → Fight speed (test)
   k.T = T; document.getAnimations().forEach(a => { if (!pre.has(a)) a.playbackRate = 1 / T; });
   const q = queue.splice(0); k.at = (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * k.T); q.forEach(go => go());
   return { hits: r.hits.map(v => v * T), end: r.end * T, icon: (r.icon || 0) * T };   // icon = chwila pojawienia się ikony nad bohaterem (buffy) – wtedy gra pokazuje też ikonę buffa w rogu
