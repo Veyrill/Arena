@@ -697,6 +697,38 @@ export const makeFixed = k => { const u = FIXED_ITEMS[k]; const o = { sl: u.sl, 
   if (u.req) o.req = u.req;                    // wymagany poziom postaci do założenia
   return o; };
 
+// EKWIPUNEK Z PRZEPISÓW (Crafting → Gear, ID 8001–8010): stałe statystyki, po 2 przepisy na biom aktu 1.
+// Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (5%, dopóki nie wypadł); przepis bossowy (Rare) –
+// gwarantowany przy pierwszym zabiciu bossa biomu. Wymagany poziom = poziom bossa biomu. Przepis zostaje po użyciu (można robić kolejne sztuki).
+// STATYSTYKI I KOSZTY TYMCZASOWE (do dostrojenia): średni losowy przedmiot tej rzadkości na poziomie bossa +10%.
+// img: na razie wygląd zwykłego ekwipunku aktu 1 – docelowo własne sprite'y.
+Object.assign(FIXED_ITEMS, {
+  timber_shield: { sl: 'shield', r: 1, name: 'Timber Shield', crafted: 1, s: { arm: 21, con: 5 }, req: 6, val: 100, img: 'shield/shield_wood.png', e: '🛡️' },
+  bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, req: 6, val: 200, img: 'gloves/gloves_fur.png', e: '🧤' },
+  bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, req: 12, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
+  skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], req: 12, val: 300, img: 'weapon/weapon_mace.png', e: '🔨' },
+  frostbound_boots: { sl: 'boots', r: 1, name: 'Frostbound Boots', crafted: 1, s: { arm: 30, dex: 13 }, req: 18, val: 300, img: 'boots/boots_fur.png', e: '👢' },
+  dragonscale_armor: { sl: 'armor', r: 2, name: 'Dragonscale Armor', crafted: 1, s: { arm: 110, con: 15, str: 11 }, req: 18, val: 450, img: 'armor/armor_scale.png', e: '🛡️' },
+  scarab_plate: { sl: 'armor', r: 1, name: 'Scarab Plate', crafted: 1, s: { arm: 92, con: 17 }, req: 24, val: 400, img: 'armor/armor_plate.png', e: '🛡️' },
+  eye_of_the_sphinx: { sl: 'amulet', r: 2, name: 'Eye of the Sphinx', crafted: 1, s: { dex: 20, str: 15 }, req: 24, val: 600, img: 'amulet/amulet_ruby.png', e: '📿' },
+  obsidian_edge: { sl: 'weapon', r: 1, name: 'Obsidian Edge', crafted: 1, s: { str: 22 }, d: [55, 80], req: 30, val: 500, img: 'weapon/weapon_sword.png', e: '🗡️' },
+  ember_ring: { sl: 'ring', r: 2, name: 'Ember Ring', crafted: 1, s: { str: 18, dex: 13, con: 12 }, req: 30, val: 800, img: 'ring/ring_signet.png', e: '💍' }
+});
+// PRZEPISY: biome = biom aktu 1 (LOCS), boss = przepis z pierwszego zabicia bossa, mats / gold = koszt (TYMCZASOWY)
+export const CRAFT_EQ = [
+  { biome: 'Forest', to: 'timber_shield', boss: 0, mats: [['wood', 12], ['meat', 6]], gold: 100 },
+  { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['wood', 10], ['claw', 1]], gold: 150 },
+  { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 15]], gold: 200 },
+  { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['bone', 12], ['skull', 1]], gold: 300 },
+  { biome: 'Tundra', to: 'frostbound_boots', boss: 0, mats: [['frost_shard', 15]], gold: 300 },
+  { biome: 'Tundra', to: 'dragonscale_armor', boss: 1, mats: [['frost_shard', 12], ['ice_dragon_scale', 1]], gold: 450 },
+  { biome: 'Desert', to: 'scarab_plate', boss: 0, mats: [['scarab_shell', 15]], gold: 400 },
+  { biome: 'Desert', to: 'eye_of_the_sphinx', boss: 1, mats: [['scarab_shell', 10], ['sphinx_eye', 1]], gold: 600 },
+  { biome: 'Volcano', to: 'obsidian_edge', boss: 0, mats: [['obsidian', 15]], gold: 500 },
+  { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['obsidian', 10], ['ember_core', 1]], gold: 800 }
+];
+export const CRAFT_EQ_CH = 0.05;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu
+
 // GAŁĘZIE KLAS w drzewku Passives: prawy górny róg = Warlock (klątwy), prawy dolny = Warrior (Determination), lewy dolny = Mage (żywioły).
 // Gracz widzi tylko gałąź swojej klasy, ułożoną poziomo w prawo od środka: 3 małe nody pnia w linii prostej, środkowy tor na wysokości środka.
 export const upgBranch = n => n.x < 0 ? 'mage' : n.y < 0 ? 'warlock' : 'warrior';

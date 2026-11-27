@@ -18,6 +18,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 5300–5399 | Tokeny (nagrody z questów) |
 | 6000–6999 | Przedmioty użytkowe (zwoje, jedzenie, przepisy, projekty, inne) |
 | 7000–7999 | Artefakty (usunięte z gry – wszystkie ID zarezerwowane; zakładka Artifacts ma teraz ulepszenia za Upgrade Token) |
+| 8000–8999 | Ekwipunek z przepisów (Crafting → Gear, stałe statystyki) |
 
 
 ## Equipment
@@ -263,6 +264,16 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6308 | Crafting Design: Sea Raider Lantern |
 | 6309 | Crafting Design: Ring of the Tide |
 | 6310 | Crafting Design: Stick and String (Forest, 5%, jednorazowo; crafting: 5 Wood + 500 złota) |
+| 6311 | Crafting Design: Timber Shield (Forest 5%) |
+| 6312 | Crafting Design: Bearclaw Gauntlets (pierwsze zabicie Bear) |
+| 6313 | Crafting Design: Bone Helm (Graveyard 5%) |
+| 6314 | Crafting Design: Skullcrusher (pierwsze zabicie Necromancer) |
+| 6315 | Crafting Design: Frostbound Boots (Tundra 5%) |
+| 6316 | Crafting Design: Dragonscale Armor (pierwsze zabicie Ice Dragon) |
+| 6317 | Crafting Design: Scarab Plate (Desert 5%) |
+| 6318 | Crafting Design: Eye of the Sphinx (pierwsze zabicie Sphinx) |
+| 6319 | Crafting Design: Obsidian Edge (Volcano 5%) |
+| 6320 | Crafting Design: Ember Ring (pierwsze zabicie Fire Lord) |
 
 ## Other
 
@@ -323,3 +334,18 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 7313 | ~~Blazing Sun Medallion~~ (usunięty, ID zarezerwowane) |
 | 7314 | ~~Elder Dragon Coin~~ (usunięty, ID zarezerwowane) |
 | 7315 | ~~Shadow Wyrm Coin~~ (usunięty, ID zarezerwowane) |
+
+## Crafted gear
+
+| ID | Nazwa |
+|---|---|
+| 8001 | Timber Shield (Uncommon; przepis: Forest 5%) |
+| 8002 | Bearclaw Gauntlets (Rare; przepis: pierwsze zabicie Bear) |
+| 8003 | Bone Helm (Uncommon; przepis: Graveyard 5%) |
+| 8004 | Skullcrusher (Rare; przepis: pierwsze zabicie Necromancer) |
+| 8005 | Frostbound Boots (Uncommon; przepis: Tundra 5%) |
+| 8006 | Dragonscale Armor (Rare; przepis: pierwsze zabicie Ice Dragon) |
+| 8007 | Scarab Plate (Uncommon; przepis: Desert 5%) |
+| 8008 | Eye of the Sphinx (Rare; przepis: pierwsze zabicie Sphinx) |
+| 8009 | Obsidian Edge (Uncommon; przepis: Volcano 5%) |
+| 8010 | Ember Ring (Rare; przepis: pierwsze zabicie Fire Lord) |

@@ -1,4 +1,4 @@
-import { allMobsFlat, UPG, upgBranch, DEV, makeUnique, makeFixed, devFlag, GEAR_SETS } from './data.js';
+import { FIXED_ITEMS, allMobsFlat, UPG, upgBranch, DEV, makeUnique, makeFixed, devFlag, GEAR_SETS } from './data.js';
 
 // sp = skill points: +1 za każdy zdobyty poziom, każdy skill w drzewku kosztuje 1 sp
 // start: 0 skill pointów (także w DEV) – punkty tylko z awansów; w DEV można je ustawić w panelu (Character → Skill Points)
@@ -101,6 +101,9 @@ export let inv = DEV ? [
     name: 'Crafting Design: ' + { hunter_helmet: 'Sea Raider Helmet', hunter_parka: 'Sea Raider Parka', hunter_wellies: 'Sea Raider Wellies', hunter_lantern: 'Sea Raider Lantern' }[k], val: 200, s: {} })),
   { isDesign: 1, kind: 'tide_ring', sl: 'design', r: 3, name: 'Crafting Design: Ring of the Tide', val: 200, s: {} },   // projekt (epic) z Barrakudy
   { isDesign: 1, kind: 'rod', sl: 'design', r: 0, name: 'Crafting Design: Stick and String', val: 50, s: {} },   // projekt wędki (Forest, 5%, jednorazowo) – 500 złota
+  // DEV: ekwipunek z przepisów (Crafting → Gear, ID 8001–8010) i projekty do nich (ID 6311–6320)
+  ...['timber_shield', 'bearclaw_gauntlets', 'bone_helm', 'skullcrusher', 'frostbound_boots', 'dragonscale_armor', 'scarab_plate', 'eye_of_the_sphinx', 'obsidian_edge', 'ember_ring'].map(makeFixed),
+  ...['timber_shield', 'bearclaw_gauntlets', 'bone_helm', 'skullcrusher', 'frostbound_boots', 'dragonscale_armor', 'scarab_plate', 'eye_of_the_sphinx', 'obsidian_edge', 'ember_ring'].map(k => ({ isDesign: 1, kind: k, sl: 'design', r: FIXED_ITEMS[k].r, name: 'Crafting Design: ' + FIXED_ITEMS[k].name, val: 100, s: {} })),
   { isGuide: 1, sl: 'guide', r: 2, name: 'Fishing Guide', qty: 10, val: 50, s: {} },   // DEV: Fishing Guide (kliknięcie = +1 Fishing Skill Point)
   { isRecipe: 1, kind: 'cooked_carp', sl: 'recipe', r: 1, name: 'Recipe: Cooked Crucian Carp', val: 50, s: {} },  // przepis (zwój)
   { isRecipe: 1, kind: 'cooked_cod', sl: 'recipe', r: 1, name: 'Recipe: Cooked Cod', val: 50, s: {} },   // przepis (zwój)

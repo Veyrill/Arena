@@ -83,6 +83,10 @@ DISH_KEYS.forEach((k, n) => regI(6201 + n, 'Recipe', RECIPES[k].name, () => make
 ['seasoned_cap', 'seasoned_parka', 'seasoned_wellies', 'seasoned_lantern', 'hunter_helmet', 'hunter_parka', 'hunter_wellies', 'hunter_lantern', 'tide_ring']
   .forEach((k, n) => regI(6301 + n, 'Crafting Design', makeDesign(k).name, () => makeDesign(k), { design: k }));
 regI(6310, 'Crafting Design', makeDesign('rod').name, () => makeDesign('rod'), { design: 'rod' });   // projekt wędki Stick and String (Forest, 5%, jednorazowo)
+// EKWIPUNEK Z PRZEPISÓW (Crafting → Gear): przedmioty 8001–8010, ich projekty 6311–6320 (ta sama kolejność co CRAFT_EQ w data.js)
+const CRAFT_EQ_KEYS = ['timber_shield', 'bearclaw_gauntlets', 'bone_helm', 'skullcrusher', 'frostbound_boots', 'dragonscale_armor', 'scarab_plate', 'eye_of_the_sphinx', 'obsidian_edge', 'ember_ring'];
+CRAFT_EQ_KEYS.forEach((k, n) => regI(8001 + n, 'Crafted gear', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));
+CRAFT_EQ_KEYS.forEach((k, n) => regI(6311 + n, 'Crafting Design', makeDesign(k).name, () => makeDesign(k), { design: k }));
 regI(6401, 'Other', GUIDE.name, () => ({ isGuide: 1, sl: 'guide', r: GUIDE.r, name: GUIDE.name, qty: 1, val: GUIDE.val, s: {} }), { guide: true, stack: true });
 regI(6402, 'Other', CHEST.name, () => makeChest(), { chest: true, stack: true });
 regI(6403, 'Other', BANNER.name, () => makeBanner(), { banner: true });   // War Banner – Battle Series +1

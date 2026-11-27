@@ -1,13 +1,13 @@
 // generowanie przedmiotów, ikony, dymki, drzewko Passives, nawigacja, dropy
 import { NAME_SPRITE, QUEST_LVL, curMob, seriesMax } from './quests.js';
-import { $, AMULET_SPRITES, ASSETS_DIR, BAG, BANNER, BOOTS_SPRITES, COOK_QTY, DESIGN_IMG, DISHES, FOOD_MIN, GLOVES_SPRITES, GUIDE, LAY_NEW, RECIPES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, UNLOCK, actsOn, armorSprite, bagDropOk, bannerAct, bannerDropOk, cookLvlOk, dishIco, gearRecipeOf, giveMat, helmSprite, invCap, knowsRecipe, makeBag, makeBanner, ringSprite, scrollIco, scrollKind, trinketSprite, uiIco, weaponSprite } from './core.js';
+import { isCraftEq, $, AMULET_SPRITES, ASSETS_DIR, BAG, BANNER, BOOTS_SPRITES, COOK_QTY, DESIGN_IMG, DISHES, FOOD_MIN, GLOVES_SPRITES, GUIDE, LAY_NEW, RECIPES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, UNLOCK, actsOn, armorSprite, bagDropOk, bannerAct, bannerDropOk, cookLvlOk, dishIco, gearRecipeOf, giveMat, helmSprite, invCap, knowsRecipe, makeBag, makeBanner, ringSprite, scrollIco, scrollKind, trinketSprite, uiIco, weaponSprite } from './core.js';
 import { TUT_CARP, knowsDesign, makeDesign, pediaCount, rodDesignInPool } from './fishing_fx.js';
 import { chestIco, fxLines, isBoss, pediaLine, setOf, setTip } from './fishing_bonus.js';
 import { bestBeatenMob, dfight, price } from './abilities.js';
 import { render, say } from './render.js';
 import { diffColor } from './combat.js';
 import { dunRes, expRes, fightOn, mobIco } from './fight.js';
-import { ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
+import { makeFixed, CRAFT_EQ, CRAFT_EQ_CH, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
 import { ENEMY_HP, HP_MUL, buffDexEnd, buffStrEnd, busy, currentZoom, der, eact, fishing, foodBuff, inv, locUnlocked, me, mstats, panMoved, panX, panY, setPanX, setPanY, setView, upgTree, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower } from '../fishing.js';
 import { armorRed } from '../combat.js';
@@ -142,7 +142,7 @@ const cardRaw = i => i.mat ? `<b class="t${i.r || 0}">${i.name}${i.qty > 1 ? ' �
   i.isBanner ? `<b class="t${i.r}">${i.name}</b><br>Use: Battle Series ${seriesMax() >= BANNER.max + 1 ? '<span style="color:var(--mut)">already at maximum (x' + seriesMax() + ')</span>' : `x${seriesMax()} → <b class="t1" style="display:inline">x${seriesMax() + 1}</b>`}<br><span style="color:var(--mut)">Auto fights several times in a row (buttons next to Auto, Expedition only). Loot is collected together at the end.</span><br>Value: ${price(i)}` :
   i.isGuide ? `<b class="t${i.r}">${i.name}${i.qty > 1 ? ' ×' + i.qty : ''}</b><br>Use: gain 1 Fishing Skill Point<br><span style="color:var(--mut)">Spend it in the Fishing Skill Tree</span><br>Value: ${price(i)}` :
   i.isScroll ? `<b class="t2">${i.name}</b>${i.qty > 1 ? ' ×' + i.qty : ''}<br>Increases ${SCROLLS[scrollKind(i)].stat} by 10% for 30 minutes<br>Cannot be sold` :
-  i.isDesign ? `<b class="t${i.r}">${i.name}</b><br>Crafting Design<br>Use: learn to craft (Crafting → Fishing Gear)${designTip(i.kind)}${knowsDesign(i.kind) ? '<br><span style="color:var(--mut)">Already learned</span>' : ''}<br><br>Value: ${price(i)}` :
+  i.isDesign ? `<b class="t${i.r}">${i.name}</b><br>Crafting Design<br>Use: learn to craft (Crafting → ${isCraftEq(i.kind) ? 'Gear' : 'Fishing'})${designTip(i.kind)}${knowsDesign(i.kind) ? '<br><span style="color:var(--mut)">Already learned</span>' : ''}<br><br>Value: ${price(i)}` :
   i.isChest ? `<b class="t${i.r}">${i.name}</b><br>Chest<br><span style="color:#3fdc3f">Use: open to get 1–3 kinds of fish, 5–10 each</span><br><span style="color:#3fdc3f">20% chance: 1 fish material</span><br><span style="color:var(--mut)">Only fish (and their materials) you have caught at least once.</span><br>Value: ${price(i)}` :
   i.isFood ? `<b class="t${i.r}">${i.name}</b><br>Food<br><span style="color:#3fdc3f">Use: +${DISHES[i.kind].hp}% max Health for ${FOOD_MIN} minutes</span><br><span style="color:var(--mut)">Only one food buff can be active.</span><br>Value: ${price(i)}` :
   i.isRecipe ? `<b class="t${i.r}">${i.name}</b><br>Recipe<br>Use: learn to cook (Cooking)<br><br><b class="t${i.r}" style="display:inline">${DISHES[i.kind].name}</b><br>Ingredients: ${COOK_QTY}× ${MATS[DISHES[i.kind].fish].name}<br><span style="color:${cookLvlOk(i.kind) ? 'var(--tx)' : 'var(--lack)'}">Requires Cooking level ${DISHES[i.kind].lvl}</span>${knowsRecipe(i.kind) ? '<br><span style="color:var(--mut)">Already learned</span>' : ''}<br><br>Value: ${price(i)}` :
@@ -214,6 +214,8 @@ function flashNav(v) {
 function designTip(k) {
   if (k === 'rod') return `<br><br><b class="t${ROD_TIERS[0].r}" style="display:inline">${ROD_TIERS[0].name}</b><br>Fishing Rod<br>FP: <b class="t2" style="display:inline">${ROD_TIERS[0].fp}</b><br><br>Recipe:<br>• 5 Wood<br>• ${ROD_DESIGN_GOLD} gold`;
   const it = FIXED_ITEMS[k], rc = gearRecipeOf(k), slot = it.sl === 'lantern' ? 'Lantern' : (SL[it.sl] ? SL[it.sl][1] : it.sl);
+  const rcTxt = rc ? `<br><br>Recipe:${rc.from ? `<br>• ${FIXED_ITEMS[rc.from].name}` : ''}` + rc.mats.map(([m, q]) => `<br>• ${q}× ${MATS[m].name}`).join('') + (rc.gold ? `<br>• ${rc.gold} gold` : '') : '';
+  if (it.crafted) { const x = makeFixed(k); return `<br><br><b class="t${it.r}" style="display:inline">${it.name}</b><br>${slot} · Requires level ${it.req}<br>${dl(x)}${stxt(x.s)}` + rcTxt; }   // ekwipunek z przepisu (Crafting → Gear)
   const sk = Object.keys(FISH_SETS).find(x => FISH_SETS[x].pieces.includes(k)), S = sk ? FISH_SETS[sk] : null;
   return `<br><br><b class="t${it.r}" style="display:inline">${it.name}</b><br>Fishing ${slot}<br>FP: <b class="t2" style="display:inline">${it.fp}</b>`
     + (S ? `<br><span style="color:#e69500">Set: ${S.name}</span>` + S.bonus.map(b => `<br><span style="color:#3fdc3f">(${b.n}) Set: ${b.d}</span>`).join('') : '')
@@ -345,10 +347,17 @@ const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(
 //  • przedmioty specjalne (Upgrade Token, Light Bag, War Banner, projekt wędki): każdy własne losowanie ze swoją szansą.
 // Średnio: ekwipunek ok. 82% walk (maks. 2 walki z rzędu bez), materiał 45%, walka bez niczego (poza złotem i XP) ok. 10%.
 const GEAR_CH = 0.80, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.45;
+// PRZEPIS NA EKWIPUNEK (Crafting Design, Crafting → Gear): boss biomu aktu 1 = przepis bossowy na 100% (czyli przy pierwszym zabiciu),
+// zwykły przeciwnik biomu = zwykły przepis CRAFT_EQ_CH (5%); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
+const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if (!l) return null;
+  const boss = l.mobs[l.mobs.length - 1] === mob ? 1 : 0, rc = CRAFT_EQ.find(r => r.biome === l.n && r.boss === boss);
+  if (!rc || knowsDesign(rc.to) || (me.cdGot && me.cdGot[rc.to])) return null;
+  return { k: rc.to, p: boss ? 1 : CRAFT_EQ_CH }; };
 function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walki (wyprawa)
   const exp = view == 'exp', P = [], put = (it, crit) => { it.fresh = 1; if (exp) loot.push(it); else inv.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`, crit); };
   if (exp && LOCS[0].mobs.includes(mob) && rodDesignInPool()) P.push({ p: ROD_DESIGN_CH, k: 'design', give: () => { fishing.rodDesignGot = true; put(makeDesign('rod'), 'crit'); } });
   if (exp && bannerDropOk(mob)) P.push({ p: BANNER.ch, k: 'banner', give: () => { me.banAct = me.banAct || [0, 0, 0]; me.banAct[bannerAct(mob)] = 1; put(makeBanner(), 'crit'); } });
+  { const cd = exp && eqDesignFor(mob); if (cd) P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }); }
   if (bagDropOk(extra)) P.push({ p: BAG.ch, k: 'bag', give: () => { me.bagGot = 1; put(makeBag(), 'crit'); } });
   const mats = (mob.mats || []), mw = mats.reduce((a, x) => a + x[1], 0);   // materiały: jedno losowanie MAT_CH, podział wg szans z data.js
   const own = k => k == 'upgrade_token' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
@@ -371,7 +380,8 @@ const dropTip = m => { const L = mobMats(m), rd = LOCS[0].mobs.includes(m) && ro
   const rows = (gp ? [0, 1, 2, 3, 4, 5].map(r => [r, m.drop.filter(x => Math.min(5, x) === r).length / m.drop.length]).filter(([, f]) => f)   // osobny wiersz na każdą rzadkość z puli przeciwnika (Common / Uncommon / Rare …)
     .map(([r, f]) => row(`<img src="${ASSETS_DIR}/weapon/weapon_sword.png" alt="" style="display:block;image-rendering:pixelated" onerror="this.outerHTML='🗡️'">`, `t${r}`, `${RAR[r][0]} Equipment`, gp * f * 100, 0, r)) : [])   // ikona: Sword (16 px ×2)
     .concat(L.filter(([k]) => mp(k)).map(([k]) => row(matIco(k, 32, 24), `t${MATS[k].r || 0}`, MATS[k].name, mp(k) * 100, 1, MATS[k].r || 0)))
-    .concat(rd ? [row(ico(dz, 32), `t${dz.r}`, dz.name, ROD_DESIGN_CH * 100, 2, dz.r)] : [])   // + projekt wędki (Forest, dopóki nie zdobyty)
+    .concat(rd ? [row(ico(dz, 32), `t${dz.r}`, dz.name, ROD_DESIGN_CH * 100, 2, dz.r)] : [])
+    .concat((cd => cd ? (z => [row(ico(z, 32), `t${z.r}`, z.name, cd.p * 100, 2, z.r)])(makeDesign(cd.k)) : [])(eqDesignFor(m)))   // + przepis na ekwipunek (Crafting → Gear)   // + projekt wędki (Forest, dopóki nie zdobyty)
     .concat(bd ? [row(ico(bz, 32), `t${bz.r}`, bz.name, BANNER.ch * 100, 2, bz.r)] : [])   // + War Banner (dopóki nie wypadł w tym akcie)
     .concat(bagDropOk() ? (bz2 => [row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAG.ch * 100, 2, bz2.r)])(makeBag()) : []);
   // drhd: pusty znacznik dymku dropów (style #tip:has(.drhd)); bez napisu DROPS, linii i rombów

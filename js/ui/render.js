@@ -1,6 +1,6 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
-import { MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
-import { $, ASSETS_DIR, BAG, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
+import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
+import { isCraftEq, $, ASSETS_DIR, BAG, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
 import { DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
@@ -9,7 +9,7 @@ import { mobBTag, mobXp, winTag } from './combat.js';
 import { cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, gearLevel, gearMaxLevel, hasRod, isRod, isUpgradable, makeHook, makeRod, previewGear, upgradeCost } from '../fishing.js';
-import { ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
+import { CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
 import { ARMOR_K, armorRed } from '../combat.js';
 import { saveGame } from '../save.js';
 // SLOTY EKWIPUNKU (aktualna strona 1 / 2) + przyciski stron. Wydzielone z render(), żeby przy podniesieniu sprzętu wędkarskiego
@@ -184,8 +184,9 @@ function render() {
   // przepisu: duża ikona, nazwa, efekt, składniki „masz / potrzeba”, licznik ilości (− / + / Max) i przycisk Craft.
   // Ikony w natywnej skali pikseli: zwoje (24 px) ×2 / ×3, materiały, złoto i sprzęt (16 px) ×2 / ×3 / ×4.
   const fixedIco = (k, px) => ico(makeFixed(k)).replace(/width:\d+px;height:\d+px/, `width:${px}px;height:${px}px`);
-  const learnedGear = GEAR_RECIPES.filter(r => knowsDesign(r.to));
-  const crList = craftTab === 'gear' ? learnedGear.map(r => 'gear:' + r.to) : Object.keys(SCROLLS).map(k => 'scroll:' + k);
+  const learnedGear = GEAR_RECIPES.filter(r => knowsDesign(r.to) && !isCraftEq(r.to));   // zakładka Fishing: bez ekwipunku z przepisów
+  // zakładka Gear (craftTab 'eq'): ekwipunek z przepisów (CRAFT_EQ w data.js) – tylko nauczone przepisy da się wybrać
+  const crList = craftTab === 'eq' ? CRAFT_EQ.filter(r => knowsDesign(r.to)).map(r => 'gear:' + r.to) : craftTab === 'gear' ? learnedGear.map(r => 'gear:' + r.to) : Object.keys(SCROLLS).map(k => 'scroll:' + k);
   if (!crList.includes(craftSel[craftTab])) craftSel[craftTab] = crList[0];
   const crInfo = id => {   // dane przepisu: ikony, nazwa, rzadkość, efekt, składniki, złoto, ile razy da się zrobić
     const [t, k] = id.split(':');
@@ -198,7 +199,9 @@ function render() {
     const sk = Object.keys(FISH_SETS).find(x => FISH_SETS[x].pieces.includes(k));
     const mats = [...(r.from ? [{ ico: fixedIco(r.from, 32), it: 'fixed:' + r.from, name: FIXED_ITEMS[r.from].name, have: inv.filter(x => x.fixed === r.from).length, need: 1 }] : []),
       ...r.mats.map(([m, q]) => ({ ico: matIco(m, 32, 26), it: 'mat:' + m, name: MATS[m].name, have: matQty(m), need: q }))];
-    return { r: it.r, name: it.name, ico: px => fixedIco(k, px === 'L' ? 64 : 48), it: 'fixed:' + k, eff: `Fishing ${slot} · FP <b class="t2" style="display:inline">${it.fp}</b>` + (sk ? `<br><span style="color:#e69500">Set: ${FISH_SETS[sk].name}</span>` : ''),
+    const eqx = it.crafted ? makeFixed(k) : null, eqR = it.crafted ? CRAFT_EQ.find(x => x.to === k) : null;   // ekwipunek z przepisu: slot, poziom, biom + statystyki
+    return { r: it.r, name: it.name, ico: px => fixedIco(k, px === 'L' ? 64 : 48), it: 'fixed:' + k, eff: it.crafted ? `${slot} · <span style="color:${me.lvl >= it.req ? 'inherit' : 'var(--lack)'}">Requires level ${it.req}</span> · ${eqR.biome}<div class="crst">${dl(eqx)}${stxt(eqx.s)}</div>`
+      : `Fishing ${slot} · FP <b class="t2" style="display:inline">${it.fp}</b>` + (sk ? `<br><span style="color:#e69500">Set: ${FISH_SETS[sk].name}</span>` : ''),
       mats, gold: r.gold, can: canCraftGear(k), go: `window.craftGear('${k}')`, key: 'gear:' + k };
   };
   const crMax = o => Math.max(0, Math.min(...o.mats.map(m => Math.floor(m.have / m.need)), o.gold ? Math.floor(window.G_GLOBAL / o.gold) : Infinity));
@@ -213,10 +216,16 @@ function render() {
       + (o.gold ? `<div class="crmat" data-tip="<b>Gold</b>You have: ${window.G_GLOBAL}">${goldIco(32)}<span>Gold</span><em class="${window.G_GLOBAL >= o.gold * q ? 'ok' : 'no'}">${o.gold * q}</em></div>` : '')
       + `<div class="crft"><button data-crq="-1"${q <= 1 ? ' disabled' : ''}>-</button><b class="crqn">${q}</b><button data-crq="1"${q >= mx ? ' disabled' : ''}>+</button><button data-crq="max"${mx <= 1 ? ' disabled' : ''}>Max</button>`
       + `<button class="crgo" data-btn="${o.key}" onclick="window.craftMany(${q},'${o.key.split(':')[0]}','${o.key.split(':')[1]}')"${o.can && !busy ? '' : ' disabled'}>Craft</button></div></div>`;
-  } else crDet = `<div class="crdet"><small style="color:var(--mut)">No crafting designs learned yet. Find Crafting Designs while fishing or fighting in the Forest.</small></div>`;
+  } else crDet = `<div class="crdet"><small style="color:var(--mut)">${craftTab === 'eq' ? 'No gear designs learned yet. Defeat a boss for the first time or fight enemies of its area to find Crafting Designs.' : 'No crafting designs learned yet. Find Crafting Designs while fishing or fighting in the Forest.'}</small></div>`;
+  // GEAR – kafelki: wiersz na biom, po lewej przepis od zwykłych przeciwników (5%), po prawej przepis z pierwszego zabicia bossa;
+  // nieznany przepis = czarna sylwetka z „?” (dymek: skąd wypada), znany = ikona w ramce rzadkości (zielone tło = da się zrobić)
+  const crGrid = () => `<div class="crgrid">` + [...new Set(CRAFT_EQ.map(r => r.biome))].map(b => `<div class="crgb">${b}</div>` + CRAFT_EQ.filter(r => r.biome === b).map(r => {
+    const it = FIXED_ITEMS[r.to], id = 'gear:' + r.to, L = LOCS.find(l => l.n === b), src = r.boss ? `First ${L.mobs[L.mobs.length - 1].n} kill` : `${b} enemies (5%)`;
+    if (!knowsDesign(r.to)) return `<div class="cell crt lock" data-tip="<b>???</b><br>Crafting Design<br><span style='color:var(--mut)'>Drops from: ${src}</span>">${fixedIco(r.to, 48)}</div>`;
+    return `<div class="cell r${it.r} crt${canCraftGear(r.to) ? ' ok' : ''}${craftSel[craftTab] === id ? ' sel' : ''}" data-crsel="${id}" data-it="fixed:${r.to}">${fixedIco(r.to, 48)}</div>`; }).join('')).join('') + `</div><div class="crgn">Left: enemies (5%) · Right: first boss kill</div>`;
   const craftSt = (($('body-craft') || document).querySelector('.crlist') || {}).scrollTop || 0;   // pozycja przewinięcia listy Crafting
-  $('body-craft').innerHTML = `<div class="crwrap"><div><div class="ctabs"><button data-ctab="scrolls" class="${craftTab === 'scrolls' ? 'on' : ''}">Scrolls</button><button data-ctab="gear" class="${craftTab === 'gear' ? 'on' : ''}">Fishing Gear</button></div>`
-    + `<div class="crlist rlist">${crList.map(crItem).join('')}</div></div>${crDet}</div>`;
+  $('body-craft').innerHTML = `<div class="crwrap"><div><div class="ctabs"><button data-ctab="scrolls" class="${craftTab === 'scrolls' ? 'on' : ''}">Scrolls</button><button data-ctab="gear" class="${craftTab === 'gear' ? 'on' : ''}">Fishing</button><button data-ctab="eq" class="${craftTab === 'eq' ? 'on' : ''}">Gear</button></div>`
+    + (craftTab === 'eq' ? crGrid() : `<div class="crlist rlist">${crList.map(crItem).join('')}</div>`) + `</div>${crDet}</div>`;
   { const nl = $('body-craft').querySelector('.crlist'); if (nl) nl.scrollTop = craftSt; }
   renderCook(); updateCookBar();
 
@@ -931,7 +940,7 @@ function equip(n) {
     if (knowsDesign(i.kind)) { say(`You already know this design.`, 'miss'); return; }
     fishing.designs = fishing.designs || {}; fishing.designs[i.kind] = true; newRecipes.add('gear:' + i.kind);   // przebłysk na wierszu przepisu
     inv.splice(n, 1);
-    say(`Learned: <b class="t${designItem(i.kind).r}">${designItem(i.kind).name}</b> – now craftable in Crafting → Fishing Gear!`, 'crit');
+    say(`Learned: <b class="t${designItem(i.kind).r}">${designItem(i.kind).name}</b> – now craftable in Crafting → ${isCraftEq(i.kind) ? 'Gear' : 'Fishing'}!`, 'crit');
     render(); flashNav('craft'); return;
   }
   delete i.fresh;
