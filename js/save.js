@@ -2,7 +2,7 @@
 // Zapisywane: postać (me), oba zestawy ekwipunku, plecak, złoto, drzewko skilli, cały stan łowienia (w tym Fishpedia),
 // postęp Wyprawy / Lochów, aktywne zwoje i przedmiot w slocie Tackle Upgrade.
 // t = czas zapisu – po powrocie do gry liczymy z niego postęp offline (ui.js → processOffline).
-import { DEV, FIXED_ITEMS, ALL_LOCS, ACT_START } from './data.js';
+import { DEV, FIXED_ITEMS, ALL_LOCS, ACT_START, xpNeedOf, xpNeedOld } from './data.js';
 import { ROD_TIERS, HOOK_TIERS } from './fishing.js';
 import {
   me, eq1, eq2, inv, up, upgTree, fishing, upgradeItem, locUnlocked, actsUnlocked, dprog, buffStrEnd, buffDexEnd, dunMsgClosed, foodBuff,
@@ -54,7 +54,7 @@ export function saveGame() {
   if (disabled) return;
   addPlayed();
   const s = {
-    v: SAVE_VER, t: Date.now(), played,
+    v: SAVE_VER, xpv: 2, t: Date.now(), played,   // xpv 2 = płynna krzywa XP (xpNeedOf)
     me, eq1, eq2, inv, gold: window.G_GLOBAL, up, upgTree, fishing, upgradeItem,
     locUnlocked, actsUnlocked, dprog, buffStrEnd, buffDexEnd, dunMsgClosed, foodBuff
   };
@@ -69,6 +69,8 @@ export function loadGame() {
   if (!s || !s.v) return 0;
   played = s.played || 0; tick = Date.now();
   fill(foodBuff, s.foodBuff || { kind: null, pct: 0, end: 0 });
+  // stary zapis (bez xpv): XP na pasku przeliczone na nową krzywą – zostaje ten sam procent paska
+  if (!s.xpv && s.me && s.me.lvl) s.me.xp = Math.min(xpNeedOf(s.me.lvl) - 1, Math.round((s.me.xp || 0) / xpNeedOld(s.me.lvl) * xpNeedOf(s.me.lvl)));
   fill(me, s.me); fill(eq1, s.eq1); fill(eq2, s.eq2); fill(up, s.up); fill(upgTree, s.upgTree); fill(fishing, s.fishing);
   inv.length = 0; (s.inv || []).forEach(i => inv.push(i));
   if (typeof s.gold === 'number') window.G_GLOBAL = s.gold;

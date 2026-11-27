@@ -7,7 +7,7 @@ import { bestBeatenMob, dfight, price } from './abilities.js';
 import { render, say } from './render.js';
 import { diffColor } from './combat.js';
 import { dunRes, expRes, fightOn, mobIco } from './fight.js';
-import { makeFixed, CRAFT_EQ, CRAFT_EQ_CH, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
+import { xpNeedOf, makeFixed, CRAFT_EQ, CRAFT_EQ_CH, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
 import { ENEMY_HP, HP_MUL, buffDexEnd, buffStrEnd, busy, currentZoom, der, eact, fishing, foodBuff, inv, locUnlocked, me, mstats, panMoved, panX, panY, setPanX, setPanY, setView, upgTree, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower } from '../fishing.js';
 import { armorRed } from '../combat.js';
@@ -154,9 +154,8 @@ const cardRaw = i => i.mat ? `<b class="t${i.r || 0}">${i.name}${i.qty > 1 ? ' �
 // SKILL POINTS: każdy skill w drzewku kosztuje dokładnie 1 skill point (złoto nie jest już używane)
 const SKILL_COST = 1;
 const MAX_LVL = 80;
-// XP NA AWANS: 120 × poziom + 3 × poziom² − 70 – Lv1: 53 (2 × Lynx = 60 → 2 poziom z lekką nadwyżką), Lv10: 1430, Lv40: 9530, Lv79: ≈28 130
-// (przy przeciwniku z własnego poziomu: 1–10 ≈ 50 walk, 70–80 ≈ 171 walk – ok. 3× dłużej)
-const xpNeed = L => 120 * L + 3 * L * L - 70;
+// XP NA AWANS: płynna krzywa z data.js (xpNeedOf) – Lv1: 60 (2 × Lynx), Lv10: 680, Lv30: 2740, Lv79: 7950
+const xpNeed = xpNeedOf;
 window.buyUpg = (id) => {
   if (busy || panMoved || me.sp < SKILL_COST || (id === 'centerHp' && upgTree.centerHp)) return;
   me.sp -= SKILL_COST;

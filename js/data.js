@@ -752,3 +752,12 @@ export const upgPos = n => {
   // odstęp między ścieżkami: 170 px (było 120) – miejsce na łączniki między ścieżkami (w połowie wysokości)
   return { x, y: Math.round((b === 'warlock' ? n.y + 225 : n.y - 225) * UPG_ROW / 120) };
 };
+
+// KRZYWA XP (płynna, bez „ścian”): XP za wygraną = 20 × poziom przeciwnika + 10; XP na awans = średnia liczba walk × XP przeciwnika z Twojego poziomu
+// (zaokrąglone do 10). Średnia liczba walk rośnie liniowo między punktami: Lv1 2 → Lv5 2.5 → Lv15 4 → Lv30 4.5 → Lv50–80 5
+// (nadwyżka XP przechodzi na kolejny poziom, więc np. 2.5 = raz 2, raz 3 walki). Razem 1 → 80 ok. 349 wygranych z przeciwnikami z własnego poziomu.
+const XP_FIGHTS = [[1, 2], [5, 2.5], [15, 4], [30, 4.5], [50, 5], [80, 5]];
+export const xpWin = L => 20 * L + 10;
+export const xpFights = L => { for (let i = 1; i < XP_FIGHTS.length; i++) { const [a, fa] = XP_FIGHTS[i - 1], [b, fb] = XP_FIGHTS[i]; if (L <= b) return fa + (fb - fa) * (Math.max(L, a) - a) / (b - a); } return 5; };
+export const xpNeedOf = L => Math.round(xpFights(L) * xpWin(L) / 10) * 10;
+export const xpNeedOld = L => 120 * L + 3 * L * L - 70;   // stara krzywa – tylko do przeliczenia XP w starych zapisach (save.js)

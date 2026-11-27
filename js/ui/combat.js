@@ -2,7 +2,7 @@
 import { say } from './render.js';
 import { $, goldIco } from './core.js';
 import { frailHp, renderDebuffs, renderPBuffs } from './fishing_bonus.js';
-import { ABILS, AB_MAX_LVL, BAR_KEYS, PLAN_KEEP_HP, RAGE_HIT, RAGE_MAX, __set_dpsHist, __set_heroBackT, abEff, abNeed, abUse, cost, dpsHist, heroBackT, hpPct, myAb, planGet, planOpts, refreshAb, setDps, setRage, xpMul, xpOf } from './abilities.js';
+import { ABILS, AB_MAX_LVL, BAR_KEYS, PLAN_KEEP_HP, RAGE_HIT, RAGE_MAX, __set_dpsHist, __set_heroBackT, abEff, abNeed, abUse, cost, dpsHist, heroBackT, hpPct, myAb, planGet, planOpts, refreshAb, setDps, setRage, xpOf } from './abilities.js';
 import { questEv, tupVal } from './quests.js';
 import { SKILL_COST, __set_live, dropPool, isMaxed, live, mk, renderInfo, reqOk, xpNeed } from './items.js';
 import { AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, dmgPop, fireFx, fxMs, healFx, killFx, skipFight } from './fight.js';
@@ -428,7 +428,7 @@ function simTypical(L, dw = 0) {
     const mobs = LOCS.flatMap(l => l.mobs), farm = l => mobs.filter(m => m.l <= l).pop() || mobs[0];
     // walki i złoto do poziomu L (zawsze najlepszy przeciwnik do danego poziomu – tak jak w Min to level up)
     let gold = 0, fights = 0; const cum = [0, 0];
-    for (let l = 1; l < L; l++) { const m = farm(l), f = xpNeed(l) / ((m.l * 20 + 10) * xpMul(l)); fights += f; gold += f * m.l * 3; cum[l + 1] = fights; }
+    for (let l = 1; l < L; l++) { const m = farm(l), f = xpNeed(l) / xpOf(m); fights += f; gold += f * m.l * 3; cum[l + 1] = fights; }
     for (const k of Object.keys(up)) up[k] = 0;
     for (;;) { const k = ['str', 'dex', 'con'].sort((a, b) => up[a] - up[b])[0], c = cost(k); if (gold < c) break; gold -= c; up[k]++; me[k]++; }
     // sprzęt: dropy z kolejnych walk (fights = wygrane do poziomu L; walka nr j odbywa się na poziomie lvAt(j))

@@ -6,18 +6,15 @@ import { rankOf, sizeIco } from './items.js';
 import { render, say } from './render.js';
 import { fightOn, refreshTip } from './fight.js';
 import { busy, der, eq1, me, ub, up } from '../state.js';
-import { ALL_LOCS, RAR, UPG } from '../data.js';
+import { xpWin, ALL_LOCS, RAR, UPG } from '../data.js';
 import { saveGame } from '../save.js';
 import { attackSnd, getVol, levelUpSnd, readySnd, setVol, shineFx } from '../skillfx.js';
 import { getMusVol, setMusVol } from '../music.js';
 // KUPOWANIE STATYSTYK: cena wielomianowa 15 + 3 × n² (n = ile razy ta statystyka była już kupiona): 15, 18, 27, 42, 63 … 10. ≈ 315, 20. ≈ 1215, 30. ≈ 2715
 const cost = k => 15 + 3 * up[k] ** 2;
 // XP za przeciwnika: poziom×20+10 (Lynx = 30)
-// XP ZA PRZECIWNIKA: m.l × 20 + 10, a od ok. 20 poziomu postaci mnożnik tak, by awans nie wymagał więcej niż ~8.5 walk z przeciwnikami na Twoim poziomie
-// (mnożnik = wymagane XP / (8.5 × XP przeciwnika na Twoim poziomie), min. 1: poziom 20 ≈ ×1.01, 30 ≈ ×1.2, 40 ≈ ×1.38, 60 ≈ ×1.74, 79 ≈ ×2.08)
-const XP_FIGHTS_CAP = 8.5;
-const xpMul = (L = me.lvl) => Math.max(1, (120 * L + 3 * L * L - 70) / ((L * 20 + 10) * XP_FIGHTS_CAP));
-const xpOf = m => Math.round((m.l * 20 + 10) * xpMul());   // także w DEV (Lynx = 30 XP; dawne 1000 XP w DEV usunięte – poziom ustawia się w panelu DEV)
+// XP ZA PRZECIWNIKA: m.l × 20 + 10 (xpWin w data.js), bez mnożnika – liczbę walk na awans ustawia krzywa xpNeedOf (data.js)
+const xpOf = m => xpWin(m.l);   // także w DEV (Lynx = 30 XP)
 // WARTOŚĆ przedmiotu (sprzedaż, Value w dymku) = 50% wartości bazowej (priceBase); sklep liczy cenę od wartości bazowej, więc ceny w sklepie bez zmian
 const priceBase = i => i.val !== undefined ? i.val : Math.round((4 + me.lvl * 5) * RAR[i.r][1] ** 2);
 const price = i => Math.max(1, Math.round(priceBase(i) * 0.5));
@@ -586,4 +583,4 @@ export function __set_atkQueued(v) { return (atkQueued = v); }
 export function __set_dfight(v) { return (dfight = v); }
 export function __set_dsel(v) { return (dsel = v); }
 export function __set_dview(v) { return (dview = v); }
-export { ABILS, AB_LVL_NEED, AB_MAX_LVL, BAR_KEYS, DPS_NODE, DPS_PAS, FIGHTBOX, LORE_MS, PLAN_KEEP_HP, PLAN_MY_HP, PLAN_ORDER, PLAN_WHEN, RAGE_HIT, RAGE_MAX, TRAIL_HOLD, TRAIL_TIME, XP_FIGHTS_CAP, abCls, abCum, abDmg, abDragKey, abEff, abEff0, abIco, abLvl, abLvlBar, abMorphPick, abNeed, abPips, abPlanSel, abSub, abTip, abTrainable, abUse, applySettings, atkQueued, atkResolve, atkSlot, bestBeatenMob, canMorph, cost, dJustBeat, dfight, doAttack, dpsHist, dpsIco, dpsRowsMax, dpsTip, dsel, dview, esc, fightIo, fistIco, fmtN, heroBackT, histHtml, hpPct, isFull, loreAnim, loreHtml, loreTick, loreTimer, myAb, opt, planChip, planDef, planDnD, planDrag, planGet, planOpts, price, priceBase, rageGenB, refreshAb, renderAbilTab, renderAtkSlot, renderBarAbils, renderPlanTab, renderSettings, renderXpSide, setDps, setFull, setRage, tipAttr, trailT0, trails, ultOf, useAbility, useSkillOrStart, waitAttack, xpMul, xpOf };
+export { ABILS, AB_LVL_NEED, AB_MAX_LVL, BAR_KEYS, DPS_NODE, DPS_PAS, FIGHTBOX, LORE_MS, PLAN_KEEP_HP, PLAN_MY_HP, PLAN_ORDER, PLAN_WHEN, RAGE_HIT, RAGE_MAX, TRAIL_HOLD, TRAIL_TIME, abCls, abCum, abDmg, abDragKey, abEff, abEff0, abIco, abLvl, abLvlBar, abMorphPick, abNeed, abPips, abPlanSel, abSub, abTip, abTrainable, abUse, applySettings, atkQueued, atkResolve, atkSlot, bestBeatenMob, canMorph, cost, dJustBeat, dfight, doAttack, dpsHist, dpsIco, dpsRowsMax, dpsTip, dsel, dview, esc, fightIo, fistIco, fmtN, heroBackT, histHtml, hpPct, isFull, loreAnim, loreHtml, loreTick, loreTimer, myAb, opt, planChip, planDef, planDnD, planDrag, planGet, planOpts, price, priceBase, rageGenB, refreshAb, renderAbilTab, renderAtkSlot, renderBarAbils, renderPlanTab, renderSettings, renderXpSide, setDps, setFull, setRage, tipAttr, trailT0, trails, ultOf, useAbility, useSkillOrStart, waitAttack, xpOf };
