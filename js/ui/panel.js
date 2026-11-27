@@ -87,6 +87,10 @@ regI(6310, 'Crafting Design', makeDesign('rod').name, () => makeDesign('rod'), {
 const CRAFT_EQ_KEYS = ['timber_shield', 'bearclaw_gauntlets', 'bone_helm', 'skullcrusher', 'frostbound_boots', 'dragonscale_armor', 'scarab_plate', 'eye_of_the_sphinx', 'obsidian_edge', 'ember_ring'];
 CRAFT_EQ_KEYS.forEach((k, n) => regI(8001 + n, 'Crafted gear', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));
 CRAFT_EQ_KEYS.forEach((k, n) => regI(6311 + n, 'Crafting Design', makeDesign(k).name, () => makeDesign(k), { design: k }));
+// drugi zwykły przepis biomu: przedmioty 8011–8015, projekty 6321–6325
+const CRAFT_EQ_KEYS2 = ['wolfhide_cap', 'gravewalker_boots', 'frostbite_gloves', 'scarab_helm', 'magma_gauntlets'];
+CRAFT_EQ_KEYS2.forEach((k, n) => regI(8011 + n, 'Crafted gear', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));
+CRAFT_EQ_KEYS2.forEach((k, n) => regI(6321 + n, 'Crafting Design', makeDesign(k).name, () => makeDesign(k), { design: k }));
 regI(6401, 'Other', GUIDE.name, () => ({ isGuide: 1, sl: 'guide', r: GUIDE.r, name: GUIDE.name, qty: 1, val: GUIDE.val, s: {} }), { guide: true, stack: true });
 regI(6402, 'Other', CHEST.name, () => makeChest(), { chest: true, stack: true });
 regI(6403, 'Other', BANNER.name, () => makeBanner(), { banner: true });   // War Banner – Battle Series +1

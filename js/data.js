@@ -697,8 +697,8 @@ export const makeFixed = k => { const u = FIXED_ITEMS[k]; const o = { sl: u.sl, 
   if (u.req) o.req = u.req;                    // wymagany poziom postaci do założenia
   return o; };
 
-// EKWIPUNEK Z PRZEPISÓW (Crafting → Gear, ID 8001–8010): stałe statystyki, po 2 przepisy na biom aktu 1.
-// Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (5%, dopóki nie wypadł); przepis bossowy (Rare) –
+// EKWIPUNEK Z PRZEPISÓW (Crafting → Gear, ID 8001–8015): stałe statystyki, po 3 przepisy na biom aktu 1 (2 zwykłe + 1 bossowy).
+// Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (5% osobno na każdy z 2 przepisów, dopóki nie wypadł); przepis bossowy (Rare) –
 // gwarantowany przy pierwszym zabiciu bossa biomu. Wymagany poziom = poziom bossa biomu. Przepis zostaje po użyciu (można robić kolejne sztuki).
 // STATYSTYKI I KOSZTY TYMCZASOWE (do dostrojenia): średni losowy przedmiot tej rzadkości na poziomie bossa +10%.
 // img: na razie wygląd zwykłego ekwipunku aktu 1 – docelowo własne sprite'y.
@@ -712,22 +712,34 @@ Object.assign(FIXED_ITEMS, {
   scarab_plate: { sl: 'armor', r: 1, name: 'Scarab Plate', crafted: 1, s: { arm: 92, con: 17 }, req: 24, val: 400, img: 'armor/armor_plate.png', e: '🛡️' },
   eye_of_the_sphinx: { sl: 'amulet', r: 2, name: 'Eye of the Sphinx', crafted: 1, s: { dex: 20, str: 15 }, req: 24, val: 600, img: 'amulet/amulet_ruby.png', e: '📿' },
   obsidian_edge: { sl: 'weapon', r: 1, name: 'Obsidian Edge', crafted: 1, s: { str: 22 }, d: [55, 80], req: 30, val: 500, img: 'weapon/weapon_sword.png', e: '🗡️' },
-  ember_ring: { sl: 'ring', r: 2, name: 'Ember Ring', crafted: 1, s: { str: 18, dex: 13, con: 12 }, req: 30, val: 800, img: 'ring/ring_signet.png', e: '💍' }
+  ember_ring: { sl: 'ring', r: 2, name: 'Ember Ring', crafted: 1, s: { str: 18, dex: 13, con: 12 }, req: 30, val: 800, img: 'ring/ring_signet.png', e: '💍' },
+  // drugi zwykły przepis biomu (ID 8011–8015)
+  wolfhide_cap: { sl: 'helm', r: 1, name: 'Wolfhide Cap', crafted: 1, s: { arm: 19, dex: 5 }, req: 6, val: 100, img: 'helm/helm_hood.png', e: '⛑️' },
+  gravewalker_boots: { sl: 'boots', r: 1, name: 'Gravewalker Boots', crafted: 1, s: { arm: 21, dex: 9 }, req: 12, val: 200, img: 'boots/boots_leather.png', e: '👢' },
+  frostbite_gloves: { sl: 'gloves', r: 1, name: 'Frostbite Gloves', crafted: 1, s: { arm: 35, str: 13 }, req: 18, val: 300, img: 'gloves/gloves_leather.png', e: '🧤' },
+  scarab_helm: { sl: 'helm', r: 1, name: 'Scarab Helm', crafted: 1, s: { arm: 66, con: 9, dex: 8 }, req: 24, val: 400, img: 'helm/helm_helmet.png', e: '⛑️' },
+  magma_gauntlets: { sl: 'gloves', r: 1, name: 'Magma Gauntlets', crafted: 1, s: { arm: 57, str: 22 }, req: 30, val: 500, img: 'gloves/gloves_steel.png', e: '🧤' }
 });
 // PRZEPISY: biome = biom aktu 1 (LOCS), boss = przepis z pierwszego zabicia bossa, mats / gold = koszt (TYMCZASOWY)
+// kolejność w biomie = kolejność kafelków w Crafting → Gear (2 zwykłe, potem bossowy)
 export const CRAFT_EQ = [
   { biome: 'Forest', to: 'timber_shield', boss: 0, mats: [['wood', 12], ['meat', 6]], gold: 100 },
+  { biome: 'Forest', to: 'wolfhide_cap', boss: 0, mats: [['meat', 10], ['wood', 6]], gold: 100 },
   { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['wood', 10], ['claw', 1]], gold: 150 },
   { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 15]], gold: 200 },
+  { biome: 'Graveyard', to: 'gravewalker_boots', boss: 0, mats: [['bone', 15]], gold: 200 },
   { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['bone', 12], ['skull', 1]], gold: 300 },
   { biome: 'Tundra', to: 'frostbound_boots', boss: 0, mats: [['frost_shard', 15]], gold: 300 },
+  { biome: 'Tundra', to: 'frostbite_gloves', boss: 0, mats: [['frost_shard', 15]], gold: 300 },
   { biome: 'Tundra', to: 'dragonscale_armor', boss: 1, mats: [['frost_shard', 12], ['ice_dragon_scale', 1]], gold: 450 },
   { biome: 'Desert', to: 'scarab_plate', boss: 0, mats: [['scarab_shell', 15]], gold: 400 },
+  { biome: 'Desert', to: 'scarab_helm', boss: 0, mats: [['scarab_shell', 15]], gold: 400 },
   { biome: 'Desert', to: 'eye_of_the_sphinx', boss: 1, mats: [['scarab_shell', 10], ['sphinx_eye', 1]], gold: 600 },
   { biome: 'Volcano', to: 'obsidian_edge', boss: 0, mats: [['obsidian', 15]], gold: 500 },
+  { biome: 'Volcano', to: 'magma_gauntlets', boss: 0, mats: [['obsidian', 15]], gold: 500 },
   { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['obsidian', 10], ['ember_core', 1]], gold: 800 }
 ];
-export const CRAFT_EQ_CH = 0.05;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu
+export const CRAFT_EQ_CH = 0.05;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu (osobno na każdy zwykły przepis)
 
 // GAŁĘZIE KLAS w drzewku Passives: prawy górny róg = Warlock (klątwy), prawy dolny = Warrior (Determination), lewy dolny = Mage (żywioły).
 // Gracz widzi tylko gałąź swojej klasy, ułożoną poziomo w prawo od środka: 3 małe nody pnia w linii prostej, środkowy tor na wysokości środka.

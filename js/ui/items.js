@@ -348,16 +348,17 @@ const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(
 // Średnio: ekwipunek ok. 82% walk (maks. 2 walki z rzędu bez), materiał 45%, walka bez niczego (poza złotem i XP) ok. 10%.
 const GEAR_CH = 0.80, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.45;
 // PRZEPIS NA EKWIPUNEK (Crafting Design, Crafting → Gear): boss biomu aktu 1 = przepis bossowy na 100% (czyli przy pierwszym zabiciu),
-// zwykły przeciwnik biomu = zwykły przepis CRAFT_EQ_CH (5%); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
-const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if (!l) return null;
-  const boss = l.mobs[l.mobs.length - 1] === mob ? 1 : 0, rc = CRAFT_EQ.find(r => r.biome === l.n && r.boss === boss);
-  if (!rc || knowsDesign(rc.to) || (me.cdGot && me.cdGot[rc.to])) return null;
-  return { k: rc.to, p: boss ? 1 : CRAFT_EQ_CH }; };
+// zwykły przeciwnik biomu = każdy zwykły przepis osobno CRAFT_EQ_CH (5%); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
+// zwraca listę { k, p } (pusta, gdy nic nie zostało do zdobycia)
+const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if (!l) return [];
+  const boss = l.mobs[l.mobs.length - 1] === mob ? 1 : 0;
+  return CRAFT_EQ.filter(r => r.biome === l.n && r.boss === boss && !knowsDesign(r.to) && !(me.cdGot && me.cdGot[r.to]))
+    .map(r => ({ k: r.to, p: boss ? 1 : CRAFT_EQ_CH })); };
 function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walki (wyprawa)
   const exp = view == 'exp', P = [], put = (it, crit) => { it.fresh = 1; if (exp) loot.push(it); else inv.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`, crit); };
   if (exp && LOCS[0].mobs.includes(mob) && rodDesignInPool()) P.push({ p: ROD_DESIGN_CH, k: 'design', give: () => { fishing.rodDesignGot = true; put(makeDesign('rod'), 'crit'); } });
   if (exp && bannerDropOk(mob)) P.push({ p: BANNER.ch, k: 'banner', give: () => { me.banAct = me.banAct || [0, 0, 0]; me.banAct[bannerAct(mob)] = 1; put(makeBanner(), 'crit'); } });
-  { const cd = exp && eqDesignFor(mob); if (cd) P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }); }
+  if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
   if (bagDropOk(extra)) P.push({ p: BAG.ch, k: 'bag', give: () => { me.bagGot = 1; put(makeBag(), 'crit'); } });
   const mats = (mob.mats || []), mw = mats.reduce((a, x) => a + x[1], 0);   // materiały: jedno losowanie MAT_CH, podział wg szans z data.js
   const own = k => k == 'upgrade_token' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
@@ -381,7 +382,7 @@ const dropTip = m => { const L = mobMats(m), rd = LOCS[0].mobs.includes(m) && ro
     .map(([r, f]) => row(`<img src="${ASSETS_DIR}/weapon/weapon_sword.png" alt="" style="display:block;image-rendering:pixelated" onerror="this.outerHTML='🗡️'">`, `t${r}`, `${RAR[r][0]} Equipment`, gp * f * 100, 0, r)) : [])   // ikona: Sword (16 px ×2)
     .concat(L.filter(([k]) => mp(k)).map(([k]) => row(matIco(k, 32, 24), `t${MATS[k].r || 0}`, MATS[k].name, mp(k) * 100, 1, MATS[k].r || 0)))
     .concat(rd ? [row(ico(dz, 32), `t${dz.r}`, dz.name, ROD_DESIGN_CH * 100, 2, dz.r)] : [])
-    .concat((cd => cd ? (z => [row(ico(z, 32), `t${z.r}`, z.name, cd.p * 100, 2, z.r)])(makeDesign(cd.k)) : [])(eqDesignFor(m)))   // + przepis na ekwipunek (Crafting → Gear)   // + projekt wędki (Forest, dopóki nie zdobyty)
+    .concat(eqDesignFor(m).map(cd => (z => row(ico(z, 32), `t${z.r}`, z.name, cd.p * 100, 2, z.r))(makeDesign(cd.k))))   // + przepis na ekwipunek (Crafting → Gear)   // + projekt wędki (Forest, dopóki nie zdobyty)
     .concat(bd ? [row(ico(bz, 32), `t${bz.r}`, bz.name, BANNER.ch * 100, 2, bz.r)] : [])   // + War Banner (dopóki nie wypadł w tym akcie)
     .concat(bagDropOk() ? (bz2 => [row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAG.ch * 100, 2, bz2.r)])(makeBag()) : []);
   // drhd: pusty znacznik dymku dropów (style #tip:has(.drhd)); bez napisu DROPS, linii i rombów

@@ -274,6 +274,11 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6318 | Crafting Design: Eye of the Sphinx (pierwsze zabicie Sphinx) |
 | 6319 | Crafting Design: Obsidian Edge (Volcano 5%) |
 | 6320 | Crafting Design: Ember Ring (pierwsze zabicie Fire Lord) |
+| 6321 | Crafting Design: Wolfhide Cap (Forest 5%) |
+| 6322 | Crafting Design: Gravewalker Boots (Graveyard 5%) |
+| 6323 | Crafting Design: Frostbite Gloves (Tundra 5%) |
+| 6324 | Crafting Design: Scarab Helm (Desert 5%) |
+| 6325 | Crafting Design: Magma Gauntlets (Volcano 5%) |
 
 ## Other
 
@@ -349,3 +354,8 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 8008 | Eye of the Sphinx (Rare; przepis: pierwsze zabicie Sphinx) |
 | 8009 | Obsidian Edge (Uncommon; przepis: Volcano 5%) |
 | 8010 | Ember Ring (Rare; przepis: pierwsze zabicie Fire Lord) |
+| 8011 | Wolfhide Cap (Uncommon; przepis: Forest 5%) |
+| 8012 | Gravewalker Boots (Uncommon; przepis: Graveyard 5%) |
+| 8013 | Frostbite Gloves (Uncommon; przepis: Tundra 5%) |
+| 8014 | Scarab Helm (Uncommon; przepis: Desert 5%) |
+| 8015 | Magma Gauntlets (Uncommon; przepis: Volcano 5%) |
