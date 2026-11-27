@@ -187,7 +187,7 @@ $('go').onclick = async ev => {
     { const sb = $('skillbar'); if (sb) sb.classList.add('fighting'); }   // w trakcie walki slot ataku jest szary poza Twoją turą   // manual: atak gracza dopiero po kliknięciu slotu 1 / klawisza 1 (symulacja szans – bez czekania)
     let lastBeat = performance.now();   // start walki = pierwszy takt: Auto czeka jeden takt przed pierwszym ciosem (pełne HP obu stron widać na starcie)   // TAKTY: każde zdarzenie walki (Twój ruch, ruch wroga, efekt) startuje równy takt po poprzednim
     for (const ms of fightGen(mob, io)) {
-      const tempo = skipFight ? AUTO_SPEED : 1; fightTempo(tempo);
+      const tempo = (skipFight ? AUTO_SPEED : 1) / (window.FIGHT_SPD || 1); fightTempo(tempo);   // FIGHT_SPD: Settings → Fight speed (test), 1–3×
       if (ms === 'wait') { if (!skipFight) await waitAttack(); continue; }   // Auto: bez osobnej pauzy – odstęp robi takt
       if (ms === 'sync') { lastBeat = performance.now(); continue; }   // koniec animacji bohatera: następny takt liczony od tej chwili (animacja nie zjada przerwy przed ruchem wroga)
       if (ms === 'beat' || (ms && ms.beat)) { const t = lastBeat + FIGHT_TAKT * (ms.beat || 1) * FIGHT_SLOW * tempo - performance.now(); if (t > 0) await slp(t); lastBeat = performance.now(); continue; }

@@ -1,6 +1,6 @@
 // zakup statystyk, pasek HP, umiejętności, Battle Plan, Settings, DPS, Rage, panel lochu
 import { DEBUFFS } from './fishing_bonus.js';
-import { $, ASSETS_DIR, BGKS, FBGS, FONTS, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NUMFS, STORNS, curDun, dKey } from './core.js';
+import { $, ASSETS_DIR, BGKS, FBGS, FSPDS, FONTS, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NUMFS, STORNS, curDun, dKey } from './core.js';
 import { curMob } from './quests.js';
 import { rankOf, sizeIco } from './items.js';
 import { render, say } from './render.js';
@@ -418,6 +418,8 @@ function renderSettings() {
       + `<div class="setopt"><button data-orn="on" class="${document.body.dataset.orn === 'on' ? 'on' : ''}">On</button><button data-orn="off" class="${document.body.dataset.orn === 'off' ? 'on' : ''}">Off</button></div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Panel ornaments (test)</b><small>Decoration of the Stats and Expedition panels. Changes right away.</small></div>`
       + `<div class="setopt">${STORNS.map(([k, n]) => `<button data-storn="${k}" class="${document.body.dataset.storn === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
+    + `<div class="setrow" style="margin-top:8px"><div><b>Fight speed (test)</b><small>Shorter pauses and faster animations in fights. Same hits and turns.</small></div>`
+      + `<div class="setopt">${FSPDS.map(v => `<button data-fspd="${v}" class="${window.FIGHT_SPD === v ? 'on' : ''}">${v}x</button>`).join('')}</div></div>`
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Fight background (test)</b><small>Wall and floor behind the fight. Changes right away.</small></div>`
       + `<div class="setopt">${FBGS.map(([k, n]) => `<button data-fbg="${k}" class="${document.body.dataset.fbg === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level badge (test)</b><small>Frame of the level number on the XP bar. Changes right away.</small></div>`
@@ -454,6 +456,10 @@ document.addEventListener('click', e => {   // Settings → Corner ornaments: zm
 document.addEventListener('click', e => {   // Settings → Stats ornaments (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-storn]'); if (!b) return;   // button – body też ma data-storn
   document.body.dataset.storn = b.dataset.storn; try { localStorage.setItem('arena_storn', b.dataset.storn); } catch (er) {} renderSettings();
+});
+document.addEventListener('click', e => {   // Settings → Fight speed (test): zmiana od razu (także w trwającej walce – od następnego ruchu)
+  const b = e.target.closest && e.target.closest('button[data-fspd]'); if (!b) return;
+  window.FIGHT_SPD = +b.dataset.fspd; try { localStorage.setItem('arena_fspd', b.dataset.fspd); } catch (er) {} renderSettings();
 });
 document.addEventListener('click', e => {   // Settings → Fight background (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-fbg]'); if (!b) return;   // button – body też ma data-fbg

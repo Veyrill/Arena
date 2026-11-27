@@ -191,7 +191,7 @@ export function playSkill(name, fp, fm, o = {}) {
     at: (ms, fn) => { const go = () => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * k.T); queue.push(go); } };
   const pre = new Set(document.getAnimations());
   let r; try { r = run(k); } catch (e) { console.error(e); return null; }
-  const T = ANIM_SLOW * (name === 'Call to Arms' ? 1.5 : r.end > 0 ? ATTACK_MS / r.end : 1);
+  const T = ANIM_SLOW * (name === 'Call to Arms' ? 1.5 : r.end > 0 ? ATTACK_MS / r.end : 1) / (window.FIGHT_SPD || 1);   // FIGHT_SPD: Settings → Fight speed (test)
   k.T = T; document.getAnimations().forEach(a => { if (!pre.has(a)) a.playbackRate = 1 / T; });
   const q = queue.splice(0); k.at = (ms, fn) => setTimeout(() => { try { fn(); } catch (e) { console.error(e); } }, ms * k.T); q.forEach(go => go());
   return { hits: r.hits.map(v => v * T), end: r.end * T, icon: (r.icon || 0) * T };   // icon = chwila pojawienia się ikony nad bohaterem (buffy) – wtedy gra pokazuje też ikonę buffa w rogu
