@@ -274,6 +274,9 @@ export function mstats(m, realHp) {   // realHp = zawsze prawdziwe HP (symulacja
   const L = m.sl ?? m.l;   // poziom do statystyk (Akt 1: dawny poziom 1–25 – balans bez zmian)
   const baseSt = Object.assign({ hp: 30 + L * 28, min: (4 + L * 3.2) * 0.8, max: (4 + L * 3.2) * 1.2, arm: L * 2, crit: 5, dodge: Math.min(30, (3 + L * 2) * 0.5), dex: 3 + L * 2 }, m.st || {});
   const U = ub(), A = (baseSt.min + baseSt.max) / 2 * boost, str = Math.max(0, (A - 2) / 0.6 + ENEMY_STR) * (1 - (U.esign || 0) / 100), kAtk = ((str * 0.6 + 2) / A) * (1 - (U.efear || 0) / 100);
+  // SAMOUCZEK: pierwsza walka nowej postaci (me.tutFight 1 / 3) z Lynx jest krótka – Lynx pada po 4–5 ciosach, graczowi zostaje ok. 60–70% HP
+  // (23 HP, 15–16 obrażeń, bez krytyków; gracz Lv 1 zadaje ok. 5 na cios i ma 153 HP – Lynx uderza 3–4 razy, bo zaczyna gracz)
+  if (idx === 0 && (me.tutFight === 1 || me.tutFight === 3)) return { str, hp: !realHp && devFlag('onehp', true) ? 1 : 23, min: 15, max: 16, arm: baseSt.arm, crit: 0, dodge: 0, dex: baseSt.dex };
   return {
     str,
     hp: !realHp && devFlag('onehp', true) ? 1 : Math.round(baseSt.hp * boost * (m.hpMul || 1) * HP_MUL * ENEMY_HP),   // × ENEMY_HP (0.7)   // × HP_MUL (1.7) – także lochy   // hpMul: wyprawa −10% HP, lochy 1   // DEV: każdy przeciwnik ma 1 HP (Curse of Frailty NIE zmniejsza maks. HP – tylko HP startowe, w ui.js)
