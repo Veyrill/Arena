@@ -12,6 +12,7 @@ import { ROD_TIERS, canFish, fishPower, gearLevel, gearMaxLevel, hasRod, isRod, 
 import { CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
 import { ARMOR_K, armorRed } from '../combat.js';
 import { saveGame } from '../save.js';
+import { charLvlSnd } from '../skillfx.js';
 // SLOTY EKWIPUNKU (aktualna strona 1 / 2) + przyciski stron. Wydzielone z render(), żeby przy podniesieniu sprzętu wędkarskiego
 // (przeciąganie) dało się przełączyć stronę bez przebudowy plecaka – inaczej przeciągany przedmiot zniknąłby spod kursora.
 // PLACEHOLDERY PUSTYCH SLOTÓW: wyszarzona, przygaszona ikona typowego przedmiotu danego slotu (strona 1 – walka, strona 2 – łowienie)
@@ -107,6 +108,7 @@ function render() {
     const rc = L.getBoundingClientRect();
     // duży napis „LVL UP!” + pod nim przyrost każdej statystyki (bez Skill Point – licznik SP i tak się zmienia)
     const dl = showLvl - lastLvl;
+    charLvlSnd();   // dźwięk awansu postaci (War horn) – razem z animacją
     if (LAY_NEW) levelUpBurst(rc, dl);   // układ New: wybuch z odznaki poziomu (pierścienie, promienie, „LEVEL UP”, chipy statystyk)
     else floatText(`<span class="fx-lvl">LVL UP!</span>${['Strength', 'Dexterity', 'Vitality'].map(n => `<span class="fx-lvst">+${dl} ${n}</span>`).join('')}`, rc.left + 120, rc.top - 96, false);   // nad napisem, nie zasłania go
   }
