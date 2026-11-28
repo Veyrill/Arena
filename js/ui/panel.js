@@ -664,7 +664,6 @@ function showTitle() {
     + '#title .tin,#title .tslots,#title .tver{z-index:2}'
     + '#title .tin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,54px)}'
     + '#title .tlogo{width:auto;text-align:center;padding-left:6px;font:700 min(150px,14vh)/1 Silkscreen,monospace;color:#ecd29c;letter-spacing:6px;text-shadow:6px 6px 0 #000,-4px 0 0 #000,4px 0 0 #000,0 -4px 0 #000,0 4px 0 #000,10px 12px 0 rgba(0,0,0,.5)}'
-    + '#title .tsub{margin-top:min(2vh,22px);text-align:center;padding-left:8px;font:700 min(26px,2.4vh) Silkscreen,monospace;color:#c4a170;letter-spacing:8px;text-shadow:3px 3px 0 #000}'
     + '#title .tmenu{display:flex;flex-direction:column;gap:min(1.7vh,18px)}'
     + '#title .tver{position:absolute;bottom:18px;left:24px;color:#b3a083;font-size:18px;text-shadow:2px 2px 0 #000}'
     // SELECT CHARACTER: nagłówek + 3 paski slotów
@@ -685,7 +684,7 @@ function showTitle() {
   // (tytuł: width:auto – bez tego dziedziczył szerokość 90 px z logo górnego paska i wystawał w prawo; padding-left = letter-spacing, żeby napis był na środku)
   const ov = document.createElement('div'); ov.id = 'title'; ov.className = 'tscr';
   ov.innerHTML = `<div class="tbgs"><div class="tbio"></div><div class="tbio off"></div></div><div class="tvig"></div><div class="tin">`
-    + `<div><div class="tlogo">ARENA</div><div class="tsub">A COZY PIXEL RPG</div></div>`
+    + `<div><div class="tlogo">ARENA</div></div>`   // (podpis „A COZY PIXEL RPG” usunięty)
     + `<div class="tmenu"><button class="tb main" data-t="play">Play</button><button class="tb" data-t="set">Settings</button>`
     + `<button class="tb" data-t="cred">Credits</button>${window.arenaApp ? '<button class="tb" data-t="quit">Quit</button>' : ''}</div></div>`
     + `<div class="tslots" hidden></div><div class="tver">${GAME_VER}${DEV ? ' · DEV' : ''}</div>`;
