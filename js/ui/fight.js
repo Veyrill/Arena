@@ -9,7 +9,7 @@ import { MAX_LVL, STAT_ORDER, __set_live, __set_spDot, cardRaw, clampPan, dl, dr
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
 import { ACTS, ACT_START, ALL_LOCS, DEV, DUNS, LOCS, MATS, SL, ST, devFlag, makeFixed } from '../data.js';
-import { deathFx } from '../skillfx.js';
+import { deathFx, deathSnd } from '../skillfx.js';
 import { isRod, isUpgradable, makeRod, previewGear } from '../fishing.js';
 // LICZBY OBRAŻEŃ: nad trafioną postacią wylatuje „37” (bez minusa) i znika w górę. Twoje ciosy – białe, ciosy wroga w Ciebie – czerwone,
 // krwawienie – małe ciemnoczerwone. KRYTYK: „37!”, większy i grubszy, w kolorze zwykłego ciosu (żółty = piorun), widoczny dłużej (1,6 s zamiast 1 s). Przy Skip – bez liczb.
@@ -137,7 +137,7 @@ function mobPick(back) {   // back = przycisk Back z render()
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
-function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); deathFx(f); } }, delay); }
+function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); if (f.offsetParent) deathSnd(); deathFx(f); } }, delay); }   // dźwięk tylko gdy animacja się odpala (okno walki widoczne)
 let epick = -1;   // WYBÓR PRZECIWNIKA: podglądany przeciwnik w biomie (lista + podgląd, układ New)
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce

@@ -124,6 +124,14 @@ export function deathFx(fm) {
     const col = ['#fff', '#ffe08a', '#fff3c0'][j % 3], d = add(`left:${c.x + (Math.random() - .5) * 120 * s}px;top:${c.y - i * 14 * s + (Math.random() - .5) * 120 * s}px;width:4px;height:4px;background:${col};box-shadow:0 0 4px #ffe08a`);
     d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-(60 + Math.random() * 60) * s}px)`, opacity: 0 }], { duration: 900 + Math.random() * 400, easing: 'ease-out' }).finished.then(() => d.remove()); } }, 330 + i * 120);
 }
+// DŹWIĘK POKONANIA PRZECIWNIKA (wariant A „Soft poof” z mockups/defeat_sounds.html) – zgrany z animacją deathFx (1,3 s):
+// 0 s (biały błysk) – cichy podmuch i niski „blip”; od 0,33 s (dusza się unosi) – narastający, przytłumiony szum jak dym,
+// najgłośniej ok. 1,08 s (dusza najszybciej odlatuje), cisza dokładnie przy 1,3 s (dusza znika). Wysokość zawsze ta sama.
+export function deathSnd() { if (!on()) return; try { hiss(.18, .18, 1600, 500, 'lowpass', .8); tone('sine', 360, 200, .15, .1, 0);
+  const c = ac(), t = c.currentTime + .33, d = 1.3 - .33, n = noise(c, d), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'lowpass'; f.Q.value = .7; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1400, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .75); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  n.connect(f).connect(g).connect(MG); n.start(t); n.stop(t + d); } catch (e) {} }
 // ---------- PISANIE (pole Character name): Soft tick – ciche kliknięcie; osobno litera, spacja, Backspace i Enter ----------
 // krótki atak (3 ms) zamiast zwykłego 10 ms – inaczej kliknięcie się rozmywa; wysokość losowa ±8%
 const tick = (type, f0, f1, dur, v, at = 0) => { const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
