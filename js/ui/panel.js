@@ -596,7 +596,8 @@ uiedApply();
 // PANEL PAUZY: Esc w grze (gdy nie ma otwartego plecaka / Quests – te Esc zamyka jak dotąd). Gra NIE staje (walki, łowienie, cooldowny lecą dalej).
 // Resume / Esc – zamknięcie; Settings – jak wyżej; Main Menu – zapis i powrót do ekranu startowego; Quit Game – zapis i zamknięcie okna (tylko Electron).
 const GAME_VER = 'v0.1 demo';
-const TITLE_BG = { img: ASSETS_DIR + '/ui/fight/bg_arena.png', w: 240, h: 160, top: 25 };   // top: ile pikseli (natywnych) góry ściany ucinamy
+const TITLE_BG = { img: ASSETS_DIR + '/ui/fight/bg_arena.png', w: 240, h: 160, top: 25 };   // dawne tło ekranu startowego (zostaje w eksporcie, ekran używa teraz biomów)
+const TITLE_BIOMES = ['forest', 'graveyard', 'tundra', 'desert', 'volcano'], TITLE_STEP = 8000;   // tło ekranu startowego: biomy aktu 1 po kolei, zmiana co 8 s
 const TRASH_SVG = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" width="24" height="24"><path fill="currentColor" d="M2 0h4v1h2v1H0V1h2zM1 3h6v5H1zM2 4v3h1V4zm3 0v3h1V4z"/></svg>';
 const fmtPlayed = ms => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
 const fmtAgo = t => { if (!t) return ''; const d0 = new Date(); d0.setHours(0, 0, 0, 0); const days = Math.ceil((d0 - t) / 864e5);
@@ -654,8 +655,13 @@ function showTitle() {
   addTscrCss();
   document.head.insertAdjacentHTML('beforeend', '<style>'
     + '#title{background:#141210}'
-    + '#title .tbg{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}'
-    + '#title .tvig{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 55%,rgba(0,0,0,0) 0,rgba(0,0,0,.55) 70%,rgba(0,0,0,.85) 100%)}'
+    // TŁO: biomy aktu 1 po kolei (TITLE_BIOMES), dwie warstwy – nowa wjeżdża nad starą (przenikanie 1,6 s), każda przesuwa się powoli w bok
+    + '#title .tbgs{position:absolute;inset:0;overflow:hidden;z-index:0}'   // własny kontekst warstw – rosnący z-index biomów nie wychodzi nad menu
+    + '#title .tbio{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated;transition:opacity 1.6s}#title .tbio.off{opacity:0}#title .tbio.now{transition:none}'
+    // winieta łagodniejsza niż przy starym tle (rogi bez czarnych plam) + miękki cień za logo, żeby podpis był czytelny na jasnych biomach
+    + '#title .tvig{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 60% 70% at 50% 55%,rgba(0,0,0,.2) 0,rgba(0,0,0,.4) 70%,rgba(0,0,0,.55) 100%)}'
+    + '#title .tvig::after{content:"";position:absolute;left:50%;top:28%;width:1100px;height:330px;margin:-165px 0 0 -550px;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0))}'
+    + '#title .tin,#title .tslots,#title .tver{z-index:2}'
     + '#title .tin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,54px)}'
     + '#title .tlogo{width:auto;text-align:center;padding-left:6px;font:700 min(150px,14vh)/1 Silkscreen,monospace;color:#ecd29c;letter-spacing:6px;text-shadow:6px 6px 0 #000,-4px 0 0 #000,4px 0 0 #000,0 -4px 0 #000,0 4px 0 #000,10px 12px 0 rgba(0,0,0,.5)}'
     + '#title .tsub{margin-top:min(2vh,22px);text-align:center;padding-left:8px;font:700 min(26px,2.4vh) Silkscreen,monospace;color:#c4a170;letter-spacing:8px;text-shadow:3px 3px 0 #000}'
@@ -678,20 +684,30 @@ function showTitle() {
     + '</style>');
   // (tytuł: width:auto – bez tego dziedziczył szerokość 90 px z logo górnego paska i wystawał w prawo; padding-left = letter-spacing, żeby napis był na środku)
   const ov = document.createElement('div'); ov.id = 'title'; ov.className = 'tscr';
-  ov.innerHTML = `<div class="tbg"></div><div class="tvig"></div><div class="tin">`
+  ov.innerHTML = `<div class="tbgs"><div class="tbio"></div><div class="tbio off"></div></div><div class="tvig"></div><div class="tin">`
     + `<div><div class="tlogo">ARENA</div><div class="tsub">A COZY PIXEL RPG</div></div>`
     + `<div class="tmenu"><button class="tb main" data-t="play">Play</button><button class="tb" data-t="set">Settings</button>`
     + `<button class="tb" data-t="cred">Credits</button>${window.arenaApp ? '<button class="tb" data-t="quit">Quit</button>' : ''}</div></div>`
     + `<div class="tslots" hidden></div><div class="tver">${GAME_VER}${DEV ? ' · DEV' : ''}</div>`;
   document.body.appendChild(ov);
   const menu = ov.querySelector('.tin'), slots = ov.querySelector('.tslots'), W = tscrWins(ov);
-  // tło: najmniejsza całkowita skala, która przykrywa okno (po ucięciu góry ściany)
-  const bg = ov.querySelector('.tbg');
-  const fit = () => { const W = innerWidth, H = innerHeight, B = TITLE_BG;
-    const k = Math.max(Math.ceil(W / B.w), Math.ceil(H / (B.h - B.top)));
-    bg.style.backgroundImage = `url(${B.img})`; bg.style.backgroundSize = `${B.w * k}px ${B.h * k}px`;
-    bg.style.backgroundPosition = `${Math.round((W - B.w * k) / 2)}px ${-B.top * k}px`; };
-  fit(); addEventListener('resize', fit);
+  // TŁO – BIOMY PO KOLEI: najmniejsza całkowita skala biomu (128x64), która przykrywa okno; nadmiar szerokości (P) = zakres przesuwu,
+  // więc obrazek zawsze zakrywa cały ekran (bez czarnych pasów). Co TITLE_STEP ms następny biom wjeżdża nad poprzedni.
+  const L = [...ov.querySelectorAll('.tbio')]; let bi = 0, cur = 0, z = 1;
+  const size = () => { const W = innerWidth, H = innerHeight, k = Math.max(Math.ceil(W / 128), Math.ceil(H / 64));
+    return { k, w: 128 * k, h: 64 * k, P: 128 * k - W, top: Math.round((H - 64 * k) / 2) }; };
+  const pan = el => { const s = size(); el.style.width = s.w + 'px'; el.style.height = s.h + 'px'; el.style.top = s.top + 'px'; el.style.backgroundSize = `${s.w}px ${s.h}px`;
+    if (el._pan) el._pan.cancel();
+    el._pan = el.animate([{ transform: `translateX(${-s.P}px)` }, { transform: 'translateX(0)' }], { duration: TITLE_STEP + 2000, easing: `steps(${Math.max(1, s.P)})`, fill: 'forwards' }); };
+  const setBio = (el, n) => el.style.backgroundImage = `url(${ASSETS_DIR}/biomes/biome_${TITLE_BIOMES[n]}.png)`;
+  setBio(L[0], 0); pan(L[0]);
+  const next = () => { if (!document.contains(ov)) return clearInterval(tm);
+    bi = (bi + 1) % TITLE_BIOMES.length; const nx = L[1 - cur];
+    nx.classList.add('now', 'off'); setBio(nx, bi); nx.style.zIndex = ++z; pan(nx);
+    void nx.offsetWidth; nx.classList.remove('now', 'off');   // wymuszone przeliczenie stylu – przenikanie rusza od zera (bez requestAnimationFrame)
+    cur = 1 - cur; };
+  const tm = setInterval(next, TITLE_STEP);
+  addEventListener('resize', () => pan(L[cur]));
   // lista slotów (rysowana od nowa po każdej zmianie, np. usunięciu postaci)
   const drawSlots = () => {
     slots.innerHTML = `<div class="thd">SELECT CHARACTER</div><div class="tlist">${Array.from({ length: SAVE_SLOTS }, (_, i) => { const n = i + 1, s = slotInfo(n);
