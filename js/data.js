@@ -136,8 +136,10 @@ LOCS.flatMap(l => l.mobs).forEach((m, i, all) => { m.sl = m.l; m.l = Math.round(
 LOCS.forEach(l => l.mobs.forEach(m => {
   m.mats = [];
   if(l.n === 'Forest') {
-    m.mats = [['meat', 0.2]];   // Meat 20% (było 40%)
-    m.mats.push(['wood', 0.1, true]);   // Wood z każdego przeciwnika w lesie (waga 10 w losowaniu materiału – dropPool w ui.js)
+    // Forest: losowanie materiału 60% (m.matCh), podział Meat 1 : Wood 1 → Meat 30%, Wood 30% (było: 45%, Meat 30% / Wood 15%)
+    m.mats = [['meat', 0.5]];
+    m.mats.push(['wood', 0.5, true]);   // Wood z każdego przeciwnika w lesie
+    m.matCh = 0.6;
   }
   // Cmentarz: kości z każdego przeciwnika (także z Nekromanty)
   if(l.n === 'Graveyard') m.mats = [['bone', 0.5]];
@@ -698,7 +700,7 @@ export const makeFixed = k => { const u = FIXED_ITEMS[k]; const o = { sl: u.sl, 
   return o; };
 
 // EKWIPUNEK Z PRZEPISÓW (Crafting → Gear, ID 8001–8015): stałe statystyki, po 3 przepisy na biom aktu 1 (2 zwykłe + 1 bossowy).
-// Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (5% osobno na każdy z 2 przepisów, dopóki nie wypadł); przepis bossowy (Rare) –
+// Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (7% osobno na każdy z 2 przepisów, dopóki nie wypadł); przepis bossowy (Rare) –
 // gwarantowany przy pierwszym zabiciu bossa biomu. Wymagany poziom = poziom bossa biomu. Przepis zostaje po użyciu (można robić kolejne sztuki).
 // STATYSTYKI I KOSZTY TYMCZASOWE (do dostrojenia): średni losowy przedmiot tej rzadkości na poziomie bossa +10%.
 // img: na razie wygląd zwykłego ekwipunku aktu 1 – docelowo własne sprite'y.
@@ -739,7 +741,7 @@ export const CRAFT_EQ = [
   { biome: 'Volcano', to: 'magma_gauntlets', boss: 0, mats: [['obsidian', 15]], gold: 500 },
   { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['obsidian', 10], ['ember_core', 1]], gold: 800 }
 ];
-export const CRAFT_EQ_CH = 0.05;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu (osobno na każdy zwykły przepis)
+export const CRAFT_EQ_CH = 0.07;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu (osobno na każdy zwykły przepis)
 
 // GAŁĘZIE KLAS w drzewku Passives: prawy górny róg = Warlock (klątwy), prawy dolny = Warrior (Determination), lewy dolny = Mage (żywioły).
 // Gracz widzi tylko gałąź swojej klasy, ułożoną poziomo w prawo od środka: 3 małe nody pnia w linii prostej, środkowy tor na wysokości środka.

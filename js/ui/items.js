@@ -341,13 +341,13 @@ const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(
 // OSOBNE LOSOWANIA NA KAŻDY TYP ŁUPU (od 2026-11-26; dawniej jedno losowanie na walkę):
 //  • ekwipunek: GEAR_CH (80%) + OCHRONA PRZED PECHEM: każda walka bez ekwipunku +GEAR_PITY (10 pkt proc.), drop ekwipunku zeruje licznik (me.gearDry);
 //    przeciwnik bez materiałów (na razie Akty 2 i 3): GEAR_SOLO (90%), żeby pustych walk też było ok. 10%;
-//  • materiał: jedno losowanie MAT_CH (45%; Tundra / Desert / Volcano: mob.matCh 50%), który materiał – w proporcji szans z data.js (np. Meat 20 : Wood 10);
+//  • materiał: jedno losowanie MAT_CH (45%; własne mob.matCh: Forest 60%, Tundra / Desert / Volcano 50%), który materiał – w proporcji szans z data.js (np. Meat 1 : Wood 1);
 //  • materiał z bossa (mob.bossMat, 10%): osobne losowanie, niezależne od zwykłego materiału;
 //  • przedmioty specjalne (Upgrade Token, Light Bag, War Banner, projekt wędki): każdy własne losowanie ze swoją szansą.
 // Średnio: ekwipunek ok. 82% walk (maks. 2 walki z rzędu bez), materiał 45%, walka bez niczego (poza złotem i XP) ok. 10%.
 const GEAR_CH = 0.80, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.45;
 // PRZEPIS NA EKWIPUNEK (Crafting Design, Crafting → Gear): boss biomu aktu 1 = przepis bossowy na 100% (czyli przy pierwszym zabiciu),
-// zwykły przeciwnik biomu = każdy zwykły przepis osobno CRAFT_EQ_CH (5%); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
+// zwykły przeciwnik biomu = każdy zwykły przepis osobno CRAFT_EQ_CH (7%); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
 // zwraca listę { k, p } (pusta, gdy nic nie zostało do zdobycia)
 const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if (!l) return [];
   const boss = l.mobs[l.mobs.length - 1] === mob ? 1 : 0;
