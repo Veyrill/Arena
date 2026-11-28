@@ -597,7 +597,7 @@ uiedApply();
 // Resume / Esc – zamknięcie; Settings – jak wyżej; Main Menu – zapis i powrót do ekranu startowego; Quit Game – zapis i zamknięcie okna (tylko Electron).
 const GAME_VER = 'v0.1 demo';
 const TITLE_BG = { img: ASSETS_DIR + '/ui/fight/bg_arena.png', w: 240, h: 160, top: 25 };   // dawne tło ekranu startowego (zostaje w eksporcie, ekran używa teraz biomów)
-const TITLE_BIOMES = ['forest', 'graveyard', 'tundra', 'desert', 'volcano'], TITLE_STEP = 8000;   // tło ekranu startowego: biomy aktu 1 po kolei, zmiana co 8 s
+const TITLE_BIOMES = ['forest', 'lost_jungle', 'desert', 'tundra', 'volcano'], TITLE_STEP = 8000;   // tło ekranu startowego: Forest → Lost Jungle → Desert → Tundra → Volcano, potem znów od Forest; zmiana co 8 s
 const TRASH_SVG = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" width="24" height="24"><path fill="currentColor" d="M2 0h4v1h2v1H0V1h2zM1 3h6v5H1zM2 4v3h1V4zm3 0v3h1V4z"/></svg>';
 const fmtPlayed = ms => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
 const fmtAgo = t => { if (!t) return ''; const d0 = new Date(); d0.setHours(0, 0, 0, 0); const days = Math.ceil((d0 - t) / 864e5);
@@ -655,7 +655,7 @@ function showTitle() {
   addTscrCss();
   document.head.insertAdjacentHTML('beforeend', '<style>'
     + '#title{background:#141210}'
-    // TŁO: biomy aktu 1 po kolei (TITLE_BIOMES), dwie warstwy – nowa wjeżdża nad starą (przenikanie 1,6 s), każda przesuwa się powoli w bok
+    // TŁO: biomy z listy TITLE_BIOMES, dwie warstwy – nowa wjeżdża nad starą (przenikanie 1,6 s), każda przesuwa się powoli w bok
     + '#title .tbgs{position:absolute;inset:0;overflow:hidden;z-index:0}'   // własny kontekst warstw – rosnący z-index biomów nie wychodzi nad menu
     + '#title .tbio{position:absolute;left:0;top:0;background-repeat:no-repeat;image-rendering:pixelated;transition:opacity 1.6s}#title .tbio.off{opacity:0}#title .tbio.now{transition:none}'
     // winieta łagodniejsza niż przy starym tle (rogi bez czarnych plam) + miękki cień za logo, żeby podpis był czytelny na jasnych biomach
@@ -691,7 +691,7 @@ function showTitle() {
     + `<div class="tslots" hidden></div><div class="tver">${GAME_VER}${DEV ? ' · DEV' : ''}</div>`;
   document.body.appendChild(ov);
   const menu = ov.querySelector('.tin'), slots = ov.querySelector('.tslots'), W = tscrWins(ov);
-  // TŁO – BIOMY PO KOLEI: najmniejsza całkowita skala biomu (128x64), która przykrywa okno; nadmiar szerokości (P) = zakres przesuwu,
+  // TŁO – BIOMY Z LISTY TITLE_BIOMES (po ostatnim wraca do pierwszego): najmniejsza całkowita skala biomu (128x64), która przykrywa okno; nadmiar szerokości (P) = zakres przesuwu,
   // więc obrazek zawsze zakrywa cały ekran (bez czarnych pasów). Co TITLE_STEP ms następny biom wjeżdża nad poprzedni.
   const L = [...ov.querySelectorAll('.tbio')]; let bi = 0, cur = 0, z = 1;
   const size = () => { const W = innerWidth, H = innerHeight, k = Math.max(Math.ceil(W / 128), Math.ceil(H / 64));
