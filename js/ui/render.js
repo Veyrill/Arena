@@ -4,7 +4,7 @@ import { isCraftEq, $, ASSETS_DIR, BAG, FSPDS, BAG_SLOTS, BANNER, DISHES, GEAR_R
 import { DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
-import { QUEST_LVL, curMob, dunCd, dunDrops, dunFightBtn, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
+import { QUEST_LVL, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
 import { mobBTag, mobXp, winTag } from './combat.js';
 import { cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
@@ -549,10 +549,9 @@ function render() {
       // LEWO: dropy oglądanego przeciwnika (dview), PRAWO: kolumna przeciwników (każdego można kliknąć, żeby zobaczyć dropy;
       // walczyć można tylko z kolejnym niepokonanym = dprog, dalsi zablokowani do czasu pokonania poprzedniego)
       + (dfight ? `<div id="dunfight-slot"></div>` : `<div class="dunwrap"><div class="dunmobs">` + D.mobs.map((m, i) => {
-        const dP = dunProg(), cd = i <= dP ? dunCd(i) : 0, st = i > dP ? 'lock' : cd ? 'cool' : 'open', on = i === Math.min(dview, N - 1);
-        // bez XP i bez kłódki: zablokowani są tylko wyszarzeni; pod nazwą jedynie licznik przerwy; ostatni przeciwnik bez czerwonej obwódki
-        const sub = st === 'cool' ? `<small class="dcd" data-cd="${i}">${fmtCd(cd)}</small>` : '';
-        return `<button class="tile dmob${on ? ' sel' : ''}${st === 'lock' ? ' dlock' : ''}${st === 'cool' ? ' dcool' : ''}" data-a="dsel" data-i="${i}"${busy ? ' disabled' : ''}>${lvlTag(m, false)}${winTag(m)}${mobIco(m, 64)}<b>${m.n}</b>${sub}</button>`;
+        const dP = dunProg(), st = i > dP ? 'lock' : 'open', on = i === Math.min(dview, N - 1);
+        // bez XP i bez kłódki: zablokowani są tylko wyszarzeni (bez przerw – walki kosztują Dungeon Ticket); ostatni przeciwnik bez czerwonej obwódki
+        return `<button class="tile dmob${on ? ' sel' : ''}${st === 'lock' ? ' dlock' : ''}" data-a="dsel" data-i="${i}"${busy ? ' disabled' : ''}>${lvlTag(m, false)}${winTag(m)}${mobIco(m, 64)}<b>${m.n}</b></button>`;
       }).join('') + `</div><div class="dundrops">${dunDrops(D.mobs[Math.min(dview, N - 1)], Math.min(dview, N - 1))}${loreHtml(Math.min(dview, N - 1))}${dunFightBtn(Math.min(dview, N - 1))}</div></div>`);
   // okno walki: w trybie walki lochu przeniesione DO karty lochu (zamiast listy przeciwników), w pozostałych przypadkach na swoim miejscu nad plecakiem
   if (view == 'dun' && dloc != null && dfight && $('dunfight-slot')) $('dunfight-slot').appendChild(FIGHTBOX);
@@ -622,10 +621,10 @@ function render() {
       $('hp1').style.width = d.hp / tot * 100 + '%'; $('sh1').style.left = d.hp / tot * 100 + '%'; $('sh1').style.width = sh0 / tot * 100 + '%';
       $('hp2').style.width = (h0 / Math.round(s.hp) * 100) + '%'; $('ht1').textContent = tot + '/' + d.hp; $('ht2').textContent = h0 + '/' + Math.round(s.hp); hpPct(1, d.hp, d.hp); hpPct(2, h0, Math.round(s.hp)); setRage(0); }
   }
-  { const dcd = view == 'dun' && m && dsel >= 0 ? dunCd(dsel) : 0;   // loch: przerwa po wygranej → przycisk z licznikiem
+  { const dcd = view == 'dun' && m && dsel >= 0 && !dunTix() ? 1 : 0;   // loch: brak Dungeon Ticket → przycisk nieaktywny z napisem No ticket
     const done = expRes && !fightOn;   // wyprawa po walce: Collect (wygrana) / Back (przegrana)
     $('go').disabled = done ? busy : fightOn ? skipFight : (busy || fishing.active || dcd > 0);
-    $('go').textContent = done ? (expRes.win ? 'Collect' : 'Back') : fightOn ? 'Auto' : dcd > 0 ? `Next fight in ${fmtCd(dcd)}` : 'Auto';
+    $('go').textContent = done ? (expRes.win ? 'Collect' : 'Back') : fightOn ? 'Auto' : dcd > 0 ? 'No ticket' : 'Auto';
     $('go').dataset.st = !done && !fightOn && !(dcd > 0) ? 'start' : '';   // start = przed walką (atak / umiejętność zaczyna walkę ręcznie, Auto – automatycznie)
     $('go').style.visibility = !done && !fightOn && !m ? 'hidden' : '';   // bez wybranego przeciwnika – brak przycisku (miejsce zostaje)
     // BATTLE SERIES: przyciski 2x / 3x / 4x obok Auto (tylko wyprawa, po kupnie ulepszenia; w trakcie serii – postęp „Fight 2/3”)

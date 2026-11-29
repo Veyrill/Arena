@@ -71,6 +71,8 @@ export const MATS={
   pearl_of_the_deep:{sl:'pearl_of_the_deep',grp:'fish',name:'Pearl of the Deep',val:400,e:'🦪',r:4,img:'materials/pearl_of_the_deep.png',source:'Fishing (Leviathan)',desc:'Rod and hook upgrade material (purple → gold)'},
   // Upgrade Token – token z questów (dokładnie 1 za ukończony quest). Na razie bez zastosowania. Grafika: assets/materials/upgrade_token.png (brak pliku → 🪙)
   upgrade_token:{sl:'upgrade_token',grp:'token',name:'Upgrade Token',val:0,e:'🪙',r:4,img:'materials/upgrade_token.png',source:'Quests (1 per completed quest)',desc:'Quest token – no use yet'},
+  // Dungeon Ticket – wejście do lochu (1 bilet = 1 walka, wspólny dla wszystkich lochów). Drop: każdy przeciwnik wyprawy od 10 poziomu, osobne losowanie 10%. Grafika: assets/materials/dungeon_ticket.png (brak pliku → 🎟️)
+  dungeon_ticket:{sl:'dungeon_ticket',grp:'token',name:'Dungeon Ticket',val:0,e:'🎟️',r:2,img:'materials/dungeon_ticket.png',source:'Expedition enemies (10%, from level 10)',desc:'Dungeon entry – 1 ticket per fight'},
   shark_fin:{sl:'shark_fin',grp:'fish',name:'Shark Fin',val:250,e:'🦈',r:3,img:'materials/shark_fin.png',source:'Fishing (Shark)',desc:'Rod and hook upgrade material (blue → purple)'}
 };
 

@@ -218,6 +218,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 5205 | Pearl of the Deep (stos) |
 | 5206 | Shark Fin (stos) |
 | 5301 | Upgrade Token (stos) |
+| 5302 | Dungeon Ticket (stos) – wejście do lochu, drop z wypraw od 10 poziomu |
 
 ## Scroll
 

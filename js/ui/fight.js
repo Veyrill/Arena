@@ -4,7 +4,7 @@ import { $, ASSETS_DIR, LAY_NEW, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab
 import { SPECIAL_DROPS, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
-import { DUN_CD, curMob, dunCd, questEv, questLost, seriesN, tupVal } from './quests.js';
+import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
 import { MAX_LVL, STAT_ORDER, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
@@ -169,8 +169,9 @@ $('go').onclick = async ev => {
   if (expRes && view == 'exp') { const fly = expRes.win ? [...document.querySelectorAll('[data-it^="loot:"]')].filter(c => c.offsetParent).map(c => ({ rect: c.getBoundingClientRect(), item: expRes.loot[+c.dataset.it.split(':')[1]] })).filter(x => x.item) : [];
     endExp(); setEsel(-1); setLastMob(null); render(); flyLoot(fly); return; }   // Collect: łup wlatuje do plecaka   // Collect (łup → plecak) / Back; lastMob = null → przy następnym wyborze pełne HP i tarcza
   const mob = curMob(); if (!mob || busy || fishing.active || Date.now() < cdEnd) return;
-  if (view == 'dun' && dunCd(curDun().mobs.indexOf(mob)) > 0) return;   // loch: przerwa 1 h po wygranej
+  if (view == 'dun' && !dunTix()) return;   // loch: bez Dungeon Ticket walka się nie zaczyna
   { const need = view == 'exp' && ev ? seriesN() : 1; if (invFree() < need) { invFullMsg(need); return; } }   // PEŁNY PLECAK: walka się nie zaczyna (1 wolne miejsce na walkę, seria = tyle miejsc, ile walk)
+  if (view == 'dun') useTicket();   // loch: 1 bilet zabierany przy starcie walki (także gdy przegrasz)
   dunRes = null;   // nowa walka – stary napis VICTORY / DEFEAT znika
   // BATTLE SERIES: Auto na wyprawie z wybraną serią (2x–4x) = kilka walk z rzędu z tym samym przeciwnikiem, łup i nagrody zbierane razem
   const runs = view == 'exp' && ev ? seriesN() : 1; seriesTot = runs; seriesRun = 1;
@@ -231,7 +232,6 @@ $('go').onclick = async ev => {
       else if (!gotSd) rollDrops(dropPool(mob, view == 'exp' ? [...allLoot, ...loot] : [], loot));
       if (view == 'dun') {
         const di = curDun().mobs.indexOf(mob), dd = dloc ?? 0;
-        if (!DEV || devFlag('dcd', false)) { me.dcd = me.dcd || {}; me.dcd[dKey(di)] = Date.now() + DUN_CD * (1 - tupVal('medic') / 100); }   // przerwa 1 h (Dungeon Explorer: −10% / poziom) dla tego przeciwnika (DEV: bez przerwy)
         if (di === dProgOf(dd)) { setDProgOf(dd, di + 1); __set_dJustBeat(true); }   // pierwszy raz pokonany → następny zostanie wybrany po Back
       }
       // postęp w lokacji: pokonanie kolejnego przeciwnika odblokowuje następnego w tej samej lokacji
@@ -648,7 +648,7 @@ document.addEventListener('click', e => {
     else if (a == 'dback') { const wasRaid = curDun().raid; setDloc(null); __set_dsel(-1); __set_dfight(false); if (wasRaid) setView('raid'); }   // z raidu wraca do zakładki Raids
     else if (a == 'rloc') { const d = +b.dataset.i; if (dunLvlOk(d)) { setView('dun'); setDloc(d); __set_dfight(false); const pr = dProgOf(d), n = DUNS[d].mobs.length; __set_dsel(pr < n && !fishing.active ? pr : -1); __set_dview(Math.min(pr, n - 1)); } }   // RAIDS: otwarcie raidu
     else if (a == 'dfight') {   // Fight pod Special drops: karta lochu zamienia się w walkę i walka startuje od razu
-      if (dsel >= 0 && dsel === Math.min(dview, curDun().mobs.length - 1) && !dunCd(dsel) && !fishing.active) { __set_dfight(true); render(); setTimeout(() => $('go').onclick(), 0); return; }
+      if (dsel >= 0 && dsel === Math.min(dview, curDun().mobs.length - 1) && dunTix() > 0 && !fishing.active) { __set_dfight(true); render(); setTimeout(() => $('go').onclick(), 0); return; }
     }
     else if (a == 'dfback') {   // Back z walki → z powrotem lista przeciwników i dropy
       __set_dfight(false); dunRes = null;

@@ -335,7 +335,10 @@ const TOKEN_DROP = 0.01;
 // token dopiero od Necromancera (boss Graveyard) – on i wszyscy kolejni przeciwnicy wypraw (także Akty 2 i 3); wcześniejsi (Forest, szkielety) bez tokena
 const EXP_MOBS = ALL_LOCS.flatMap(l => l.mobs), TOKEN_FROM = EXP_MOBS.findIndex(x => x.n === 'Necromancer');
 const tokenMob = m => { const i = EXP_MOBS.indexOf(m); return i >= 0 && i >= TOKEN_FROM; };
-const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(tokenMob(m) ? [['upgrade_token', TOKEN_DROP]] : [])];   // bossMat = materiał z bossa (data.js)
+// DUNGEON TICKET: każdy przeciwnik WYPRAWY, gdy postać ma co najmniej 10 poziom – osobne losowanie 10% (niezależne od reszty łupu). Lochy: bez biletu.
+const TICKET_DROP = 0.10, TICKET_LVL = 10;
+const ticketMob = m => me.lvl >= TICKET_LVL && EXP_MOBS.includes(m);
+const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(tokenMob(m) ? [['upgrade_token', TOKEN_DROP]] : []), ...(ticketMob(m) ? [['dungeon_ticket', TICKET_DROP]] : [])];   // bossMat = materiał z bossa (data.js)
 // LISTA DROPÓW (wyprawa): ikona skrzyni (assets/ui/tup_plunder.png) w prawym górnym rogu okna walki, w wierszu Back;
 // dymek po najechaniu: materiały przeciwnika i Upgrade Token z szansami (ikona, nazwa, %)
 // OSOBNE LOSOWANIA NA KAŻDY TYP ŁUPU (od 2026-11-26; dawniej jedno losowanie na walkę):
@@ -360,8 +363,8 @@ function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walk
   if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
   if (bagDropOk(extra)) P.push({ p: BAG.ch, k: 'bag', give: () => { me.bagGot = 1; put(makeBag(), 'crit'); } });
   const mats = (mob.mats || []), mw = mats.reduce((a, x) => a + x[1], 0);   // materiały: jedno losowanie MAT_CH, podział wg szans z data.js
-  const own = k => k == 'upgrade_token' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
-  for (const [k, ch] of mobMats(mob)) if (exp || k != 'upgrade_token') P.push({ p: own(k) ? ch : (mob.matCh ?? MAT_CH) * ch / mw, grp: own(k) ? '' : 'mat', k, give: () => { if (!exp) return giveMat(k); const d = MATS[k]; loot.push({ sl: d.sl, r: d.r || 0, name: d.name, mat: 1, qty: 1, val: d.val, s: {}, _mk: k }); say(`Loot: <b class="t${d.r || 0}">${d.name}</b>`); } });   // _mk: klucz materiału (po Collect → giveMat)
+  const own = k => k == 'upgrade_token' || k == 'dungeon_ticket' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
+  for (const [k, ch] of mobMats(mob)) if (exp || (k != 'upgrade_token' && k != 'dungeon_ticket')) P.push({ p: own(k) ? ch : (mob.matCh ?? MAT_CH) * ch / mw, grp: own(k) ? '' : 'mat', k, give: () => { if (!exp) return giveMat(k); const d = MATS[k]; loot.push({ sl: d.sl, r: d.r || 0, name: d.name, mat: 1, qty: 1, val: d.val, s: {}, _mk: k }); say(`Loot: <b class="t${d.r || 0}">${d.name}</b>`); } });   // _mk: klucz materiału (po Collect → giveMat)
   const g0 = mats.length ? GEAR_CH : GEAR_SOLO;   // p0 = szansa bazowa (lista Drops), p = z ochroną przed pechem
   if (mob.drop && mob.drop.length) P.push({ p: Math.min(1, g0 + (mats.length ? GEAR_PITY * (me.gearDry || 0) : 0)), p0: g0, grp: 'gear', k: 'gear', give: () => put(mk(mob.drop, me.lvl < 10 && Math.random() < 0.10 ? 'weapon' : undefined, undefined, actOfMob(mob))) });   // poniżej 10 poziomu: +10 pkt proc. szansy, że przedmiot to broń
   return P;

@@ -145,8 +145,8 @@ const qRerollBtn = () => { const rdy = Date.now() >= me.quests.t;
   return `<button class="qreroll" onclick="window.resetQuests()"${rdy ? '' : ' disabled'}><span data-qrr>${rdy ? 'New quests' : fmtCd(me.quests.t - Date.now())}</span></button>`; };
 // przycisk Fight pod Special drops: aktywny dla wybranego przeciwnika (pokonanego albo kolejnego niepokonanego), z licznikiem przerwy po wygranej
 function dunFightBtn(i) {
-  const ok = dsel === i && dsel >= 0, cd = ok ? dunCd(i) : 0;   // przycisk zawsze na dole panelu dropów (margin-top:auto), w tym samym miejscu dla każdego przeciwnika
-  return `<button class="dfbtn" data-a="dfight"${!ok || cd || busy || fishing.active ? ' disabled' : ''}>${cd ? `<span class="dcd" data-cd="${i}">${fmtCd(cd)}</span>` : 'Fight!'}</button>`;
+  const ok = dsel === i && dsel >= 0, n = dunTix();   // przycisk zawsze na dole panelu dropów (margin-top:auto), w tym samym miejscu dla każdego przeciwnika
+  return `<button class="dfbtn" data-a="dfight" data-tip="<b>${MATS.dungeon_ticket.name}</b>1 ticket per fight<br>You have: ${n}"${!ok || !n || busy || fishing.active ? ' disabled' : ''}>${n ? 'Fight!' : 'No ticket'}</button>`;
 }
 function dunDrops(m, mi) {
   const sd = m.sd || [];
@@ -159,9 +159,10 @@ function dunDrops(m, mi) {
 }   // przeciwnik, którego dropy widać w lewym panelu lochu (można kliknąć każdego)
 const curMob = () => view == 'exp' ? (eloc != null && esel >= 0 && mobOpen(eloc, esel) ? ALL_LOCS[eloc].mobs[esel] : null) : view == 'dun' ? (dloc != null && dsel >= 0 && dsel <= dunProg() && dsel < curDun().mobs.length ? curDun().mobs[dsel] : null) : null;
 // LOCH – powtarzanie walk: każdy pokonany (i kolejny niepokonany) przeciwnik może być atakowany wielokrotnie.
-// Zwykły tryb: po WYGRANEJ 1 h przerwy dla tego przeciwnika (me.dcd[i] = koniec przerwy, zapisywane w save). DEV: bez przerw.
-const DUN_CD = 3600e3;
-const dunCd = i => DEV && !devFlag('dcd', false) ? 0 : Math.max(0, ((me.dcd || {})[dKey(i)] || 0) - Date.now());
+// Od 2026-11-29 bez przerw (cooldownów): każda walka w lochu kosztuje 1 Dungeon Ticket, zabierany przy STARCIE walki (przegrana też go zużywa).
+// Bilet: wspólny dla wszystkich lochów, dropi tylko z przeciwników wypraw od 10 poziomu (items.js, TICKET_DROP).
+const dunTix = () => (inv.find(x => x.mat && x.sl === 'dungeon_ticket') || {}).qty || 0;
+const useTicket = () => { const i = inv.findIndex(x => x.mat && x.sl === 'dungeon_ticket'); if (i < 0) return false; if ((inv[i].qty || 1) > 1) inv[i].qty--; else inv.splice(i, 1); return true; };
 const fmtCd = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
 // NAZWA → GRAFIKA (akt 1): jedna grafika na nazwę z NAMES (data.js)
@@ -179,4 +180,4 @@ const NAME_SPRITE = {
   'Knight Shield': 'shield_knight', 'Drake Shield': 'shield_drake', 'Shadow Shield': 'shield_shadow',   // akt 2
   'Emerald Amulet': 'amulet_emerald', 'Frost Amulet': 'amulet_frost', 'Ruby Amulet': 'amulet_ruby'
 };
-export { DUN_CD, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunCd, dunDrops, dunFightBtn, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };
+export { NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };

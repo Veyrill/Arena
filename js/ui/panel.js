@@ -4,7 +4,7 @@ import { $, ASSETS_DIR, BAG, BANNER, DISHES, GUIDE, LAY, RECIPES, SCROLLS, giveM
 import { RCOL, __set_fxQueue, __set_offlineLog, __set_sayMute, fub, fxQueue, makeDesign, makeRecipe, offlineLog, pediaCount, playFx, rareBanner, sayMute } from './fishing_fx.js';
 import { CHEST, makeChest } from './fishing_bonus.js';
 import { ABILS, AB_LVL_NEED, AB_MAX_LVL, BAR_KEYS, dsel, esc, myAb, renderSettings } from './abilities.js';
-import { curMob, dunCd, fmtCd, questHead, renderQuestSide } from './quests.js';
+import { curMob, fmtCd, questHead, renderQuestSide } from './quests.js';
 import { MAX_LVL, buildNav, matIco, mk, renderBuffs, sizeIco } from './items.js';
 import { fishTick, render, say, scheduleCatch, updateFishUI } from './render.js';
 import { openSim } from './combat.js';
@@ -76,6 +76,7 @@ matI(5005, 'wood');   // Wood (Forest, 10%)
 ['fish_carp', 'fish_cod', 'fish_catfish', 'fish_barracuda', 'fish_anglerfish', 'fish_shark', 'fish_leviathan'].forEach((k, n) => matI(5101 + n, k));
 ['eye_of_cod', 'catfish_scale', 'barracuda_fang', 'light_of_anglerfish', 'pearl_of_the_deep', 'shark_fin'].forEach((k, n) => matI(5201 + n, k));
 matI(5301, 'upgrade_token');   // 53xx – tokeny (nagrody z questów)
+matI(5302, 'dungeon_ticket');   // bilet do lochów (drop z wypraw od 10 poziomu)
 ['str', 'dex'].forEach((k, n) => regI(6001 + n, 'Scroll', SCROLLS[k].name, () => ({ isScroll: true, kind: k, name: SCROLLS[k].name, val: 0, noSell: true, qty: 1 }), { scroll: k, stack: true }));
 const DISH_KEYS = ['cooked_carp', 'cooked_cod', 'grilled_catfish', 'steamed_barracuda', 'anglerfish_stew', 'shark_steak', 'abyssal_broth'];
 DISH_KEYS.forEach((k, n) => regI(6101 + n, 'Food', DISHES[k].name, () => makeDish(k), { food: k, stack: true }));
@@ -155,7 +156,7 @@ function spawnItem(id, r = 0, qty = 1) {
       + `<h4>Progress</h4><label><input type="checkbox" data-dvf="unlockall"${devFlag('unlockall', false) ? ' checked' : ''}> Unlock all content</label>`
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="abmax">Max all abilities</button><small style="color:var(--mut)">learn + level 5</small></div>`
       + `<h4>Balance</h4><div class="dvrow"><button data-dva="sim">Battle simulator</button><small style="color:var(--mut)">win chance and time vs act 1</small></div>`
-      + `<h4>Enemies</h4><label><input type="checkbox" data-dvf="onehp"${devFlag('onehp', true) ? ' checked' : ''}> 1 HP enemies</label>${DEV ? `<label><input type="checkbox" data-dvf="dcd"${devFlag('dcd', false) ? ' checked' : ''}> Dungeon cooldowns (1 h)</label>` : ''}`
+      + `<h4>Enemies</h4><label><input type="checkbox" data-dvf="onehp"${devFlag('onehp', true) ? ' checked' : ''}> 1 HP enemies</label>`
       + `<h4>Character</h4><div class="dvgrid"><span>Level</span>${num('lvl', me.lvl)}<span>Gold</span>${num('gold', Math.floor(window.G_GLOBAL))}<span>Strength</span>${num('str', me.str)}<span>Dexterity</span>${num('dex', me.dex)}<span>Vitality</span>${num('con', me.con)}<span>Skill Points</span>${num('sp', me.sp)}</div>`
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="apply">Apply</button><small style="color:var(--mut)">base stats, without items</small></div>`;
   };
@@ -240,15 +241,6 @@ setInterval(() => {
   const e = document.querySelector('#quest-side [data-questcd]'); if (!e) return;
   if (Date.now() >= me.quests.t) { if (!e.querySelector('.qreset')) e.innerHTML = questHead(); return; }
   e.textContent = fmtCd(me.quests.t - Date.now());
-}, 1000);
-// LOCH: co sekundę odliczanie przerw na kafelkach i przycisku walki; po końcu przerwy – pełne odświeżenie
-setInterval(() => {
-  if (view != 'dun' || dloc == null || busy) return;
-  let ended = false;
-  document.querySelectorAll('#body-dun .dcd').forEach(e => { const ms = dunCd(+e.dataset.cd); if (ms <= 0) ended = true; else e.textContent = fmtCd(ms); });
-  const go = $('go'), m = curMob();
-  if (m && dsel >= 0) { const ms = dunCd(dsel); if (ms > 0) go.textContent = `Next fight in ${fmtCd(ms)}`; else if (go.textContent.startsWith('Next fight')) ended = true; }   // przerwa właśnie minęła – jednorazowe odświeżenie (wcześniej: co sekundę, bo przycisk ma teraz napis Auto)
-  if (ended) render();
 }, 1000);
 
 let buffWasActive = false, strWas = false, dexWas = false, foodWas = false;
