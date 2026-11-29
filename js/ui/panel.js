@@ -613,10 +613,14 @@ function addTscrCss() {
     + '.tscr .tb{position:relative;display:flex;align-items:center;justify-content:center;width:380px;height:min(64px,6vh);min-height:48px;padding:0;font:600 26px "Pixelify Sans",sans-serif;color:#f1e5cc;letter-spacing:1px;cursor:pointer;'
     + 'background:linear-gradient(#3a2b1e,#2a1f15);border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
     + '.tscr .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
-    + '.tscr .tmenu .tb:hover::before{content:"";position:absolute;left:28%;border:9px solid transparent;border-left:12px solid #ecd29c;margin-left:-12px}'   // strzałka przy najechaniu (menu)
+    // MENU (ekran startowy, pauza): najechanie = przycisk lekko się podnosi (3 px, cień pod nim rośnie); bez strzałki – ::before to złote narożniki przycisku, zostają bez zmian
+    + '.tscr .tmenu .tb{transition:transform .08s steps(2),box-shadow .08s steps(2)}'
+    + '.tscr .tmenu .tb:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 7px 0 #000;color:#f1e5cc;border-color:#000}'   // border-color: ogólne button:hover w grze barwi ramkę – tu zostaje czarna
+    + '.tscr .tmenu .tb.main:hover{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 7px 0 #000;color:#1a1206}'
     + '.tscr .tb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c4a170,inset 0 -4px 0 #1c140d,0 2px 0 #000}'
     + '.tscr .tb.main{color:#1a1206;font-size:30px;background:linear-gradient(#e6c88e,#c4a170);box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 4px 0 #000}'
-    + '.tscr .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}.tscr .tmenu .tb.main:hover::before{border-left-color:#1a1206}'
+    + '.tscr .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}.tscr .tmenu .tb.main:hover{background:linear-gradient(#e6c88e,#c4a170)}'
+    + '.tscr .tmenu .tb:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -4px 0 #1c140d,0 2px 0 #000}.tscr .tmenu .tb.main:active{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -4px 0 #9a7a48,0 2px 0 #000}'   // wciśnięcie: przycisk w dół
     + '.tscr .tb.del{width:56px;height:56px;min-height:0;color:#e08a7a}.tscr .tb.del:hover{color:#ffb0a0}.tscr .tb.quit{color:#e8a090}'
     // okna z klamrami: grafitowe jak plecak
     + '.tscr .tframe{position:relative;background:#1c1c1e;border:3px solid #000;box-shadow:inset 0 0 0 2px #5a4c32,0 6px 0 #000}'
