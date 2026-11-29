@@ -161,6 +161,7 @@ window.abLevelUp = id => {
   // AWANS: złoty połysk wiersza treningu z napisem „Lvl N!” i iskrami, połysk slotu na pasku umiejętności, retro fanfara
   shineFx(document.querySelector(`#xp-side .xpr[data-id="${id}"]`), true, `Lvl ${v.l + 1}!`);
   shineFx([...document.querySelectorAll('#skillbar .sk.ab')].find(x => x.dataset.ab === id), true); levelUpSnd();
+  abUpFx(id);
 };
 // wygląd (wariant E): romby pod nazwą = poziom (zapalone / wszystkie 5); na dole napis „Next level: x / y” i cienka linia postępu wzdłuż dolnej krawędzi dymka
 // ULTIMATE: bez poziomów – bez rombów, bez paska „Next level” i bez naliczania użyć
@@ -227,6 +228,15 @@ function refreshAb() {
     { const b = s.querySelector('.abc'); if (b) b.classList.toggle('norage', !!cd || (!!a.cost && (fighting ? fightIo.rage || 0 : 0) < a.cost)); }   // za mało Rage albo odnowienie → plakietka kosztu bez koloru
     const c = s.querySelector('.abcd'); if (c) { c.textContent = cd === Infinity ? 'USED' : cd ? cd : ''; c.classList.toggle('used', cd === Infinity); }   // ult po użyciu: USED do końca walki
   });
+}
+// AWANS UMIEJĘTNOŚCI (wiersz po lewej): biały błysk ikony, nowy numer „Lvl N” wbity jak pieczątka (duży → normalny, złoty → zwykły), pasek opada do zera
+function abUpFx(id) {
+  const row = document.querySelector(`#xp-side .xpr[data-id="${id}"]`); if (!row || !row.offsetParent) return;   // maks. poziom: wiersz znika
+  const ic = row.querySelector('.xpi'), l = row.querySelector('.xpt b'), bar = row.querySelector('.xpb i');
+  if (ic) { const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0;background:#fff;pointer-events:none'; ic.appendChild(w); w.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 250 }).finished.catch(() => {}).then(() => w.remove()); }
+  if (l) l.style.transformOrigin = 'left center';
+  if (l) l.animate([{ scale: 2.4, opacity: 0, color: '#ffd24a' }, { scale: 1, opacity: 1, color: '#ffd24a', offset: .5 }, { scale: 1, color: 'var(--tx)' }], { duration: 500, easing: 'ease-in' });
+  if (bar) bar.animate([{ width: '100%' }, { width: bar.style.width || '0%' }], { duration: 300, easing: 'ease-in' });
 }
 // użycie umiejętności (klik w slot / klawisz): w Twojej turze – zamiast zwykłego ataku; przed walką – startuje walkę (Rage = 0, więc bez ruchu)
 function useAbility(id) {
