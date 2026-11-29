@@ -624,10 +624,13 @@ function render() {
       $('hp1').style.width = d.hp / tot * 100 + '%'; $('sh1').style.left = d.hp / tot * 100 + '%'; $('sh1').style.width = sh0 / tot * 100 + '%';
       $('hp2').style.width = (h0 / Math.round(s.hp) * 100) + '%'; $('ht1').textContent = tot + '/' + d.hp; $('ht2').textContent = h0 + '/' + Math.round(s.hp); hpPct(1, d.hp, d.hp); hpPct(2, h0, Math.round(s.hp)); setRage(0); }
   }
-  { const dcd = view == 'dun' && m && dsel >= 0 && !dunTix() ? 1 : 0;   // loch: brak Dungeon Ticket → przycisk nieaktywny z napisem No ticket
+  { const dcd = view == 'dun' && m && dsel >= 0 && !dunTix() ? 1 : 0;   // loch: brak Dungeon Ticket → przycisk nieaktywny (czerwona 1 przy bilecie)
     const done = expRes && !fightOn;   // wyprawa po walce: Collect (wygrana) / Back (przegrana)
     $('go').disabled = done ? busy : fightOn ? skipFight : (busy || fishing.active || dcd > 0);
-    $('go').textContent = done ? (expRes.win ? 'Collect' : 'Back') : fightOn ? 'Auto' : dcd > 0 ? 'No ticket' : 'Auto';
+    const tix = view == 'dun' && !done && !fightOn;   // loch przed walką (także po walce – kolejna): AUTO z kosztem jak Fight! (wariant T2) – bilet + 1, bez biletu szary z czerwoną 1
+    if (tix) $('go').innerHTML = `Auto ${matIco('dungeon_ticket', 32, 22)}<span${dcd > 0 ? ' class="dno"' : ''}>1</span>`;
+    else $('go').textContent = done ? (expRes.win ? 'Collect' : 'Back') : 'Auto';
+    $('go').classList.toggle('gotix', tix);
     $('go').dataset.st = !done && !fightOn && !(dcd > 0) ? 'start' : '';   // start = przed walką (atak / umiejętność zaczyna walkę ręcznie, Auto – automatycznie)
     $('go').style.visibility = !done && !fightOn && !m ? 'hidden' : '';   // bez wybranego przeciwnika – brak przycisku (miejsce zostaje)
     // BATTLE SERIES: przyciski 2x / 3x / 4x obok Auto (tylko wyprawa, po kupnie ulepszenia; w trakcie serii – postęp „Fight 2/3”)

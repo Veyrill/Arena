@@ -150,15 +150,14 @@ function dunFightBtn(i) {
   return `<div class="dfrow"><span class="dwal" data-it="mat:dungeon_ticket">${matIco('dungeon_ticket', 32, 22)}<b${n ? '' : ' class="dno"'}>${n}</b><span>${T.name}s</span></span>`
     + `<button class="dfbtn" data-a="dfight" data-tip="<b>${T.name}</b>1 ticket per fight<br>You have: ${n}"${!ok || !n || busy || fishing.active ? ' disabled' : ''}>Fight! ${matIco('dungeon_ticket', 32, 22)}<span${n ? '' : ' class="dno"'}>1</span></button></div>`;
 }
-// SPECIAL DROPS jako lista (układ 2B): ikona w ramce rzadkości, nazwa w kolorze rzadkości, wymagany poziom, szansa; dymek przedmiotu po najechaniu na wiersz
+// SPECIAL DROPS jako lista (układ 2B): ikona w ramce rzadkości, nazwa w kolorze rzadkości, szansa; dymek przedmiotu po najechaniu na wiersz
 function dunDrops(m, mi) {
   const sd = m.sd || [];
   if (!sd.length) return `<div class="fdrops-lbl">Special drops</div><small style="color:var(--mut)">None</small>`;
   return `<div class="fdrops-lbl">Special drops</div><div class="ddlist">` + sd.map((x, n) => {
     const u = FIXED_ITEMS[x.k], low = u.req && me.lvl < u.req;   // przedmioty z lochów zawsze widoczne (bez „?”)
     const pic = `<img src="${ASSETS_DIR}/${u.img}" alt="" draggable="false" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span style=&quot;font-size:22px&quot;>${u.e}</span>'">`;
-    return `<div class="ddr" data-it="dsd:${mi}:${n}"><div class="cell r${u.r}${low ? ' noreq' : ''}">${pic}</div><b class="t${u.r}">${u.name}</b>`
-      + `<small${low ? ' class="dno"' : ''}>${u.req ? 'Lv ' + u.req : ''}</small><em class="t${u.r}">${x.pct}%</em></div>`;
+    return `<div class="ddr" data-it="dsd:${mi}:${n}"><div class="cell r${u.r}${low ? ' noreq' : ''}">${pic}</div><b class="t${u.r}">${u.name}</b><em class="t${u.r}">${x.pct}%</em></div>`;   // bez wymaganego poziomu (widać go w dymku)
   }).join('') + `</div>`;
 }   // przeciwnik, którego dropy widać w lewym panelu lochu (można kliknąć każdego)
 const curMob = () => view == 'exp' ? (eloc != null && esel >= 0 && mobOpen(eloc, esel) ? ALL_LOCS[eloc].mobs[esel] : null) : view == 'dun' ? (dloc != null && dsel >= 0 && dsel <= dunProg() && dsel < curDun().mobs.length ? curDun().mobs[dsel] : null) : null;

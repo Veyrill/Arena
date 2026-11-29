@@ -990,7 +990,8 @@ body.lay-new .pvdrop img{width:32px;height:32px;image-rendering:pixelated}
 body.lay-new .pvbig{position:absolute;left:50%;top:70px;margin-left:-96px}   /* sprite 32 px ×6, stopy na linii podłogi (262 px) */body.lay-new .pvbig img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0009)}
 /* LOCH – UKŁAD 2B (scena): lewo duży podgląd przeciwnika na tle jak wybór przeciwnika w Expedition (.epv: szachownica do linii podłogi 262 px) + 3 miniatury,
    prawo lista special drops, opis, bilety i FIGHT z kosztem */
-.dun2{display:grid;grid-template-columns:430px 1fr;gap:12px;margin-top:8px}
+.dun2{display:grid;grid-template-columns:430px 1fr;grid-template-rows:minmax(0,1fr);gap:12px;margin-top:8px;height:579px}   /* stała wysokość (= okno walki w lochu, 679 px karty): przełączanie przeciwników i wejście do walki (inna liczba dropów, dłuższy opis) nie zmienia rozmiaru okna; długi opis przewija się w swojej ramce */
+body.lay-new .card:has(#dunfight-slot){min-height:679px}   /* walka w lochu: ta sama wysokość co wybór przeciwnika (w trakcie walki okno było o 4 px niższe) */
 .dun2 .dleft{display:flex;flex-direction:column;gap:10px}
 .dun2 .dstage{position:relative;height:340px;border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--fr2);overflow:hidden;
   background:linear-gradient(#0000 0 262px,var(--pb) 262px),repeating-conic-gradient(#2b1f16 0 25%,#33251a 0 50%) 0 0/8px 8px}
@@ -1004,7 +1005,7 @@ body.lay-new .pvbig{position:absolute;left:50%;top:70px;margin-left:-96px}   /* 
 .dun2 .dright{display:flex;flex-direction:column;gap:10px;min-width:0}
 .dun2 .dundrops{flex:none;min-height:0}
 .dun2 .ddlist{display:flex;flex-direction:column}
-.dun2 .ddr{display:grid;grid-template-columns:44px 1fr auto 56px;align-items:center;gap:12px;padding:5px 6px;border-bottom:1px solid var(--bd);cursor:help}
+.dun2 .ddr{display:grid;grid-template-columns:44px 1fr 56px;align-items:center;gap:12px;padding:5px 6px;border-bottom:1px solid var(--bd);cursor:help}
 .dun2 .ddr:last-child{border-bottom:0}.dun2 .ddr:hover{background:#ffffff0a}
 .dun2 .ddr b{font-size:16px}.dun2 .ddr small{color:var(--mut);font-size:14px}.dun2 .ddr em{font-style:normal;font-weight:700;text-align:right}
 .dun2 .dno{color:#e5534b!important}
@@ -1012,7 +1013,7 @@ body.lay-new .pvbig{position:absolute;left:50%;top:70px;margin-left:-96px}   /* 
 .dun2 .dlorebox .dunlore{margin:0;padding:0;border:0}
 .dun2 .dfrow{display:flex;align-items:center;justify-content:flex-end;gap:16px}
 .dun2 .dwal{display:flex;align-items:center;gap:6px;color:var(--mut);cursor:help}.dun2 .dwal b{color:#f6dc94;font-size:18px}
-.dun2 .dfbtn{gap:8px;font-size:18px}body.lay-new #body-dun .dun2 .dfbtn:disabled{color:#9a8a7a;background:#3b322b;box-shadow:inset 0 2px 0 #54483e,inset 0 -4px 0 #241d18;cursor:default}body #body-dun .dun2 .dfbtn:disabled img{filter:grayscale(.6) brightness(.8)}   /* bez biletu / nie ten przeciwnik: szary (makieta T2) */.dun2 :is(.dwal,.dfbtn) img{width:32px!important;height:32px!important;margin:-6px 0}
+.dun2 .dfbtn{gap:8px;font-size:18px}#go.gotix{gap:8px}#go.gotix img{width:32px!important;height:32px!important;margin:-6px 0}#go.gotix .dno{color:#e5534b}#go.gotix:disabled img{filter:grayscale(.6) brightness(.8)}body.lay-new #go.gotix:disabled{color:#9a8a7a;background:#3b322b;box-shadow:inset 0 2px 0 #54483e,inset 0 -4px 0 #241d18;cursor:default}   /* AUTO w lochu przed walką: koszt 1 bilet */body.lay-new #body-dun .dun2 .dfbtn:disabled{color:#9a8a7a;background:#3b322b;box-shadow:inset 0 2px 0 #54483e,inset 0 -4px 0 #241d18;cursor:default}body #body-dun .dun2 .dfbtn:disabled img{filter:grayscale(.6) brightness(.8)}   /* bez biletu / nie ten przeciwnik: szary (makieta T2) */.dun2 :is(.dwal,.dfbtn) img{width:32px!important;height:32px!important;margin:-6px 0}
 body.lay-new .pvdet{position:absolute;left:26px;right:26px;top:272px;bottom:22px;display:flex;flex-direction:column}   /* nazwa i statystyki zaraz pod linią podłogi (262 px), FIGHT na dole */
 body.lay-new .pvdet .pvgo{margin-top:auto}
 body.lay-new .pvh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-bottom:12px}   /* nazwa przeciwnika na środku, bonusy po prawej */
