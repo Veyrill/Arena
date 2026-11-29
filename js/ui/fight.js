@@ -138,6 +138,23 @@ function mobPick(back) {   // back = przycisk Back z render()
 }
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
 function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); if (f.offsetParent) deathSnd(); deathFx(f); } }, delay); }   // dźwięk tylko gdy animacja się odpala (okno walki widoczne)
+// LOCH – ZMIANA PRZECIWNIKA (makieta 1A): stary przeciwnik wyjeżdża w stronę przeciwną do kliknięcia (160 ms), nowy wjeżdża z drugiej strony (220 ms, lekkie przestrzelenie),
+// nazwa pojawia się chwilę później, wiersze dropów i opis wchodzą po kolei (co 40 ms). dunSwap = trwa wyjazd (kolejne kliknięcia czekają).
+let dunSwap = false;
+function dunSlideOut(dir) {
+  const st = document.querySelector('#body-dun .dstage'); if (!st || !st.offsetParent) return Promise.resolve();
+  const spr = st.querySelector('.pvbig'), nm = st.querySelector('.dsnm');
+  if (nm) nm.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
+  return spr ? spr.animate([{ translate: '0 0', opacity: 1 }, { translate: `${-dir * 260}px 0`, opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}) : Promise.resolve();
+}
+function dunSlideIn(dir) {
+  const st = document.querySelector('#body-dun .dstage'); if (!st) return;
+  const spr = st.querySelector('.pvbig'), nm = st.querySelector('.dsnm');
+  if (spr) spr.animate([{ translate: `${dir * 260}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1.1)' });
+  if (nm) nm.animate([{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 160, delay: 120, fill: 'backwards' });
+  [...document.querySelectorAll('#body-dun .ddr'), document.querySelector('#body-dun .dlorebox')].filter(Boolean)
+    .forEach((r, k) => r.animate([{ opacity: 0, translate: '12px 0' }, { opacity: 1, translate: '0 0' }], { duration: 160, delay: k * 40, fill: 'backwards', easing: 'ease-out' }));
+}
 let epick = -1;   // WYBÓR PRZECIWNIKA: podglądany przeciwnik w biomie (lista + podgląd, układ New)
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
@@ -644,7 +661,11 @@ document.addEventListener('click', e => {
     else if (a == 'fback') { setEsel(-1); endExp(); setLastMob(null); }   // Back w lewym górnym rogu okna walki (wyprawa) → wybór przeciwnika + plecak
     else if (a == 'esel') { if (mobOpen(eloc, +b.dataset.i)) { setEsel(+b.dataset.i); endExp(); setLastMob(null); } }   // zablokowany (niepokonany poprzedni) – nie da się wybrać
     else if (a == 'dloc') { const d = +b.dataset.i || 0; if (dunLvlOk(d)) { setDloc(d); __set_dfight(false); const pr = dProgOf(d), n = DUNS[d].mobs.length; __set_dsel(pr < n && !fishing.active ? pr : -1); __set_dview(Math.min(pr, n - 1)); } }   // otwarcie: wybrany kolejny niepokonany
-    else if (a == 'dsel') { const n = +b.dataset.i; __set_dview(n); __set_dsel(n <= dunProg() && !fishing.active ? n : -1); }   // każdy: podgląd dropów; walka z każdym pokonanym i kolejnym niepokonanym
+    else if (a == 'dsel') {   // każdy: podgląd dropów; walka z każdym pokonanym i kolejnym niepokonanym
+      const n = +b.dataset.i, old = Math.min(dview, curDun().mobs.length - 1), pick = () => { __set_dview(n); __set_dsel(n <= dunProg() && !fishing.active ? n : -1); };
+      if (n !== old) { if (!dunSwap) { dunSwap = true; const dir = n > old ? 1 : -1; dunSlideOut(dir).then(() => { dunSwap = false; pick(); render(); dunSlideIn(dir); }); } return; }   // ZMIANA PRZECIWNIKA (1A): stary wyjeżdża, potem nowy wjeżdża
+      pick();
+    }
     else if (a == 'dback') { const wasRaid = curDun().raid; setDloc(null); __set_dsel(-1); __set_dfight(false); if (wasRaid) setView('raid'); }   // z raidu wraca do zakładki Raids
     else if (a == 'rloc') { const d = +b.dataset.i; if (dunLvlOk(d)) { setView('dun'); setDloc(d); __set_dfight(false); const pr = dProgOf(d), n = DUNS[d].mobs.length; __set_dsel(pr < n && !fishing.active ? pr : -1); __set_dview(Math.min(pr, n - 1)); } }   // RAIDS: otwarcie raidu
     else if (a == 'dfight') {   // Fight pod Special drops: karta lochu zamienia się w walkę i walka startuje od razu

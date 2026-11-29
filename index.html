@@ -998,6 +998,7 @@ body.lay-new .card:has(#dunfight-slot){min-height:679px}   /* walka w lochu: ta 
 .dun2 .dstage .pvbig{position:absolute;left:50%;top:70px;margin-left:-96px}
 .dun2 .dstage .pvbig img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0009)}
 .dun2 .dstage.dlock .pvbig{filter:grayscale(1);opacity:.45}
+@keyframes dbreathe{0%,49%{translate:0 0}50%,100%{translate:0 -6px}}.dun2 .dstage .pvbig img{animation:dbreathe 1.6s infinite}   /* ODDECH: co 0,8 s przeciwnik w podglądzie podnosi się o 1 piksel sprite'a (×6), skokowo */
 .dun2 .dstage .mlvl{top:10px;right:12px;font-size:18px;text-shadow:2px 2px 0 #000}.dun2 .dstage .mwin{top:34px;bottom:auto;right:12px;font-size:16px;text-shadow:2px 2px 0 #000}
 .dun2 .dsnm{position:absolute;left:0;right:0;top:280px;text-align:center;line-height:1;color:var(--gold);text-shadow:2px 2px 0 #000}#body-dun#body-dun .dun2 b.dsnm{font-size:41px!important}   /* nazwa jak w podglądzie przeciwnika w Expedition (.pvnm) */
 .dun2 .dthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
