@@ -89,7 +89,10 @@ function render() {
   if (showNoRodMsg) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('upgrade')}<span>${hasRod() ? 'Equip a rod on equipment page 2!' : 'You do not have a fishing rod!'}</span></span><button onclick="window.closeNoRodMsg()">X</button></div>`;
 
   if (popupContainer.innerHTML !== popupHtml) {
+    const had = new Set([...popupContainer.querySelectorAll('.popup-msg')].map(m => m.textContent));
     popupContainer.innerHTML = popupHtml;
+    // OKIENKA „unlocked!” (makieta 3B): nowe okienko spada z góry i raz się odbija (320 ms); te, które już były, stoją w miejscu
+    popupContainer.querySelectorAll('.popup-msg').forEach(m => { if (!had.has(m.textContent)) m.animate([{ translate: '0 -80px', opacity: 0 }, { translate: '0 0', opacity: 1, offset: .6 }, { translate: '0 -8px', offset: .8 }, { translate: '0 0' }], { duration: 320, easing: 'ease-in' }); });
   }
 
   renderSlots();
