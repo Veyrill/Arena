@@ -181,6 +181,14 @@ function fadeBlack(card, ms, on) {
 // clipBox: na czas animacji #loccards przycina karty (z marginesem na cień), żeby nie wjeżdżały na sąsiednie panele
 let actSwap = false;
 const clipBox = (el, on) => { if (el) { el.style.overflow = on ? 'clip' : ''; el.style.overflowClipMargin = on ? '16px' : ''; } };
+// PUNKT ATRYBUTU (makieta 5A): po kupnie liczba przy atrybucie podskakuje (×1,25, jaśniej), a po jej lewej wylatuje zielone „+1” (0,8 s)
+function statFx(k) {
+  const btn = [...document.querySelectorAll(`.plus[data-k="${k}"]`)].find(b => b.offsetParent), row = btn && btn.closest('.str, .sr'), v = row && row.querySelector('b'); if (!v || !v.offsetParent) return;
+  v.style.display = 'inline-block'; v.animate([{ scale: 1, filter: 'brightness(1)' }, { scale: 1.25, filter: 'brightness(1.6)', offset: .3 }, { scale: 1, filter: 'brightness(1)' }], { duration: 500, easing: 'ease-out' });
+  const r = v.getBoundingClientRect(), m = document.createElement('div'); m.textContent = '+1';
+  m.style.cssText = `position:fixed;left:${r.left - 34}px;top:${r.top + r.height / 2 - 13}px;font:700 24px m6x11,monospace;color:#5fcf70;text-shadow:2px 2px 0 #000;pointer-events:none;z-index:60`; fxLayer().appendChild(m);
+  m.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0', offset: .25 }, { opacity: 0, translate: '0 -26px' }], { duration: 800 }).finished.then(() => m.remove());
+}
 let epick = -1;   // WYBÓR PRZECIWNIKA: podglądany przeciwnik w biomie (lista + podgląd, układ New)
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
@@ -716,7 +724,7 @@ document.addEventListener('click', e => {
   }
 
   const pl = t.plus || t.closest('.plus');
-  if (pl) { buy(pl.dataset.k); return; }
+  if (pl) { const k = pl.dataset.k, v0 = me[k]; buy(k); if (me[k] > v0) setTimeout(() => statFx(k), 0); return; }   // po innych handlerach kliknięcia, które jeszcze przerysowują panel
 
   const c = t.closest('.cell[data-n]');
   if (c) { return sellMode ? sell(+c.dataset.n) : equip(+c.dataset.n); }
