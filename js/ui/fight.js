@@ -166,6 +166,17 @@ function tixFx(src) {
   const m = document.createElement('div'); m.textContent = '-1'; m.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 10}px;top:${r.top - 26}px;font:700 26px m6x11,monospace;color:#e5534b;text-shadow:2px 2px 0 #000;pointer-events:none;z-index:60`; L.appendChild(m);
   m.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0', offset: .25 }, { opacity: 0, translate: '0 -26px' }], { duration: 800 }).finished.then(() => m.remove());
 }
+// LOCH – otwarcie z listy: wybrany kolejny niepokonany przeciwnik
+function dunOpen(d) { if (dunLvlOk(d)) { setDloc(d); __set_dfight(false); const pr = dProgOf(d), n = DUNS[d].mobs.length; __set_dsel(pr < n && !fishing.active ? pr : -1); __set_dview(Math.min(pr, n - 1)); } }
+// WEJŚCIE DO LOCHU (makieta 3A): czarna nakładka na karcie lochu – fadeBlack(karta, ms, true) zaciemnia, (…, false) rozjaśnia i usuwa nakładkę
+// (nakładka w warstwie efektów, bo render() przebudowuje zawartość karty; przy rozjaśnianiu bierze nowy rozmiar karty – panel lochu jest wyższy niż lista)
+let dunFade = false, fadeEl = null;
+function fadeBlack(card, ms, on) {
+  if (on) { if (fadeEl) fadeEl.remove(); fadeEl = document.createElement('div'); fadeEl.style.cssText = 'position:fixed;background:#000;pointer-events:none;z-index:50'; fxLayer().appendChild(fadeEl); }
+  const e = fadeEl; if (!e) return Promise.resolve();
+  const r = card.getBoundingClientRect(); Object.assign(e.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  return e.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: ms, fill: 'forwards' }).finished.catch(() => {}).then(() => { if (!on) { e.remove(); if (fadeEl === e) fadeEl = null; } });
+}
 let epick = -1;   // WYBÓR PRZECIWNIKA: podglądany przeciwnik w biomie (lista + podgląd, układ New)
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
@@ -674,7 +685,8 @@ document.addEventListener('click', e => {
     else if (a == 'eback') { setEloc(null); setEsel(-1); epick = -1; }
     else if (a == 'fback') { setEsel(-1); endExp(); setLastMob(null); }   // Back w lewym górnym rogu okna walki (wyprawa) → wybór przeciwnika + plecak
     else if (a == 'esel') { if (mobOpen(eloc, +b.dataset.i)) { setEsel(+b.dataset.i); endExp(); setLastMob(null); } }   // zablokowany (niepokonany poprzedni) – nie da się wybrać
-    else if (a == 'dloc') { const d = +b.dataset.i || 0; if (dunLvlOk(d)) { setDloc(d); __set_dfight(false); const pr = dProgOf(d), n = DUNS[d].mobs.length; __set_dsel(pr < n && !fishing.active ? pr : -1); __set_dview(Math.min(pr, n - 1)); } }   // otwarcie: wybrany kolejny niepokonany
+    else if (a == 'dloc' && !dunFade && b.closest('.card')) { dunFade = true; const card = b.closest('.card'); fadeBlack(card, 150, true).then(() => { dunFade = false; dunOpen(+b.dataset.i || 0); render(); fadeBlack(card, 200, false); }); return; }   // WEJŚCIE DO LOCHU (makieta 3A): zaciemnienie 150 ms → panel lochu wyłania się z czerni 200 ms
+    else if (a == 'dloc') { if (!dunFade) dunOpen(+b.dataset.i || 0); }
     else if (a == 'dsel') {   // każdy: podgląd dropów; walka z każdym pokonanym i kolejnym niepokonanym
       const n = +b.dataset.i, old = Math.min(dview, curDun().mobs.length - 1), pick = () => { __set_dview(n); __set_dsel(n <= dunProg() && !fishing.active ? n : -1); };
       if (n !== old) { if (!dunSwap) { dunSwap = true; const dir = n > old ? 1 : -1; dunSlideOut(dir).then(() => { dunSwap = false; pick(); render(); dunSlideIn(dir); }); } return; }   // ZMIANA PRZECIWNIKA (1A): stary wyjeżdża, potem nowy wjeżdża
