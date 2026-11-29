@@ -161,6 +161,7 @@ const curMob = () => view == 'exp' ? (eloc != null && esel >= 0 && mobOpen(eloc,
 // LOCH – powtarzanie walk: każdy pokonany (i kolejny niepokonany) przeciwnik może być atakowany wielokrotnie.
 // Od 2026-11-29 bez przerw (cooldownów): każda walka w lochu kosztuje 1 Dungeon Ticket, zabierany przy STARCIE walki (przegrana też go zużywa).
 // Bilet: wspólny dla wszystkich lochów, dropi tylko z przeciwników wypraw od 10 poziomu (items.js, TICKET_DROP).
+const DUN_TIX_GIFT = 3;   // bilety na start za wbicie 10 poziomu (render.js, me.tixGift)
 const dunTix = () => (inv.find(x => x.mat && x.sl === 'dungeon_ticket') || {}).qty || 0;
 const useTicket = () => { const i = inv.findIndex(x => x.mat && x.sl === 'dungeon_ticket'); if (i < 0) return false; if ((inv[i].qty || 1) > 1) inv[i].qty--; else inv.splice(i, 1); return true; };
 const fmtCd = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
@@ -180,4 +181,4 @@ const NAME_SPRITE = {
   'Knight Shield': 'shield_knight', 'Drake Shield': 'shield_drake', 'Shadow Shield': 'shield_shadow',   // akt 2
   'Emerald Amulet': 'amulet_emerald', 'Frost Amulet': 'amulet_frost', 'Ruby Amulet': 'amulet_ruby'
 };
-export { NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };
+export { DUN_TIX_GIFT, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };
