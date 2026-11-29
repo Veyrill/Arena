@@ -615,6 +615,8 @@ function addTscrCss() {
     + '.tscr .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
     // MENU (ekran startowy, pauza): najechanie = przycisk lekko się podnosi (3 px, cień pod nim rośnie); bez strzałki – ::before to złote narożniki przycisku, zostają bez zmian
     + '.tscr .tmenu .tb{transition:transform .08s steps(2),box-shadow .08s steps(2)}'
+    // podniesienie NATYCHMIAST (bez przejścia) – przy szybkim przejechaniu myszką przejście 80 ms nie zdążyło ruszyć przycisku; opadanie po zjechaniu zostaje płynne (80 ms)
+    + '.tscr .tmenu .tb:hover{transition:none}'
     + '.tscr .tmenu .tb:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 7px 0 #000;color:#f1e5cc;border-color:#000}'   // border-color: ogólne button:hover w grze barwi ramkę – tu zostaje czarna
     + '.tscr .tmenu .tb.main:hover{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 7px 0 #000;color:#1a1206}'
     + '.tscr .tb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c4a170,inset 0 -4px 0 #1c140d,0 2px 0 #000}'
