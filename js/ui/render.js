@@ -145,7 +145,7 @@ function render() {
   const sRow = ([k, n, v]) => {
     const c = k && cost(k), ok = k && G0 >= c;
     // przycisk (+) owinięty w <span data-tip>, żeby dymek działał też na wyłączonym przycisku
-    return `<div class="sr${k ? ' at' : ''}"><span class="lb" data-tip="<b>${n}</b>${tips[n]}">${n}</span><i class="sdot"></i><b class="sv">${v}</b>${k ? `<span class="plusw" data-tip="${(ok ? `Cost: ${goldAmt(c)}` : `Missing ${goldAmt(c - G0)} (cost: ${goldAmt(c)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>` : ''}</div>`;
+    return `<div class="sr${k ? ' at' : ''}"><span class="lb" data-tip="<b>${n}</b>${tips[n]}">${n}</span><i class="sdot"></i><b class="sv">${v}</b>${k ? `<span class="plusw" data-tip="${(ok ? `Cost: ${goldAmt(c)}` : `Missing ${goldAmt(c - G0)} (cost: ${goldAmt(c)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}${!busy && !ok ? ' data-nogold' : ''}>+</button></span>` : ''}</div>`;
   };
   if (LAY_NEW) setHead(document.querySelector('#topbar .tbhead'), `hero/hero_${me.cls || 'warrior'}`, 3, 18);   // głowa bohatera w górnym pasku (×3)
   { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
@@ -162,7 +162,7 @@ function render() {
         { n: 'Damage', ic: 'ui/stat_damage', v: r(d.min) + '-' + r(d.max), key: 1 }, { n: 'Health', ic: 'skill_con', v: d.hp, key: 1 },
         { n: 'Armor', ic: 'ui/stat_armor', v: d.arm }, { n: 'Crit chance', ic: 'skill_crit', v: r(d.crit) + '%' },
         { n: 'Crit damage', ic: 'skill_mark', v: Math.round(d.critMul * 100) + '%' }];
-      const plusB = k => { const c = cost(k), ok = G0 >= c; return `<span class="plusw" data-tip="${(ok ? `Cost: ${goldAmt(c)}` : `Missing ${goldAmt(c - G0)} (cost: ${goldAmt(c)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}>+</button></span>`; };
+      const plusB = k => { const c = cost(k), ok = G0 >= c; return `<span class="plusw" data-tip="${(ok ? `Cost: ${goldAmt(c)}` : `Missing ${goldAmt(c - G0)} (cost: ${goldAmt(c)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}${!busy && !ok ? ' data-nogold' : ''}>+</button></span>`; };
       const ico = s => `<img class="stic" src="${ASSETS_DIR}/${s.ic.includes('/') ? s.ic : 'skills/' + s.ic}.png" alt="" draggable="false">`, tip = s => `data-tip="<b>${s.n}</b>${tips[s.n]}"`;
       const box = document.querySelector('.stnew');
       if (box) box.innerHTML = [['Attributes', ST.slice(0, 3)], ['Combat', ST.slice(3)]].map(([h, g]) => `<h6>${h}</h6>${g.map(s => `<div class="str${s.key ? ' key' : ''}">${ico(s)}<span class="stn" ${tip(s)}>${s.n}</span><b>${s.v}</b>${s.k ? plusB(s.k) : '<i class="stpl"></i>'}</div>`).join('')}`).join('');
@@ -233,7 +233,7 @@ function render() {
       + o.mats.map(m => `<div class="crmat" data-it="${m.it}">${m.ico}<span>${m.name}</span><em class="${m.have >= m.need * q ? 'ok' : 'no'}">${m.have} / ${m.need * q}</em></div>`).join('')
       + (o.gold ? `<div class="crmat" data-tip="<b>Gold</b>You have: ${window.G_GLOBAL}">${goldIco(32)}<span>Gold</span><em class="${window.G_GLOBAL >= o.gold * q ? 'ok' : 'no'}">${o.gold * q}</em></div>` : '')
       + `<div class="crft"><button data-crq="-1"${q <= 1 ? ' disabled' : ''}>-</button><b class="crqn">${q}</b><button data-crq="1"${q >= mx ? ' disabled' : ''}>+</button><button data-crq="max"${mx <= 1 ? ' disabled' : ''}>Max</button>`
-      + `<button class="crgo" data-btn="${o.key}" onclick="window.craftMany(${q},'${o.key.split(':')[0]}','${o.key.split(':')[1]}')"${o.can && !busy ? '' : ' disabled'}>Craft</button></div></div>`;
+      + `<button class="crgo" data-btn="${o.key}" onclick="window.craftMany(${q},'${o.key.split(':')[0]}','${o.key.split(':')[1]}')"${o.can && !busy ? '' : ' disabled'}${!o.can && !busy && o.gold && window.G_GLOBAL < o.gold * q && o.mats.every(m => m.have >= m.need * q) ? ' data-nogold' : ''}>Craft</button></div></div>`;
   } else crDet = `<div class="crdet"><small style="color:var(--mut)">${craftTab === 'eq' ? 'No gear designs learned yet. Defeat a boss for the first time or fight enemies of its area to find Crafting Designs.' : 'No crafting designs learned yet. Find Crafting Designs while fishing or fighting in the Forest.'}</small></div>`;
   // GEAR – kafelki: wiersz na biom, po lewej 2 przepisy od zwykłych przeciwników (5% każdy), po prawej (z odstępem) przepis z pierwszego zabicia bossa;
   // nieznany przepis = czarna sylwetka z „?” (dymek: skąd wypada), znany = ikona w ramce rzadkości (zielone tło = da się zrobić)
@@ -1018,6 +1018,23 @@ function flyCoins(rc, gold) {
     };
   }
 }
+
+// ZA MAŁO ZŁOTA (makieta 4C): klik w wyłączony przycisk, któremu brakuje tylko złota (data-nogold: + przy statystykach, Craft, ulepszenia Artifacts za złoto) –
+// przycisk trzęsie się na boki (300 ms), nad nim unosi się czerwony napis „Not enough gold”. Wyłączony przycisk nie dostaje „click”, więc słuchamy pointerdown
+// (przy pointer-events:none, jak .plus:disabled, trafienie idzie w opakowanie – szukamy przycisku w środku)
+let noGoldT = 0;
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || busy) return;
+  const t = e.target.closest && e.target.closest('[data-nogold], .plusw'), b = t && (t.matches('[data-nogold]') ? t : t.querySelector(':scope > [data-nogold]'));
+  if (!b || !b.disabled || !b.offsetParent) return;
+  b.getAnimations().forEach(a => a.id === 'nogold' && a.cancel());
+  const sh = b.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 300, easing: 'linear' }); sh.id = 'nogold';
+  if (performance.now() - noGoldT < 700) return; noGoldT = performance.now();   // napis najwyżej raz na 0,7 s (szybkie klikanie nie zasypuje ekranu)
+  const r = b.getBoundingClientRect(), d = document.createElement('div');
+  d.style.cssText = `position:fixed;left:${r.left + r.width / 2}px;top:${r.top - 22}px;translate:-50% 0;white-space:nowrap;pointer-events:none;font-size:16px;color:#ff6b6b;text-shadow:2px 2px 0 #000,0 0 3px #000`;
+  d.textContent = 'Not enough gold'; fxLayer().appendChild(d);
+  d.animate([{ transform: 'translateY(6px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: .2 }, { transform: 'translateY(0)', opacity: 1, offset: .7 }, { transform: 'translateY(-14px)', opacity: 0 }], { duration: 1000, easing: 'ease-out' }).finished.catch(() => {}).then(() => d.remove());
+}, true);
 
 function buy(k) {
   const c = cost(k); if (busy || window.G_GLOBAL < c) return;
