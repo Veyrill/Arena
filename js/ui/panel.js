@@ -603,6 +603,11 @@ const fmtPlayed = ms => { const m = Math.floor(ms / 60000); return `${Math.floor
 const fmtAgo = t => { if (!t) return ''; const d0 = new Date(); d0.setHours(0, 0, 0, 0); const days = Math.ceil((d0 - t) / 864e5);
   return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`; };
 const CLASP = n => `url(${ASSETS_DIR}/ui/stats/${n}.svg)`;
+// PRZYCISKI MENU: jedna lista dla podniesienia (CSS niżej) i dźwięku najechania – menu główne, lista postaci (Select Character), panel pauzy.
+// Nowe przyciski w tym stylu dodawaj tutaj, żeby wygląd i dźwięk się nie rozjechały.
+const TSCR_LIFT = ':is(.tmenu,.tslots) .tb';
+// DŹWIĘK NAJECHANIA (Soft tick): raz przy wejściu kursora na przycisk, tylko mysz
+function tscrHover(el) { el.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest(TSCR_LIFT); if (b && el.contains(b) && !b.contains(e.relatedTarget)) hoverSnd(); }); }
 // wspólne style (klasa .tscr = ekran startowy i panel pauzy) – wstawiane raz
 let tscrCss = false;
 function addTscrCss() {
@@ -615,16 +620,16 @@ function addTscrCss() {
     + '.tscr .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
     // MENU (ekran startowy, pauza) i LISTA POSTACI (Select Character): najechanie = przycisk lekko się podnosi (3 px, cień pod nim rośnie) zamiast podświetlenia;
     // bez strzałki – ::before to złote narożniki przycisku, zostają bez zmian
-    + '.tscr :is(.tmenu,.tslots) .tb{transition:transform .08s steps(2),box-shadow .08s steps(2)}'
+    + '.tscr ' + TSCR_LIFT + '{transition:transform .08s steps(2),box-shadow .08s steps(2)}'
     // podniesienie NATYCHMIAST (bez przejścia) – przy szybkim przejechaniu myszką przejście 80 ms nie zdążyło ruszyć przycisku; opadanie po zjechaniu zostaje płynne (80 ms)
-    + '.tscr :is(.tmenu,.tslots) .tb:hover{transition:none}'
-    + '.tscr :is(.tmenu,.tslots) .tb:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 7px 0 #000;color:#f1e5cc;border-color:#000}'   // border-color: ogólne button:hover w grze barwi ramkę – tu zostaje czarna
-    + '.tscr :is(.tmenu,.tslots) .tb.main:hover{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 7px 0 #000;color:#1a1206}'
+    + '.tscr ' + TSCR_LIFT + ':hover{transition:none}'
+    + '.tscr ' + TSCR_LIFT + ':hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 7px 0 #000;color:#f1e5cc;border-color:#000}'   // border-color: ogólne button:hover w grze barwi ramkę – tu zostaje czarna
+    + '.tscr ' + TSCR_LIFT + '.main:hover{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 7px 0 #000;color:#1a1206}'
     + '.tscr .tslots .tb.del:hover{color:#e08a7a}'   // kosz: bez rozjaśniania ikony, tylko podniesienie
     + '.tscr .tb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c4a170,inset 0 -4px 0 #1c140d,0 2px 0 #000}'
     + '.tscr .tb.main{color:#1a1206;font-size:30px;background:linear-gradient(#e6c88e,#c4a170);box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 4px 0 #000}'
-    + '.tscr .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}.tscr :is(.tmenu,.tslots) .tb.main:hover{background:linear-gradient(#e6c88e,#c4a170)}'
-    + '.tscr :is(.tmenu,.tslots) .tb:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -4px 0 #1c140d,0 2px 0 #000}.tscr :is(.tmenu,.tslots) .tb.main:active{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -4px 0 #9a7a48,0 2px 0 #000}'   // wciśnięcie: przycisk w dół
+    + '.tscr .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}.tscr ' + TSCR_LIFT + '.main:hover{background:linear-gradient(#e6c88e,#c4a170)}'
+    + '.tscr ' + TSCR_LIFT + ':active{transform:translateY(1px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -4px 0 #1c140d,0 2px 0 #000}.tscr ' + TSCR_LIFT + '.main:active{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -4px 0 #9a7a48,0 2px 0 #000}'   // wciśnięcie: przycisk w dół
     + '.tscr .tb.del{width:56px;height:56px;min-height:0;color:#e08a7a}.tscr .tb.del:hover{color:#ffb0a0}.tscr .tb.quit{color:#e8a090}'
     // okna z klamrami: grafitowe jak plecak
     + '.tscr .tframe{position:relative;background:#1c1c1e;border:3px solid #000;box-shadow:inset 0 0 0 2px #5a4c32,0 6px 0 #000}'
@@ -741,8 +746,7 @@ function showTitle() {
     quit: () => window.close()
   };
   ov.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && act[b.dataset.t]) act[b.dataset.t](b); });
-  // DŹWIĘK NAJECHANIA na przycisk menu (Play / Settings / Credits / Quit): raz przy wejściu kursora na przycisk, tylko mysz
-  ov.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.tmenu .tb'); if (b && !b.contains(e.relatedTarget)) hoverSnd(); });
+  tscrHover(ov);   // dźwięk najechania na przyciski menu i listy postaci
   // klawisze: Enter = główny przycisk (w menu: Play; na liście slotów: pierwszy zajęty slot), Esc = zamknij okienko / wróć do menu;
   // skróty gry (atak, zakładki…) są zablokowane, dopóki ekran jest widoczny
   addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return;
@@ -776,6 +780,7 @@ function openPause() {
     quit: () => { saveGame(); window.close(); }
   };
   pauseEl.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && act[b.dataset.t]) act[b.dataset.t](b); });
+  tscrHover(pauseEl);
 }
 // Esc: otwiera / zamyka panel pauzy. Gdy otwarty jest plecak / Quests, Esc zamyka je jak dotąd (obsługa wyżej), panel się nie otwiera.
 // Bez slotu (ekran startowy), przy wyborze klasy i w polach tekstowych – nic. Dopóki panel jest otwarty, skróty gry są zablokowane.
