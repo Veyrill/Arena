@@ -12,7 +12,7 @@ import { DEV, DEV_TIME, FISH, FIXED_ITEMS, MATS, PANEL_KEY, UNIQUES, devFlag, ma
 import { HOOK_TIERS, ROD_TIERS, makeHook, makeRod } from '../fishing.js';
 import { buffDexEnd, buffStrEnd, busy, dloc, fishing, foodBuff, inv, me, view } from '../state.js';
 import { SAVE_KEY, SAVE_SLOTS, SLOT, chooseSlot, deleteSlot, resetSave, saveGame, slotInfo, startAutosave } from '../save.js';
-import { btnSnd, typeSnd } from '../skillfx.js';
+import { btnSnd, hoverSnd, typeSnd } from '../skillfx.js';
 // ===== ID PRZEDMIOTÓW =====
 // Każdy rodzaj przedmiotu ma stałe, unikalne ID (niewidoczne w grze). Rozpiska: plik ITEM_IDS.md. Spawn po ID: panel DEV.
 // ZASADA: każdy NOWY przedmiot dostaje tu ID w swoim zakresie; istniejących ID nie zmieniamy ani nie używamy ponownie.
@@ -735,6 +735,8 @@ function showTitle() {
     quit: () => window.close()
   };
   ov.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b && act[b.dataset.t]) act[b.dataset.t](b); });
+  // DŹWIĘK NAJECHANIA na przycisk menu (Play / Settings / Credits / Quit): raz przy wejściu kursora na przycisk, tylko mysz
+  ov.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.tmenu .tb'); if (b && !b.contains(e.relatedTarget)) hoverSnd(); });
   // klawisze: Enter = główny przycisk (w menu: Play; na liście slotów: pierwszy zajęty slot), Esc = zamknij okienko / wróć do menu;
   // skróty gry (atak, zakładki…) są zablokowane, dopóki ekran jest widoczny
   addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return;
