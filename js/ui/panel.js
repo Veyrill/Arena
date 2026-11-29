@@ -613,16 +613,18 @@ function addTscrCss() {
     + '.tscr .tb{position:relative;display:flex;align-items:center;justify-content:center;width:380px;height:min(64px,6vh);min-height:48px;padding:0;font:600 26px "Pixelify Sans",sans-serif;color:#f1e5cc;letter-spacing:1px;cursor:pointer;'
     + 'background:linear-gradient(#3a2b1e,#2a1f15);border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
     + '.tscr .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
-    // MENU (ekran startowy, pauza): najechanie = przycisk lekko się podnosi (3 px, cień pod nim rośnie); bez strzałki – ::before to złote narożniki przycisku, zostają bez zmian
-    + '.tscr .tmenu .tb{transition:transform .08s steps(2),box-shadow .08s steps(2)}'
+    // MENU (ekran startowy, pauza) i LISTA POSTACI (Select Character): najechanie = przycisk lekko się podnosi (3 px, cień pod nim rośnie) zamiast podświetlenia;
+    // bez strzałki – ::before to złote narożniki przycisku, zostają bez zmian
+    + '.tscr :is(.tmenu,.tslots) .tb{transition:transform .08s steps(2),box-shadow .08s steps(2)}'
     // podniesienie NATYCHMIAST (bez przejścia) – przy szybkim przejechaniu myszką przejście 80 ms nie zdążyło ruszyć przycisku; opadanie po zjechaniu zostaje płynne (80 ms)
-    + '.tscr .tmenu .tb:hover{transition:none}'
-    + '.tscr .tmenu .tb:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 7px 0 #000;color:#f1e5cc;border-color:#000}'   // border-color: ogólne button:hover w grze barwi ramkę – tu zostaje czarna
-    + '.tscr .tmenu .tb.main:hover{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 7px 0 #000;color:#1a1206}'
+    + '.tscr :is(.tmenu,.tslots) .tb:hover{transition:none}'
+    + '.tscr :is(.tmenu,.tslots) .tb:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 7px 0 #000;color:#f1e5cc;border-color:#000}'   // border-color: ogólne button:hover w grze barwi ramkę – tu zostaje czarna
+    + '.tscr :is(.tmenu,.tslots) .tb.main:hover{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 7px 0 #000;color:#1a1206}'
+    + '.tscr .tslots .tb.del:hover{color:#e08a7a}'   // kosz: bez rozjaśniania ikony, tylko podniesienie
     + '.tscr .tb:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #c4a170,inset 0 -4px 0 #1c140d,0 2px 0 #000}'
     + '.tscr .tb.main{color:#1a1206;font-size:30px;background:linear-gradient(#e6c88e,#c4a170);box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 4px 0 #000}'
-    + '.tscr .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}.tscr .tmenu .tb.main:hover{background:linear-gradient(#e6c88e,#c4a170)}'
-    + '.tscr .tmenu .tb:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -4px 0 #1c140d,0 2px 0 #000}.tscr .tmenu .tb.main:active{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -4px 0 #9a7a48,0 2px 0 #000}'   // wciśnięcie: przycisk w dół
+    + '.tscr .tb.main:hover{background:linear-gradient(#f0d8a4,#d2b07c)}.tscr :is(.tmenu,.tslots) .tb.main:hover{background:linear-gradient(#e6c88e,#c4a170)}'
+    + '.tscr :is(.tmenu,.tslots) .tb:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -4px 0 #1c140d,0 2px 0 #000}.tscr :is(.tmenu,.tslots) .tb.main:active{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -4px 0 #9a7a48,0 2px 0 #000}'   // wciśnięcie: przycisk w dół
     + '.tscr .tb.del{width:56px;height:56px;min-height:0;color:#e08a7a}.tscr .tb.del:hover{color:#ffb0a0}.tscr .tb.quit{color:#e8a090}'
     // okna z klamrami: grafitowe jak plecak
     + '.tscr .tframe{position:relative;background:#1c1c1e;border:3px solid #000;box-shadow:inset 0 0 0 2px #5a4c32,0 6px 0 #000}'
@@ -684,6 +686,7 @@ function showTitle() {
     + '#title .tslot.empty .tport{opacity:.6}'
     + '#title .ttx{flex:1;font-size:21px;line-height:1.5;color:#f1e5cc}#title .ttx .tnm{font:600 34px "Pixelify Sans",sans-serif;color:#ecd29c;line-height:1.25}#title .ttx i{font-style:normal;color:#b3a083}'
     + '#title .tslot.empty .tnm{color:#b3a083}'
+    + '#title .tgap{display:inline-block;width:18px}'   // odstęp między informacjami w slocie (zamiast kropki)
     + '#title .tbt{display:flex;gap:12px}#title .tslot .tb{height:56px;min-height:0;font-size:24px}#title .tslot .tb.main{width:200px;font-size:26px}#title .tslot .tb.new{width:268px}'
     + '#title .tback{position:absolute;left:60px;bottom:50px;width:200px;height:56px;min-height:0;font-size:24px}'
     + '</style>');
@@ -720,7 +723,8 @@ function showTitle() {
         + `<div class="ttx"><div class="tnm">Empty slot</div><i>Start a new adventure</i></div><div class="tbt"><button class="tb new" data-t="slot" data-n="${n}">New Character</button></div></div>`;
       const cls = s.cls[0].toUpperCase() + s.cls.slice(1), ago = fmtAgo(s.t);
       return `<div class="tslot tframe"><div class="tsn">${n}</div><div class="tport"><img src="${ASSETS_DIR}/hero/hero_${esc(s.cls)}.png" alt="" draggable="false"></div>`
-        + `<div class="ttx"><div class="tnm">${esc(s.name)}</div><i>Level</i> ${s.lvl} ${cls} <i>· Act ${s.act}${s.loc ? ' · ' + esc(s.loc) : ''}</i><br><i>Played ${fmtPlayed(s.played)}${ago ? ' · ' + ago : ''}</i></div>`
+        // bez aktu i biomu; zamiast kropek między informacjami – odstęp (.tgap)
+        + `<div class="ttx"><div class="tnm">${esc(s.name)}</div><i>Level</i> ${s.lvl} ${cls}<br><i>Played ${fmtPlayed(s.played)}${ago ? '<span class="tgap"></span>' + ago : ''}</i></div>`
         + `<div class="tbt"><button class="tb main" data-t="slot" data-n="${n}">Play</button><button class="tb del" data-t="del" data-n="${n}" data-tip="Delete character">${TRASH_SVG}</button></div></div>`;
     }).join('')}</div><button class="tb tback" data-t="menu">Back</button>`;
   };
