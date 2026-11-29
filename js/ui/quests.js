@@ -106,13 +106,26 @@ function addXp(x) {
 }
 // postęp questów: k = rodzaj, n = ile, fish = id ryby (quest łowienia liczy tylko swoją rybę); cel osiągnięty → +1 Upgrade Token od razu
 // po upływie czasu (przed kliknięciem Reset) questy dalej się liczą
+// UKOŃCZONY QUEST (makieta 4A): ramka wiersza dwa razy błyska na złoto (700 ms), przycisk Collect wyskakuje z odbiciem (320 ms).
+// qFlash: quest → czas startu błysku (null = jeszcze niewidoczny, np. zamknięty panel – błyśnie przy pierwszym pokazaniu).
+// Panel jest przebudowywany przy render(), więc animacja wznawia się od miejsca, w którym była (currentTime), zamiast startować od nowa.
+const qFlash = new Map();
+function questFlash(left) {
+  if (!qFlash.size) return; const rows = $('body-quest-side').querySelectorAll('.qrow'), now = performance.now();
+  left.forEach((q, i) => { if (!qFlash.has(q)) return; const row = rows[i]; if (!row || !row.offsetParent) return;
+    const t0 = qFlash.get(q) ?? now, el = now - t0; qFlash.set(q, t0); if (el >= 700) { qFlash.delete(q); return; }
+    const off = { borderColor: 'var(--bd)', boxShadow: 'none' }, on = { borderColor: '#ffe680', boxShadow: '0 0 14px #f2c200aa' }, end = { borderColor: '#f2c200', boxShadow: 'inset 0 0 0 1px #f2c20066' };   // end = wygląd ukończonego (.qdone)
+    row.animate([off, on, off, on, end], { duration: 700 }).currentTime = el;
+    const b = row.querySelector('.qcol'); if (b && el < 320) b.animate([{ scale: .4, opacity: 0 }, { scale: 1.2, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 320, easing: 'ease-out' }).currentTime = el; });
+}
+addEventListener('arena:questsopen', () => { if (qFlash.size && me.quests) questFlash(questsLeft()); });   // okno Quests (układ New) właśnie otwarte
 function questEv(k, n = 1, fish) {
   const Q = me.quests; if (me.lvl < QUEST_LVL || !Q || Q.v !== 2) return;
   let ch = false;
   for (const q of Q.list) {
     if (q.k !== k || q.got >= q.need || (k === 'fish' && q.fish !== fish)) continue;
     q.got = Math.min(q.need, q.got + n); ch = true;
-    if (q.got >= q.need) { q.col = 0; say(`<b>Quest complete!</b> ${QUEST_KINDS[k].t(q.need, q)} – collect your <b class="t${MATS.upgrade_token.r}">${MATS.upgrade_token.name}</b> in the Quests panel`, 'crit'); }   // nagroda czeka na przycisk Collect
+    if (q.got >= q.need) { q.col = 0; qFlash.set(q, null); say(`<b>Quest complete!</b> ${QUEST_KINDS[k].t(q.need, q)} – collect your <b class="t${MATS.upgrade_token.r}">${MATS.upgrade_token.name}</b> in the Quests panel`, 'crit'); }   // nagroda czeka na przycisk Collect
   }
   if (ch) renderQuestSide();
 }
@@ -134,6 +147,7 @@ function renderQuestSide() {
   }).join('');
   // brak questów do zrobienia: lekko wyszarzone okienko z samym przyciskiem Reroll (aktywny dopiero po upływie czasu, wcześniej odlicza)
   $('body-quest-side').innerHTML = rows || `<div class="qempty"><small>All quests completed</small>${qRerollBtn()}</div>`;
+  questFlash(left);
   if (LAY_NEW) { const b = $('lpq'); if (b) b.classList.toggle('dot', left.some(q => q.got >= q.need)); }   // czerwona kropka: jest quest do odebrania
 }
 // questy do pokazania: nieukończone + ukończone, ale nieodebrane (przycisk Collect); odebrane znikają

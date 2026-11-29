@@ -151,6 +151,7 @@ const popSet = k => { const was = popKey, w0 = $('popwin');
   if (popClosing) { popClosing.onfinish = null; popClosing.cancel(); popClosing = null; }   // ponowne otwarcie w trakcie zamykania – przerwij chowanie
   popKey = k; document.body.classList.toggle('pop-bag', k === 'bag'); document.body.classList.toggle('pop-q', k === 'quests'); document.querySelectorAll('#dock [data-lp]').forEach(x => x.classList.toggle('on', x.dataset.lp === k)); popPlace();
   // OKNO „WYRASTA” Z IKONY (origin awareness): powiększenie od prawego dolnego rogu, który stoi przy klikniętej ikonie – 150 ms
+  if (k === 'quests' && k !== was) dispatchEvent(new Event('arena:questsopen'));   // quests.js: błysk ukończonego questa, który czekał na otwarcie okna
   const w = $('popwin'); if (k && k !== was && w && w.animate) w.animate([{ transform: 'scale(.55)', opacity: 0 }, { transform: 'scale(1.02)', opacity: 1, offset: .8 }, { transform: 'none', opacity: 1 }], { duration: 150, easing: 'ease-out' }); };
 addEventListener('resize', popPlace);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#dock [data-lp]'); if (b) return popSet(b.classList.contains('on') ? null : b.dataset.lp); if (e.target.closest && e.target.closest('#popwin .popx')) popSet(null); });
