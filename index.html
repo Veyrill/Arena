@@ -938,6 +938,9 @@ body.lay-new :is(#inv .cell,#slots .slot).r2{box-shadow:inset 0 0 0 2px #6aa5ff}
 body.lay-new :is(#inv .cell,#slots .slot).r3{box-shadow:inset 0 0 0 2px #c685f5}
 body.lay-new :is(#inv .cell,#slots .slot).r4{box-shadow:inset 0 0 0 2px #f2c200,0 0 6px #f2c20088}
 body.lay-new :is(#inv .cell,#slots .slot).r5{box-shadow:inset 0 0 0 2px #e53935,0 0 6px #e5393588}
+/* POŁYSK W PLECAKU (makieta 5B): ramki przedmiotów Epic i Legendary powoli jaśnieją i ciemnieją (2,4 s / 2 s) – tylko plecak, nie założony ekwipunek */
+@keyframes invglow3{0%,100%{box-shadow:inset 0 0 0 2px #c685f5}50%{box-shadow:inset 0 0 0 2px #e2bdfc,0 0 12px #c685f5aa}}@keyframes invglow4{0%,100%{box-shadow:inset 0 0 0 2px #f2c200,0 0 6px #f2c20088}50%{box-shadow:inset 0 0 0 2px #ffe680,0 0 16px #f2c200cc}}
+body.lay-new #inv .cell.r3{animation:invglow3 2.4s ease-in-out infinite}body.lay-new #inv .cell.r4{animation:invglow4 2s ease-in-out infinite}
 body.lay-new #inv .cell[hidden]{display:none}
 body.lay-new #inv .cell.lk{background:var(--pb);box-shadow:inset 0 0 0 1px var(--bd);opacity:.3;cursor:default!important}   /* miejsce zablokowane (ponad pojemność): wyblakły slot na grafitowym tle */
 body.lay-new #bagtabs{display:flex;flex-wrap:wrap;gap:4px;margin-left:10px}   /* wiele toreb – zakładki w kolejnych rzędach, nie rozpychają okna */
