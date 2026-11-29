@@ -1,7 +1,7 @@
 // efekty łowienia, efekty nagród, Fishpedia, drzewko łowienia, samouczek wędki
 import { $, ASSETS_DIR, DESIGN_IMG, GUIDE, RECIPES, goldIco, goldTgt } from './core.js';
 import { ALL_SETS, fPanMoved, gearFx, setCount, setEq, setFx } from './fishing_bonus.js';
-import { matIco, sizeIco } from './items.js';
+import { matIco, sizeIco, xpNeed } from './items.js';
 import { render, say } from './render.js';
 import { busy, eq1, eq2, equipPage, fishing, inv, me, upgradeItem, view } from '../state.js';
 import { DEV, FIXED_ITEMS, GEAR_SETS, MATS, makeFixed } from '../data.js';
@@ -100,8 +100,29 @@ function flyFish(id, delay, small) {
 // Liczba monet / kulek rośnie z nagrodą (2–7). Cel po trafieniu „podskakuje” i świeci; obok wylatuje napis +złoto / +XP.
 // holdGold / holdXp = wartości pokazywane do czasu dolecenia nagrody (null = pokazuj aktualne)
 let holdGold = null, holdXp = null;
-const releaseGold = () => { if (holdGold !== null) { holdGold = null; render(); } };
-const releaseXp = () => { if (holdXp !== null) { holdXp = null; render(); } };
+// LICZNIKI (4B): po dolocie nagrody liczba złota / XP „nabija się” od starej do nowej (600 ms, ease-out) i podskakuje (×1,25, rozbłysk)
+// W trakcie nabijania hold* trzyma bieżącą wartość, więc render() w tym czasie pokazuje to samo co licznik.
+// Gdy ktoś inny zmieni hold* w trakcie (np. kolejna walka), licznik się przerywa – nowa nagroda zrobi swój.
+let gTw = false, xTw = false;
+const tween = (ms, step, done) => { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / ms); if (step(1 - (1 - k) ** 3) === false) return; k < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); };
+const numPop = el => { if (!el) return; el.style.display = 'inline-block'; el.animate([{ scale: 1, filter: 'brightness(1)' }, { scale: 1.25, filter: 'brightness(1.6)', offset: .25 }, { scale: 1, filter: 'brightness(1)' }], { duration: 650, easing: 'ease-out' }); };
+const releaseGold = () => {
+  if (holdGold === null || gTw) return;
+  const from = +holdGold, to = window.G_GLOBAL, sp = () => document.querySelector('#gold span');
+  if (!(to > from) || !sp() || !sp().offsetParent) { holdGold = null; render(); return; }   // brak przyrostu / układ Classic – od razu
+  gTw = true; let cur = from; numPop(sp());
+  tween(600, e => { if (holdGold !== cur) { gTw = false; return false; } cur = holdGold = Math.round(from + (to - from) * e); const s = sp(); if (s) s.textContent = cur; },
+    () => { gTw = false; holdGold = null; render(); });
+};
+const releaseXp = () => {
+  if (holdXp === null || xTw) return;
+  const h = holdXp, from = h.xp, to = me.xp, need = xpNeed(h.lvl);
+  if (h.lvl !== me.lvl || !(to > from) || !$('xptx')) { holdXp = null; render(); return; }   // awans – od razu (animacja Level Up)
+  xTw = true; numPop($('xptx'));
+  tween(600, e => { if (holdXp !== h) { xTw = false; return false; } h.xp = Math.round(from + (to - from) * e);
+    $('xptx').textContent = `${h.xp} / ${need}`; $('xpf').style.width = Math.min(100, h.xp / need * 100) + '%'; },
+    () => { xTw = false; holdXp = null; render(); });
+};
 // from = opcjonalny prostokąt startu (DOMRect), np. przycisk Complete questa; domyślnie przeciwnik w oknie walki
 function flyReward(gold, xp, from) {
   setTimeout(() => { releaseGold(); releaseXp(); }, 1500);   // zabezpieczenie: zawsze pokaż aktualne wartości najpóźniej po 1,5 s
@@ -125,7 +146,7 @@ function flyReward(gold, xp, from) {
   const nG = Math.max(2, Math.min(7, Math.round(2 + gold / 25))), nX = Math.max(2, Math.min(7, Math.round(2 + xp / 120)));
   if (gold > 0) shoot(nG, goldTgt(), () => goldIco(32), 32, b => { releaseGold(); if (b) { pop(goldTgt()); floatText(`<span style="color:#f2c200">+${gold}</span>`, b.right - 40, b.top - 4); } }, 0, true); else releaseGold();
   const bar = $('xpf') && $('xpf').parentElement;
-  if (xp > 0) shoot(nX, bar, () => '<i class="xporb" style="width:32px;height:32px"></i>', 32, b => { releaseXp(); if (b) pop($('xpf').parentElement); }, 126); else releaseXp();   // bez napisu „+X XP” nad paskiem
+  if (xp > 0) shoot(nX, bar, () => '<i class="xporb" style="width:32px;height:32px"></i>', 32, b => { releaseXp(); if (b) { pop($('xpf').parentElement); floatText(`<span style="color:#c49cfa">+${xp} XP</span>`, b.right - 60, b.top - 4); } }, 126); else releaseXp();   // 4B: napis „+X XP” nad paskiem (jak +złoto)
 }
 // CRAFTING / COOKING: wytworzony przedmiot spada z ikony przepisu (wiersz z przyciskiem data-btn=key) prosto w dół do swojej komórki w plecaku; komórka „podskakuje”, nad przepisem wylatuje napis „+1 nazwa” w kolorze rzadkości. Wywoływać PO render().
 function flyToInv(key, item) {
