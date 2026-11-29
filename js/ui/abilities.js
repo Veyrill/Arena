@@ -222,12 +222,19 @@ function refreshAb() {
     const s = document.querySelector(`#skillbar .sk[data-key="${k}"]`); if (!s) return;
     const id = s.dataset.ab; if (!id) { s.classList.remove('off'); return; }
     const cd = fighting && fightIo.cd ? fightIo.cd[id] || 0 : 0;
+    { const pc = s._pcd || 0; s._pcd = cd; if (fighting && pc > 0 && pc !== Infinity && !cd) abReadyFx(s); }   // koniec odnowienia w walce: błysk slotu
     const a = abEff(id), ok = !fighting ? (!a.cost && !a.need) : !!(atkResolve && (fightIo.rage || 0) >= a.cost && !cd && (!a.need || (fightIo.ready && fightIo.ready[a.need])));
     s.classList.toggle('proc', fighting && ok && !!a.need);   // Decapitate: slot pulsuje, gdy się zapali
     s.classList.toggle('off', !ok);
     { const b = s.querySelector('.abc'); if (b) b.classList.toggle('norage', !!cd || (!!a.cost && (fighting ? fightIo.rage || 0 : 0) < a.cost)); }   // za mało Rage albo odnowienie → plakietka kosztu bez koloru
     const c = s.querySelector('.abcd'); if (c) { c.textContent = cd === Infinity ? 'USED' : cd ? cd : ''; c.classList.toggle('used', cd === Infinity); }   // ult po użyciu: USED do końca walki
   });
+}
+// UMIEJĘTNOŚĆ GOTOWA: biały błysk slotu (220 ms) i pop ikony ×1.2 (250 ms), gdy skończy się odnowienie
+function abReadyFx(s) {
+  const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0;border-radius:6px;background:#fff;pointer-events:none;z-index:2';
+  s.appendChild(w); w.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 220, easing: 'ease-out' }).finished.catch(() => {}).then(() => w.remove());
+  const ic = s.querySelector('.ic'); if (ic) ic.animate([{ scale: 1 }, { scale: 1.2, offset: .4 }, { scale: 1 }], { duration: 250, easing: 'ease-out' });
 }
 // AWANS UMIEJĘTNOŚCI (wiersz po lewej): biały błysk ikony, nowy numer „Lvl N” wbity jak pieczątka (duży → normalny, złoty → zwykły), pasek opada do zera
 function abUpFx(id) {
