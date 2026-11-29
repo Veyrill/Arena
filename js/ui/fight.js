@@ -625,6 +625,7 @@ document.addEventListener('click', e => {
   if (btn && !busy) {
     const targetView = btn.dataset.v;
     if (fishing.active && targetView === 'exp') return;
+    const changed = view !== targetView;   // do animacji zmiany zakładki (niżej)
     setView(targetView);
     setEloc(null); setEsel(-1); setDloc(null);
     if (targetView === 'craft') __set_craftTab('eq');   // wejście w Crafting = zakładka Gear
@@ -632,6 +633,8 @@ document.addEventListener('click', e => {
     if (targetView === 'fish' || targetView === 'upgrade') setEquipPage(2);
     else if (targetView === 'exp') setEquipPage(1);
     render();
+    // ZMIANA ZAKŁADKI (makieta 2A): nowa zakładka wchodzi z przezroczystości i unosi się o 10 px (180 ms); ponowne kliknięcie tej samej – bez animacji
+    if (changed) { const v = $('v-' + targetView); if (v && v.offsetParent) v.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 180, easing: 'ease-out' }); }
     return;
   }
 
