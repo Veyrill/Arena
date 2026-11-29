@@ -38,8 +38,18 @@ window.tupBuy = k => {
   if (k === 'bounty' && me.quests && me.quests.list) addQuest();
   if (k === 'couriers' && me.quests && me.quests.t) me.quests.t -= u.per * 60e3;
   say(`<b>${u.n}</b> upgraded to level ${l + 1}`);
-  saveGame(); render();
+  saveGame(); render(); tupFx(TOKEN_UPG.indexOf(u));
 };
+// KUPNO ULEPSZENIA (makieta 1B): kafelek podskakuje, przechodzi po nim pas światła, poziom „x / y” i licznik tokenów mrugają (×1,3, jaśniej)
+function tupFx(k) {
+  const t = document.querySelectorAll('#body-art .tupc')[k]; if (!t || !t.offsetParent) return;
+  t.animate([{ translate: '0 0' }, { translate: '0 -10px', offset: .35 }, { translate: '0 0', offset: .75 }, { translate: '0 -2px' }, { translate: '0 0' }], { duration: 360, easing: 'ease-out' });
+  t.style.position = 'relative'; t.style.overflow = 'hidden';
+  const sh = document.createElement('div'); sh.style.cssText = 'position:absolute;top:-20px;bottom:-20px;left:-80px;width:50px;background:linear-gradient(90deg,#fff0,#fff6,#fff0);transform:skewX(-20deg);pointer-events:none'; t.appendChild(sh);
+  sh.animate([{ left: '-80px' }, { left: t.offsetWidth + 40 + 'px' }], { duration: 450, delay: 120, easing: 'ease-in-out', fill: 'backwards' }).finished.then(() => { sh.remove(); t.style.position = t.style.overflow = ''; });
+  const pop = el => { if (!el) return; el.style.display = 'inline-block'; el.animate([{ scale: 1, filter: 'brightness(1)' }, { scale: 1.3, filter: 'brightness(1.6)', offset: .3 }, { scale: 1, filter: 'brightness(1)' }], { duration: 500, easing: 'ease-out' }); };
+  pop(t.querySelector('.tupl')); pop(document.querySelector('#body-art .tuptok b'));
+}
 // BATTLE SERIES: wybrana liczba walk z rzędu (me.series = 2 / 3 / 4; brak = 1), maks. = poziom (me.tup.series, z War Banner) + 1
 const seriesMax = () => DEV ? BANNER.max + 1 : tupLvl('series') + 1;   // DEV: Battle Series od razu pełna (2x / 3x / 4x), bez War Banner
 const seriesN = () => Math.max(1, Math.min(me.series || 1, seriesMax()));
