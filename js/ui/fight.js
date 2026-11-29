@@ -177,6 +177,10 @@ function fadeBlack(card, ms, on) {
   const r = card.getBoundingClientRect(); Object.assign(e.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   return e.animate([{ opacity: on ? 0 : 1 }, { opacity: on ? 1 : 0 }], { duration: ms, fill: 'forwards' }).finished.catch(() => {}).then(() => { if (!on) { e.remove(); if (fadeEl === e) fadeEl = null; } });
 }
+// ZMIANA AKTU (makieta 2B): karty krain odjeżdżają w bok (160 ms), nowe wjeżdżają z drugiej strony (220 ms) – wyższy akt z prawej. actSwap = trwa wyjazd.
+// clipBox: na czas animacji #loccards przycina karty (z marginesem na cień), żeby nie wjeżdżały na sąsiednie panele
+let actSwap = false;
+const clipBox = (el, on) => { if (el) { el.style.overflow = on ? 'clip' : ''; el.style.overflowClipMargin = on ? '16px' : ''; } };
 let epick = -1;   // WYBÓR PRZECIWNIKA: podglądany przeciwnik w biomie (lista + podgląd, układ New)
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
@@ -672,7 +676,14 @@ document.addEventListener('click', e => {
 
   // wybór aktu w bocznym menu Wyprawy
   const ac = t.closest('[data-act]');
-  if (ac && !busy && !fishing.active) { setEact(+ac.dataset.act); setEloc(null); setEsel(-1); render(); return; }
+  if (ac && !busy && !fishing.active) { const k = +ac.dataset.act, go = () => { setEact(k); setEloc(null); setEsel(-1); render(); };
+    if (actSwap) return; const lc = document.querySelector('#loccards .lcards'), old = [...document.querySelectorAll('#loccards .lstep')].findIndex(x => x.classList.contains('on'));
+    if (!lc || !lc.offsetParent || old < 0) { go(); return; }
+    actSwap = true; const dir = k > old ? 1 : -1; clipBox(lc.parentElement, true);
+    lc.animate([{ translate: '0 0', opacity: 1 }, { translate: `${-dir * 300}px 0`, opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}).then(() => {
+      actSwap = false; go(); const n = document.querySelector('#loccards .lcards'); if (!n) return; clipBox(n.parentElement, true);
+      n.animate([{ translate: `${dir * 300}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1.1)' }).finished.catch(() => {}).then(() => clipBox(n.parentElement, false)); });
+    return; }
 
   const fc = t.closest('[data-fish]');
   if (fc && !fishing.active) { fishing.sel = fc.dataset.fish; render(); return; }
