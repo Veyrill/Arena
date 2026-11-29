@@ -603,9 +603,9 @@ const fmtPlayed = ms => { const m = Math.floor(ms / 60000); return `${Math.floor
 const fmtAgo = t => { if (!t) return ''; const d0 = new Date(); d0.setHours(0, 0, 0, 0); const days = Math.ceil((d0 - t) / 864e5);
   return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`; };
 const CLASP = n => `url(${ASSETS_DIR}/ui/stats/${n}.svg)`;
-// PRZYCISKI MENU: jedna lista dla podniesienia (CSS niżej) i dźwięku najechania – menu główne, lista postaci (Select Character), panel pauzy.
-// Nowe przyciski w tym stylu dodawaj tutaj, żeby wygląd i dźwięk się nie rozjechały.
-const TSCR_LIFT = ':is(.tmenu,.tslots) .tb';
+// PRZYCISKI MENU: jedna lista dla podniesienia (CSS niżej) i dźwięku najechania – menu główne, lista postaci (Select Character), panel pauzy,
+// przyciski okienek (Settings / Credits / Delete Character). Nowe przyciski w tym stylu dodawaj tutaj, żeby wygląd i dźwięk się nie rozjechały.
+const TSCR_LIFT = ':is(.tmenu,.tslots,.trow) .tb';
 // DŹWIĘK NAJECHANIA (Soft tick): raz przy wejściu kursora na przycisk, tylko mysz
 function tscrHover(el) { el.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest(TSCR_LIFT); if (b && el.contains(b) && !b.contains(e.relatedTarget)) hoverSnd(); }); }
 // wspólne style (klasa .tscr = ekran startowy i panel pauzy) – wstawiane raz
@@ -623,6 +623,9 @@ function addTscrCss() {
     + '.tscr ' + TSCR_LIFT + '{transition:transform .08s steps(2),box-shadow .08s steps(2)}'
     // podniesienie NATYCHMIAST (bez przejścia) – przy szybkim przejechaniu myszką przejście 80 ms nie zdążyło ruszyć przycisku; opadanie po zjechaniu zostaje płynne (80 ms)
     + '.tscr ' + TSCR_LIFT + ':hover{transition:none}'
+    // BEZ DRGANIA: podniesiony przycisk odsłaniał dolne 3 px – kursor tam „spadał” z przycisku, przycisk opadał pod kursor i znowu się podnosił.
+    // Niewidoczny pasek pod podniesionym przyciskiem (tylko przy najechaniu) trzyma najechanie, dopóki kursor jest w jego starym miejscu.
+    + '.tscr ' + TSCR_LIFT + ':hover::after{content:"";position:absolute;left:-3px;right:-3px;top:-3px;bottom:-8px}'
     + '.tscr ' + TSCR_LIFT + ':hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 7px 0 #000;color:#f1e5cc;border-color:#000}'   // border-color: ogólne button:hover w grze barwi ramkę – tu zostaje czarna
     + '.tscr ' + TSCR_LIFT + '.main:hover{box-shadow:inset 0 0 0 2px #f6e2b4,inset 0 -6px 0 #9a7a48,0 7px 0 #000;color:#1a1206}'
     + '.tscr .tslots .tb.del:hover{color:#e08a7a}'   // kosz: bez rozjaśniania ikony, tylko podniesienie
