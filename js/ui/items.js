@@ -1,7 +1,7 @@
 // generowanie przedmiotów, ikony, dymki, drzewko Passives, nawigacja, dropy
 import { NAME_SPRITE, QUEST_LVL, curMob, seriesMax } from './quests.js';
 import { isCraftEq, $, AMULET_SPRITES, ASSETS_DIR, BAG, BANNER, BOOTS_SPRITES, COOK_QTY, DESIGN_IMG, DISHES, FOOD_MIN, GLOVES_SPRITES, GUIDE, LAY_NEW, RECIPES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, UNLOCK, actsOn, armorSprite, bagDropOk, bannerAct, bannerDropOk, cookLvlOk, dishIco, gearRecipeOf, giveMat, helmSprite, invCap, knowsRecipe, makeBag, makeBanner, ringSprite, scrollIco, scrollKind, trinketSprite, uiIco, weaponSprite } from './core.js';
-import { TUT_CARP, knowsDesign, makeDesign, pediaCount, rodDesignInPool } from './fishing_fx.js';
+import { TUT_CARP, fxLayer, knowsDesign, makeDesign, pediaCount, rodDesignInPool } from './fishing_fx.js';
 import { chestIco, fxLines, isBoss, pediaLine, setOf, setTip } from './fishing_bonus.js';
 import { bestBeatenMob, dfight, price } from './abilities.js';
 import { render, say } from './render.js';
@@ -277,7 +277,26 @@ function renderBuffs() {
     box.dataset.key = key;
     box.innerHTML = (strOn ? row('str', buffStrEnd) : '') + (dexOn ? row('dex', buffDexEnd) : '') + (foodOn ? food() : '');
   } else box.querySelectorAll('.buff-t').forEach(e => { const t = fmt(+e.dataset.end); if (e.textContent !== t) e.textContent = t; });
+  // UKŁAD NEW: górny wiersz buffów jest ukryty – buff z jedzenia jako ikona pod portretem postaci w oknie walki (też poza walką); w rogu minuty do końca, szczegóły w dymku
+  if (LAY_NEW) { const fbx = $('fightbox'); let fb = $('foodbuf');
+    if (!foodOn || !fbx) { if (fb) fb.remove(); }
+    else { if (!fb) { fb = document.createElement('div'); fb.id = 'foodbuf'; fbx.appendChild(fb); }
+      const k2 = foodBuff.kind + ':' + foodBuff.end + ':' + foodBuff.pct;
+      if (fb.dataset.key !== k2) { fb.dataset.key = k2; fb.dataset.tip = `<b>${DISHES[foodBuff.kind].name}</b>Increases maximum Health by ${foodBuff.pct}%`; fb.innerHTML = dishIco(foodBuff.kind, 32) + '<span class="fbt"></span>'; }
+      const m = `${Math.max(1, Math.ceil((foodBuff.end - now) / 60000))}m`, t = fb.querySelector('.fbt'); if (t.textContent !== m) t.textContent = m; } }
 }
+// ZJEDZENIE DANIA (makieta 3B): ikona buffa pod portretem wyskakuje (0 → ×1,3 → 1), rośnie z niej zielona obręcz, kilka zielonych iskier
+function foodFx() {
+  const fb = $('foodbuf'); if (!fb || !fb.offsetParent) return;
+  fb.animate([{ scale: 0 }, { scale: 1.3, offset: .6 }, { scale: 1 }], { duration: 300, easing: 'ease-out' });
+  const r = fb.getBoundingClientRect(), ring = document.createElement('div');
+  ring.style.cssText = `position:fixed;left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px;box-sizing:border-box;border:3px solid #5fcf70;border-radius:6px;pointer-events:none`;
+  fxLayer().appendChild(ring); ring.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 1.8 }], { duration: 400, easing: 'ease-out' }).finished.catch(() => {}).then(() => ring.remove());
+  for (let k = 0; k < 10; k++) { const d = document.createElement('div'), a = Math.random() * Math.PI * 2, rr = 20 + Math.random() * 30;
+    d.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 3}px;top:${r.top + r.height / 2 - 3}px;width:6px;height:6px;background:#7fe08a;pointer-events:none`; fxLayer().appendChild(d);
+    d.animate([{ translate: '0 0', opacity: 1 }, { translate: `${Math.cos(a) * rr}px ${Math.sin(a) * rr}px`, opacity: 0 }], { duration: 450 + Math.random() * 200, easing: 'ease-out' }).finished.catch(() => {}).then(() => d.remove()); }
+}
+addEventListener('arena:ate', () => setTimeout(foodFx, 0));
 
 // boczne menu wyboru ryby (na prawo od karty Łowienie)
 function renderFishSide() {

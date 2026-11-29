@@ -523,7 +523,7 @@ function eatFood(n) {
   if (i.qty > 1) i.qty--; else inv.splice(n, 1);
   Object.assign(foodBuff, { kind: i.kind, pct: d.hp, end: Date.now() + FOOD_MIN * 60 * 1000 });
   say(`Ate <b class="t${i.r}">${d.name}</b>: +${d.hp}% max Health for ${FOOD_MIN} minutes.` + (had && had !== i.kind ? ` (replaces ${DISHES[had].name})` : ''), 'crit');
-  render();
+  render(); dispatchEvent(new Event('arena:ate'));   // animacja ikony buffa (items.js)
 }
 const knowsRecipe = k => !!(fishing.recipes && fishing.recipes[k]);
 // WYMAGANY POZIOM GOTOWANIA (DISHES[].lvl): 1 / 3 / 6 / 10 / 15 / 20 / 25. Przepis da się poznać zawsze, ugotować – dopiero od tego poziomu.

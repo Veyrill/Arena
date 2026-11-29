@@ -894,6 +894,9 @@ body.lay-new .uf .ufb .bar.rage .hpp{font-size:13px}
 body.lay-new #fightbox #pbuffs,body.lay-new #fightbox #debuffs{top:144px!important}   /* buffy / debuffy 4 px pod ramkami postaci */
 /* BUFFY gracza zaczynają się pod ramką tuż za portretem i rosną w prawo; DEBUFFY wroga zaczynają się pod ramką tuż przed portretem i rosną w lewo */
 body.lay-new #fightbox #pbuffs{left:72px!important}
+body.lay-new #fightbox #foodbuf{position:absolute;left:20px;top:144px;z-index:6;width:32px;height:32px;border:2px solid #3fbf4f;border-radius:4px;background:#14161b;box-shadow:0 0 4px #0008;cursor:help}   /* buff z jedzenia pod portretem (makieta 3B) */
+body.lay-new #fightbox #foodbuf img{display:block;width:32px;height:32px;image-rendering:pixelated}
+body.lay-new #fightbox #foodbuf .fbt{position:absolute;right:1px;bottom:-2px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000}
 body.lay-new #fightbox #debuffs{right:72px!important;flex-direction:row-reverse}
 /* poziom przeciwnika nie jest pokazywany w ramce walki – widać go w dymku „i” */
 body.lay-new #uf2 .mlvl{display:none}
