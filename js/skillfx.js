@@ -156,8 +156,10 @@ export function btnSnd(kind) { if (!on()) return; try { PR = 1 + (Math.random() 
   else { tickN(.018, .38, 3200, 2600); tickF('sine', 1100, 800, .03, .08); }
 } catch (e) {} finally { PR = 1; } }
 // NAJECHANIE NA PRZYCISK MENU (ekran startowy) – wariant A „Soft tick” z mockups/hover_sounds.html: bardzo ciche, suche „tyk”,
-// lżejsze niż kliknięcie (btnSnd); wysokość losowa ±4%, żeby szybkie przesuwanie myszką nie brzmiało jak seria
-export function hoverSnd() { if (!on()) return; try { PR = 1 + (Math.random() - .5) * .08; tickN(.012, .18, 3600, 3200); tick('sine', 1500, 1300, .015, .04); } catch (e) {} finally { PR = 1; } }
+// lżejsze niż kliknięcie (btnSnd); wysokość losowa ±4%, żeby szybkie przesuwanie myszką nie brzmiało jak seria;
+// limit: najwyżej jeden dźwięk na 40 ms (bardzo szybkie przejechanie przez kilka przycisków nie robi „karabinu”)
+let hoverAt = 0;
+export function hoverSnd() { if (!on()) return; const now = performance.now(); if (now - hoverAt < 40) return; hoverAt = now; try { PR = 1 + (Math.random() - .5) * .08; tickN(.012, .18, 3600, 3200); tick('sine', 1500, 1300, .015, .04); } catch (e) {} finally { PR = 1; } }
 // ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
 // pasek treningu pełny: krótkie retro „ding-ding”
 export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
