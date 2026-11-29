@@ -155,6 +155,17 @@ function dunSlideIn(dir) {
   [...document.querySelectorAll('#body-dun .ddr'), document.querySelector('#body-dun .dlorebox')].filter(Boolean)
     .forEach((r, k) => r.animate([{ opacity: 0, translate: '12px 0' }, { opacity: 1, translate: '0 0' }], { duration: 160, delay: k * 40, fill: 'backwards', easing: 'ease-out' }));
 }
+// ZUŻYCIE BILETU (makieta 3B): bilet na klikniętym przycisku (Fight! w lochu / Auto) „wciska się” i gaśnie, a nad nim wylatuje czerwone „-1” (0,8 s).
+// Przycisk znika przy starcie walki (render), więc animacja idzie na kopii ikony w warstwie efektów. tixFrom = { r: prostokąt ikony, h: jej HTML } sprzed render().
+let tixFrom = null;
+const tixSrc = el => { const i = el && el.offsetParent && el.querySelector('img'); return i ? { r: i.getBoundingClientRect(), h: i.outerHTML } : null; };
+function tixFx(src) {
+  if (!src || !src.r.width) return; const L = fxLayer(), { r } = src;
+  const g = document.createElement('div'); g.innerHTML = src.h; g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none;z-index:60`; L.appendChild(g);
+  g.animate([{ scale: 1, filter: 'brightness(1)', opacity: 1 }, { scale: .75, filter: 'brightness(.6)', opacity: 1, offset: .35 }, { scale: 1, filter: 'brightness(1)', opacity: 0 }], { duration: 420, easing: 'ease-out' }).finished.then(() => g.remove());
+  const m = document.createElement('div'); m.textContent = '-1'; m.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 10}px;top:${r.top - 26}px;font:700 26px m6x11,monospace;color:#e5534b;text-shadow:2px 2px 0 #000;pointer-events:none;z-index:60`; L.appendChild(m);
+  m.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0', offset: .25 }, { opacity: 0, translate: '0 -26px' }], { duration: 800 }).finished.then(() => m.remove());
+}
 let epick = -1;   // WYBÓR PRZECIWNIKA: podglądany przeciwnik w biomie (lista + podgląd, układ New)
 let deadMob = null;   // ŚMIERĆ PRZECIWNIKA: wróg pokonany w ostatniej walce – na ekranie wyniku zostaje ukryty (klasa .dead na #fm) do Collect / Back / nowej walki
 let dunRes = null;   // LOCH: wynik ostatniej walki ({ win }) – napis VICTORY / DEFEAT nad oknem walki w lochu; znika po Back albo przy nowej walce
@@ -188,7 +199,7 @@ $('go').onclick = async ev => {
   const mob = curMob(); if (!mob || busy || fishing.active || Date.now() < cdEnd) return;
   if (view == 'dun' && !dunTix()) return;   // loch: bez Dungeon Ticket walka się nie zaczyna
   { const need = view == 'exp' && ev ? seriesN() : 1; if (invFree() < need) { invFullMsg(need); return; } }   // PEŁNY PLECAK: walka się nie zaczyna (1 wolne miejsce na walkę, seria = tyle miejsc, ile walk)
-  if (view == 'dun') useTicket();   // loch: 1 bilet zabierany przy starcie walki (także gdy przegrasz)
+  if (view == 'dun') { const src = tixSrc($('go').classList.contains('gotix') ? $('go') : null) || tixFrom; tixFrom = null; useTicket(); tixFx(src); }   // loch: 1 bilet zabierany przy starcie walki (także gdy przegrasz)
   dunRes = null;   // nowa walka – stary napis VICTORY / DEFEAT znika
   // BATTLE SERIES: Auto na wyprawie z wybraną serią (2x–4x) = kilka walk z rzędu z tym samym przeciwnikiem, łup i nagrody zbierane razem
   const runs = view == 'exp' && ev ? seriesN() : 1; seriesTot = runs; seriesRun = 1;
@@ -672,7 +683,7 @@ document.addEventListener('click', e => {
     else if (a == 'dback') { const wasRaid = curDun().raid; setDloc(null); __set_dsel(-1); __set_dfight(false); if (wasRaid) setView('raid'); }   // z raidu wraca do zakładki Raids
     else if (a == 'rloc') { const d = +b.dataset.i; if (dunLvlOk(d)) { setView('dun'); setDloc(d); __set_dfight(false); const pr = dProgOf(d), n = DUNS[d].mobs.length; __set_dsel(pr < n && !fishing.active ? pr : -1); __set_dview(Math.min(pr, n - 1)); } }   // RAIDS: otwarcie raidu
     else if (a == 'dfight') {   // Fight pod Special drops: karta lochu zamienia się w walkę i walka startuje od razu
-      if (dsel >= 0 && dsel === Math.min(dview, curDun().mobs.length - 1) && dunTix() > 0 && !fishing.active) { __set_dfight(true); render(); setTimeout(() => $('go').onclick(), 0); return; }
+      if (dsel >= 0 && dsel === Math.min(dview, curDun().mobs.length - 1) && dunTix() > 0 && !fishing.active) { tixFrom = tixSrc(b); __set_dfight(true); render(); setTimeout(() => $('go').onclick(), 0); return; }
     }
     else if (a == 'dfback') {   // Back z walki → z powrotem lista przeciwników i dropy
       __set_dfight(false); dunRes = null;
