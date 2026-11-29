@@ -1,6 +1,6 @@
 // Artifacts (Upgrade Token), questy, Battle Series, loch – powtarzanie
 import { ABILS, dsel, myAb, ultOf } from './abilities.js';
-import { $, ASSETS_DIR, LAY_NEW, curDun, dKey, dunProg, giveMatQuiet, goldIco, mobOpen, uiIco } from './core.js';
+import { $, ASSETS_DIR, BANNER, LAY_NEW, curDun, dKey, dunProg, giveMatQuiet, goldIco, mobOpen, uiIco } from './core.js';
 import { MAX_LVL, __set_spDot, matIco, placeQuestSide, spDot, xpNeed } from './items.js';
 import { render, say } from './render.js';
 import { busy, dloc, eloc, esel, fishing, inv, me, view } from '../state.js';
@@ -41,7 +41,7 @@ window.tupBuy = k => {
   saveGame(); render();
 };
 // BATTLE SERIES: wybrana liczba walk z rzędu (me.series = 2 / 3 / 4; brak = 1), maks. = poziom (me.tup.series, z War Banner) + 1
-const seriesMax = () => tupLvl('series') + 1;
+const seriesMax = () => DEV ? BANNER.max + 1 : tupLvl('series') + 1;   // DEV: Battle Series od razu pełna (2x / 3x / 4x), bez War Banner
 const seriesN = () => Math.max(1, Math.min(me.series || 1, seriesMax()));
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ser]'); if (!b || busy) return;
   const n = +b.dataset.ser; me.series = seriesN() === n ? 1 : n; saveGame(); render(); });   // klik w zaznaczony = wyłączenie (1 walka)
