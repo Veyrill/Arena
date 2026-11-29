@@ -149,10 +149,20 @@ function flyReward(gold, xp, from) {
   if (xp > 0) shoot(nX, bar, () => '<i class="xporb" style="width:32px;height:32px"></i>', 32, b => { releaseXp(); if (b) { pop($('xpf').parentElement); floatText(`<span style="color:#c49cfa">+${xp} XP</span>`, b.right - 60, b.top - 4); } }, 126); else releaseXp();   // 4B: napis „+X XP” nad paskiem (jak +złoto)
 }
 // CRAFTING / COOKING: wytworzony przedmiot spada z ikony przepisu (wiersz z przyciskiem data-btn=key) prosto w dół do swojej komórki w plecaku; komórka „podskakuje”, nad przepisem wylatuje napis „+1 nazwa” w kolorze rzadkości. Wywoływać PO render().
+// CRAFTING (makieta 2A): przed wylotem ikona przepisu trzęsie się 0,3 s, błyska na biało i podskakuje – dopiero potem przedmiot leci do plecaka
 function flyToInv(key, item) {
   if (!item) return;
-  const btn = document.querySelector(`[data-btn="${key}"]`), src = btn && btn.closest('.rrow, .crdet') ? btn.closest('.rrow, .crdet').querySelector('.cell') : null;
-  if (!src || !src.offsetParent) return;
+  const srcOf = () => { const btn = document.querySelector(`[data-btn="${key}"]`); return btn && btn.closest('.rrow, .crdet') ? btn.closest('.rrow, .crdet').querySelector('.cell') : null; };
+  if (!srcOf()) return;
+  setTimeout(() => { const s0 = srcOf(); if (!s0 || !s0.offsetParent) return;   // po innych handlerach kliknięcia, które jeszcze przerysowują listę
+  s0.animate([{ translate: '0 0' }, { translate: '-3px 0' }, { translate: '3px 0' }, { translate: '-3px 0' }, { translate: '3px 0' }, { translate: '-2px 0' }, { translate: '0 0' }], { duration: 300, easing: 'steps(6)' })
+    .finished.catch(() => {}).then(() => { const s1 = srcOf(); if (!s1 || !s1.offsetParent) return;   // render() w trakcie mógł podmienić komórkę – bierzemy aktualną
+      const w = document.createElement('div'); w.style.cssText = 'position:absolute;inset:0;background:#fff;pointer-events:none;border-radius:inherit;z-index:2'; s1.appendChild(w);
+      w.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 200 }).finished.then(() => w.remove());
+      const ic = s1.querySelector('img, .px, span') || s1; ic.animate([{ scale: 1 }, { scale: 1.35, offset: .4 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
+      flyMade(s1, item); }); }, 0);
+}
+function flyMade(src, item) {
   const n = inv.indexOf(item), c0 = n >= 0 ? document.querySelector(`#inv [data-n="${n}"]`) : null, dock = $('lpc');
   // cel: widoczna komórka w plecaku; gdy okno plecaka zamknięte (układ New) albo przedmiot jest w innej torbie – ikona plecaka (jak ryba i łup)
   const tgt = c0 && c0.offsetParent ? c0 : dock && dock.offsetParent ? dock : $('invcard'); if (!tgt || !tgt.offsetParent) return;
