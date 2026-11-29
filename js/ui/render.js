@@ -1,6 +1,6 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
 import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
-import { isCraftEq, $, ASSETS_DIR, BAG, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
+import { isCraftEq, $, ASSETS_DIR, BAG, FSPDS, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
 import { DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
@@ -634,6 +634,13 @@ function render() {
       sr.hidden = !show;
       if (show) sr.innerHTML = fightOn && seriesTot > 1 ? `<span class="serp">Fight ${seriesRun}/${seriesTot}</span>`
         : Array.from({ length: seriesMax() - 1 }, (_, i) => i + 2).map(n => `<button data-ser="${n}" class="${seriesN() === n ? 'on' : ''}"${busy ? ' disabled' : ''} data-tip="<b>Battle Series</b>Auto fights ${n} times in a row. Loot and rewards are collected together at the end. The series stops if you lose.">${n}x</button>`).join(''); }
+    // DEV: PRĘDKOŚĆ WALKI na lewo od Auto (1.5x / 2x / 2.5x / 3x) – ta sama wartość co Settings → Fight speed (test); klik w aktywny = powrót do 1x
+    if (DEV) { let fs = $('fspd'); if (!fs) { fs = document.createElement('div'); fs.id = 'fspd'; $('go').insertAdjacentElement('beforebegin', fs);
+        fs.addEventListener('click', e => { const b = e.target.closest('button[data-dspd]'); if (!b) return; const v = +b.dataset.dspd, nv = window.FIGHT_SPD === v ? 1 : v;
+          window.FIGHT_SPD = nv; try { localStorage.setItem('arena_fspd', String(nv)); } catch (er) {} fs.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.dspd === nv)); }); }
+      if (!fs.firstChild) fs.innerHTML = FSPDS.filter(v => v > 1).map(v => `<button data-dspd="${v}" data-tip="<b>Fight speed (DEV)</b>Shorter pauses and faster animations. Click again to go back to 1x.">${v}x</button>`).join('');
+      fs.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.dspd === window.FIGHT_SPD));
+      fs.style.visibility = $('go').style.visibility; }
   }   // AUTO: przed walką i w jej trakcie – gra walczy sama wg Battle Plan
   refreshTip();
   checkSetFx();   // efekt po osiągnięciu progu bonusu setowego (2/4, 4/4)

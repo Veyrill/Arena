@@ -691,7 +691,7 @@ function showTitle() {
     + '#title .tsn{width:30px;text-align:center;font:700 28px Silkscreen,monospace;color:#7a6a52}'
     + '#title .tport{width:min(128px,11vh);height:min(128px,11vh);flex:none;background:#2e2218;border:3px solid #000;box-shadow:inset 0 0 0 2px #463526;display:flex;align-items:center;justify-content:center}'
     + '#title .tport img{width:96px;height:96px;image-rendering:pixelated}#title .tport b{font:700 48px Silkscreen,monospace;color:#5a4c32;text-shadow:3px 3px 0 #000}'
-    + '#title .tslot.empty .tport{opacity:.6}'
+    + '#title .tport img.tq{width:64px;height:64px;opacity:.55}'   // pusty slot: znak zapytania z gry (ui_question.png, 64 px = natywnie ×4) zamiast „+”
     + '#title .ttx{flex:1;font-size:21px;line-height:1.5;color:#f1e5cc}#title .ttx .tnm{font:600 34px "Pixelify Sans",sans-serif;color:#ecd29c;line-height:1.25}#title .ttx i{font-style:normal;color:#b3a083}'
     + '#title .tslot.empty .tnm{color:#b3a083}'
     + '#title .tgap{display:inline-block;width:18px}'   // odstęp między informacjami w slocie (zamiast kropki)
@@ -727,7 +727,7 @@ function showTitle() {
   // lista slotów (rysowana od nowa po każdej zmianie, np. usunięciu postaci)
   const drawSlots = () => {
     slots.innerHTML = `<div class="thd">SELECT CHARACTER</div><div class="tlist">${Array.from({ length: SAVE_SLOTS }, (_, i) => { const n = i + 1, s = slotInfo(n);
-      if (!s) return `<div class="tslot tframe empty"><div class="tsn">${n}</div><div class="tport"><b>+</b></div>`
+      if (!s) return `<div class="tslot tframe empty"><div class="tsn">${n}</div><div class="tport"><img class="tq" src="${ASSETS_DIR}/ui/ui_question.png" alt="" draggable="false"></div>`
         + `<div class="ttx"><div class="tnm">Empty slot</div><i>Start a new adventure</i></div><div class="tbt"><button class="tb new" data-t="slot" data-n="${n}">New Character</button></div></div>`;
       const cls = s.cls[0].toUpperCase() + s.cls.slice(1), ago = fmtAgo(s.t);
       return `<div class="tslot tframe"><div class="tsn">${n}</div><div class="tport"><img src="${ASSETS_DIR}/hero/hero_${esc(s.cls)}.png" alt="" draggable="false"></div>`

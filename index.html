@@ -413,7 +413,13 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .resv.win{color:#f5d88a}.resv.lose{color:#e05050}
 .ress{font-size:14px;font-weight:700;letter-spacing:.25em;color:var(--mut)}
 :root:not([data-theme=dark]) .resv.win{color:#e8b54a}
-#gorow{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:20px}#gorow #go{margin:0}#series{display:flex;gap:6px}#series[hidden]{display:none}#series button{min-width:44px;padding:3px 8px;font-weight:800}#series button.on{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}#series .serp{font-weight:800;color:var(--ac)}   /* BATTLE SERIES: 2x / 3x / 4x obok Auto (w jednym wierszu z #go) */
+#gorow{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:20px}#gorow #go{margin:0}#series,#fspd{display:flex;gap:8px;align-items:center}#series[hidden]{display:none}#series .serp{font-weight:800;color:var(--ac)}   /* BATTLE SERIES: 2x / 3x / 4x obok Auto (w jednym wierszu z #go); DEV: prędkość walki #fspd na lewo od Auto */
+/* „MINI AUTO” (mockups/slot_speed.html, V1): małe przyciski jak AUTO – ciemny brąz, aktywny bordowy jak AUTO; złote narożniki z body.lay-new button::before */
+#gorow :is(#series,#fspd) button{height:34px;min-width:52px;padding:0 10px;font-family:inherit;font-size:16px;font-weight:800;line-height:16px;text-transform:uppercase;color:#f6ecd8;background:#4a3d33;border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 #6e5b4b,inset 0 -3px 0 #2b221b}
+#gorow :is(#series,#fspd) button.on{color:#fbf0ea;background:#87434d;box-shadow:inset 0 2px 0 #c07a83,inset 0 -3px 0 #45202a}
+#gorow :is(#series,#fspd) button:hover:not(:disabled){border-color:#000;translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
+#gorow :is(#series,#fspd) button:active:not(:disabled){translate:0 3px;filter:none}
+#gorow #fspd{margin-right:10px}   /* odstęp od Auto (jak kreska w makiecie) */
 #go{display:block;width:auto;margin:20px auto 0;padding:6px 16px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
 /* DPS METER: średnie obrażenia na Twoją turę; dymek = obrażenia z każdego źródła */
 /* odznaka: ikonka wykresu + liczba + „dmg / turn”; po najechaniu podnosi się i świeci (zaprasza do sprawdzenia szczegółów) */
