@@ -548,13 +548,14 @@ function render() {
         const st = !ok ? `<span class="dpill lck">LEVEL ${X.req || 10}</span>` : pr >= N ? `<span class="dpill def">CLEARED</span>` : `<span class="dpill rdy">${pr}/${N}</span>`;
         const inner = `<b class="dnm">${X.n}</b><span class="dlv">${lv}</span><span class="dpg">${pips}</span><span class="dst">${st}</span>`;
         return ok ? `<button class="drow" style="--dc:${c}" data-a="dloc" data-i="${i}">${inner}</button>` : `<div class="drow lck" style="--dc:${c}">${inner}</div>`; }).join('') + `</div>` : (dfight ? back('dfback', dunRes && !fightOn ? '' : `${D.e} ${D.n}`) + (dunRes && !fightOn ? `<div class="dres">${dunRes.win ? '<span class="resv win">VICTORY</span><span class="ress">THE ENEMY HAS FALLEN</span>' : '<span class="resv lose">DEFEAT</span><span class="ress">YOU HAVE FALLEN</span>'}</div>` : '') : back('dback', `${D.e} ${D.n} · ${Math.min(dunProg(), N)}/${N}`))
-      // LEWO: dropy oglądanego przeciwnika (dview), PRAWO: kolumna przeciwników (każdego można kliknąć, żeby zobaczyć dropy;
-      // walczyć można tylko z kolejnym niepokonanym = dprog, dalsi zablokowani do czasu pokonania poprzedniego)
-      + (dfight ? `<div id="dunfight-slot"></div>` : `<div class="dunwrap"><div class="dunmobs">` + D.mobs.map((m, i) => {
-        const dP = dunProg(), st = i > dP ? 'lock' : 'open', on = i === Math.min(dview, N - 1);
-        // bez XP i bez kłódki: zablokowani są tylko wyszarzeni (bez przerw – walki kosztują Dungeon Ticket); ostatni przeciwnik bez czerwonej obwódki
-        return `<button class="tile dmob${on ? ' sel' : ''}${st === 'lock' ? ' dlock' : ''}" data-a="dsel" data-i="${i}"${busy ? ' disabled' : ''}>${lvlTag(m, false)}${winTag(m)}${mobIco(m, 64)}<b>${m.n}</b></button>`;
-      }).join('') + `</div><div class="dundrops">${dunDrops(D.mobs[Math.min(dview, N - 1)], Math.min(dview, N - 1))}${loreHtml(Math.min(dview, N - 1))}${dunFightBtn(Math.min(dview, N - 1))}</div></div>`);
+      // UKŁAD 2B (scena): LEWO – oglądany przeciwnik (dview) w dużym podglądzie na tle w szachownicę (jak wybór przeciwnika w Expedition),
+      // pod nim 3 miniatury przeciwników (każdego można kliknąć, żeby zobaczyć dropy; walczyć tylko z kolejnym niepokonanym = dprog, dalsi wyszarzeni);
+      // PRAWO – special drops jako lista z nazwami, opis (lore), na dole bilety i FIGHT z kosztem
+      + (dfight ? `<div id="dunfight-slot"></div>` : (() => { const v = Math.min(dview, N - 1), vm = D.mobs[v], dP = dunProg();
+        const thumbs = D.mobs.map((m, i) => `<button class="tile dmob${i === v ? ' sel' : ''}${i > dP ? ' dlock' : ''}" data-a="dsel" data-i="${i}"${busy ? ' disabled' : ''}>${mobIco(m, 64)}<b>${m.n}</b></button>`).join('');
+        return `<div class="dun2"><div class="dleft"><div class="dstage${v > dP ? ' dlock' : ''}">${lvlTag(vm, false)}${winTag(vm)}<div class="pvbig">${mobIco(vm, 192)}</div><b class="dsnm">${vm.n}</b></div>`
+          + `<div class="dthumbs">${thumbs}</div></div>`
+          + `<div class="dright"><div class="dundrops">${dunDrops(vm, v)}</div><div class="dlorebox">${loreHtml(v)}</div>${dunFightBtn(v)}</div></div>`; })());
   // okno walki: w trybie walki lochu przeniesione DO karty lochu (zamiast listy przeciwników), w pozostałych przypadkach na swoim miejscu nad plecakiem
   if (view == 'dun' && dloc != null && dfight && $('dunfight-slot')) $('dunfight-slot').appendChild(FIGHTBOX);
   else if (LAY_NEW) { if (FIGHTBOX.parentNode !== $('mcol')) $('mcol').insertBefore(FIGHTBOX, $('xpdock')); }   // walka nad paskiem XP   // układ New: plecak jest w prawej kolumnie – walka zostaje w środku

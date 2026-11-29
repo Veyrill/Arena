@@ -143,19 +143,23 @@ const questCollectOne = q => { if (!q || q.got < q.need || q.col !== 0) return f
 window.questCollect = i => { if (me.quests && questCollectOne(me.quests.list[i])) { saveGame(); render(); } };
 const qRerollBtn = () => { const rdy = Date.now() >= me.quests.t;
   return `<button class="qreroll" onclick="window.resetQuests()"${rdy ? '' : ' disabled'}><span data-qrr>${rdy ? 'New quests' : fmtCd(me.quests.t - Date.now())}</span></button>`; };
-// przycisk Fight pod Special drops: aktywny dla wybranego przeciwnika (pokonanego albo kolejnego niepokonanego), z licznikiem przerwy po wygranej
+// WIERSZ WALKI (układ 2B, wariant T2): po lewej ile masz biletów, po prawej FIGHT z kosztem w przycisku (1 bilet);
+// aktywny dla wybranego przeciwnika (pokonanego albo kolejnego niepokonanego), gdy masz bilet. 0 biletów: liczby na czerwono, przycisk nieaktywny.
 function dunFightBtn(i) {
-  const ok = dsel === i && dsel >= 0, n = dunTix();   // przycisk zawsze na dole panelu dropów (margin-top:auto), w tym samym miejscu dla każdego przeciwnika
-  return `<button class="dfbtn" data-a="dfight" data-tip="<b>${MATS.dungeon_ticket.name}</b>1 ticket per fight<br>You have: ${n}"${!ok || !n || busy || fishing.active ? ' disabled' : ''}>${n ? 'Fight!' : 'No ticket'}</button>`;
+  const ok = dsel === i && dsel >= 0, n = dunTix(), T = MATS.dungeon_ticket;
+  return `<div class="dfrow"><span class="dwal" data-it="mat:dungeon_ticket">${matIco('dungeon_ticket', 32, 22)}<b${n ? '' : ' class="dno"'}>${n}</b><span>${T.name}s</span></span>`
+    + `<button class="dfbtn" data-a="dfight" data-tip="<b>${T.name}</b>1 ticket per fight<br>You have: ${n}"${!ok || !n || busy || fishing.active ? ' disabled' : ''}>Fight! ${matIco('dungeon_ticket', 32, 22)}<span${n ? '' : ' class="dno"'}>1</span></button></div>`;
 }
+// SPECIAL DROPS jako lista (układ 2B): ikona w ramce rzadkości, nazwa w kolorze rzadkości, wymagany poziom, szansa; dymek przedmiotu po najechaniu na wiersz
 function dunDrops(m, mi) {
   const sd = m.sd || [];
-  const cells = sd.length ? `<div class="fdrops-lbl">Special drops</div><div class="fdrops">` + sd.map((x, n) => {
-    const u = FIXED_ITEMS[x.k], k = true;   // przedmioty z lochów zawsze widoczne (bez „?”)
-    const pic = k ? `<img src="${ASSETS_DIR}/${u.img}" alt="" draggable="false" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span style=&quot;font-size:22px&quot;>${u.e}</span>'">` : uiIco('ui_question', '❔', 32, 'opacity:.4');
-    return `<div class="fdrop" ${k ? `data-it="dsd:${mi}:${n}"` : `data-tip="<b>???</b>Not discovered yet<br>Chance: ${x.pct}%"`}><div class="cell${k ? ' r' + u.r : ' undisc'}${k && u.req && me.lvl < u.req ? ' noreq' : ''}">${pic}</div><small>${x.pct}%</small></div>`;
-  }).join('') + `</div>` : `<div class="fdrops-lbl">Special drops</div><small style="color:var(--mut)">None</small>`;
-  return cells;   // bez nagłówka z nazwą przeciwnika
+  if (!sd.length) return `<div class="fdrops-lbl">Special drops</div><small style="color:var(--mut)">None</small>`;
+  return `<div class="fdrops-lbl">Special drops</div><div class="ddlist">` + sd.map((x, n) => {
+    const u = FIXED_ITEMS[x.k], low = u.req && me.lvl < u.req;   // przedmioty z lochów zawsze widoczne (bez „?”)
+    const pic = `<img src="${ASSETS_DIR}/${u.img}" alt="" draggable="false" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span style=&quot;font-size:22px&quot;>${u.e}</span>'">`;
+    return `<div class="ddr" data-it="dsd:${mi}:${n}"><div class="cell r${u.r}${low ? ' noreq' : ''}">${pic}</div><b class="t${u.r}">${u.name}</b>`
+      + `<small${low ? ' class="dno"' : ''}>${u.req ? 'Lv ' + u.req : ''}</small><em class="t${u.r}">${x.pct}%</em></div>`;
+  }).join('') + `</div>`;
 }   // przeciwnik, którego dropy widać w lewym panelu lochu (można kliknąć każdego)
 const curMob = () => view == 'exp' ? (eloc != null && esel >= 0 && mobOpen(eloc, esel) ? ALL_LOCS[eloc].mobs[esel] : null) : view == 'dun' ? (dloc != null && dsel >= 0 && dsel <= dunProg() && dsel < curDun().mobs.length ? curDun().mobs[dsel] : null) : null;
 // LOCH – powtarzanie walk: każdy pokonany (i kolejny niepokonany) przeciwnik może być atakowany wielokrotnie.

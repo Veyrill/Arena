@@ -988,6 +988,31 @@ body.lay-new .pvdrop{position:absolute;right:12px;top:12px;z-index:3;display:fle
 body.lay-new .pvdrop:hover{background:var(--b2hov);box-shadow:inset 0 0 0 2px var(--fr1),inset 0 -4px 0 var(--b2lo)}
 body.lay-new .pvdrop img{width:32px;height:32px;image-rendering:pixelated}
 body.lay-new .pvbig{position:absolute;left:50%;top:70px;margin-left:-96px}   /* sprite 32 px ×6, stopy na linii podłogi (262 px) */body.lay-new .pvbig img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0009)}
+/* LOCH – UKŁAD 2B (scena): lewo duży podgląd przeciwnika na tle jak wybór przeciwnika w Expedition (.epv: szachownica do linii podłogi 262 px) + 3 miniatury,
+   prawo lista special drops, opis, bilety i FIGHT z kosztem */
+.dun2{display:grid;grid-template-columns:430px 1fr;gap:12px;margin-top:8px}
+.dun2 .dleft{display:flex;flex-direction:column;gap:10px}
+.dun2 .dstage{position:relative;height:340px;border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 0 1px var(--fr2);overflow:hidden;
+  background:linear-gradient(#0000 0 262px,var(--pb) 262px),repeating-conic-gradient(#2b1f16 0 25%,#33251a 0 50%) 0 0/8px 8px}
+.dun2 .dstage .pvbig{position:absolute;left:50%;top:70px;margin-left:-96px}
+.dun2 .dstage .pvbig img{width:192px!important;height:192px!important;filter:drop-shadow(0 6px 0 #0009)}
+.dun2 .dstage.dlock .pvbig{filter:grayscale(1);opacity:.45}
+.dun2 .dstage .mlvl{top:10px;right:12px;font-size:18px;text-shadow:2px 2px 0 #000}.dun2 .dstage .mwin{top:34px;bottom:auto;right:12px;font-size:16px;text-shadow:2px 2px 0 #000}
+.dun2 .dsnm{position:absolute;left:0;right:0;top:280px;text-align:center;line-height:1;color:var(--gold);text-shadow:2px 2px 0 #000}#body-dun#body-dun .dun2 b.dsnm{font-size:41px!important}   /* nazwa jak w podglądzie przeciwnika w Expedition (.pvnm) */
+.dun2 .dthumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dun2 .dthumbs .dmob{padding:8px 4px 6px;min-height:0}.dun2 .dthumbs .dmob b{display:block;font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dun2 .dright{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dun2 .dundrops{flex:none;min-height:0}
+.dun2 .ddlist{display:flex;flex-direction:column}
+.dun2 .ddr{display:grid;grid-template-columns:44px 1fr auto 56px;align-items:center;gap:12px;padding:5px 6px;border-bottom:1px solid var(--bd);cursor:help}
+.dun2 .ddr:last-child{border-bottom:0}.dun2 .ddr:hover{background:#ffffff0a}
+.dun2 .ddr b{font-size:16px}.dun2 .ddr small{color:var(--mut);font-size:14px}.dun2 .ddr em{font-style:normal;font-weight:700;text-align:right}
+.dun2 .dno{color:#e5534b!important}
+.dun2 .dlorebox{flex:1;min-height:0;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.dun2 .dlorebox .dunlore{margin:0;padding:0;border:0}
+.dun2 .dfrow{display:flex;align-items:center;justify-content:flex-end;gap:16px}
+.dun2 .dwal{display:flex;align-items:center;gap:6px;color:var(--mut);cursor:help}.dun2 .dwal b{color:#f6dc94;font-size:18px}
+.dun2 .dfbtn{gap:8px;font-size:18px}body.lay-new #body-dun .dun2 .dfbtn:disabled{color:#9a8a7a;background:#3b322b;box-shadow:inset 0 2px 0 #54483e,inset 0 -4px 0 #241d18;cursor:default}body #body-dun .dun2 .dfbtn:disabled img{filter:grayscale(.6) brightness(.8)}   /* bez biletu / nie ten przeciwnik: szary (makieta T2) */.dun2 :is(.dwal,.dfbtn) img{width:32px!important;height:32px!important;margin:-6px 0}
 body.lay-new .pvdet{position:absolute;left:26px;right:26px;top:272px;bottom:22px;display:flex;flex-direction:column}   /* nazwa i statystyki zaraz pod linią podłogi (262 px), FIGHT na dole */
 body.lay-new .pvdet .pvgo{margin-top:auto}
 body.lay-new .pvh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-bottom:12px}   /* nazwa przeciwnika na środku, bonusy po prawej */
