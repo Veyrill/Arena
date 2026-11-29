@@ -52,6 +52,16 @@ function renderSlots() {
   { const t = document.querySelector('.eqsw-t'); if (t) { t.textContent = equipPage === 2 ? 'FISHING' : 'COMBAT'; document.querySelectorAll('.eqsw-dots i').forEach((d, i) => d.classList.toggle('on', equipPage === i + 1)); document.querySelectorAll('.eqsw-a').forEach(b => b.disabled = busy); } }   // przełącznik stron (układ New)
 }
 
+// WEJŚCIE DO WALKI (makieta 1A): bohater wjeżdża z lewej, przeciwnik z prawej (260 ms, z lekkim odbiciem), potem paski HP zjeżdżają z góry (180 ms)
+let fbIntroMob = null;
+function fightIntro() {
+  const ar = FIGHTBOX.querySelector('.arena'); if (!ar) return;
+  const [L, , R] = ar.children, ease = 'cubic-bezier(.2,.8,.3,1.1)';
+  [[L, -1], [R, 1]].forEach(([c, d]) => { if (c) c.animate([{ translate: `${d * 300}px 0`, opacity: 0 }, { opacity: 1, offset: .4 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: ease, fill: 'backwards' }); });
+  // paski HP: układ New – ramki postaci w górnych rogach (#uf1 / #uf2), Classic – paski pod postaciami
+  const bars = FIGHTBOX.querySelectorAll('.uf'); (bars.length ? bars : ar.querySelectorAll('.hpw'))
+    .forEach(h => h.animate([{ translate: '0 -40px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 180, delay: 220, easing: 'ease-out', fill: 'backwards' }));
+}
 function render() {
   const d = der(), g = gear(), r = Math.round;
 
@@ -563,6 +573,7 @@ function render() {
   else if (FIGHTBOX.parentNode !== $('invcard').parentNode || FIGHTBOX.nextElementSibling !== $('invcard')) $('invcard').before(FIGHTBOX);
 
   const m = curMob(); FIGHTBOX.hidden = !m || (view == 'dun' && !dfight);   // loch: okno walki tylko po kliknięciu Fight
+  { const show = FIGHTBOX.hidden || !FIGHTBOX.offsetParent ? null : m; if (show && show !== fbIntroMob) fightIntro(); fbIntroMob = show; }   // WEJŚCIE DO WALKI: tylko gdy okno walki pojawia się z nowym przeciwnikiem (seria / Auto z tym samym – bez animacji)
   // WYPRAWA: po kliknięciu przeciwnika znikają plecak i karta wyboru przeciwnika (zostaje samo okno walki z Back w lewym górnym rogu);
   // wracają po Collect / Back. Podczas łowienia wszystko zostaje (złowione ryby lecą do plecaka).
   if ((view != 'exp' || !m) && expRes) { endExp(); setTimeout(render, 0); }   // wyjście z ekranu wyniku bez Collect: łup i tak trafia do plecaka
