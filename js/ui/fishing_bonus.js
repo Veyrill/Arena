@@ -29,7 +29,7 @@ let btStep = 0;
 window.skipBestTut = () => { me.tutBest = 2; renderFightTut(); };
 // SAMOUCZEK QUESTA (po samouczku walki): me.tutQuest = 1 – podświetlony panel fabuły z Got it (→ 2).
 // me.tutClaim = 1 po 3. wygranej z Lynx (Collect przenosi na ekran z questem) – podświetlony Claim, koniec po kliknięciu (fight.js → 2).
-// SAMOUCZEK WĘDKI: me.tutCraft = 1 po Claim questa 3 (projekt wędki w plecaku, fight.js), 2 = koniec / pominięty.
+// SAMOUCZEK WĘDKI: me.tutCraft = 1 po Claim questa 5 (projekt wędki w plecaku, fight.js), 2 = koniec / pominięty.
 // Krok 1: otwórz plecak, 2: kliknij projekt (= nauka przepisu, plecak się zamyka), 3: Crafting w menu, 4: zakładka Fishing,
 // 5: przepis Stick and String (gdy nie jest zaznaczony), potem Craft albo – brak zasobów – czego brakuje i „wróć tu, gdy będziesz gotowy” (Got it = koniec).
 // SAMOUCZEK ŁOWIENIA: me.tutFish = 1 po wytworzeniu pierwszej wędki (core.js), 2 = koniec. Krok 1: Fishing w menu, 2: plecak, 3: kliknij wędkę (= założenie),

@@ -1052,8 +1052,8 @@ function say(t, c) {
 export { PITY_MULT, SLOT_PH, buy, dropMult, equip, fishTick, flyCoins, render, renderSlots, ringSlot, roll, say, scheduleCatch, sell, slotFits, slotPh, swapIn, toggleFishing, unequip, updateFishUI };
 
 // FABUŁA (wariant J3): widoczna w Expedition tylko na wyborze krain (eloc == null). me.story = { i: numer questu, c: licznik wygranych od startu questu }.
-// Postęp: kill – me.story.c, gold – złoto w plecaku, str – łączna siła z Attributes. Claim aktywny dopiero po zapełnieniu paska.
-export const storyVal = q => q.k === 'kill' ? ((me.story && me.story.c) || 0) : q.k === 'gold' ? Math.floor(window.G_GLOBAL || 0) : q.k === 'str' ? Math.round(der().str) : 0;
+// Postęp: kill – me.story.c, gold – złoto w plecaku, str – łączna siła z Attributes, mat – materiał w plecaku. Claim aktywny dopiero po zapełnieniu paska.
+export const storyVal = q => q.k === 'kill' ? ((me.story && me.story.c) || 0) : q.k === 'gold' ? Math.floor(window.G_GLOBAL || 0) : q.k === 'str' ? Math.round(der().str) : q.k === 'mat' ? matQty(q.mat) : 0;
 function renderStory() {
   const card = $('v-story'); if (!card) return;
   const on = view === 'exp' && eloc == null && !me.clsPick; card.hidden = !on; card.style.display = on ? '' : 'none'; if (!on) return;

@@ -377,7 +377,7 @@ const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if 
     .map(r => ({ k: r.to, p: boss ? 1 : CRAFT_EQ_CH })); };
 function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walki (wyprawa)
   const exp = view == 'exp', P = [], put = (it, crit) => { it.fresh = 1; if (exp) loot.push(it); else inv.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`, crit); };
-  // projekt wędki Stick and String nie wypada już z przeciwników – nagroda za quest 3 fabuły (STORY)
+  // projekt wędki Stick and String nie wypada już z przeciwników – nagroda za quest 5 fabuły (STORY)
   if (exp && bannerDropOk(mob)) P.push({ p: BANNER.ch, k: 'banner', give: () => { me.banAct = me.banAct || [0, 0, 0]; me.banAct[bannerAct(mob)] = 1; put(makeBanner(), 'crit'); } });
   if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
   if (bagDropOk(extra)) P.push({ p: BAG.ch, k: 'bag', give: () => { me.bagGot = 1; put(makeBag(), 'crit'); } });
