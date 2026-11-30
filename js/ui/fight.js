@@ -738,7 +738,9 @@ document.addEventListener('click', e => {
 
   const sc = t.closest('[data-story-claim]'); if (sc && !sc.disabled) {   // FABUŁA: Claim – quest zaliczony, następny (licznik od zera)
     const r = sc.getBoundingClientRect(); floatText('<span style="color:#ffd36b">Quest complete!</span>', r.left + r.width / 2, r.top, false, 900);
-    me.story.i++; me.story.c = 0; render(); return; }
+    const first = me.story.i === 0; me.story.i++; me.story.c = 0;
+    if (first && !me.tutBest) me.tutBest = 1;   // nagroda za quest 1: zakładka Bestiary odblokowana + samouczek Bestiary
+    render(); if (first) flashNav('best'); return; }
   const bs = t.closest('[data-bsel]'); if (bs) { bestSel = bs.dataset.bsel; render(); return; }   // BESTIARY: wybór wpisu
   const ba = t.closest('[data-bact]'); if (ba) { bestAct = +ba.dataset.bact; bestSel = null; render(); return; }   // BESTIARY: zmiana aktu
   const fc = t.closest('[data-fish]');

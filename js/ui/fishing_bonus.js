@@ -22,6 +22,12 @@ import { HOOK_TIERS, ROD_TIERS } from '../fishing.js';
 window.skipFightTut = () => { me.tutFight = 2; renderFightTut(); };
 let ftTgt = null, ftExtra = [], ftMid = 0;   // ftMid: 0 = kroki 4–5 jeszcze nie pokazane, 1 = damage meter odhaczony (Next), 2 = Auto przedstawione (koniec kroków w walce)
 window.ftNext = () => { ftMid++; renderFightTut(); };
+// SAMOUCZEK BESTIARY: me.tutBest = 1 po Claim questa 1 (Defeat 3 Lynx – nagroda: odblokowana zakładka Bestiary), 2 = ukończony / pominięty.
+// Ten sam wygląd co samouczek walki (#tutdim / #tuthole / #tutfb). Krok 1: przycisk Bestiary w menu; 2: lista przeciwników; 3: progi nagród; 4: łączny bonus.
+// btStep (0–2) = krok wewnątrz zakładki, nie jest zapisywany (po wczytaniu gry samouczek wraca do listy przeciwników)
+let btStep = 0;
+window.skipBestTut = () => { me.tutBest = 2; renderFightTut(); };
+window.btNext = () => { if (++btStep > 2) me.tutBest = 2; renderFightTut(); };
 // trwa jakaś skończona animacja w arenie (doskok, trafienie, liczby obrażeń)? zapętlone (np. oddech) się nie liczą
 const ftArenaAnim = () => { const ar = document.querySelector("#fightbox .arena"); return !!ar && document.getAnimations().some(a => { const t = a.effect && a.effect.target; return a.playState === "running" && t && t.nodeType === 1 && ar.contains(t) && isFinite(a.effect.getComputedTiming().endTime); }); };
 const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.style.visibility !== 'hidden';
@@ -29,7 +35,7 @@ function renderFightTut() {
   if (me.tutFight === 1 && busy) me.tutFight = 3;
   const tw = () => Object.values(eq1).find(i => i && i.tut), tl = () => (expRes && expRes.loot || []).some(i => i.tut), ti = () => inv.findIndex(i => i.tut);
   if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
-  let txt = '', step = 1, nxt = '', ftHold = false; ftTgt = null; ftExtra = [];
+  let txt = '', step = 1, nxt = '', ftHold = false, tot = 8, skipFn = 'skipFightTut', nxFn = 'ftNext'; ftTgt = null; ftExtra = [];
   if (me.tutFight === 1) ftMid = 0;   // przegrana → kroki w walce pokażą się znowu
   if (me.tutFight === 3 && !me.clsPick && ftMid < 2) {   // DAMAGE METER (krok 4) czeka na Understood – także gdy walka skończyła się po jednym ciosie; potem AUTO (krok 5) tylko w trakcie ręcznej walki
     if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length) ftHold = true;   /* meter czeka na swoją kolejkę – kroki po walce jeszcze nie */
@@ -61,6 +67,18 @@ function renderFightTut() {
         txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>, your first enemy. Check its stats, then press <b>FIGHT</b>.`; }
       else { ftTgt = document.querySelector('#body-exp .tile[data-a="esel"]:not([disabled])'); txt = 'Pick an enemy to face it.'; } }
   }
+  if (!ftTgt && !ftHold && me.tutBest === 1 && me.tutFight !== 1 && me.tutFight !== 3 && !busy && !me.clsPick) {   // SAMOUCZEK BESTIARY
+    tot = 4; skipFn = 'skipBestTut'; nxFn = 'btNext';
+    const q = s => document.querySelector('#body-best ' + s);
+    if (view !== 'best') { ftTgt = document.querySelector('#nav button[data-v="best"]'); if (ftTgt && ftTgt.hidden) ftTgt = null;
+      txt = 'Quest reward: the <b>Bestiary</b> is unlocked! Open it.'; }
+    else if (btStep === 0) { step = 2; ftTgt = q('.bcols'); nxt = 'Next';
+      txt = 'Every enemy you defeat in an <b>Expedition</b> is added here. Click an enemy to open its page.'; }
+    else if (btStep === 1) { step = 3; ftTgt = q('.tiers'); nxt = 'Next';
+      txt = 'Each enemy gives a bonus at <b>1, 5, 10, 25 and 50 wins</b>. More wins, more rewards.'; }
+    else { step = 4; ftTgt = q('.bbon'); nxt = 'Got it';
+      txt = 'Your total <b>Bestiary bonus</b> from all enemies. It is added to your stats for good.'; }
+  }
   document.body.classList.toggle('tut-tip', !!ftTgt && (step === 3 || step === 6 || step === 8));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
   let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
   document.querySelectorAll('.tutx').forEach(e => e.remove());
@@ -69,7 +87,7 @@ function renderFightTut() {
   if (!hole) { hole = document.createElement('div'); hole.id = 'tuthole'; document.body.appendChild(hole); }
   ftExtra.forEach(() => { const x = document.createElement('div'); x.className = 'tutx'; document.body.appendChild(x); });
   if (!bub) { bub = document.createElement('div'); bub.id = 'tutfb'; document.body.appendChild(bub); }
-  const html = `<div class="st">STEP ${step} OF 8</div><div>${txt}</div><div class="ft"><span class="dots">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<i${n <= step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.skipFightTut()">Skip tutorial</button></div>${nxt ? `<div class="nxr"><button class="nx" onclick="window.ftNext()">${nxt}</button></div>` : ''}`;
+  const html = `<div class="st">STEP ${step} OF ${tot}</div><div>${txt}</div><div class="ft"><span class="dots">${Array.from({ length: tot }, (_, i) => `<i${i < step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.${skipFn}()">Skip tutorial</button></div>${nxt ? `<div class="nxr"><button class="nx" onclick="window.${nxFn}()">${nxt}</button></div>` : ''}`;
   if (bub.dataset.h !== html) { bub.innerHTML = html; bub.dataset.h = html; }
   placeFightTut();
 }
@@ -104,7 +122,7 @@ function placeFightTut() {
   bub.style.setProperty('--ay', Math.max(16, Math.min(h - 40, r.top + r.height / 2 - y - 12)) + 'px');   // strzałka boczna na wysokości środka celu
 }
 let ftT = 0;
-const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
+const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
 requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}

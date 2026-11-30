@@ -238,7 +238,7 @@ const recipeFound = () => !!(fishing.recipes && Object.keys(fishing.recipes).len
 const NAV_GROUPS = [['ADVENTURE', ['exp', 'dun', 'art', 'best']], ['CHARACTER', ['abil', 'upg']], ['PROFESSIONS', ['fish', 'upgrade', 'cook', 'craft']], ['', ['set']]];   // grupy w menu ('' = linia oddzielająca)
 const NAV_ICO = { exp: 'weapon/weapon_sword.png', dun: 'enemies/enemy_spider_queen.png', art: 'materials/upgrade_token.png', best: 'enemies/enemy_wolf.png', abil: 'skills/abilities/ab_overhead.png', upg: 'ui/ui_skills.png',
   fish: 'fish/fish_carp.png', upgrade: 'fishing_rods/rod1.png', cook: 'food/cooked_carp.png', craft: 'materials/crafting_design.png' };   // brak wpisu (Settings) → ⚙️
-const NAV_LOCK = { cook: () => !recipeFound(), upgrade: () => pediaCount('fish_carp') < TUT_CARP, art: () => me.lvl < QUEST_LVL, dun: () => me.lvl < 10 && !UNLOCK() };   // Artifacts – od 5 poziomu, razem z Quests; Dungeons – od 10 poziomu (DEV „odblokuj wszystko” pokazuje zawsze)
+const NAV_LOCK = { cook: () => !recipeFound(), upgrade: () => pediaCount('fish_carp') < TUT_CARP, art: () => me.lvl < QUEST_LVL, dun: () => me.lvl < 10 && !UNLOCK(), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Artifacts – od 5 poziomu, razem z Quests; Dungeons – od 10 poziomu ; Bestiary – nagroda za quest 1 fabuły (Claim) (DEV „odblokuj wszystko” pokazuje zawsze)
 function navLocks() {
   for (const k in NAV_LOCK) {
     const hide = NAV_LOCK[k](), b = document.querySelector(`#nav button[data-v="${k}"]`); if (b) b.hidden = hide;
