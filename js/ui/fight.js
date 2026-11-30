@@ -1,6 +1,6 @@
 // efekty walki, przebieg walki, nagrody, wybór przeciwnika
 import { fightGen, mobXp, winTag } from './combat.js';
-import { $, ASSETS_DIR, LAY_NEW, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
+import { $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
 import { SPECIAL_DROPS, makeDesign, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
@@ -260,6 +260,8 @@ function flyLoot(srcs) {
 function deliverLoot(list) {   // łup → plecak: sprzęt jako przedmiot, materiały przez giveMat (doliczane do stosu, bez wpisu w logu)
   for (const it of list || []) { if (it._mk) for (let q = 0; q < (it.qty || 1); q++) giveMatQuiet(it._mk); else inv.push(it); }   // stos materiałów = qty sztuk
 }
+// POWRÓT NA EKRAN GŁÓWNY EXPEDITION (karty krain + panel fabuły): bez krainy i przeciwnika, zamknięte okno plecaka / questów
+function toLands() { setView('exp'); setEloc(null); setEsel(-1); epick = -1; popSet(null); render(); }
 function endExp() {   // zamyka ekran wyniku i oddaje niezebrany łup do plecaka
   if (expRes) deliverLoot(expRes.loot);
   delete me.pendLoot; expRes = null;
@@ -267,7 +269,10 @@ function endExp() {   // zamyka ekran wyniku i oddaje niezebrany łup do plecaka
 $('go').onclick = async ev => {
   if (fightOn) { if (!skipFight) { skipFight = true; $('go').disabled = true; doAttack(); } return; }   // AUTO w trakcie walki: gra dalej sama (ruchy wg Battle Plan), z animacjami, o 30% szybciej
   if (expRes && view == 'exp') { const fly = expRes.win ? [...document.querySelectorAll('[data-it^="loot:"]')].filter(c => c.offsetParent).map(c => ({ rect: c.getBoundingClientRect(), item: expRes.loot[+c.dataset.it.split(':')[1]] })).filter(x => x.item) : [];
-    endExp(); setEsel(-1); setLastMob(null); render(); flyLoot(fly); return; }   // Collect: łup wlatuje do plecaka   // Collect (łup → plecak) / Back; lastMob = null → przy następnym wyborze pełne HP i tarcza
+    endExp(); setEsel(-1); setLastMob(null);
+    const S = me.story;   // quest 1 fabuły zaliczony (3. Lynx) → od razu na ekran z questem, samouczek pokaże Claim
+    if (S && S.i === 0 && (S.c || 0) >= STORY[0].n && !me.tutClaim) { me.tutClaim = 1; toLands(); return; }
+    render(); flyLoot(fly); return; }   // Collect: łup wlatuje do plecaka   // Collect (łup → plecak) / Back; lastMob = null → przy następnym wyborze pełne HP i tarcza
   const mob = curMob(); if (!mob || busy || fishing.active || Date.now() < cdEnd) return;
   if (view == 'dun' && !dunTix()) return;   // loch: bez Dungeon Ticket walka się nie zaczyna
   { const need = view == 'exp' && ev ? seriesN() : 1; if (invFree() < need) { invFullMsg(need); return; } }   // PEŁNY PLECAK: walka się nie zaczyna (1 wolne miejsce na walkę, seria = tyle miejsc, ile walk)
@@ -738,7 +743,7 @@ document.addEventListener('click', e => {
 
   const sc = t.closest('[data-story-claim]'); if (sc && !sc.disabled) {   // FABUŁA: Claim – quest zaliczony, następny (licznik od zera)
     const r = sc.getBoundingClientRect(); floatText('<span style="color:#ffd36b">Quest complete!</span>', r.left + r.width / 2, r.top, false, 900);
-    const first = me.story.i === 0, q = STORY[me.story.i]; me.story.i++; me.story.c = 0;
+    const first = me.story.i === 0, q = STORY[me.story.i]; if (first) me.tutClaim = 2; me.story.i++; me.story.c = 0;
     if (q && q.give === 'rodDesign') { const it = makeDesign('rod'); it.fresh = 1; inv.push(it); fishing.rodDesignGot = true; say('Quest reward: ' + it.name + ' added to your Backpack'); }   // quest 3: projekt wędki do plecaka
     if (first && !me.tutBest) me.tutBest = 1;   // nagroda za quest 1: zakładka Bestiary odblokowana + samouczek Bestiary
     render(); if (first) flashNav('best'); return; }
@@ -824,4 +829,4 @@ if (devBtn) {
     gameConfirm(msg, DEV ? 'Turn off' : 'Turn on', () => { try { localStorage.setItem('arena_dev', DEV ? '0' : '1'); } catch (e) {} location.reload(); });
   };
 }
-export { renderBest, AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };
+export { toLands, renderBest, AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };

@@ -4,7 +4,7 @@ import { $, ASSETS_DIR, BAG_SLOTS, LAY_NEW, PULSE_CHANCE, __set_bagPage, bagPage
 import { FIGHTBOX, atkResolve, dpsHist, esc, heroBackT } from './abilities.js';
 import { matIco } from './items.js';
 import { render, say } from './render.js';
-import { expRes, fightOn, refreshTip, skipFight, tip2 } from './fight.js';
+import { expRes, fightOn, refreshTip, skipFight, tip2, toLands } from './fight.js';
 import { busy, eloc, eq1, eq2, esel, fishing, inv, me, ub, view } from '../state.js';
 import { ALL_LOCS, FISH, FISH_SETS, FIXED_ITEMS, GEAR_SETS, MATS, UNIQUES } from '../data.js';
 import { HOOK_TIERS, ROD_TIERS } from '../fishing.js';
@@ -27,6 +27,9 @@ window.ftNext = () => { ftMid++; renderFightTut(); };
 // btStep (0–2) = krok wewnątrz zakładki, nie jest zapisywany (po wczytaniu gry samouczek wraca do listy przeciwników)
 let btStep = 0;
 window.skipBestTut = () => { me.tutBest = 2; renderFightTut(); };
+// SAMOUCZEK QUESTA (po samouczku walki): me.tutQuest = 1 – podświetlony panel fabuły z Got it (→ 2).
+// me.tutClaim = 1 po 3. wygranej z Lynx (Collect przenosi na ekran z questem) – podświetlony Claim, koniec po kliknięciu (fight.js → 2).
+window.tqNext = () => { me.tutQuest = 2; renderFightTut(); };
 window.btNext = () => { if (++btStep > 2) me.tutBest = 2; renderFightTut(); };
 // trwa jakaś skończona animacja w arenie (doskok, trafienie, liczby obrażeń)? zapętlone (np. oddech) się nie liczą
 const ftArenaAnim = () => { const ar = document.querySelector("#fightbox .arena"); return !!ar && document.getAnimations().some(a => { const t = a.effect && a.effect.target; return a.playState === "running" && t && t.nodeType === 1 && ar.contains(t) && isFinite(a.effect.getComputedTiming().endTime); }); };
@@ -34,7 +37,7 @@ const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.styl
 function renderFightTut() {
   if (me.tutFight === 1 && busy) me.tutFight = 3;
   const tw = () => Object.values(eq1).find(i => i && i.tut), tl = () => (expRes && expRes.loot || []).some(i => i.tut), ti = () => inv.findIndex(i => i.tut);
-  if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
+  if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; me.tutQuest = 1; requestAnimationFrame(toLands); } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
   let txt = '', step = 1, nxt = '', ftHold = false, tot = 8, skipFn = 'skipFightTut', nxFn = 'ftNext'; ftTgt = null; ftExtra = [];
   if (me.tutFight === 1) ftMid = 0;   // przegrana → kroki w walce pokażą się znowu
   if (me.tutFight === 3 && !me.clsPick && ftMid < 2) {   // DAMAGE METER (krok 4) czeka na Understood – także gdy walka skończyła się po jednym ciosie; potem AUTO (krok 5) tylko w trakcie ręcznej walki
@@ -67,6 +70,13 @@ function renderFightTut() {
         txt = `This is the <b>${esc((ALL_LOCS[eloc].mobs[+ftTgt.dataset.i] || {}).n || 'enemy')}</b>, your first enemy. Check its stats, then press <b>FIGHT</b>.`; }
       else { ftTgt = document.querySelector('#body-exp .tile[data-a="esel"]:not([disabled])'); txt = 'Pick an enemy to face it.'; } }
   }
+  const onLands = view === 'exp' && eloc == null && !busy && !me.clsPick && me.tutFight !== 1 && me.tutFight !== 3;
+  if (!ftTgt && !ftHold && onLands && me.tutClaim === 1 && me.story && me.story.i === 0) {   // quest 1 zaliczony → Claim
+    tot = 1; ftTgt = document.querySelector('#v-story [data-story-claim]:not([disabled])');   // bez dodatkowej ramki panelu – zagnieżdżone dziury w przyciemnieniu (evenodd) znowu by je zaciemniły
+    txt = 'Quest complete! Press <b>Claim</b> to get your reward.'; }
+  else if (!ftTgt && !ftHold && onLands && me.tutQuest === 1) {   // pierwszy quest – opis panelu
+    tot = 1; nxFn = 'tqNext'; ftTgt = $('v-story'); nxt = 'Got it';
+    txt = 'This is your <b>quest</b>. Defeat <b>3 Lynx</b> in the <b>Forest</b>, then come back here and press <b>Claim</b> for the reward.'; }
   if (!ftTgt && !ftHold && me.tutBest === 1 && me.tutFight !== 1 && me.tutFight !== 3 && !busy && !me.clsPick) {   // SAMOUCZEK BESTIARY
     tot = 4; skipFn = 'skipBestTut'; nxFn = 'btNext';
     const q = s => document.querySelector('#body-best ' + s);
@@ -87,7 +97,7 @@ function renderFightTut() {
   if (!hole) { hole = document.createElement('div'); hole.id = 'tuthole'; document.body.appendChild(hole); }
   ftExtra.forEach(() => { const x = document.createElement('div'); x.className = 'tutx'; document.body.appendChild(x); });
   if (!bub) { bub = document.createElement('div'); bub.id = 'tutfb'; document.body.appendChild(bub); }
-  const html = `<div class="st">STEP ${step} OF ${tot}</div><div>${txt}</div><div class="ft"><span class="dots">${Array.from({ length: tot }, (_, i) => `<i${i < step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.${skipFn}()">Skip tutorial</button></div>${nxt ? `<div class="nxr"><button class="nx" onclick="window.${nxFn}()">${nxt}</button></div>` : ''}`;
+  const html = tot === 1 ? `<div>${txt}</div>${nxt ? `<div class="nxr"><button class="nx" onclick="window.${nxFn}()">${nxt}</button></div>` : ''}` : `<div class="st">STEP ${step} OF ${tot}</div><div>${txt}</div><div class="ft"><span class="dots">${Array.from({ length: tot }, (_, i) => `<i${i < step ? ' class="on"' : ''}></i>`).join('')}</span><button onclick="window.${skipFn}()">Skip tutorial</button></div>${nxt ? `<div class="nxr"><button class="nx" onclick="window.${nxFn}()">${nxt}</button></div>` : ''}`;
   if (bub.dataset.h !== html) { bub.innerHTML = html; bub.dataset.h = html; }
   placeFightTut();
 }
@@ -122,7 +132,7 @@ function placeFightTut() {
   bub.style.setProperty('--ay', Math.max(16, Math.min(h - 40, r.top + r.height / 2 - y - 12)) + 'px');   // strzałka boczna na wysokości środka celu
 }
 let ftT = 0;
-const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
+const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQuest === 1 || me.tutClaim === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
 requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
