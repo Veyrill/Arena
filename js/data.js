@@ -191,8 +191,8 @@ export const ACTS=[
 ];
 export const ALL_LOCS=[...LOCS,...LOCS2,...LOCS3];
 // BESTIARY (zakładka ADVENTURE → Bestiary): wygrane z każdym przeciwnikiem wypraw (bez lochów) – me.best[nazwa] = { k: wygrane, t: najszybsza wygrana w turach }.
-// Każdy osiągnięty próg (1 / 5 / 10 / 25 / 50 wygranych) = +0.2% do jednej statystyki gracza na stałe, wg przeciwnika: obrażenia / zdrowie / pancerz (kolejno po przeciwnikach).
-// Maks. na przeciwnika +1%; akt 1 (25 przeciwników) maks. +9% obrażeń, +8% zdrowia, +8% pancerza.
+// Nagrody za progi (na stałe, sumują się ze wszystkich przeciwników) – na razie te same dla każdego, skalowanie do zbalansowania:
+// 1 wygrana: +1 Strength albo +1 Dexterity (stałe dla przeciwnika: kolejno Dexterity, Strength, Dexterity… – Lynx = Dexterity), 5: +1 Vitality, 10: +0.2% damage, 25: +0.2% health, 50: +0.2% armor
 // FABUŁA (główne questy) – panel pod wyborem krain w Expedition; tylko obecny quest. k: kill = wygrane z mob od startu questu,
 // gold = złoto w plecaku, str = łączna siła (Attributes). Nagrody – na razie brak (Claim tylko zalicza).
 export const STORY = [
@@ -200,10 +200,12 @@ export const STORY = [
   { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50 },
   { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20 },
 ];
-export const BEST_TIERS = [1, 5, 10, 25, 50], BEST_PCT = 0.2;
-export const BEST_KINDS = ['dmg', 'hp', 'arm'], BEST_KIND_N = { dmg: 'damage', hp: 'health', arm: 'armor' };
-export const bestKind = m => BEST_KINDS[allMobsFlat0().indexOf(m) % 3];
+export const BEST_TIERS = [1, 5, 10, 25, 50];
+export const BEST_REW = [['sd', 1], ['con', 1], ['dmg', 0.2], ['hp', 0.2], ['arm', 0.2]];   // [statystyka, wartość] dla kolejnych progów; 'sd' = Strength albo Dexterity wg przeciwnika
+export const BEST_N = { str: 'Strength', dex: 'Dexterity', con: 'Vitality', dmg: 'damage', hp: 'health', arm: 'armor' }, BEST_FLAT = ['str', 'dex', 'con'];
 const allMobsFlat0 = (() => { let c; return () => c || (c = ALL_LOCS.flatMap(l => l.mobs)); })();
+export const bestRew = (m, ti) => { const [k, v] = BEST_REW[ti]; return [k === 'sd' ? (allMobsFlat0().indexOf(m) % 2 ? 'str' : 'dex') : k, v]; };   // nagroda progu ti (0–4) dla przeciwnika m
+export const bestRewTxt = ([k, v]) => BEST_FLAT.includes(k) ? `+${v} ${BEST_N[k]}` : `+${v}% ${BEST_N[k]}`;
 export const bestTier = k => BEST_TIERS.filter(n => (k || 0) >= n).length;   // ile progów osiągnięto przy k wygranych
 // WYPRAWA: wszyscy przeciwnicy wszystkich aktów mają 10% mniej HP (hpMul; lochy bez zmian)
 ALL_LOCS.forEach(l => l.mobs.forEach(m => { m.hpMul = 0.9; }));

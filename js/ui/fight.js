@@ -8,7 +8,7 @@ import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from '
 import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, bestBonus, bestInit, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
-import { ACTS, ACT_START, ALL_LOCS, STORY, BEST_KIND_N, BEST_PCT, BEST_TIERS, DEV, DUNS, LOCS, MATS, SL, ST, bestKind, bestTier, devFlag, makeFixed } from '../data.js';
+import { ACTS, ACT_START, ALL_LOCS, STORY, BEST_FLAT, BEST_N, BEST_TIERS, bestRew, bestRewTxt, DEV, DUNS, LOCS, MATS, SL, ST, bestTier, devFlag, makeFixed } from '../data.js';
 import { deathFx, deathSnd } from '../skillfx.js';
 import { isRod, isUpgradable, makeRod, previewGear } from '../fishing.js';
 // LICZBY OBRAŻEŃ: nad trafioną postacią wylatuje „37” (bez minusa) i znika w górę. Twoje ciosy – białe, ciosy wroga w Ciebie – czerwone,
@@ -143,13 +143,13 @@ function storyWin(mob) { const S = me.story = me.story || { i: 0, c: 0 }, q = ST
 function bestWin(mob, turns) {
   const B = bestInit(), o = B[mob.n] = B[mob.n] || { k: 0 }, t0 = bestTier(o.k);
   o.k++; if (turns > 0 && (!o.t || turns < o.t)) o.t = turns;
-  if (bestTier(o.k) > t0) { const kn = BEST_KIND_N[bestKind(mob)];
-    say(`Bestiary: <b>${mob.n}</b> ${o.k} ${o.k === 1 ? 'win' : 'wins'} – <b>+${BEST_PCT}% ${kn}</b>`, 'crit');
-    const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bestiary</span><br><span style="font-size:14px;color:#fff">+${BEST_PCT}% ${kn}</span>`, r.left + r.width / 2, r.top + 10, false, 700);
+  if (bestTier(o.k) > t0) { const kn = bestRewTxt(bestRew(mob, t0));   // nagroda nowego progu, np. +1 Dexterity / +0.2% damage
+    say(`Bestiary: <b>${mob.n}</b> ${o.k} ${o.k === 1 ? 'win' : 'wins'} – <b>${kn}</b>`, 'crit');
+    const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bestiary</span><br><span style="font-size:14px;color:#fff">${kn}</span>`, r.left + r.width / 2, r.top + 10, false, 700);
     flashNav('best'); }
 }
 // BESTIARY (zakładka w ADVENTURE): księga – lewa strona = przeciwnicy wybranego aktu wg krain (czarna sylwetka i ??? do pierwszej wygranej),
-// prawa = wpis wybranego przeciwnika: nazwa, poziom, kraina, najszybsza wygrana, wygrane i progi 1/5/10/25/50 (każdy +0.2% damage / health / armor).
+// prawa = wpis wybranego przeciwnika: nazwa, poziom, kraina, najszybsza wygrana, wygrane i progi 1/5/10/25/50 (nagrody z BEST_REW: flat Strength / Dexterity / Vitality, potem %).
 // bestAct = wybrany akt (null = akt najdalszej krainy z postępem), bestSel = nazwa wybranego przeciwnika
 let bestAct = null, bestSel = null;
 const bestActOf = li => ACT_START.filter(s => li >= s).length - 1;
@@ -161,19 +161,20 @@ function renderBest() {
   let m = mobs.find(x => x.n === bestSel); if (!m) { m = mobs[0]; bestSel = m.n; }
   const ico = (x, px) => `<span class="ico${wins(x) ? '' : ' sil'}">${mobIco(x, px)}</span>`;
   const found = mobs.filter(x => wins(x)).length;
-  const bon = [['dmg', bb.dmg], ['hp', bb.hp], ['arm', bb.arm]].map(([k, v]) => `<b>+${v}%</b> ${BEST_KIND_N[k]}`).join(' · ');
+  // wspólny bonus ze wszystkich przeciwników: wiersz flat (Strength / Dexterity / Vitality) i wiersz procentów (damage / health / armor)
+  const bon = `<div>${BEST_FLAT.map(k => `<b>+${bb[k]}</b> ${BEST_N[k]}`).join(' · ')}</div><div>${['dmg', 'hp', 'arm'].map(k => `<b>+${bb[k]}%</b> ${BEST_N[k]}`).join(' · ')}</div>`;
   const left = `<div class="bttl">BESTIARY</div>`
     + `<div class="bacts">${ACT_START.map((_, i) => `<button data-bact="${i}"${i === bestAct ? ' class="on"' : ''}>Act ${i + 1}</button>`).join('')}</div>`
     + `<div class="bsum"><span>Discovered <b>${found} / ${mobs.length}</b></span><div class="bpb g"><i style="width:${found / mobs.length * 100}%"></i></div></div>`
-    + `<div class="bbon" data-tip="<b>Bestiary bonus</b>All acts together. Every enemy gives +${BEST_PCT}% at ${BEST_TIERS.join(' / ')} wins.">${bon}</div>`
+    + `<div class="bbon" data-tip="<b>Bestiary bonus</b>All acts together. Every enemy gives a bonus at ${BEST_TIERS.join(' / ')} wins.">${bon}</div>`
     + `<div class="bcols">` + lands.map(l => `<div style="break-inside:avoid"><div class="blnd"><b>${l.n.toUpperCase()}</b><span>${l.mobs.filter(x => wins(x)).length} / ${l.mobs.length}</span></div>`
       + l.mobs.map(x => `<div class="bli${x === m ? ' sel' : ''}${wins(x) ? '' : ' no'}" data-bsel="${x.n}">${ico(x, 32)}<span>${wins(x) ? x.n : '???'}</span><span class="k">${wins(x) || ''}</span></div>`).join('') + '</div>').join('') + '</div>'
     + `<div class="pnum">- ${bestAct * 2 + 1} -</div>`;
-  const k = wins(m), o = B[m.n] || {}, t = bestTier(k), land = ALL_LOCS.find(l => l.mobs.includes(m)), kn = BEST_KIND_N[bestKind(m)];
+  const k = wins(m), o = B[m.n] || {}, t = bestTier(k), land = ALL_LOCS.find(l => l.mobs.includes(m));
   const nx = BEST_TIERS[t], pv = t ? BEST_TIERS[t - 1] : 0;
   const prog = nx ? `<div class="kills"><span>Wins: <b>${k}</b></span><div class="bpb"><i style="width:${(k - pv) / (nx - pv) * 100}%"></i></div><span class="mut">next at ${nx}</span></div>`
     : `<div class="kills"><span>Wins: <b>${k}</b></span><span style="color:#a8741a">Complete</span></div>`;
-  const tiers = BEST_TIERS.map(n => `<div class="tier${k >= n ? ' done' : ''}"><span class="ck">${k >= n ? '✔' : '○'}</span>${n} ${n === 1 ? 'win' : 'wins'}: <b>+${BEST_PCT}% ${kn}</b></div>`).join('');
+  const tiers = BEST_TIERS.map((n, i) => `<div class="tier${k >= n ? ' done' : ''}"><span class="ck">${k >= n ? '✔' : '○'}</span>${n} ${n === 1 ? 'win' : 'wins'}: <b>${bestRewTxt(bestRew(m, i))}</b></div>`).join('');
   let right;
   if (!k) right = `<div class="bent"><div class="hd"><div class="pic">${ico(m, 128)}</div><div><h3>???</h3><div class="meta">Lvl ${m.l} · ???</div></div></div>`
     + `<div class="locked">Defeat this enemy in an Expedition to start its entry.</div><div class="sec">PROGRESS</div><div class="tiers">${tiers}</div></div>`;
@@ -182,7 +183,7 @@ function renderBest() {
       + (o.t ? `<div class="meta" style="margin-top:4px">Fastest win: <b>${o.t} ${o.t === 1 ? 'turn' : 'turns'}</b></div>` : '') + `</div></div>`
       + prog
       + `<div class="sec">PROGRESS</div><div class="tiers">${tiers}</div>`
-      + `<div class="meta">Bonus from this enemy: <b style="color:#2f7a3c">+${+(t * BEST_PCT).toFixed(1)}% ${kn}</b></div></div>`; }
+      + `<div class="meta">Bonus from this enemy: <b style="color:#2f7a3c">${BEST_TIERS.slice(0, t).map((_, i) => bestRewTxt(bestRew(m, i))).join(' · ')}</b></div></div>`; }
   el.innerHTML = `<div class="bbook"><div class="bpage l">${left}</div><div class="bpage r">${right}<div class="pnum">- ${bestAct * 2 + 2} -</div></div></div>`;
 }
 function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); if (f.offsetParent) deathSnd(); deathFx(f); } }, delay); }   // dźwięk tylko gdy animacja się odpala (okno walki widoczne)

@@ -1,4 +1,4 @@
-import { FIXED_ITEMS, allMobsFlat, UPG, upgBranch, DEV, makeUnique, makeFixed, devFlag, GEAR_SETS, ALL_LOCS, BEST_PCT, bestKind, bestTier } from './data.js';
+import { FIXED_ITEMS, allMobsFlat, UPG, upgBranch, DEV, makeUnique, makeFixed, devFlag, GEAR_SETS, ALL_LOCS, bestRew, bestTier } from './data.js';
 
 // sp = skill points: +1 za każdy zdobyty poziom, każdy skill w drzewku kosztuje 1 sp
 // start: 0 skill pointów (także w DEV) – punkty tylko z awansów; w DEV można je ustawić w panelu (Character → Skill Points)
@@ -245,18 +245,18 @@ export function bestInit() {
   return me.best;
 }
 export function bestBonus() {
-  const o = { dmg: 0, hp: 0, arm: 0 }, B = bestInit();
-  for (const l of ALL_LOCS) for (const m of l.mobs) { const t = B[m.n] ? bestTier(B[m.n].k) : 0; if (t) o[bestKind(m)] += t * BEST_PCT; }
-  o.dmg = +o.dmg.toFixed(2); o.hp = +o.hp.toFixed(2); o.arm = +o.arm.toFixed(2); return o;
+  const o = { str: 0, dex: 0, con: 0, dmg: 0, hp: 0, arm: 0 }, B = bestInit();   // flat: str / dex / con, procenty: dmg / hp / arm
+  for (const l of ALL_LOCS) for (const m of l.mobs) { const t = B[m.n] ? bestTier(B[m.n].k) : 0; for (let i = 0; i < t; i++) { const [k, v] = bestRew(m, i); o[k] += v; } }
+  for (const k in o) o[k] = +o[k].toFixed(2); return o;
 }
 export function der(over) {
-  const g = gear(over), u = ub(), sb = gearSetFx(over), bb = bestBonus();   // bb = bonusy z Bestiary (%)
-  let baseStr = me.str + g.str + u.str;
+  const g = gear(over), u = ub(), sb = gearSetFx(over), bb = bestBonus();   // bb = bonusy z Bestiary (flat str / dex / con, % dmg / hp / arm)
+  let baseStr = me.str + g.str + u.str + bb.str;
   if (Date.now() < buffStrEnd) baseStr *= 1.1;
-  let baseDex = me.dex + g.dex + u.dex;
+  let baseDex = me.dex + g.dex + u.dex + bb.dex;
   if (Date.now() < buffDexEnd) baseDex *= 1.1;
   baseDex *= 1 + (u.dexPct || 0) / 100;   // Unholy Grace: +6.67% / 13.33% / 20% Dexterity
-  const s = Math.round(baseStr), d = Math.round(baseDex), c = me.con + g.con + u.con;
+  const s = Math.round(baseStr), d = Math.round(baseDex), c = me.con + g.con + u.con + bb.con;
   const hpPer = 4 + (u.vitEff || 0);   // HP za punkt Vitality (Headstrong: 4 → 5 przy 3/3)
   const baseHp = 40 + c * hpPer + me.lvl * 10;
   const foodPct = Date.now() < foodBuff.end ? foodBuff.pct : 0;   // jedzenie: +5…35% maks. HP (sumuje się z % ze skilli)
