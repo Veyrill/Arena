@@ -102,7 +102,10 @@ function renderFightTut() {
       txt = 'You learned the design! The rod is now in <b>Crafting</b>. Open it.'; }
     else if (craftTab !== 'gear') { step = 4; ftTgt = q('[data-ctab="gear"]'); txt = 'Fishing gear is in the <b>Fishing</b> tab.'; }
     else if (craftSel.gear !== 'gear:rod') { step = 5; ftTgt = q('[data-crsel="gear:rod"]'); txt = 'Click the <b>Stick and String</b>.'; }
-    else if (canCraftGear('rod')) { step = 5; ftTgt = q('.crgo:not([disabled])'); txt = 'You have everything you need. Press <b>Craft</b> to make your rod.'; }
+    else if (canCraftGear('rod')) { step = 5; ftTgt = q('.crgo:not([disabled])');   // dodatkowe ramki: co craftujemy (.crhd) i za co (.crmat – materiały i złoto)
+      ftExtra = [q('.crhd'), ...document.querySelectorAll('#body-craft .crmat')].filter(Boolean);
+      const need = R.mats.map(([m, n]) => `<b>${n} ${MATS[m].name}</b>`).concat(R.gold ? [`<b>${R.gold} gold</b>`] : []).join(' and ');
+      txt = `You are crafting the <b>Stick and String</b>, a Fishing Rod. It costs ${need}. You have everything, press <b>Craft</b>.`; }
     else { step = 5; ftTgt = q('.crdet'); nxt = 'Got it';
       const need = R.mats.map(([m, n]) => `<b>${n} ${MATS[m].name}</b>`).concat(R.gold ? [`<b>${R.gold} gold</b>`] : []).join(' and ');
       txt = `To craft it you need ${need}. ${R.mats.some(([m]) => m === 'wood') ? 'Wood drops from enemies in the <b>Forest</b>. ' : ''}Come back here when you are ready.`; }
