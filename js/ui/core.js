@@ -320,6 +320,7 @@ window.craftGear = to => {
   if (r.gold) window.G_GLOBAL -= r.gold;
   const it = to === 'rod' ? makeRod() : makeFixed(to); it.fresh = 1; inv.push(it);
   if (to === 'rod' && me.tutCraft === 1) me.tutCraft = 2;   // wędka wytworzona – koniec samouczka wędki
+  if (to === 'rod' && !me.tutFish) me.tutFish = 1;   // pierwsza wędka → samouczek łowienia (fishing_bonus.js)
   say(`Crafted: <b class="t${it.r}">${it.name}</b>!`, 'crit');
   render();
   flyToInv('gear:' + to, it);   // przedmiot wlatuje do plecaka

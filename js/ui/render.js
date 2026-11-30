@@ -972,7 +972,7 @@ function equip(n) {
     fishing.designs = fishing.designs || {}; fishing.designs[i.kind] = true; newRecipes.add('gear:' + i.kind);   // przebłysk na wierszu przepisu
     inv.splice(n, 1);
     say(`Learned: <b class="t${designItem(i.kind).r}">${designItem(i.kind).name}</b> – now craftable in Crafting → ${isCraftEq(i.kind) ? 'Gear' : 'Fishing'}!`, 'crit');
-    if (i.kind === 'rod' && !me.tutCraft) { me.tutCraft = 1; popSet(null); }   // pierwszy projekt wędki → samouczek craftingu (fishing_bonus.js); plecak zamknięty – nie zasłania Crafting
+    if (i.kind === 'rod' && (!me.tutCraft || me.tutCraft === 1)) { me.tutCraft = 1; popSet(null); }   // projekt wędki → samouczek craftingu trwa (fishing_bonus.js); plecak zamknięty – nie zasłania Crafting
     render(); flashNav('craft'); return;
   }
   delete i.fresh;

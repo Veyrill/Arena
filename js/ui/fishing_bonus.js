@@ -1,6 +1,6 @@
 // samouczek pierwszej walki, czas łowienia, bonusy łowienia, ikony debuffów
-import { FUPG, PEDIA_TIERS, RCOL, __set_fbOpen, __set_sdOpen, doubleCatch, fCanBuy, fMaxed, fRank, fSpent, fbOpen, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, offlineLog, pct1, pediaCount, pediaStep, rewardTxt, sdOpen } from './fishing_fx.js';
-import { $, ASSETS_DIR, BAG_SLOTS, LAY_NEW, PULSE_CHANCE, __set_bagPage, bagPage, canCraftGear, craftSel, craftTab, gearRecipeOf, giveMatQuiet, matQty } from './core.js';
+import { FUPG, PEDIA_TIERS, RCOL, __set_fbOpen, __set_sdOpen, doubleCatch, fCanBuy, fMaxed, fRank, fSpent, fbOpen, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, offlineLog, knowsDesign, pct1, pediaCount, pediaStep, rewardTxt, sdOpen } from './fishing_fx.js';
+import { popSet, $, ASSETS_DIR, BAG_SLOTS, LAY_NEW, PULSE_CHANCE, __set_bagPage, bagPage, canCraftGear, craftSel, craftTab, gearRecipeOf, giveMatQuiet, matQty } from './core.js';
 import { FIGHTBOX, atkResolve, dpsHist, esc, heroBackT } from './abilities.js';
 import { matIco } from './items.js';
 import { render, say } from './render.js';
@@ -29,9 +29,14 @@ let btStep = 0;
 window.skipBestTut = () => { me.tutBest = 2; renderFightTut(); };
 // SAMOUCZEK QUESTA (po samouczku walki): me.tutQuest = 1 – podświetlony panel fabuły z Got it (→ 2).
 // me.tutClaim = 1 po 3. wygranej z Lynx (Collect przenosi na ekran z questem) – podświetlony Claim, koniec po kliknięciu (fight.js → 2).
-// SAMOUCZEK WĘDKI: me.tutCraft = 1 po przeczytaniu Crafting Design: Stick and String (render.js), 2 = koniec / pominięty.
-// Krok 1: Crafting w menu, 2: zakładka Fishing, 3: przepis Stick and String (gdy nie jest zaznaczony), potem Craft (są zasoby – koniec po wytworzeniu, core.js)
-// albo – brak zasobów – opis, czego brakuje, i „wróć tu, gdy będziesz gotowy” (Got it = koniec).
+// SAMOUCZEK WĘDKI: me.tutCraft = 1 po Claim questa 3 (projekt wędki w plecaku, fight.js), 2 = koniec / pominięty.
+// Krok 1: otwórz plecak, 2: kliknij projekt (= nauka przepisu, plecak się zamyka), 3: Crafting w menu, 4: zakładka Fishing,
+// 5: przepis Stick and String (gdy nie jest zaznaczony), potem Craft albo – brak zasobów – czego brakuje i „wróć tu, gdy będziesz gotowy” (Got it = koniec).
+// SAMOUCZEK ŁOWIENIA: me.tutFish = 1 po wytworzeniu pierwszej wędki (core.js), 2 = koniec. Krok 1: Fishing w menu, 2: plecak, 3: kliknij wędkę (= założenie),
+// 4: Go fishing, 5: opis łowienia (Got it).
+window.skipFishTut = () => { me.tutFish = 2; renderFightTut(); };
+window.tfNext = () => { me.tutFish = 2; renderFightTut(); };
+let tfBag = false;   // plecak zamknięty raz po założeniu wędki (nie zasłania Go fishing)
 window.skipCraftTut = () => { me.tutCraft = 2; renderFightTut(); };
 window.tcNext = () => { me.tutCraft = 2; renderFightTut(); };
 window.tqNext = () => { me.tutQuest = 2; renderFightTut(); };
@@ -83,16 +88,41 @@ function renderFightTut() {
     tot = 1; nxFn = 'tqNext'; ftTgt = $('v-story'); nxt = 'Got it';
     txt = 'This is your <b>quest</b>. Defeat <b>3 Lynx</b> in the <b>Forest</b>, then come back here and press <b>Claim</b> for the reward.'; }
   if (!ftTgt && !ftHold && me.tutCraft === 1 && me.tutFight !== 1 && me.tutFight !== 3 && !busy && !me.clsPick) {   // SAMOUCZEK WĘDKI
-    tot = 3; skipFn = 'skipCraftTut'; nxFn = 'tcNext';   // wybór przepisu i Craft / opis – oba krok 3 (przepis zwykle jest już zaznaczony)
+    tot = 5; skipFn = 'skipCraftTut'; nxFn = 'tcNext';   // wybór przepisu i Craft / opis – oba krok 5 (przepis zwykle jest już zaznaczony)
     const q = s => document.querySelector('#body-craft ' + s), R = gearRecipeOf('rod');
-    if (view !== 'craft') { ftTgt = document.querySelector('#nav button[data-v="craft"]'); if (ftTgt && ftTgt.hidden) ftTgt = null;
-      txt = 'You learned to craft the <b>Stick and String</b>, your first Fishing Rod. Open <b>Crafting</b>.'; }
-    else if (craftTab !== 'gear') { step = 2; ftTgt = q('[data-ctab="gear"]'); txt = 'Open the <b>Fishing</b> tab.'; }
-    else if (craftSel.gear !== 'gear:rod') { step = 3; ftTgt = q('[data-crsel="gear:rod"]'); txt = 'Click the <b>Stick and String</b>.'; }
-    else if (canCraftGear('rod')) { step = 3; ftTgt = q('.crgo:not([disabled])'); txt = 'You have everything you need. Press <b>Craft</b> to make your rod.'; }
-    else { step = 3; ftTgt = q('.crdet'); nxt = 'Got it';
+    if (!knowsDesign('rod')) {   // projekt jeszcze w plecaku
+      const n = inv.findIndex(i => i && i.isDesign && i.kind === 'rod'), bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
+      if (n < 0) me.tutCraft = 2;   // projekt sprzedany / zniknął – koniec
+      else if (!bagOpen) { ftTgt = bag; txt = 'Quest reward: a <b>Crafting Design</b>! Open your <b>Backpack</b>.'; }
+      else { step = 2; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
+        if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { __set_bagPage(pg); render(); return; } }
+        if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
+        txt = 'Click the <b>Crafting Design</b>. It teaches you how to make the <b>Stick and String</b>, your first Fishing Rod.'; } }
+    else if (view !== 'craft') { step = 3; ftTgt = document.querySelector('#nav button[data-v="craft"]'); if (ftTgt && ftTgt.hidden) ftTgt = null;
+      txt = 'You learned the design! The rod is now in <b>Crafting</b>. Open it.'; }
+    else if (craftTab !== 'gear') { step = 4; ftTgt = q('[data-ctab="gear"]'); txt = 'Fishing gear is in the <b>Fishing</b> tab.'; }
+    else if (craftSel.gear !== 'gear:rod') { step = 5; ftTgt = q('[data-crsel="gear:rod"]'); txt = 'Click the <b>Stick and String</b>.'; }
+    else if (canCraftGear('rod')) { step = 5; ftTgt = q('.crgo:not([disabled])'); txt = 'You have everything you need. Press <b>Craft</b> to make your rod.'; }
+    else { step = 5; ftTgt = q('.crdet'); nxt = 'Got it';
       const need = R.mats.map(([m, n]) => `<b>${n} ${MATS[m].name}</b>`).concat(R.gold ? [`<b>${R.gold} gold</b>`] : []).join(' and ');
       txt = `To craft it you need ${need}. ${R.mats.some(([m]) => m === 'wood') ? 'Wood drops from enemies in the <b>Forest</b>. ' : ''}Come back here when you are ready.`; }
+  }
+  if (!ftTgt && !ftHold && me.tutFish === 1 && me.tutCraft !== 1 && me.tutFight !== 1 && me.tutFight !== 3 && !busy && !me.clsPick) {   // SAMOUCZEK ŁOWIENIA
+    tot = 5; skipFn = 'skipFishTut'; nxFn = 'tfNext';
+    const rodOn = !!(eq2.weapon && eq2.weapon.isFishGear), bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
+    if (view !== 'fish') { ftTgt = document.querySelector('#nav button[data-v="fish"]'); if (ftTgt && ftTgt.hidden) ftTgt = null;
+      txt = 'Your <b>Fishing Rod</b> is ready! Open <b>Fishing</b>.'; }
+    else if (!rodOn) { const n = inv.findIndex(i => i && i.isFishGear && i.sl === 'weapon');
+      if (n < 0) me.tutFish = 2;   // brak wędki w plecaku – koniec
+      else if (!bagOpen) { step = 2; ftTgt = bag; txt = 'Open your <b>Backpack</b>.'; }
+      else { step = 3; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
+        if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { __set_bagPage(pg); render(); return; } }
+        if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
+        txt = `Click the <b>${esc(inv[n].name || 'rod')}</b> to equip it.`; } }
+    else if (!fishing.active) { if (!tfBag && bagOpen && bag) { tfBag = true; popSet(null); }
+      step = 4; ftTgt = $('fish-toggle-btn'); txt = 'Press <b>Go fishing</b>.'; }
+    else { step = 5; ftTgt = ($('fish-prog') && $('fish-prog').parentElement) || $('fish-toggle-btn'); nxt = 'Got it';   // cały pasek łowienia (fish-prog = samo wypełnienie)
+      txt = 'Your hero is fishing! When the bar fills up, a fish is caught and goes to your <b>Backpack</b>. It keeps going while you do other things.'; }
   }
   if (!ftTgt && !ftHold && me.tutBest === 1 && me.tutFight !== 1 && me.tutFight !== 3 && !busy && !me.clsPick) {   // SAMOUCZEK BESTIARY
     tot = 4; skipFn = 'skipBestTut'; nxFn = 'btNext';
@@ -149,7 +179,7 @@ function placeFightTut() {
   bub.style.setProperty('--ay', Math.max(16, Math.min(h - 40, r.top + r.height / 2 - y - 12)) + 'px');   // strzałka boczna na wysokości środka celu
 }
 let ftT = 0;
-const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
+const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
 requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
