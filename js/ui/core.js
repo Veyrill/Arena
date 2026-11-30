@@ -319,6 +319,7 @@ window.craftGear = to => {
   r.mats.forEach(([k, q]) => { const m = inv.find(x => x.mat && x.sl === k); m.qty -= q; if (m.qty <= 0) inv.splice(inv.indexOf(m), 1); });
   if (r.gold) window.G_GLOBAL -= r.gold;
   const it = to === 'rod' ? makeRod() : makeFixed(to); it.fresh = 1; inv.push(it);
+  if (to === 'rod' && me.tutCraft === 1) me.tutCraft = 2;   // wędka wytworzona – koniec samouczka wędki
   say(`Crafted: <b class="t${it.r}">${it.name}</b>!`, 'crit');
   render();
   flyToInv('gear:' + to, it);   // przedmiot wlatuje do plecaka

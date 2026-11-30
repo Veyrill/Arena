@@ -1,6 +1,6 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
 import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
-import { isCraftEq, $, ASSETS_DIR, BAG, FSPDS, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
+import { isCraftEq, popSet, $, ASSETS_DIR, BAG, FSPDS, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
 import { DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
@@ -972,6 +972,7 @@ function equip(n) {
     fishing.designs = fishing.designs || {}; fishing.designs[i.kind] = true; newRecipes.add('gear:' + i.kind);   // przebłysk na wierszu przepisu
     inv.splice(n, 1);
     say(`Learned: <b class="t${designItem(i.kind).r}">${designItem(i.kind).name}</b> – now craftable in Crafting → ${isCraftEq(i.kind) ? 'Gear' : 'Fishing'}!`, 'crit');
+    if (i.kind === 'rod' && !me.tutCraft) { me.tutCraft = 1; popSet(null); }   // pierwszy projekt wędki → samouczek craftingu (fishing_bonus.js); plecak zamknięty – nie zasłania Crafting
     render(); flashNav('craft'); return;
   }
   delete i.fresh;
