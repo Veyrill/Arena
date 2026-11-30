@@ -1236,7 +1236,11 @@ body[data-numf=teko] .arena .bar :is(.hpp,.hpv){transform:translateY(2px)}   /* 
 #v-story .slbl{font:700 16px 'Silkscreen'!important;letter-spacing:3px;color:#d9b878}
 #v-story .sgoal{font:44px 'm6x11'!important;line-height:1;color:var(--tx);text-shadow:3px 3px 0 #000}
 /* pasek jak w Questach: tło var(--bd), wypełnienie var(--ac) (szałwia), ukończony – złoty #f2c200 */
-#v-story .sbar{position:relative;height:26px;background:var(--bd);border:3px solid #000}#v-story .sbar i{position:absolute;left:0;top:0;bottom:0;background:var(--ac)}#v-story .sbar.done i{background:#f2c200}
+#v-story .sbar{position:relative;height:26px;background:var(--bd);border:3px solid #000}#v-story .sbar i{position:absolute;left:0;top:0;bottom:0;background:var(--ac)}#v-story .sbar.done i{background:#f2c200;overflow:hidden}
+/* pełny pasek (G2): jasny skośny błysk przejeżdża po złocie co 2 s + delikatna złota krawędź – „nagroda czeka na Claim” */
+#v-story .sbar.done{box-shadow:0 0 0 3px #f2c20044}
+#v-story .sbar.done i::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent 0 30%,#fff6c8 30% 55%,transparent 55%);animation:sshine 2s linear infinite}
+@keyframes sshine{0%{left:-80px}45%,100%{left:100%}}
 #v-story .sbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:20px 'm6x11'!important;color:#fff;text-shadow:2px 2px 0 #000}
 #v-story .sft{display:flex;justify-content:flex-end;align-items:center}
 /* co odblokowuje quest: biały napis Unlocks + nazwa w kolorze grafitu, na lewo od Claim */
