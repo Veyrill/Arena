@@ -1061,6 +1061,6 @@ function renderStory() {
   const v = storyVal(q), f = Math.min(1, v / q.n);
   $('body-story').innerHTML = `<div class="sq"><div class="sbox"><img src="${ASSETS_DIR}/${q.ic}" alt="" draggable="false"></div><div class="stx">`
     + `<div class="slbl">QUEST ${me.story.i + 1}</div><div class="sgoal">${q.g}</div>`
-    + `<div class="sbar"><i style="width:${f * 100}%"></i><b>${Math.min(v, q.n)} / ${q.n}</b></div>`
+    + `<div class="sbar${f >= 1 ? ' done' : ''}"><i style="width:${f * 100}%"></i><b>${Math.min(v, q.n)} / ${q.n}</b></div>`
     + `<div class="sft">${q.un ? `<div class="sun"><span>Unlocks</span><b>${q.un}</b></div>` : ''}<button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
 }
