@@ -196,7 +196,7 @@ export const ALL_LOCS=[...LOCS,...LOCS2,...LOCS3];
 // FABUŁA (główne questy) – panel pod wyborem krain w Expedition; tylko obecny quest. k: kill = wygrane z mob od startu questu,
 // gold = złoto w plecaku, str = łączna siła (Attributes). Nagrody – na razie brak (Claim tylko zalicza).
 export const STORY = [
-  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3 },
+  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3, un: 'Bestiary' },   // un = co odblokowuje (napis UNLOCKS w panelu)
   { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50 },
   { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20 },
 ];
