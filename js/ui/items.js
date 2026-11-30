@@ -377,7 +377,7 @@ const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if 
     .map(r => ({ k: r.to, p: boss ? 1 : CRAFT_EQ_CH })); };
 function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walki (wyprawa)
   const exp = view == 'exp', P = [], put = (it, crit) => { it.fresh = 1; if (exp) loot.push(it); else inv.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`, crit); };
-  if (exp && LOCS[0].mobs.includes(mob) && rodDesignInPool()) P.push({ p: ROD_DESIGN_CH, k: 'design', give: () => { fishing.rodDesignGot = true; put(makeDesign('rod'), 'crit'); } });
+  // projekt wędki Stick and String nie wypada już z przeciwników – nagroda za quest 3 fabuły (STORY)
   if (exp && bannerDropOk(mob)) P.push({ p: BANNER.ch, k: 'banner', give: () => { me.banAct = me.banAct || [0, 0, 0]; me.banAct[bannerAct(mob)] = 1; put(makeBanner(), 'crit'); } });
   if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
   if (bagDropOk(extra)) P.push({ p: BAG.ch, k: 'bag', give: () => { me.bagGot = 1; put(makeBag(), 'crit'); } });
@@ -394,7 +394,7 @@ function rollDrops(P) {
   const M = P.filter(d => d.grp === 'mat'); let roll = Math.random();
   if (M.length) { const x = M.find(d => (roll -= d.p) < 0); if (x) x.give(); }
 }
-const dropTip = m => { const L = mobMats(m), rd = LOCS[0].mobs.includes(m) && rodDesignInPool(), dz = rd ? makeDesign('rod') : null, bd = bannerDropOk(m), bz = bd ? makeBanner() : null;
+const dropTip = m => { const L = mobMats(m),  bd = bannerDropOk(m), bz = bd ? makeBanner() : null;
   const pool = dropPool(m), gp = (pool.find(d => d.k == 'gear') || {}).p0, mp = k => (pool.find(d => d.k == k) || {}).p || 0;   // szanse jak w losowaniu (dropPool), ekwipunek – bazowa bez ochrony przed pechem
   // wiersze jako [rodzina, rzadkość, szansa %, html] – sortowanie: rodzinami (0 ekwipunek, 1 materiały, 2 przedmioty specjalne),
   // w rodzinie od najsłabszej rzadkości do najlepszej (najlepsza na dole), przy tej samej rzadkości – od najbardziej prawdopodobnego
@@ -402,8 +402,7 @@ const dropTip = m => { const L = mobMats(m), rd = LOCS[0].mobs.includes(m) && ro
   const rows = (gp ? [0, 1, 2, 3, 4, 5].map(r => [r, m.drop.filter(x => Math.min(5, x) === r).length / m.drop.length]).filter(([, f]) => f)   // osobny wiersz na każdą rzadkość z puli przeciwnika (Common / Uncommon / Rare …)
     .map(([r, f]) => row(`<img src="${ASSETS_DIR}/weapon/weapon_sword.png" alt="" style="display:block;image-rendering:pixelated" onerror="this.outerHTML='🗡️'">`, `t${r}`, `${RAR[r][0]} Equipment`, gp * f * 100, 0, r)) : [])   // ikona: Sword (16 px ×2)
     .concat(L.filter(([k]) => mp(k)).map(([k]) => row(matIco(k, 32, 24), `t${MATS[k].r || 0}`, MATS[k].name, mp(k) * 100, 1, MATS[k].r || 0)))
-    .concat(rd ? [row(ico(dz, 32), `t${dz.r}`, dz.name, ROD_DESIGN_CH * 100, 2, dz.r)] : [])
-    .concat(eqDesignFor(m).map(cd => (z => row(ico(z, 32), `t${z.r}`, z.name, cd.p * 100, 2, z.r))(makeDesign(cd.k))))   // + przepis na ekwipunek (Crafting → Gear)   // + projekt wędki (Forest, dopóki nie zdobyty)
+    .concat(eqDesignFor(m).map(cd => (z => row(ico(z, 32), `t${z.r}`, z.name, cd.p * 100, 2, z.r))(makeDesign(cd.k))))   // + przepis na ekwipunek (Crafting → Gear)
     .concat(bd ? [row(ico(bz, 32), `t${bz.r}`, bz.name, BANNER.ch * 100, 2, bz.r)] : [])   // + War Banner (dopóki nie wypadł w tym akcie)
     .concat(bagDropOk() ? (bz2 => [row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAG.ch * 100, 2, bz2.r)])(makeBag()) : []);
   // drhd: pusty znacznik dymku dropów (style #tip:has(.drhd)); bez napisu DROPS, linii i rombów

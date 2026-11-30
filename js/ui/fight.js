@@ -1,7 +1,7 @@
 // efekty walki, przebieg walki, nagrody, wybór przeciwnika
 import { fightGen, mobXp, winTag } from './combat.js';
 import { $, ASSETS_DIR, LAY_NEW, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
-import { SPECIAL_DROPS, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
+import { SPECIAL_DROPS, makeDesign, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
 import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
@@ -738,7 +738,8 @@ document.addEventListener('click', e => {
 
   const sc = t.closest('[data-story-claim]'); if (sc && !sc.disabled) {   // FABUŁA: Claim – quest zaliczony, następny (licznik od zera)
     const r = sc.getBoundingClientRect(); floatText('<span style="color:#ffd36b">Quest complete!</span>', r.left + r.width / 2, r.top, false, 900);
-    const first = me.story.i === 0; me.story.i++; me.story.c = 0;
+    const first = me.story.i === 0, q = STORY[me.story.i]; me.story.i++; me.story.c = 0;
+    if (q && q.give === 'rodDesign') { const it = makeDesign('rod'); it.fresh = 1; inv.push(it); fishing.rodDesignGot = true; say('Quest reward: ' + it.name + ' added to your Backpack'); }   // quest 3: projekt wędki do plecaka
     if (first && !me.tutBest) me.tutBest = 1;   // nagroda za quest 1: zakładka Bestiary odblokowana + samouczek Bestiary
     render(); if (first) flashNav('best'); return; }
   const bs = t.closest('[data-bsel]'); if (bs) { bestSel = bs.dataset.bsel; render(); return; }   // BESTIARY: wybór wpisu

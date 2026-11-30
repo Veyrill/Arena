@@ -236,7 +236,7 @@ function render() {
       + (o.gold ? `<div class="crmat" data-tip="<b>Gold</b>You have: ${window.G_GLOBAL}">${goldIco(32)}<span>Gold</span><em class="${window.G_GLOBAL >= o.gold * q ? 'ok' : 'no'}">${o.gold * q}</em></div>` : '')
       + `<div class="crft"><button data-crq="-1"${q <= 1 ? ' disabled' : ''}>-</button><b class="crqn">${q}</b><button data-crq="1"${q >= mx ? ' disabled' : ''}>+</button><button data-crq="max"${mx <= 1 ? ' disabled' : ''}>Max</button>`
       + `<button class="crgo" data-btn="${o.key}" onclick="window.craftMany(${q},'${o.key.split(':')[0]}','${o.key.split(':')[1]}')"${o.can && !busy ? '' : ' disabled'}${!o.can && !busy && o.gold && window.G_GLOBAL < o.gold * q && o.mats.every(m => m.have >= m.need * q) ? ' data-nogold' : ''}>Craft</button></div></div>`;
-  } else crDet = `<div class="crdet"><small style="color:var(--mut)">${craftTab === 'eq' ? 'No gear designs learned yet. Defeat a boss for the first time or fight enemies of its area to find Crafting Designs.' : 'No crafting designs learned yet. Find Crafting Designs while fishing or fighting in the Forest.'}</small></div>`;
+  } else crDet = `<div class="crdet"><small style="color:var(--mut)">${craftTab === 'eq' ? 'No gear designs learned yet. Defeat a boss for the first time or fight enemies of its area to find Crafting Designs.' : 'No crafting designs learned yet. Find Crafting Designs while fishing or as story quest rewards.'}</small></div>`;
   // GEAR – kafelki: wiersz na biom, po lewej 2 przepisy od zwykłych przeciwników (5% każdy), po prawej (z odstępem) przepis z pierwszego zabicia bossa;
   // nieznany przepis = czarna sylwetka z „?” (dymek: skąd wypada), znany = ikona w ramce rzadkości (zielone tło = da się zrobić)
   const crGrid = () => `<div class="crgrid">` + [...new Set(CRAFT_EQ.map(r => r.biome))].map(b => `<div class="crgb">${b}</div>` + CRAFT_EQ.filter(r => r.biome === b).map(r => {
@@ -1062,5 +1062,5 @@ function renderStory() {
   $('body-story').innerHTML = `<div class="sq"><div class="sbox"><img src="${ASSETS_DIR}/${q.ic}" alt="" draggable="false"></div><div class="stx">`
     + `<div class="slbl">QUEST ${me.story.i + 1}</div><div class="sgoal">${q.g}</div>`
     + `<div class="sbar${f >= 1 ? ' done' : ''}"><i style="width:${f * 100}%"></i><b>${Math.min(v, q.n)} / ${q.n}</b></div>`
-    + `<div class="sft">${q.un ? `<div class="sun"><span>Unlocks</span><b>${q.un}</b></div>` : ''}<button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
+    + `<div class="sft">${q.un || q.rw ? `<div class="sun"><span>${q.un ? 'Unlocks' : 'Reward'}</span><b>${q.un || q.rw}</b></div>` : ''}<button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
 }
