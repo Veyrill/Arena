@@ -2,13 +2,13 @@
 import { fightGen, mobXp, winTag } from './combat.js';
 import { $, ASSETS_DIR, LAY_NEW, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
 import { SPECIAL_DROPS, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
-import { FX_TXT, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
+import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
 import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
-import { MAX_LVL, STAT_ORDER, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
+import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
-import { actsUnlocked, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
-import { ACTS, ACT_START, ALL_LOCS, DEV, DUNS, LOCS, MATS, SL, ST, devFlag, makeFixed } from '../data.js';
+import { actsUnlocked, bestBonus, bestInit, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
+import { ACTS, ACT_START, ALL_LOCS, BEST_DESC, BEST_KIND_N, BEST_PCT, BEST_TIERS, DEV, DUNS, LOCS, MATS, SL, ST, bestKind, bestTier, devFlag, makeFixed } from '../data.js';
 import { deathFx, deathSnd } from '../skillfx.js';
 import { isRod, isUpgradable, makeRod, previewGear } from '../fishing.js';
 // LICZBY OBRAŻEŃ: nad trafioną postacią wylatuje „37” (bez minusa) i znika w górę. Twoje ciosy – białe, ciosy wroga w Ciebie – czerwone,
@@ -137,6 +137,54 @@ function mobPick(back) {   // back = przycisk Back z render()
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
+// BESTIARY: wygrana z przeciwnikiem wyprawy – licznik, najszybsza wygrana (tury); nowy próg → +0.2% do statystyki (komunikat, napis nad przeciwnikiem, kropka na zakładce)
+function bestWin(mob, turns) {
+  const B = bestInit(), o = B[mob.n] = B[mob.n] || { k: 0 }, t0 = bestTier(o.k);
+  o.k++; if (turns > 0 && (!o.t || turns < o.t)) o.t = turns;
+  if (bestTier(o.k) > t0) { const kn = BEST_KIND_N[bestKind(mob)];
+    say(`Bestiary: <b>${mob.n}</b> ${o.k} ${o.k === 1 ? 'win' : 'wins'} – <b>+${BEST_PCT}% ${kn}</b>`, 'crit');
+    const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bestiary</span><br><span style="font-size:14px;color:#fff">+${BEST_PCT}% ${kn}</span>`, r.left + r.width / 2, r.top + 10, false, 700);
+    flashNav('best'); }
+}
+// BESTIARY (zakładka w ADVENTURE): księga – lewa strona = przeciwnicy wybranego aktu wg krain (czarna sylwetka i ??? do pierwszej wygranej),
+// prawa = wpis wybranego przeciwnika: opis, statystyki, dropy (dymek jak w wyprawie), wygrane i progi 1/5/10/25/50 (każdy +0.2% damage / health / armor).
+// bestAct = wybrany akt (null = akt najdalszej krainy z postępem), bestSel = nazwa wybranego przeciwnika
+let bestAct = null, bestSel = null;
+const bestActOf = li => ACT_START.filter(s => li >= s).length - 1;
+function renderBest() {
+  const el = $('body-best'); if (!el) return;
+  const B = bestInit(), bb = bestBonus(), wins = m => (B[m.n] && B[m.n].k) || 0;
+  if (bestAct == null) { const ls = Object.keys(me.eprog || {}).filter(k => me.eprog[k] > 0).map(Number); bestAct = ls.length ? bestActOf(Math.max(...ls)) : 0; }
+  const li0 = ACT_START[bestAct], li1 = ACT_START[bestAct + 1] ?? ALL_LOCS.length, lands = ALL_LOCS.slice(li0, li1), mobs = lands.flatMap(l => l.mobs);
+  let m = mobs.find(x => x.n === bestSel); if (!m) { m = mobs[0]; bestSel = m.n; }
+  const ico = (x, px) => `<span class="ico${wins(x) ? '' : ' sil'}">${mobIco(x, px)}</span>`;
+  const found = mobs.filter(x => wins(x)).length;
+  const bon = [['dmg', bb.dmg], ['hp', bb.hp], ['arm', bb.arm]].map(([k, v]) => `<b>+${v}%</b> ${BEST_KIND_N[k]}`).join(' · ');
+  const left = `<div class="bttl">BESTIARY</div>`
+    + `<div class="bacts">${ACT_START.map((_, i) => `<button data-bact="${i}"${i === bestAct ? ' class="on"' : ''}>Act ${i + 1}</button>`).join('')}</div>`
+    + `<div class="bsum"><span>Discovered <b>${found} / ${mobs.length}</b></span><div class="bpb g"><i style="width:${found / mobs.length * 100}%"></i></div></div>`
+    + `<div class="bbon" data-tip="<b>Bestiary bonus</b>All acts together. Every enemy gives +${BEST_PCT}% at ${BEST_TIERS.join(' / ')} wins.">${bon}</div>`
+    + `<div class="bcols">` + lands.map(l => `<div style="break-inside:avoid"><div class="blnd">${l.n.toUpperCase()}<span>${l.mobs.filter(x => wins(x)).length} / ${l.mobs.length}</span></div>`
+      + l.mobs.map(x => `<div class="bli${x === m ? ' sel' : ''}${wins(x) ? '' : ' no'}" data-bsel="${x.n}">${ico(x, 32)}<span>${wins(x) ? x.n : '???'}</span><span class="k">${wins(x) || ''}</span></div>`).join('') + '</div>').join('') + '</div>'
+    + `<div class="pnum">- ${bestAct * 2 + 1} -</div>`;
+  const k = wins(m), o = B[m.n] || {}, t = bestTier(k), land = ALL_LOCS.find(l => l.mobs.includes(m)), kn = BEST_KIND_N[bestKind(m)];
+  const nx = BEST_TIERS[t], pv = t ? BEST_TIERS[t - 1] : 0;
+  const prog = nx ? `<div class="kills"><span>Wins: <b>${k}</b></span><div class="bpb"><i style="width:${(k - pv) / (nx - pv) * 100}%"></i></div><span class="mut">next at ${nx}</span></div>`
+    : `<div class="kills"><span>Wins: <b>${k}</b></span><span style="color:#a8741a">Complete</span></div>`;
+  const tiers = BEST_TIERS.map(n => `<div class="tier${k >= n ? ' done' : ''}"><span class="ck">${k >= n ? '✔' : '○'}</span>${n} ${n === 1 ? 'win' : 'wins'}: <b>+${BEST_PCT}% ${kn}</b></div>`).join('');
+  let right;
+  if (!k) right = `<div class="bent"><div class="hd"><div class="pic">${ico(m, 128)}</div><div><h3>???</h3><div class="meta">Lvl ${m.l} · ???</div></div></div>`
+    + `<div class="locked">Defeat this enemy in an Expedition to start its entry.</div><div class="sec">PROGRESS</div><div class="tiers">${tiers}</div></div>`;
+  else { const s = mstats(m, true), r = v => Math.round(v);
+    right = `<div class="bent"><div class="hd"><div class="pic">${ico(m, 128)}</div><div><h3>${m.n}</h3><div class="meta">Lvl ${m.l} · ${land ? land.n : ''} ${isBoss(m) ? '<span class="boss">BOSS</span>' : ''}</div>`
+      + (o.t ? `<div class="meta" style="margin-top:4px">Fastest win: <b>${o.t} ${o.t === 1 ? 'turn' : 'turns'}</b></div>` : '') + `</div></div>`
+      + prog + `<div class="desc">${BEST_DESC[m.n] || 'Not much is known about this enemy yet.'}</div>`
+      + `<div class="sec">STATS</div><div class="stats"><div><b>${r(s.hp)}</b><span>Health</span></div><div><b>${r(s.min)}-${r(s.max)}</b><span>Damage</span></div><div><b>${r(s.arm)}</b><span>Armor</span></div><div><b>${r(s.crit)}%</b><span>Crit</span></div></div>`
+      + `<div class="sec">DROPS</div><div><span class="drp" data-tip="${dropTip(m).replace(/"/g, '&quot;')}">Possible drops</span></div>`
+      + `<div class="sec">PROGRESS</div><div class="tiers">${tiers}</div>`
+      + `<div class="meta">Bonus from this enemy: <b style="color:#2f7a3c">+${+(t * BEST_PCT).toFixed(1)}% ${kn}</b></div></div>`; }
+  el.innerHTML = `<div class="bbook"><div class="bpage l">${left}</div><div class="bpage r">${right}<div class="pnum">- ${bestAct * 2 + 2} -</div></div></div>`;
+}
 function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); if (f.offsetParent) deathSnd(); deathFx(f); } }, delay); }   // dźwięk tylko gdy animacja się odpala (okno walki widoczne)
 // LOCH – ZMIANA PRZECIWNIKA (makieta 1A): stary przeciwnik wyjeżdża w stronę przeciwną do kliknięcia (160 ms), nowy wjeżdża z drugiej strony (220 ms, lekkie przestrzelenie),
 // nazwa pojawia się chwilę później, wiersze dropów i opis wchodzą po kolei (co 40 ms). dunSwap = trwa wyjazd (kolejne kliknięcia czekają).
@@ -280,7 +328,7 @@ $('go').onclick = async ev => {
         if (di === dProgOf(dd)) { setDProgOf(dd, di + 1); __set_dJustBeat(true); }   // pierwszy raz pokonany → następny zostanie wybrany po Back
       }
       // postęp w lokacji: pokonanie kolejnego przeciwnika odblokowuje następnego w tej samej lokacji
-      { const li = ALL_LOCS.findIndex(l => l.mobs.includes(mob)); if (li >= 0) { const mi = ALL_LOCS[li].mobs.indexOf(mob); me.eprog = me.eprog || {}; if (mi === (me.eprog[li] || 0)) me.eprog[li] = mi + 1; } }
+      { const li = ALL_LOCS.findIndex(l => l.mobs.includes(mob)); if (li >= 0) { const mi = ALL_LOCS[li].mobs.indexOf(mob); me.eprog = me.eprog || {}; if (mi === (me.eprog[li] || 0)) me.eprog[li] = mi + 1; if (view == 'exp') bestWin(mob, io.res.turns); } }   // BESTIARY: tylko wyprawy
       if (io.res.phMin >= io.res.hp * 0.5) questEv('safe');   // QUEST: wygrana bez spadku poniżej 50% HP
       if (io.res.turns <= 4) questEv('fast');   // QUEST: wygrana w maks. 4 Twoich turach
       questEv('streak');   // QUEST: seria wygranych
@@ -687,6 +735,8 @@ document.addEventListener('click', e => {
       n.animate([{ translate: `${dir * 300}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1.1)' }).finished.catch(() => {}).then(() => clipBox(n.parentElement, false)); });
     return; }
 
+  const bs = t.closest('[data-bsel]'); if (bs) { bestSel = bs.dataset.bsel; render(); return; }   // BESTIARY: wybór wpisu
+  const ba = t.closest('[data-bact]'); if (ba) { bestAct = +ba.dataset.bact; bestSel = null; render(); return; }   // BESTIARY: zmiana aktu
   const fc = t.closest('[data-fish]');
   if (fc && !fishing.active) { fishing.sel = fc.dataset.fish; render(); return; }
 
@@ -767,4 +817,4 @@ if (devBtn) {
     gameConfirm(msg, DEV ? 'Turn off' : 'Turn on', () => { try { localStorage.setItem('arena_dev', DEV ? '0' : '1'); } catch (e) {} location.reload(); });
   };
 }
-export { AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };
+export { renderBest, AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };

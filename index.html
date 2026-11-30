@@ -1187,7 +1187,45 @@ body.lay-new .epv .pvxp{display:block;color:#c49cfa;font-weight:700;font-size:14
 body.lay-new .epv .pvh{position:relative}body.lay-new .epv .pvxp{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;font-size:22px;white-space:nowrap;text-shadow:2px 2px 0 #000}   /* nagroda XP za walkę: po prawej stronie okna, na wysokości nazwy, większa */
 body.lay-new[data-numf=teko] .epv .pvst b{transform:translateY(2px)}   /* liczby Teko mają zapas u góry – 2 px w dół, środek cyfr = środek kafelka */
 body[data-numf=teko] .arena .bar :is(.hpp,.hpv){transform:translateY(2px)}   /* paski HP / Rage w walce: cyfry Teko 2 px w dół – środek cyfr = środek paska */
-</style></head><body>
+</style><style>
+/* BESTIARY – księga: lewa strona = lista przeciwników aktu wg krain, prawa = wpis wybranego przeciwnika */
+#v-best{padding:10px!important}
+.bbook{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:18px 22px;background:#5b3a22;border:3px solid #000;border-radius:8px;box-shadow:inset 0 0 0 3px #8a5a34,0 8px 20px #000a;min-height:780px}
+.bbook::after{content:'';position:absolute;top:14px;bottom:14px;left:50%;width:6px;margin-left:-3px;background:linear-gradient(90deg,#00000033,#0000,#00000033);pointer-events:none}
+.bpage{position:relative;background:#e8d5ae;color:#3a2a1c;padding:16px 20px 30px;box-shadow:inset 0 0 30px #b8945c88;font-family:'m6x11';font-size:18px}
+.bpage.l{border-right:2px solid #9c7a4c}.bpage.r{border-left:2px solid #c9a978}
+.bpage .bttl{font:700 22px 'Silkscreen';letter-spacing:2px;color:#5b3a22;text-align:center}
+.bpage .bacts{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.bpage .bacts button{font:inherit;font-size:16px;padding:3px 12px;background:#d9c094;color:#5b3a22;border:2px solid #6b4a2c;border-radius:3px;cursor:pointer}
+.bpage .bacts button:hover{background:#cdb07c}.bpage .bacts button.on{background:#5b3a22;color:#f1dfb4}
+.bpage .bsum{display:flex;align-items:center;gap:10px;margin:4px 0}.bpage .bsum .bpb{flex:1}
+.bpage .bbon{font-size:16px;color:#5b3a22;text-align:center;margin:2px 0 6px}.bpage .bbon b{color:#2f7a3c}
+.bpage .bcols{columns:2;column-gap:18px}.bpage .bcols>div{min-width:0}
+.bpage .blnd{font:700 12px 'Silkscreen';letter-spacing:1px;white-space:nowrap;color:#8a5a34;margin:10px 0 3px;border-bottom:1px solid #c9a978;display:flex;gap:6px}.bpage .blnd span{margin-left:auto;font:16px 'm6x11';letter-spacing:0;color:#7a6247}
+.bpage .bli{display:flex;align-items:center;gap:8px;padding:2px 4px;cursor:pointer;break-inside:avoid}.bpage .bli:hover{background:#d9c094}.bpage .bli.sel{background:#cdb07c}
+.bpage .bli .ico{flex:none;width:32px;height:32px}.bpage .bli .ico img{width:32px!important;height:32px!important}.bpage .bli .k{margin-left:auto;color:#7a6247;font-size:16px}
+.bpage .bli.no{color:#9a8464}
+.bpage .sil img{filter:brightness(0);opacity:.55}.bpage .sil .ic{filter:brightness(0);opacity:.55}
+.bpage .bpb{position:relative;height:10px;background:#c9b088;border:2px solid #6b4a2c}.bpage .bpb i{position:absolute;left:0;top:0;bottom:0;background:#3fbf4f;box-shadow:inset 0 2px 0 #b7f5bd}
+.bpage .bpb.g i{background:#e0a92a;box-shadow:inset 0 2px 0 #ffe680}
+.bent{display:flex;flex-direction:column;gap:10px}
+.bent .hd{display:flex;gap:14px;align-items:center}
+.bent .pic{flex:none;width:140px;height:140px;border:2px solid #6b4a2c;border-radius:6px;background:#d6bf92;box-shadow:inset 0 0 0 1px #9c7a4c;display:flex;align-items:center;justify-content:center}
+.bent .pic .ic{font-size:72px}
+.bent h3{margin:0 0 4px;font:700 26px 'm6x11';color:#3a2a1c}.bent .meta{color:#7a6247}.bent .meta b{color:#3a2a1c}
+.bent .boss{display:inline-block;padding:0 6px;border:1px solid #000;border-radius:3px;font-size:15px;background:#6b2a1a;color:#ffd36b}
+.bent .desc{font-size:18px;line-height:1.25;color:#4a3624;font-style:italic}
+.bent .sec{font:700 13px 'Silkscreen';letter-spacing:2px;color:#8a5a34;margin-top:2px}
+.bent .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bent .stats div{background:#dcc59a;border:1px solid #9c7a4c;border-radius:3px;padding:4px 6px}.bent .stats b{display:block;font-size:20px}.bent .stats span{color:#7a6247;font-size:15px}
+.bent .drp{display:inline-block;background:#dcc59a;border:1px solid #9c7a4c;border-radius:3px;padding:4px 10px;cursor:help}
+.bent .kills{display:flex;align-items:center;gap:10px}.bent .kills .bpb{flex:1}.bent .kills .mut{color:#7a6247}
+.bent .tier{display:flex;align-items:center;gap:8px}.bent .tier .ck{width:18px;text-align:center}.bent .tier.done .ck{color:#2f8a3c}.bent .tier:not(.done){color:#8a7357}
+.bent .tier.done b{color:#2f7a3c}
+.bent .locked{color:#8a7357;padding:6px 8px;border:1px dashed #9c7a4c;border-radius:3px}
+.bpage .pnum{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#9c7a4c;font-size:15px}
+</style>
+</head><body>
 <div id="popup-container"></div>
 <button id="devbtn" title="Toggles developer mode and restarts the game">🛠️ DEV</button>
 <div class="wrap">
@@ -1215,6 +1253,7 @@ body[data-numf=teko] .arena .bar :is(.hpp,.hpv){transform:translateY(2px)}   /* 
 <div class="card" id="v-abil" hidden><h2>Abilities</h2><div id="body-abil" style="margin-top:6px"></div></div>
 <div class="card" id="v-set" hidden><h2>Settings</h2><div id="body-set" style="margin-top:6px"></div></div>
 <div class="card" id="v-dun" hidden><h2>Dungeons</h2><div id="body-dun"></div></div>
+<div class="card" id="v-best" hidden><div id="body-best"></div></div>
 <div class="card" id="v-craft" hidden><h2>Crafting</h2><div id="body-craft"></div></div>
 <div class="card" id="v-fish" hidden><h2>Fishing</h2><div id="body-fish"></div></div>
 <div class="card" id="v-upgrade" hidden><h2>Rod Upgrade</h2><div id="body-upgrade"></div></div>

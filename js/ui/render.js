@@ -6,7 +6,7 @@ import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDo
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
 import { DUN_TIX_GIFT, QUEST_LVL, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
 import { mobXp, winTag } from './combat.js';
-import { cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
+import { renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, gearLevel, gearMaxLevel, hasRod, isRod, isUpgradable, makeHook, makeRod, previewGear, upgradeCost } from '../fishing.js';
 import { CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
@@ -73,7 +73,7 @@ function render() {
     btn.disabled = busy || (fishing.active && btn.dataset.v === 'exp');
   });
 
-  ['exp', 'art', 'upg', 'abil', 'upgrade', 'dun', 'craft', 'fish', 'cook', 'set'].forEach(k => {
+  ['exp', 'art', 'upg', 'abil', 'upgrade', 'dun', 'craft', 'fish', 'cook', 'set', 'best'].forEach(k => {
     const el = $('v-' + k);
     if (el) el.style.display = (k === view) ? 'block' : 'none';
   });
@@ -185,7 +185,8 @@ function render() {
         return `<button data-bag="${p}" class="${p === bagPage ? 'on' : ''}${p !== bagPage && part.some(c => c.classList.contains('new')) ? ' nb' : ''}">Bag ${p + 1} <em>${part.filter(c => !c.classList.contains('em') && !c.classList.contains('lk')).length}/${BAG_SLOTS}</em></button>`; }).join(''); } }
   $('sellbtn').classList.toggle('on', sellMode);$('sellbtn').innerHTML = goldIco(16) + (sellMode ? ' Click an item' : ' Sell');
 
-  if (view === 'art') renderArt();   // ARTIFACTS: ulepszenia za Upgrade Token
+  if (view === 'art') renderArt();
+  if (view === 'best') renderBest();   // BESTIARY: księga przeciwników z wypraw   // ARTIFACTS: ulepszenia za Upgrade Token
   const meatCount = (inv.find(x => x.mat && x.sl == 'meat') || {}).qty || 0;
   const clawCount = (inv.find(x => x.mat && x.sl === 'claw') || {}).qty || 0;
   const canCraft = meatCount >= 2 && clawCount >= 1 && window.G_GLOBAL >= 200;

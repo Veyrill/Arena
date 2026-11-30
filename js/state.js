@@ -1,4 +1,4 @@
-import { FIXED_ITEMS, allMobsFlat, UPG, upgBranch, DEV, makeUnique, makeFixed, devFlag, GEAR_SETS } from './data.js';
+import { FIXED_ITEMS, allMobsFlat, UPG, upgBranch, DEV, makeUnique, makeFixed, devFlag, GEAR_SETS, ALL_LOCS, BEST_PCT, bestKind, bestTier } from './data.js';
 
 // sp = skill points: +1 za każdy zdobyty poziom, każdy skill w drzewku kosztuje 1 sp
 // start: 0 skill pointów (także w DEV) – punkty tylko z awansów; w DEV można je ustawić w panelu (Character → Skill Points)
@@ -237,8 +237,20 @@ export function gearSetFx(over) {
   }
   return t;
 }
+// BESTIARY: suma bonusów z progów (w %) – { dmg, hp, arm }
+// stary zapis bez licznika Bestiary: każdy przeciwnik już pokonany wg postępu wypraw (me.eprog) dostaje 1 wygraną
+export function bestInit() {
+  if (me.best) return me.best; me.best = {};
+  for (const [li, n] of Object.entries(me.eprog || {})) (ALL_LOCS[li] ? ALL_LOCS[li].mobs.slice(0, n) : []).forEach(m => { me.best[m.n] = { k: 1 }; });
+  return me.best;
+}
+export function bestBonus() {
+  const o = { dmg: 0, hp: 0, arm: 0 }, B = bestInit();
+  for (const l of ALL_LOCS) for (const m of l.mobs) { const t = B[m.n] ? bestTier(B[m.n].k) : 0; if (t) o[bestKind(m)] += t * BEST_PCT; }
+  o.dmg = +o.dmg.toFixed(2); o.hp = +o.hp.toFixed(2); o.arm = +o.arm.toFixed(2); return o;
+}
 export function der(over) {
-  const g = gear(over), u = ub(), sb = gearSetFx(over);
+  const g = gear(over), u = ub(), sb = gearSetFx(over), bb = bestBonus();   // bb = bonusy z Bestiary (%)
   let baseStr = me.str + g.str + u.str;
   if (Date.now() < buffStrEnd) baseStr *= 1.1;
   let baseDex = me.dex + g.dex + u.dex;
@@ -249,8 +261,8 @@ export function der(over) {
   const baseHp = 40 + c * hpPer + me.lvl * 10;
   const foodPct = Date.now() < foodBuff.end ? foodBuff.pct : 0;   // jedzenie: +5…35% maks. HP (sumuje się z % ze skilli)
   const fortPct = upgTree.centerHp ? 5 : 0;   // Fortitude (środkowy skill drzewka, dawniej Surprise Attack): +5% maks. HP
-  const finalHp = Math.round(baseHp * HP_MUL * (1 + ((u.hpPct || 0) + foodPct + fortPct) / 100));   // × HP_MUL (1.7)   // Shadow Prayers i Iron Will: po +6.67% / 13.33% / 20% maks. HP
-  const dmgMul = 1 + (u.edmg || 0) / 100;
+  const finalHp = Math.round(baseHp * HP_MUL * (1 + ((u.hpPct || 0) + foodPct + fortPct + bb.hp) / 100));   // × HP_MUL (1.7)   // Shadow Prayers i Iron Will: po +6.67% / 13.33% / 20% maks. HP
+  const dmgMul = (1 + (u.edmg || 0) / 100) * (1 + bb.dmg / 100);   // Bestiary: osobny mnożnik obrażeń
   // OBRAŻENIA = obrażenia broni × (1 + Strength / 100): każdy punkt Strength = +1% obrażeń broni.
   // Brutal Force podnosi to do +1.1% za punkt przy 3/3. Bez broni: pięści 1–2.
   const strDmg = (1 + (u.strEff || 0)) / 100;   // mnożnik za punkt Strength (0.01 → 0.011 przy 3/3)
@@ -266,7 +278,7 @@ export function der(over) {
     wmin, wmax, strMul,
     min: wmin * strMul * dmgMul,
     max: wmax * strMul * dmgMul,
-    arm: Math.round((g.arm + sb.arm) * (1 + (u.armPct || 0) / 100)),   // Thick Skin: +10% pancerza z przedmiotów; sb.arm = bonus setowy (np. Chitin 3/3: +100)
+    arm: Math.round((g.arm + sb.arm) * (1 + ((u.armPct || 0) + bb.arm) / 100)),   // + Bestiary (% pancerza z przedmiotów)   // Thick Skin: +10% pancerza z przedmiotów; sb.arm = bonus setowy (np. Chitin 3/3: +100)
     armSet: sb.arm,
     critDex: d * (1 + (u.critEff || 0) * 2.5),          // Dexterity liczona do krytyka (Cruelty: ×1.0833 za rangę → ×1.25 przy 3/3)
     critOver: Math.max(0, Math.round(d * (1 + (u.critEff || 0) * 2.5) - (CRIT_K * me.lvl + CRIT_C))),   // Dexterity ponad próg 50%
