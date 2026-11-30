@@ -162,10 +162,10 @@ function renderBest() {
   const ico = (x, px) => `<span class="ico${wins(x) ? '' : ' sil'}">${mobIco(x, px)}</span>`;
   const found = mobs.filter(x => wins(x)).length;
   // wspólny bonus ze wszystkich przeciwników: wiersz flat (Strength / Dexterity / Vitality) i wiersz procentów (damage / health / armor)
-  const bon = `<div>${BEST_FLAT.map(k => `<b>+${bb[k]}</b> ${BEST_N[k]}`).join(' · ')}</div><div>${['dmg', 'hp', 'arm'].map(k => `<b>+${bb[k]}%</b> ${BEST_N[k]}`).join(' · ')}</div>`;
+  const bon = BEST_FLAT.map(k => `<span><b>+${bb[k]}</b> ${BEST_N[k]}</span>`).join('') + ['dmg', 'hp', 'arm'].map(k => `<span><b>+${bb[k]}%</b> ${BEST_N[k]}</span>`).join('');   // siatka 3×2: kolumny wyrównane
   const left = `<div class="bttl">BESTIARY</div>`
     + `<div class="bacts">${ACT_START.map((_, i) => `<button data-bact="${i}"${i === bestAct ? ' class="on"' : ''}>Act ${i + 1}</button>`).join('')}</div>`
-    + `<div class="bsum"><span>Discovered <b>${found} / ${mobs.length}</b></span><div class="bpb g"><i style="width:${found / mobs.length * 100}%"></i></div></div>`
+    + `<div class="bsum"><span>Discovered <b>${found} / ${mobs.length}</b></span></div><div class="bsum"><div class="bpb g"><i style="width:${found / mobs.length * 100}%"></i></div></div>`
     + `<div class="bbon" data-tip="<b>Bestiary bonus</b>All acts together. Every enemy gives a bonus at ${BEST_TIERS.join(' / ')} wins.">${bon}</div>`
     + `<div class="bcols">` + lands.map(l => `<div style="break-inside:avoid"><div class="blnd"><b>${l.n.toUpperCase()}</b><span>${l.mobs.filter(x => wins(x)).length} / ${l.mobs.length}</span></div>`
       + l.mobs.map(x => `<div class="bli${x === m ? ' sel' : ''}${wins(x) ? '' : ' no'}" data-bsel="${x.n}">${ico(x, 32)}<span>${wins(x) ? x.n : '???'}</span><span class="k">${wins(x) || ''}</span></div>`).join('') + '</div>').join('') + '</div>'
@@ -177,12 +177,12 @@ function renderBest() {
   const tiers = BEST_TIERS.map((n, i) => `<div class="tier${k >= n ? ' done' : ''}"><span class="ck">${k >= n ? '✔' : '○'}</span>${n} ${n === 1 ? 'win' : 'wins'}: <b>${bestRewTxt(bestRew(m, i))}</b></div>`).join('');
   let right;
   if (!k) right = `<div class="bent"><div class="hd"><div class="pic">${ico(m, 128)}</div><div><h3>???</h3><div class="meta">Lvl ${m.l} · ???</div></div></div>`
-    + `<div class="locked">Defeat this enemy in an Expedition to start its entry.</div><div class="sec">PROGRESS</div><div class="tiers">${tiers}</div></div>`;
+    + `<div class="locked">Defeat this enemy in an Expedition to start its entry.</div><div class="tiers">${tiers}</div></div>`;
   else {
     right = `<div class="bent"><div class="hd"><div class="pic">${ico(m, 128)}</div><div><h3>${m.n}</h3><div class="meta">Lvl ${m.l} · ${land ? land.n : ''} ${isBoss(m) ? '<span class="boss">BOSS</span>' : ''}</div>`
       + (o.t ? `<div class="meta" style="margin-top:4px">Fastest win: <b>${o.t} ${o.t === 1 ? 'turn' : 'turns'}</b></div>` : '') + `</div></div>`
       + prog
-      + `<div class="sec">PROGRESS</div><div class="tiers">${tiers}</div>`
+      + `<div class="tiers">${tiers}</div>`
       + `<div class="meta">Bonus from this enemy: <b style="color:#2f7a3c">${BEST_TIERS.slice(0, t).map((_, i) => bestRewTxt(bestRew(m, i))).join(' · ')}</b></div></div>`; }
   el.innerHTML = `<div class="bbook"><div class="bpage l">${left}</div><div class="bpage r">${right}<div class="pnum">- ${bestAct * 2 + 2} -</div></div></div>`;
 }
