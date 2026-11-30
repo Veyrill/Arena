@@ -8,7 +8,7 @@ import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from '
 import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, bestBonus, bestInit, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
-import { ACTS, ACT_START, ALL_LOCS, BEST_KIND_N, BEST_PCT, BEST_TIERS, DEV, DUNS, LOCS, MATS, SL, ST, bestKind, bestTier, devFlag, makeFixed } from '../data.js';
+import { ACTS, ACT_START, ALL_LOCS, STORY, BEST_KIND_N, BEST_PCT, BEST_TIERS, DEV, DUNS, LOCS, MATS, SL, ST, bestKind, bestTier, devFlag, makeFixed } from '../data.js';
 import { deathFx, deathSnd } from '../skillfx.js';
 import { isRod, isUpgradable, makeRod, previewGear } from '../fishing.js';
 // LICZBY OBRAŻEŃ: nad trafioną postacią wylatuje „37” (bez minusa) i znika w górę. Twoje ciosy – białe, ciosy wroga w Ciebie – czerwone,
@@ -138,6 +138,8 @@ function mobPick(back) {   // back = przycisk Back z render()
 }
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
 // BESTIARY: wygrana z przeciwnikiem wyprawy – licznik, najszybsza wygrana (tury); nowy próg → +0.2% do statystyki (komunikat, napis nad przeciwnikiem, kropka na zakładce)
+// FABUŁA: wygrana w Expedition z przeciwnikiem z aktywnego questu „kill” → +1 do licznika questu
+function storyWin(mob) { const S = me.story = me.story || { i: 0, c: 0 }, q = STORY[S.i]; if (q && q.k === 'kill' && q.mob === mob.n) S.c = (S.c || 0) + 1; }
 function bestWin(mob, turns) {
   const B = bestInit(), o = B[mob.n] = B[mob.n] || { k: 0 }, t0 = bestTier(o.k);
   o.k++; if (turns > 0 && (!o.t || turns < o.t)) o.t = turns;
@@ -326,7 +328,7 @@ $('go').onclick = async ev => {
         if (di === dProgOf(dd)) { setDProgOf(dd, di + 1); __set_dJustBeat(true); }   // pierwszy raz pokonany → następny zostanie wybrany po Back
       }
       // postęp w lokacji: pokonanie kolejnego przeciwnika odblokowuje następnego w tej samej lokacji
-      { const li = ALL_LOCS.findIndex(l => l.mobs.includes(mob)); if (li >= 0) { const mi = ALL_LOCS[li].mobs.indexOf(mob); me.eprog = me.eprog || {}; if (mi === (me.eprog[li] || 0)) me.eprog[li] = mi + 1; if (view == 'exp') bestWin(mob, io.res.turns); } }   // BESTIARY: tylko wyprawy
+      { const li = ALL_LOCS.findIndex(l => l.mobs.includes(mob)); if (li >= 0) { const mi = ALL_LOCS[li].mobs.indexOf(mob); me.eprog = me.eprog || {}; if (mi === (me.eprog[li] || 0)) me.eprog[li] = mi + 1; if (view == 'exp') { bestWin(mob, io.res.turns); storyWin(mob); } } }   // BESTIARY: tylko wyprawy
       if (io.res.phMin >= io.res.hp * 0.5) questEv('safe');   // QUEST: wygrana bez spadku poniżej 50% HP
       if (io.res.turns <= 4) questEv('fast');   // QUEST: wygrana w maks. 4 Twoich turach
       questEv('streak');   // QUEST: seria wygranych
@@ -733,6 +735,9 @@ document.addEventListener('click', e => {
       n.animate([{ translate: `${dir * 300}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1.1)' }).finished.catch(() => {}).then(() => clipBox(n.parentElement, false)); });
     return; }
 
+  const sc = t.closest('[data-story-claim]'); if (sc && !sc.disabled) {   // FABUŁA: Claim – quest zaliczony, następny (licznik od zera)
+    const r = sc.getBoundingClientRect(); floatText('<span style="color:#ffd36b">Quest complete!</span>', r.left + r.width / 2, r.top, false, 900);
+    me.story.i++; me.story.c = 0; render(); return; }
   const bs = t.closest('[data-bsel]'); if (bs) { bestSel = bs.dataset.bsel; render(); return; }   // BESTIARY: wybór wpisu
   const ba = t.closest('[data-bact]'); if (ba) { bestAct = +ba.dataset.bact; bestSel = null; render(); return; }   // BESTIARY: zmiana aktu
   const fc = t.closest('[data-fish]');

@@ -9,7 +9,7 @@ import { mobXp, winTag } from './combat.js';
 import { renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, gearLevel, gearMaxLevel, hasRod, isRod, isUpgradable, makeHook, makeRod, previewGear, upgradeCost } from '../fishing.js';
-import { CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
+import { STORY, CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
 import { ARMOR_K, armorRed } from '../combat.js';
 import { saveGame } from '../save.js';
 import { charLvlSnd } from '../skillfx.js';
@@ -186,7 +186,8 @@ function render() {
   $('sellbtn').classList.toggle('on', sellMode);$('sellbtn').innerHTML = goldIco(16) + (sellMode ? ' Click an item' : ' Sell');
 
   if (view === 'art') renderArt();
-  if (view === 'best') renderBest();   // BESTIARY: księga przeciwników z wypraw   // ARTIFACTS: ulepszenia za Upgrade Token
+  if (view === 'best') renderBest();
+  renderStory();   // FABUŁA: panel pod wyborem krain (tylko Expedition, menu krain)   // BESTIARY: księga przeciwników z wypraw   // ARTIFACTS: ulepszenia za Upgrade Token
   const meatCount = (inv.find(x => x.mat && x.sl == 'meat') || {}).qty || 0;
   const clawCount = (inv.find(x => x.mat && x.sl === 'claw') || {}).qty || 0;
   const canCraft = meatCount >= 2 && clawCount >= 1 && window.G_GLOBAL >= 200;
@@ -1048,3 +1049,18 @@ function say(t, c) {
   $('log').appendChild(p);$('log').scrollTop = 1e9;
 }
 export { PITY_MULT, SLOT_PH, buy, dropMult, equip, fishTick, flyCoins, render, renderSlots, ringSlot, roll, say, scheduleCatch, sell, slotFits, slotPh, swapIn, toggleFishing, unequip, updateFishUI };
+
+// FABUŁA (wariant J3): widoczna w Expedition tylko na wyborze krain (eloc == null). me.story = { i: numer questu, c: licznik wygranych od startu questu }.
+// Postęp: kill – me.story.c, gold – złoto w plecaku, str – łączna siła z Attributes. Claim aktywny dopiero po zapełnieniu paska.
+export const storyVal = q => q.k === 'kill' ? ((me.story && me.story.c) || 0) : q.k === 'gold' ? Math.floor(window.G_GLOBAL || 0) : q.k === 'str' ? Math.round(der().str) : 0;
+function renderStory() {
+  const card = $('v-story'); if (!card) return;
+  const on = view === 'exp' && eloc == null && !me.clsPick; card.hidden = !on; card.style.display = on ? '' : 'none'; if (!on) return;
+  me.story = me.story || { i: 0, c: 0 }; const q = STORY[me.story.i];
+  if (!q) { $('body-story').innerHTML = `<div class="send">More quests soon</div>`; return; }
+  const v = storyVal(q), f = Math.min(1, v / q.n);
+  $('body-story').innerHTML = `<div class="sq"><div class="sbox"><img src="${ASSETS_DIR}/${q.ic}" alt="" draggable="false"></div><div class="stx">`
+    + `<div class="slbl">QUEST ${me.story.i + 1}</div><div class="sgoal">${q.g}</div>`
+    + `<div class="sbar"><i style="width:${f * 100}%"></i><b>${Math.min(v, q.n)} / ${q.n}</b></div>`
+    + `<div class="sft"><button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
+}

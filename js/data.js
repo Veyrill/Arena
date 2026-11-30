@@ -193,6 +193,13 @@ export const ALL_LOCS=[...LOCS,...LOCS2,...LOCS3];
 // BESTIARY (zakładka ADVENTURE → Bestiary): wygrane z każdym przeciwnikiem wypraw (bez lochów) – me.best[nazwa] = { k: wygrane, t: najszybsza wygrana w turach }.
 // Każdy osiągnięty próg (1 / 5 / 10 / 25 / 50 wygranych) = +0.2% do jednej statystyki gracza na stałe, wg przeciwnika: obrażenia / zdrowie / pancerz (kolejno po przeciwnikach).
 // Maks. na przeciwnika +1%; akt 1 (25 przeciwników) maks. +9% obrażeń, +8% zdrowia, +8% pancerza.
+// FABUŁA (główne questy) – panel pod wyborem krain w Expedition; tylko obecny quest. k: kill = wygrane z mob od startu questu,
+// gold = złoto w plecaku, str = łączna siła (Attributes). Nagrody – na razie brak (Claim tylko zalicza).
+export const STORY = [
+  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3 },
+  { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50 },
+  { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20 },
+];
 export const BEST_TIERS = [1, 5, 10, 25, 50], BEST_PCT = 0.2;
 export const BEST_KINDS = ['dmg', 'hp', 'arm'], BEST_KIND_N = { dmg: 'damage', hp: 'health', arm: 'armor' };
 export const bestKind = m => BEST_KINDS[allMobsFlat0().indexOf(m) % 3];
