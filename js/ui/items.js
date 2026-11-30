@@ -211,7 +211,7 @@ function flashNav(v) {
 }
 // dymek Crafting Design: co dokładnie powstanie – nazwa, slot, FP, set (z bonusami) i przepis
 function designTip(k) {
-  if (k === 'rod') return `<br><br><b class="t${ROD_TIERS[0].r}" style="display:inline">${ROD_TIERS[0].name}</b><br>Fishing Rod<br>FP: <b class="t2" style="display:inline">${ROD_TIERS[0].fp}</b><br><br>Recipe:<br>• 5 Wood<br>• ${ROD_DESIGN_GOLD} gold`;
+  if (k === 'rod') return `<br><br><b class="t${ROD_TIERS[0].r}" style="display:inline">${ROD_TIERS[0].name}</b><br>Fishing Rod<br>FP: <b class="t2" style="display:inline">${ROD_TIERS[0].fp}</b><br><br>Recipe:<br>• ${gearRecipeOf('rod').mats[0][1]} Wood<br>• ${ROD_DESIGN_GOLD} gold`;
   const it = FIXED_ITEMS[k], rc = gearRecipeOf(k), slot = it.sl === 'lantern' ? 'Lantern' : (SL[it.sl] ? SL[it.sl][1] : it.sl);
   const rcTxt = rc ? `<br><br>Recipe:${rc.from ? `<br>• ${FIXED_ITEMS[rc.from].name}` : ''}` + rc.mats.map(([m, q]) => `<br>• ${q}× ${MATS[m].name}`).join('') + (rc.gold ? `<br>• ${rc.gold} gold` : '') : '';
   if (it.crafted) { const x = makeFixed(k); return `<br><br><b class="t${it.r}" style="display:inline">${it.name}</b><br>${slot} · Requires level ${it.req}<br>${dl(x)}${stxt(x.s)}` + rcTxt; }   // ekwipunek z przepisu (Crafting → Gear)

@@ -101,7 +101,7 @@ export let inv = DEV ? [
   ...['hunter_helmet', 'hunter_parka', 'hunter_wellies', 'hunter_lantern'].map(k => ({ isDesign: 1, kind: k, sl: 'design', r: 3,
     name: 'Crafting Design: ' + { hunter_helmet: 'Sea Raider Helmet', hunter_parka: 'Sea Raider Parka', hunter_wellies: 'Sea Raider Wellies', hunter_lantern: 'Sea Raider Lantern' }[k], val: 200, s: {} })),
   { isDesign: 1, kind: 'tide_ring', sl: 'design', r: 3, name: 'Crafting Design: Ring of the Tide', val: 200, s: {} },   // projekt (epic) z Barrakudy
-  { isDesign: 1, kind: 'rod', sl: 'design', r: 0, name: 'Crafting Design: Stick and String', val: 50, s: {} },   // projekt wędki (nagroda za quest 3 fabuły) – 500 złota
+  { isDesign: 1, kind: 'rod', sl: 'design', r: 0, name: 'Crafting Design: Stick and String', val: 50, s: {} },   // projekt wędki (nagroda za quest 3 fabuły) – 200 złota + 2 Wood
   // DEV: ekwipunek z przepisów (Crafting → Gear, ID 8001–8015) i projekty do nich (ID 6311–6325)
   ...['timber_shield', 'bearclaw_gauntlets', 'bone_helm', 'skullcrusher', 'frostbound_boots', 'dragonscale_armor', 'scarab_plate', 'eye_of_the_sphinx', 'obsidian_edge', 'ember_ring', 'wolfhide_cap', 'gravewalker_boots', 'frostbite_gloves', 'scarab_helm', 'magma_gauntlets'].map(makeFixed),
   ...['timber_shield', 'bearclaw_gauntlets', 'bone_helm', 'skullcrusher', 'frostbound_boots', 'dragonscale_armor', 'scarab_plate', 'eye_of_the_sphinx', 'obsidian_edge', 'ember_ring', 'wolfhide_cap', 'gravewalker_boots', 'frostbite_gloves', 'scarab_helm', 'magma_gauntlets'].map(k => ({ isDesign: 1, kind: k, sl: 'design', r: FIXED_ITEMS[k].r, name: 'Crafting Design: ' + FIXED_ITEMS[k].name, val: 100, s: {} })),

@@ -267,7 +267,7 @@ const makeRecipe = k => ({ isRecipe: 1, kind: k, sl: 'recipe', r: RECIPES[k].r, 
 // kind = klucz przedmiotu wynikowego (FIXED_ITEMS); nauczone przepisy: fishing.designs[kind] = true. Special drop z Suma (10%, jednorazowo, każdy osobno).
 const DESIGN_KINDS = ['seasoned_cap', 'seasoned_parka', 'seasoned_wellies', 'seasoned_lantern'];
 // rzadkość projektu = rzadkość przedmiotu, którego uczy (Seasoned Angler: rare, Sea Raider: epic); wartość: rare 100, epic 200
-// PROJEKT WĘDKI (kind 'rod'): uczy craftingu Stick and String (szara wędka) za 500 złota. Nagroda za quest 3 fabuły (Claim), tylko raz
+// PROJEKT WĘDKI (kind 'rod'): uczy craftingu Stick and String (szara wędka) za 200 złota + 2 Wood. Nagroda za quest 3 fabuły (Claim), tylko raz
 // (po zdobyciu – fishing.rodDesignGot – znika z puli dropów, nawet zanim gracz go przeczyta). ID 6310.
 const designItem = k => k === 'rod' ? { r: ROD_TIERS[0].r, name: ROD_TIERS[0].name, fp: ROD_TIERS[0].fp, sl: 'weapon' } : FIXED_ITEMS[k];   // dane przedmiotu wynikowego
 const makeDesign = k => ({ isDesign: 1, kind: k, sl: 'design', r: designItem(k).r, name: `Crafting Design: ${designItem(k).name}`, val: k === 'rod' ? 50 : designItem(k).r >= 3 ? 200 : 100, s: {} });

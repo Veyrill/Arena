@@ -264,7 +264,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6307 | Crafting Design: Sea Raider Wellies |
 | 6308 | Crafting Design: Sea Raider Lantern |
 | 6309 | Crafting Design: Ring of the Tide |
-| 6310 | Crafting Design: Stick and String (nagroda za quest 3 fabuły – Reach 20 Strength; wcześniej drop z Forest; crafting: 5 Wood + 500 złota) |
+| 6310 | Crafting Design: Stick and String (nagroda za quest 3 fabuły – Reach 20 Strength; wcześniej drop z Forest; crafting: 2 Wood + 200 złota) |
 | 6311 | Crafting Design: Timber Shield (Forest 5%) |
 | 6312 | Crafting Design: Bearclaw Gauntlets (pierwsze zabicie Bear) |
 | 6313 | Crafting Design: Bone Helm (Graveyard 5%) |

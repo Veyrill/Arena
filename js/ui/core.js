@@ -294,9 +294,9 @@ const canCraftFish = sl => { const d = CRAFT_FISH[sl]; return d.mats.every(([k, 
 //   Seasoned Angler (rare) = część Angler (uncommon) + 5 Catfish Scale
 //   Sea Raider (epic)      = część Seasoned Angler (rare) + 5 Light of Anglerfish
 //   Ring of the Tide (epic) = 9 Eye of Cod + 9 Catfish Scale + 9 Barracuda Fang + 9 Light of Anglerfish (bez przedmiotu bazowego)
-const ROD_DESIGN_GOLD = 500, ROD_DESIGN_CH = 0.07;   // projekt wędki Stick and String: koszt craftingu (złoto); ROD_DESIGN_CH – dawna szansa dropu w Forest (już nieużywana, projekt to nagroda za quest 3)
+const ROD_DESIGN_GOLD = 200, ROD_DESIGN_CH = 0.07;   // projekt wędki Stick and String: koszt craftingu (złoto); ROD_DESIGN_CH – dawna szansa dropu w Forest (już nieużywana, projekt to nagroda za quest 3)
 const GEAR_RECIPES = [
-  { to: 'rod', gold: ROD_DESIGN_GOLD, mats: [['wood', 5]] },   // Stick and String – 500 złota + 5 Wood (projekt i drewno z Forest)
+  { to: 'rod', gold: ROD_DESIGN_GOLD, mats: [['wood', 2]] },   // Stick and String – 200 złota + 2 Wood (projekt i drewno z Forest)
   { from: 'boonie', to: 'seasoned_cap', mats: [['catfish_scale', 5]] },
   { from: 'parka', to: 'seasoned_parka', mats: [['catfish_scale', 5]] },
   { from: 'wellies', to: 'seasoned_wellies', mats: [['catfish_scale', 5]] },
