@@ -5,7 +5,7 @@ import { DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
 import { DUN_TIX_GIFT, QUEST_LVL, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
-import { mobBTag, mobXp, winTag } from './combat.js';
+import { mobXp, winTag } from './combat.js';
 import { cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, gearLevel, gearMaxLevel, hasRod, isRod, isUpgradable, makeHook, makeRod, previewGear, upgradeCost } from '../fishing.js';
@@ -545,7 +545,7 @@ function render() {
   const lockedLocs = `<div class="tiles">` + Array.from({ length: 5 }, () => `<div class="tile lock"><b>???</b><small>Coming soon</small></div>`).join('') + `</div>`;
   $('body-exp').innerHTML = eloc == null ? (
       ACTS[actI].locs ? (LAY_NEW ? cards() : locTiles) : lockedLocs
-    ) : LAY_NEW ? mobPick(back) : back('eback', `${ALL_LOCS[eloc].e} ${ALL_LOCS[eloc].n}`) + `<div class="tiles mobt">` + ALL_LOCS[eloc].mobs.map((m, i) => `<button class="tile${i == esel ? ' sel' : ''}${i == ALL_LOCS[eloc].mobs.length - 1 ? ' boss' : ''}${mobOpen(eloc, i) ? '' : ' mlock'}" data-a="esel" data-i="${i}"${busy || fishing.active || !mobOpen(eloc, i) ? ' disabled' : ''}>${lvlTag(m, i == ALL_LOCS[eloc].mobs.length - 1)}${winTag(m)}${mobBTag(m)}${mobIco(m, 64)}<b>${m.n}</b><small>+${mobXp(m)} XP</small></button>`).join('') + `</div>`;
+    ) : LAY_NEW ? mobPick(back) : back('eback', `${ALL_LOCS[eloc].e} ${ALL_LOCS[eloc].n}`) + `<div class="tiles mobt">` + ALL_LOCS[eloc].mobs.map((m, i) => `<button class="tile${i == esel ? ' sel' : ''}${i == ALL_LOCS[eloc].mobs.length - 1 ? ' boss' : ''}${mobOpen(eloc, i) ? '' : ' mlock'}" data-a="esel" data-i="${i}"${busy || fishing.active || !mobOpen(eloc, i) ? ' disabled' : ''}>${lvlTag(m, i == ALL_LOCS[eloc].mobs.length - 1)}${winTag(m)}${mobIco(m, 64)}<b>${m.n}</b><small>+${mobXp(m)} XP</small></button>`).join('') + `</div>`;
   { const h = document.querySelector('#v-dun h2'); if (h) h.textContent = dloc != null && curDun().raid ? 'Raids' : 'Dungeons'; }
   // ZAKŁADKA RAIDS: kafelki raidów (od req poziomu); kliknięcie otwiera raid w widoku lochu (ten sam mechanizm: kolejni bossowie, przerwy, opisy)
   { const rb = $('body-raid'); if (rb) rb.innerHTML = `<div class="grid9">` + DUNS.map((X, i) => [X, i]).filter(([X]) => X.raid).map(([X, i]) => !dunLvlOk(i)

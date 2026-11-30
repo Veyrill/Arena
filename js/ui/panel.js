@@ -257,6 +257,7 @@ const upgH = document.querySelector('#v-upgrade h2'); if (upgH) upgH.textContent
 // panel łowienia bez nagłówka „Fishing” (nazwa jest już w zakładce w lewym menu)
 const fishH = document.querySelector('#v-fish h2'); if (fishH) fishH.remove();
 delete me.shop; delete me.shopTier;   // stary zapis: dane usuniętego sklepu
+delete me.mobB;   // stary zapis: usunięte kwadraty +50% XP / złota przeciwnika
 // ===== POSTĘP OFFLINE =====
 // Po powrocie do gry: jeśli przy zapisie trwało łowienie i jest AFK Fishing, liczymy brania od zapisu do teraz (maks. 1–3 h, zależnie od rangi) – z dropami, Fishpedią itd.
 // Wynik w oknie „While you were away”; rzadkie dropy (epic+) dostają baner po kliknięciu Collect. Krótka nieobecność (< 1 min) – bez okna.

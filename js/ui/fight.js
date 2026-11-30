@@ -1,5 +1,5 @@
 // efekty walki, przebieg walki, nagrody, wybór przeciwnika
-import { MOB_B_CH, MOB_B_PCT, fightGen, mobB, mobBTag, mobXp, winTag } from './combat.js';
+import { fightGen, mobXp, winTag } from './combat.js';
 import { $, ASSETS_DIR, LAY_NEW, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
 import { SPECIAL_DROPS, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
@@ -132,7 +132,7 @@ function mobPick(back) {   // back = przycisk Back z render()
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
     + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
     + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
-    + `<div class="pvh"><span class="pvbon">${mobBTag(m)}</span><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} XP${winTag(m)}</span></div><i></i></div>`   // po lewej bonusy XP / Gold (44 px), nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
+    + `<div class="pvh"><span class="pvbon"></span><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} XP${winTag(m)}</span></div><i></i></div>`   // po lewej bonusy XP / Gold (44 px), nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/${ic.includes('/') ? ic : 'skills/' + ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
@@ -252,13 +252,7 @@ $('go').onclick = async ev => {
     let rwXp = 0, rwGold = 0;   // nagroda tej walki (napis pod łupem)
     if (ph > 0) {
       const expB = view == 'exp';   // Plunder / Battle Lore: tylko wyprawy (nie lochy)
-      const mb = expB ? mobB(mob) : {}, mbX = mb.x ? MOB_B_PCT : 0, mbG = mb.g ? MOB_B_PCT : 0;   // bonusy przeciwnika (+50% XP / złota, tylko wyprawa) – sumują się z Plunder / Battle Lore
-      const xp = Math.round(xpOf(mob) * (1 + ((expB ? tupVal('lore') : 0) + mbX) / 100)), rewardGold = Math.round(mob.l * 3 * (1 + ((expB ? tupVal('plunder') : 0) + mbG) / 100));
-      // po nagrodzie: 10% szansy na odblokowanie każdego zablokowanego kwadratu (działa od następnej walki)
-      if (expB) { const B = me.mobB = me.mobB || {}, o = B[mob.n] = B[mob.n] || {}, nw = [];
-        if (!o.x && Math.random() < MOB_B_CH) { o.x = 1; nw.push(`+${MOB_B_PCT}% XP`); }
-        if (!o.g && Math.random() < MOB_B_CH) { o.g = 1; nw.push(`+${MOB_B_PCT}% gold`); }
-        if (nw.length) { say(`<b>${mob.n}</b> bonus unlocked: ${nw.join(', ')}`, 'crit'); { const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bonus unlocked!</span><br><span style="font-size:14px;color:#fff">${nw.join(' · ')}</span>`, r.left + r.width / 2, r.top + 10, false, 700); } } }
+      const xp = Math.round(xpOf(mob) * (1 + (expB ? tupVal('lore') : 0) / 100)), rewardGold = Math.round(mob.l * 3 * (1 + (expB ? tupVal('plunder') : 0) / 100));
       const gainXp = me.lvl >= MAX_LVL ? 0 : xp;   // na 80 poziomie XP już się nie zbiera
       __set_holdGold(window.G_GLOBAL); __set_holdXp({ lvl: me.lvl, xp: me.xp });   // panel Gold i pasek XP czekają na animację
       rwXp = gainXp; rwGold = rewardGold;

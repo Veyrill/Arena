@@ -396,8 +396,7 @@ function simFights(mob, N, plan) {
   return { win: w / N, turns: turns / N, hp: w ? hpL / w : 0, sec: ms / N / 1000 * SIM_TIME_MUL + SIM_EXTRA_S };
 }
 // nagroda za wygraną (jak w walce na wyprawie: Battle Lore / Plunder i bonusy przeciwnika; loch – bez bonusów)
-const simReward = (m, exp) => { const b = exp ? mobB(m) : {};
-  return { xp: Math.round(xpOf(m) * (1 + ((exp ? tupVal('lore') : 0) + (b.x ? MOB_B_PCT : 0)) / 100)), gold: Math.round(m.l * 3 * (1 + ((exp ? tupVal('plunder') : 0) + (b.g ? MOB_B_PCT : 0)) / 100)) }; };
+const simReward = (m, exp) => ({ xp: Math.round(xpOf(m) * (1 + (exp ? tupVal('lore') : 0) / 100)), gold: Math.round(m.l * 3 * (1 + (exp ? tupVal('plunder') : 0) / 100)) });
 // ===== TYPOWA POSTAĆ (symulator) =====
 // Postać na poziomie L z tym, co gracz zwykle ma po drodze przez akt 1 (bez lochów, questów, jedzenia, craftingu):
 //  • statystyki: start 10 + 1 za każdy awans, do tego statystyki kupione za złoto z walk (po równo Strength / Dexterity / Vitality, zawsze najtańsza);
@@ -564,13 +563,6 @@ function diffColor(mob) {
   const w = winChance(mob), h = winHp[mob.n + '|' + mob.l] || 0;
   return w >= 99 && h > 0.8 ? 'var(--mut)' : w >= 80 ? '#2fae3f' : w >= 40 ? '#d49a00' : '#e53935';
 }
-// BONUSY PRZECIWNIKA: 2 kwadraty nad kafelkiem każdego przeciwnika z wyprawy (lochy bez bonusów). Każda wygrana z nim ma 10% szansy
-// na odblokowanie każdego zablokowanego kwadratu (ikony zawsze widoczne, zablokowane – wyszarzone): XP (orb XP) = +50% XP z tego przeciwnika, Gold = +50% złota. Zapis: me.mobB[nazwa] = { x: 1, g: 1 }.
-const MOB_B_CH = 0.10, MOB_B_PCT = 50;
-const mobB = m => (me.mobB && me.mobB[m.n]) || {};
-const mobXp = m => Math.round(xpOf(m) * (1 + (mobB(m).x ? MOB_B_PCT / 100 : 0)));   // XP pokazywane na kafelku (z bonusem)
-const mobBTag = m => { const b = mobB(m), lk = `<br><span style='color:var(--mut)'>Locked – each victory has a ${MOB_B_CH * 100}% chance to unlock it</span>`;
-  return `<span class="mbon"><i class="mbq mbx${b.x ? ' on' : ''}" data-tip="<b>XP bonus</b>+${MOB_B_PCT}% XP from ${m.n}${b.x ? '' : lk}"><i class="xporb"></i></i>`
-    + `<i class="mbq mbg${b.g ? ' on' : ''}" data-tip="<b>Gold bonus</b>+${MOB_B_PCT}% gold from ${m.n}${b.g ? '' : lk}">${goldIco(16)}</i></span>`; };   // moneta 16 px (natywna skala) w kwadracie 24 px
+const mobXp = m => xpOf(m);   // XP pokazywane na kafelku (kwadraty +50% XP / złota usunięte 2026-11-30)
 const winTag = m => DEV ? (() => { const w = winChance(m); return `<span class="mwin" style="color:${w >= 80 ? '#3fdc3f' : w >= 40 ? '#e6a700' : '#e53935'}">${w}%</span>`; })() : '';
-export { MOB_B_CH, MOB_B_PCT, SIM_EQ_SL, SIM_EXTRA_S, SIM_TIME_MUL, diffColor, fightGen, mobB, mobBTag, mobXp, openSim, rDBOut, rPBOut, sayOut, simFights, simItemVal, simPut, simReward, simRun, simSnap, simTypical, simWith, winCache, winChance, winHp, winKey, winTag };
+export { SIM_EQ_SL, SIM_EXTRA_S, SIM_TIME_MUL, diffColor, fightGen, mobXp, openSim, rDBOut, rPBOut, sayOut, simFights, simItemVal, simPut, simReward, simRun, simSnap, simTypical, simWith, winCache, winChance, winHp, winKey, winTag };

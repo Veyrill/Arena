@@ -16,7 +16,7 @@
    (przedmiot w plecaku = grab, nie hover). !important – wygrywa ze stylami w kodzie. */
 html,body{cursor:url(assets/ui/cursor.png) 5 4,auto}
 [style*="cursor:default"],.hpw,#portrait{cursor:url(assets/ui/cursor.png) 5 4,default!important}
-:is([data-tip],.lb,[style*="cursor:help"],[style*="cursor: help"],.abtile,.mbq){cursor:url(assets/ui/cursor_help.png) 6 6,help!important}
+:is([data-tip],.lb,[style*="cursor:help"],[style*="cursor: help"],.abtile){cursor:url(assets/ui/cursor_help.png) 6 6,help!important}
 :is(button:not(:disabled),a,[onclick],[data-a],[style*="cursor:pointer"],[style*="cursor: pointer"],.tile:not(:disabled),.upg-node:not(.disabled):not(.bought),.sk.ab,.sk.atk,.bpc,.absub,.eq-page-btn,.cell,.drow:not(.lck),.bppl span,.bpck,.bpck input,.qreset,.abmcancel,.bpoff,.bpreset,#xp-side .xpup){cursor:url(assets/ui/cursor_hover.png) 6 4,pointer!important}
 :is([draggable=true],.slot[draggable],.upg-tree-container):not(#_){cursor:url(assets/ui/cursor_grab.png) 16 16,grab!important}
 :is([draggable=true],.slot[draggable],.upg-tree-container):active:not(#_){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important}
@@ -568,13 +568,6 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .upg-node.bought .upg-badge{background:#f2c200;color:#2b2118}
 /* BONUSY PRZECIWNIKA: 2 kwadraty nad prawym górnym rogiem kafelka (XP – fiolet, Gold – moneta); zablokowane – ciemne, puste */
 .tiles.mobt{row-gap:30px;margin-top:26px}
-.mbon{position:absolute;top:-28px;right:2px;display:flex;gap:4px;z-index:2}
-.mbq{width:24px;height:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid #111;border-radius:3px;background:#2a2520;box-shadow:inset 0 0 0 1px #4a3e2c;font:800 14px/1 inherit;font-style:normal;color:#fff;cursor:help}
-.mbq.mbx.on{background:#33194d;box-shadow:inset 0 0 0 1px #8c54d4,0 0 6px #8c54d499}   /* jak Gold: ciemne tło, kolorowa obwódka i poświata */
-.mbq.mbg.on{background:#5a3a10;box-shadow:inset 0 0 0 1px #e69500,0 0 6px #e6950099}
-.tile.mlock .mbon{opacity:.5}
-.mbq .xporb{width:16px;height:16px}.mbq img{vertical-align:0!important}
-.mbq:not(.on)>*{filter:grayscale(1) brightness(.9);opacity:.8}   /* zablokowany: ikona wyszarzona */
 /* LISTA DROPÓW: ikona skrzyni w prawym górnym rogu okna walki (wiersz Back), dymek z dropami przeciwnika */
 #dropbtn,#infobtn{position:absolute;top:2px;right:12px;z-index:6;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd);border-radius:8px;background:var(--card);cursor:help}
 #infobtn{right:54px}#infobtn.solo{right:12px}#infobtn.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 35%,var(--card))}   /* „i” jak zakładki w Fishing; w lochu (bez listy dropów) w samym rogu */
