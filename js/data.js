@@ -197,34 +197,6 @@ export const BEST_TIERS = [1, 5, 10, 25, 50], BEST_PCT = 0.2;
 export const BEST_KINDS = ['dmg', 'hp', 'arm'], BEST_KIND_N = { dmg: 'damage', hp: 'health', arm: 'armor' };
 export const bestKind = m => BEST_KINDS[allMobsFlat0().indexOf(m) % 3];
 const allMobsFlat0 = (() => { let c; return () => c || (c = ALL_LOCS.flatMap(l => l.mobs)); })();
-// opisy przeciwników w Bestiary (bez apostrofów); akty 2–3 – do dopisania
-export const BEST_DESC = {
-  'Lynx': 'Small, fast and very proud of its ear tufts. Attacks anything that blinks first.',
-  'Boar': 'Runs in a straight line. Has never once considered turning.',
-  'Deer': 'Looks innocent. Is not. Ask the last three hunters.',
-  'Wolf': 'Hunts in packs, but this one left the group a long time ago.',
-  'Bear': 'Sleeps half the year and spends the other half angry about it.',
-  'Skeleton': 'Still looking for the rest of itself. Mostly the left foot.',
-  'Skeleton Warrior': 'Was a great swordsman once. Now he is mostly a great rattle.',
-  'Skeleton Mage': 'Knows exactly one spell and casts it with total confidence.',
-  'Ghoul': 'Eats with its mouth open. Every meal is a crime scene.',
-  'Necromancer': 'Raises the dead because the living never call back.',
-  'Polar Bear': 'The Bear, but colder and with even less patience.',
-  'Snow Worm': 'Mostly mouth. The rest is also mouth.',
-  'Mammoth': 'Survived the ice age out of pure spite.',
-  'Lantern Keeper': 'Keeps the light on for lost travellers. Then eats them.',
-  'Ice Dragon': 'Breathes frost and has very cold opinions about heroes.',
-  'Scorpion': 'Carries its best idea on the end of its tail.',
-  'Cobra': 'Dances only when you are about to lose.',
-  'Vulture': 'Not here to fight. Just here to wait.',
-  'Tomb Guardian': 'Has guarded the same door for a thousand years. Nobody ever told him it is unlocked.',
-  'Sphinx': 'Asks a riddle, then attacks before you can answer.',
-  'Salamander': 'Warm, friendly and on fire. Do not hug.',
-  'Imp': 'Small, loud and very sure that you started it.',
-  'Fire Serpent': 'A snake that decided being a snake was not dangerous enough.',
-  'Ashen Warrior': 'Burned once and came back angrier. Smells like a campfire.',
-  'Fire Lord': 'Lord of the volcano. The heat is personal.',
-};
 export const bestTier = k => BEST_TIERS.filter(n => (k || 0) >= n).length;   // ile progów osiągnięto przy k wygranych
 // WYPRAWA: wszyscy przeciwnicy wszystkich aktów mają 10% mniej HP (hpMul; lochy bez zmian)
 ALL_LOCS.forEach(l => l.mobs.forEach(m => { m.hpMul = 0.9; }));

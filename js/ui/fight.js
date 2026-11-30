@@ -8,7 +8,7 @@ import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from '
 import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, bestBonus, bestInit, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
-import { ACTS, ACT_START, ALL_LOCS, BEST_DESC, BEST_KIND_N, BEST_PCT, BEST_TIERS, DEV, DUNS, LOCS, MATS, SL, ST, bestKind, bestTier, devFlag, makeFixed } from '../data.js';
+import { ACTS, ACT_START, ALL_LOCS, BEST_KIND_N, BEST_PCT, BEST_TIERS, DEV, DUNS, LOCS, MATS, SL, ST, bestKind, bestTier, devFlag, makeFixed } from '../data.js';
 import { deathFx, deathSnd } from '../skillfx.js';
 import { isRod, isUpgradable, makeRod, previewGear } from '../fishing.js';
 // LICZBY OBRAŻEŃ: nad trafioną postacią wylatuje „37” (bez minusa) i znika w górę. Twoje ciosy – białe, ciosy wroga w Ciebie – czerwone,
@@ -147,7 +147,7 @@ function bestWin(mob, turns) {
     flashNav('best'); }
 }
 // BESTIARY (zakładka w ADVENTURE): księga – lewa strona = przeciwnicy wybranego aktu wg krain (czarna sylwetka i ??? do pierwszej wygranej),
-// prawa = wpis wybranego przeciwnika: opis, statystyki, dropy (dymek jak w wyprawie), wygrane i progi 1/5/10/25/50 (każdy +0.2% damage / health / armor).
+// prawa = wpis wybranego przeciwnika: nazwa, poziom, kraina, najszybsza wygrana, wygrane i progi 1/5/10/25/50 (każdy +0.2% damage / health / armor).
 // bestAct = wybrany akt (null = akt najdalszej krainy z postępem), bestSel = nazwa wybranego przeciwnika
 let bestAct = null, bestSel = null;
 const bestActOf = li => ACT_START.filter(s => li >= s).length - 1;
@@ -164,7 +164,7 @@ function renderBest() {
     + `<div class="bacts">${ACT_START.map((_, i) => `<button data-bact="${i}"${i === bestAct ? ' class="on"' : ''}>Act ${i + 1}</button>`).join('')}</div>`
     + `<div class="bsum"><span>Discovered <b>${found} / ${mobs.length}</b></span><div class="bpb g"><i style="width:${found / mobs.length * 100}%"></i></div></div>`
     + `<div class="bbon" data-tip="<b>Bestiary bonus</b>All acts together. Every enemy gives +${BEST_PCT}% at ${BEST_TIERS.join(' / ')} wins.">${bon}</div>`
-    + `<div class="bcols">` + lands.map(l => `<div style="break-inside:avoid"><div class="blnd">${l.n.toUpperCase()}<span>${l.mobs.filter(x => wins(x)).length} / ${l.mobs.length}</span></div>`
+    + `<div class="bcols">` + lands.map(l => `<div style="break-inside:avoid"><div class="blnd"><b>${l.n.toUpperCase()}</b><span>${l.mobs.filter(x => wins(x)).length} / ${l.mobs.length}</span></div>`
       + l.mobs.map(x => `<div class="bli${x === m ? ' sel' : ''}${wins(x) ? '' : ' no'}" data-bsel="${x.n}">${ico(x, 32)}<span>${wins(x) ? x.n : '???'}</span><span class="k">${wins(x) || ''}</span></div>`).join('') + '</div>').join('') + '</div>'
     + `<div class="pnum">- ${bestAct * 2 + 1} -</div>`;
   const k = wins(m), o = B[m.n] || {}, t = bestTier(k), land = ALL_LOCS.find(l => l.mobs.includes(m)), kn = BEST_KIND_N[bestKind(m)];
@@ -175,12 +175,10 @@ function renderBest() {
   let right;
   if (!k) right = `<div class="bent"><div class="hd"><div class="pic">${ico(m, 128)}</div><div><h3>???</h3><div class="meta">Lvl ${m.l} · ???</div></div></div>`
     + `<div class="locked">Defeat this enemy in an Expedition to start its entry.</div><div class="sec">PROGRESS</div><div class="tiers">${tiers}</div></div>`;
-  else { const s = mstats(m, true), r = v => Math.round(v);
+  else {
     right = `<div class="bent"><div class="hd"><div class="pic">${ico(m, 128)}</div><div><h3>${m.n}</h3><div class="meta">Lvl ${m.l} · ${land ? land.n : ''} ${isBoss(m) ? '<span class="boss">BOSS</span>' : ''}</div>`
       + (o.t ? `<div class="meta" style="margin-top:4px">Fastest win: <b>${o.t} ${o.t === 1 ? 'turn' : 'turns'}</b></div>` : '') + `</div></div>`
-      + prog + `<div class="desc">${BEST_DESC[m.n] || 'Not much is known about this enemy yet.'}</div>`
-      + `<div class="sec">STATS</div><div class="stats"><div><b>${r(s.hp)}</b><span>Health</span></div><div><b>${r(s.min)}-${r(s.max)}</b><span>Damage</span></div><div><b>${r(s.arm)}</b><span>Armor</span></div><div><b>${r(s.crit)}%</b><span>Crit</span></div></div>`
-      + `<div class="sec">DROPS</div><div><span class="drp" data-tip="${dropTip(m).replace(/"/g, '&quot;')}">Possible drops</span></div>`
+      + prog
       + `<div class="sec">PROGRESS</div><div class="tiers">${tiers}</div>`
       + `<div class="meta">Bonus from this enemy: <b style="color:#2f7a3c">+${+(t * BEST_PCT).toFixed(1)}% ${kn}</b></div></div>`; }
   el.innerHTML = `<div class="bbook"><div class="bpage l">${left}</div><div class="bpage r">${right}<div class="pnum">- ${bestAct * 2 + 2} -</div></div></div>`;

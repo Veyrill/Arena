@@ -1190,8 +1190,8 @@ body[data-numf=teko] .arena .bar :is(.hpp,.hpv){transform:translateY(2px)}   /* 
 </style><style>
 /* BESTIARY – księga: lewa strona = lista przeciwników aktu wg krain, prawa = wpis wybranego przeciwnika */
 #v-best{padding:10px!important}
-.bbook{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:18px 22px;background:#5b3a22;border:3px solid #000;border-radius:8px;box-shadow:inset 0 0 0 3px #8a5a34,0 8px 20px #000a;min-height:780px}
-.bbook::after{content:'';position:absolute;top:14px;bottom:14px;left:50%;width:6px;margin-left:-3px;background:linear-gradient(90deg,#00000033,#0000,#00000033);pointer-events:none}
+.bbook{position:relative;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);padding:18px 22px;background:#5b3a22;border:3px solid #000;border-radius:8px;box-shadow:inset 0 0 0 3px #8a5a34,0 8px 20px #000a;min-height:780px}
+.bpage.l::after{content:'';position:absolute;top:0;bottom:0;right:-5px;width:6px;z-index:1;background:linear-gradient(90deg,#00000033,#0000,#00000033);pointer-events:none}
 .bpage{position:relative;background:#e8d5ae;color:#3a2a1c;padding:16px 20px 30px;box-shadow:inset 0 0 30px #b8945c88;font-family:'m6x11';font-size:18px}
 .bpage.l{border-right:2px solid #9c7a4c}.bpage.r{border-left:2px solid #c9a978}
 .bpage .bttl{font:700 22px 'Silkscreen';letter-spacing:2px;color:#5b3a22;text-align:center}
@@ -1200,10 +1200,11 @@ body[data-numf=teko] .arena .bar :is(.hpp,.hpv){transform:translateY(2px)}   /* 
 .bpage .bacts button:hover{background:#cdb07c}.bpage .bacts button.on{background:#5b3a22;color:#f1dfb4}
 .bpage .bsum{display:flex;align-items:center;gap:10px;margin:4px 0}.bpage .bsum .bpb{flex:1}
 .bpage .bbon{font-size:16px;color:#5b3a22;text-align:center;margin:2px 0 6px}.bpage .bbon b{color:#2f7a3c}
-.bpage .bcols{columns:2;column-gap:18px}.bpage .bcols>div{min-width:0}
-.bpage .blnd{font:700 12px 'Silkscreen';letter-spacing:1px;white-space:nowrap;color:#8a5a34;margin:10px 0 3px;border-bottom:1px solid #c9a978;display:flex;gap:6px}.bpage .blnd span{margin-left:auto;font:16px 'm6x11';letter-spacing:0;color:#7a6247}
+/* krainy w siatce 3 kolumn: rząd 1 = krainy 1–3, rząd 2 = krainy 4–5; nagłówki w jednym rzędzie na tej samej wysokości */
+.bpage .bcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:14px;align-items:start}.bpage .bcols>div{min-width:0}
+.bpage .blnd b{min-width:0;overflow:hidden;text-overflow:ellipsis}.bpage .blnd span{flex:none}.bpage .blnd{font:17px 'm6x11';letter-spacing:1px;align-items:baseline;white-space:nowrap;color:#8a5a34;margin:10px 0 3px;border-bottom:1px solid #c9a978;display:flex;gap:6px}.bpage .blnd span{margin-left:auto;font:16px 'm6x11';letter-spacing:0;color:#7a6247}
 .bpage .bli{display:flex;align-items:center;gap:8px;padding:2px 4px;cursor:pointer;break-inside:avoid}.bpage .bli:hover{background:#d9c094}.bpage .bli.sel{background:#cdb07c}
-.bpage .bli .ico{flex:none;width:32px;height:32px}.bpage .bli .ico img{width:32px!important;height:32px!important}.bpage .bli .k{margin-left:auto;color:#7a6247;font-size:16px}
+.bpage .bli .ico{flex:none;width:32px;height:32px}.bpage .bli .ico img{width:32px!important;height:32px!important}.bpage .bli>span:nth-child(2){min-width:0;line-height:1}.bpage .bli{min-height:36px}.bpage .bli .k{margin-left:auto;color:#7a6247;font-size:16px}
 .bpage .bli.no{color:#9a8464}
 .bpage .sil img{filter:brightness(0);opacity:.55}.bpage .sil .ic{filter:brightness(0);opacity:.55}
 .bpage .bpb{position:relative;height:10px;background:#c9b088;border:2px solid #6b4a2c}.bpage .bpb i{position:absolute;left:0;top:0;bottom:0;background:#3fbf4f;box-shadow:inset 0 2px 0 #b7f5bd}
