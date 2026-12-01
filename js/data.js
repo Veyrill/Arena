@@ -192,7 +192,7 @@ export const ACTS=[
 export const ALL_LOCS=[...LOCS,...LOCS2,...LOCS3];
 // BESTIARY (zakładka ADVENTURE → Bestiary): wygrane z każdym przeciwnikiem wypraw (bez lochów) – me.best[nazwa] = { k: wygrane, t: najszybsza wygrana w turach }.
 // Nagrody za progi (na stałe, sumują się ze wszystkich przeciwników) – na razie te same dla każdego, skalowanie do zbalansowania:
-// 1 wygrana: +1 Strength albo +1 Dexterity (stałe dla przeciwnika: kolejno Dexterity, Strength, Dexterity… – Lynx = Dexterity), 5: +1 Vitality, 10: +0.2% damage, 25: +0.2% health, 50: +0.2% armor
+// 1 wygrana: +1 Strength albo +1 Dexterity (stałe dla przeciwnika: kolejno Dexterity, Strength, Dexterity… – Lynx = Dexterity), 5: +1 Vitality, 10: % armor, 25: % health, 50: % damage (Forest 0.1%, Graveyard 0.2% … +0.1 na biom)
 // FABUŁA (główne questy) – panel pod wyborem krain w Expedition; tylko obecny quest. k: kill = wygrane z mob od startu questu,
 // gold = złoto w plecaku, str = łączna siła (Attributes), mat = ilość materiału q.mat w plecaku. Nagrody – na razie brak (Claim tylko zalicza).
 export const STORY = [
@@ -203,10 +203,11 @@ export const STORY = [
   { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // rw = nagroda (napis Reward), rwIc = ikona nagrody (zwój projektu), give = co dostaje gracz przy Claim; quest 4 i 5 = materiały na wędkę
 ];
 export const BEST_TIERS = [1, 5, 10, 25, 50];
-export const BEST_REW = [['sd', 1], ['con', 1], ['dmg', 0.2], ['hp', 0.2], ['arm', 0.2]];   // [statystyka, wartość] dla kolejnych progów; 'sd' = Strength albo Dexterity wg przeciwnika
+export const BEST_REW = [['sd', 1], ['con', 1], ['arm', 0.1], ['hp', 0.1], ['dmg', 0.1]];   // [statystyka, wartość] dla kolejnych progów; 'sd' = Strength albo Dexterity wg przeciwnika; % = wartość w Forest, każdy kolejny biom +0.1 (Graveyard 0.2 … Throne of Chaos 1.5)
 export const BEST_N = { str: 'Strength', dex: 'Dexterity', con: 'Vitality', dmg: 'damage', hp: 'health', arm: 'armor' }, BEST_FLAT = ['str', 'dex', 'con'];
 const allMobsFlat0 = (() => { let c; return () => c || (c = ALL_LOCS.flatMap(l => l.mobs)); })();
-export const bestRew = (m, ti) => { const [k, v] = BEST_REW[ti]; return [k === 'sd' ? (allMobsFlat0().indexOf(m) % 2 ? 'str' : 'dex') : k, v]; };   // nagroda progu ti (0–4) dla przeciwnika m
+const bestLoc = m => ALL_LOCS.findIndex(l => l.mobs.includes(m));   // numer biomu przeciwnika (0 = Forest, ciągle przez wszystkie akty)
+export const bestRew = (m, ti) => { const [k, v] = BEST_REW[ti]; return k === 'sd' ? [allMobsFlat0().indexOf(m) % 2 ? 'str' : 'dex', v] : BEST_FLAT.includes(k) ? [k, v] : [k, +(v * (bestLoc(m) + 1)).toFixed(1)]; };   // nagroda progu ti (0–4) dla przeciwnika m; flat zawsze +1, % rośnie o 0.1 na biom
 export const bestRewTxt = ([k, v]) => BEST_FLAT.includes(k) ? `+${v} ${BEST_N[k]}` : `+${v}% ${BEST_N[k]}`;
 export const bestTier = k => BEST_TIERS.filter(n => (k || 0) >= n).length;   // ile progów osiągnięto przy k wygranych
 // WYPRAWA: wszyscy przeciwnicy wszystkich aktów mają 10% mniej HP (hpMul; lochy bez zmian)

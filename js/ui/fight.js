@@ -137,13 +137,13 @@ function mobPick(back) {   // back = przycisk Back z render()
     + `<button class="pvgo" data-a="esel" data-i="${epick}"${off ? ' disabled' : ''}>FIGHT</button></div></div></div>`;
 }
 // ŚMIERĆ WROGA zaraz po ostatnim ciosie (po zamrożeniu klatki), a nie dopiero po powrocie bohatera; drugi raz się nie odpala
-// BESTIARY: wygrana z przeciwnikiem wyprawy – licznik, najszybsza wygrana (tury); nowy próg → +0.2% do statystyki (komunikat, napis nad przeciwnikiem, kropka na zakładce)
+// BESTIARY: wygrana z przeciwnikiem wyprawy – licznik, najszybsza wygrana (tury); nowy próg → bonus z BEST_REW (flat albo %, % rośnie z biomem) (komunikat, napis nad przeciwnikiem, kropka na zakładce)
 // FABUŁA: wygrana w Expedition z przeciwnikiem z aktywnego questu „kill” → +1 do licznika questu
 function storyWin(mob) { const S = me.story = me.story || { i: 0, c: 0 }, q = STORY[S.i]; if (q && q.k === 'kill' && q.mob === mob.n) S.c = (S.c || 0) + 1; }
 function bestWin(mob, turns) {
   const B = bestInit(), o = B[mob.n] = B[mob.n] || { k: 0 }, t0 = bestTier(o.k);
   o.k++; if (turns > 0 && (!o.t || turns < o.t)) o.t = turns;
-  if (bestTier(o.k) > t0) { const kn = bestRewTxt(bestRew(mob, t0));   // nagroda nowego progu, np. +1 Dexterity / +0.2% damage
+  if (bestTier(o.k) > t0) { const kn = bestRewTxt(bestRew(mob, t0));   // nagroda nowego progu, np. +1 Dexterity / +0.1% armor
     say(`Bestiary: <b>${mob.n}</b> ${o.k} ${o.k === 1 ? 'win' : 'wins'} – <b>${kn}</b>`, 'crit');
     const r = ($('fm') || document.body).getBoundingClientRect(); floatText(`<span style="color:#ffd36b">Bestiary</span><br><span style="font-size:14px;color:#fff">${kn}</span>`, r.left + r.width / 2, r.top + 10, false, 700);
     flashNav('best'); }
@@ -161,8 +161,8 @@ function renderBest() {
   let m = mobs.find(x => x.n === bestSel); if (!m) { m = mobs[0]; bestSel = m.n; }
   const ico = (x, px) => `<span class="ico${wins(x) ? '' : ' sil'}">${mobIco(x, px)}</span>`;
   const found = mobs.filter(x => wins(x)).length;
-  // wspólny bonus ze wszystkich przeciwników: wiersz flat (Strength / Dexterity / Vitality) i wiersz procentów (damage / health / armor)
-  const bon = BEST_FLAT.map(k => `<span><b>+${bb[k]}</b> ${BEST_N[k]}</span>`).join('') + ['dmg', 'hp', 'arm'].map(k => `<span><b>+${bb[k]}%</b> ${BEST_N[k]}</span>`).join('');   // siatka 3×2: kolumny wyrównane
+  // wspólny bonus ze wszystkich przeciwników: wiersz flat (Strength / Dexterity / Vitality) i wiersz procentów (armor / health / damage)
+  const bon = BEST_FLAT.map(k => `<span><b>+${bb[k]}</b> ${BEST_N[k]}</span>`).join('') + ['arm', 'hp', 'dmg'].map(k => `<span><b>+${bb[k]}%</b> ${BEST_N[k]}</span>`).join('');   // siatka 3×2: kolumny wyrównane
   const left = `<div class="bttl">BESTIARY</div>`
     + `<div class="bacts">${ACT_START.map((_, i) => `<button data-bact="${i}"${i === bestAct ? ' class="on"' : ''}>Act ${i + 1}</button>`).join('')}</div>`
     + `<div class="bsum"><span>Discovered <b>${found} / ${mobs.length}</b></span></div><div class="bsum"><div class="bpb g"><i style="width:${found / mobs.length * 100}%"></i></div></div>`
