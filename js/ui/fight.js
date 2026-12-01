@@ -4,7 +4,7 @@ import { $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_
 import { SPECIAL_DROPS, makeDesign, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { dpsLast, FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
-import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
+import { QUEST_LVL, curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
 import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, bestBonus, bestInit, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
@@ -312,7 +312,7 @@ $('go').onclick = async ev => {
       rwXp = gainXp; rwGold = rewardGold;
       window.G_GLOBAL += rewardGold; me.xp += gainXp; say(`<b>Victory!</b> ${gainXp ? `+${xp} XP, ` : ''}+${rewardGold} gold`);
       setTimeout(() => flyReward(rewardGold, gainXp), 60);   // animacja: złoto do panelu Gold, XP do paska doświadczenia (po odświeżeniu ekranu)
-      while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++;   /* awans: +1 do każdej statystyki (było +2) */ __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
+      while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++; if (me.lvl === QUEST_LVL && !me.tutQs) me.tutQs = 1;   /* 5 poziom: samouczek questów (fishing_bonus.js) */   /* awans: +1 do każdej statystyki (było +2) */ __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
       if (me.lvl >= 10 && !showDunUnlockMsg) setShowDunUnlockMsg(true);
       // special dropy z lochu (stałe przedmioty, np. Forgotten Edge z pierwszego przeciwnika lochu – Spiderling)
       // MAKS. JEDEN special drop na walkę: jedno losowanie, szanse się sumują (np. 12 + 7 + 5 + 10 = 34% na cokolwiek)

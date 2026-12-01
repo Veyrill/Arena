@@ -111,7 +111,7 @@ const questHead = () => Date.now() >= me.quests.t ? `<button class="qreset" oncl
 function addXp(x) {
   if (me.lvl >= MAX_LVL) return 0;
   me.xp += x;
-  while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++; __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
+  while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++; if (me.lvl === QUEST_LVL && !me.tutQs) me.tutQs = 1; __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
   return x;
 }
 // postęp questów: k = rodzaj, n = ile, fish = id ryby (quest łowienia liczy tylko swoją rybę); cel osiągnięty → +1 Upgrade Token od razu

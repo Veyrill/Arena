@@ -41,6 +41,12 @@ window.skipCraftTut = () => { me.tutCraft = 2; renderFightTut(); };
 window.tcNext = () => { me.tutCraft = 2; renderFightTut(); };
 window.tqNext = () => { me.tutQuest = 2; renderFightTut(); };
 window.btNext = () => { if (++btStep > 2) me.tutBest = 2; renderFightTut(); };
+// SAMOUCZEK QUESTÓW: me.tutQs = 1 po wbiciu 5 poziomu (fight.js / quests.js – awans), 2 = ukończony / pominięty. Wygląd jak samouczek Bestiary.
+// Krok 1: przycisk Quests (układ New; Classic – Expedition w menu, panel questów jest tylko tam), 2: lista questów, 3: nagroda i Collect, 4: licznik / New quests.
+// qsStep (0–2) = krok wewnątrz otwartego panelu, nie jest zapisywany; zamknięcie panelu wraca do kroku 1
+let qsStep = 0;
+window.skipQsTut = () => { me.tutQs = 2; renderFightTut(); };
+window.qsNext = () => { if (++qsStep > 2) me.tutQs = 2; renderFightTut(); };
 // trwa jakaś skończona animacja w arenie (doskok, trafienie, liczby obrażeń)? zapętlone (np. oddech) się nie liczą
 const ftArenaAnim = () => { const ar = document.querySelector("#fightbox .arena"); return !!ar && document.getAnimations().some(a => { const t = a.effect && a.effect.target; return a.playState === "running" && t && t.nodeType === 1 && ar.contains(t) && isFinite(a.effect.getComputedTiming().endTime); }); };
 const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.style.visibility !== 'hidden';
@@ -139,6 +145,18 @@ function renderFightTut() {
     else { step = 4; ftTgt = q('.bbon'); nxt = 'Got it';
       txt = 'Your total <b>Bestiary bonus</b> from all enemies. It is added to your stats for good.'; }
   }
+  if (!ftTgt && !ftHold && me.tutQs === 1 && me.tutFight !== 1 && me.tutFight !== 3 && !busy && !me.clsPick) {   // SAMOUCZEK QUESTÓW
+    tot = 4; skipFn = 'skipQsTut'; nxFn = 'qsNext';
+    const side = $('quest-side'), open = LAY_NEW ? document.body.classList.contains('pop-q') : view === 'exp' && side && !side.hidden;
+    if (!open) { qsStep = 0; ftTgt = LAY_NEW ? $('lpq') : document.querySelector('#nav button[data-v="exp"]'); if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
+      txt = LAY_NEW ? 'Level 5! <b>Quests</b> are unlocked. Open them here.' : 'Level 5! <b>Quests</b> are unlocked. Open <b>Expedition</b> to see them.'; }
+    else if (qsStep === 0) { step = 2; ftTgt = $('body-quest-side'); nxt = 'Next';
+      txt = 'These are your <b>quests</b>. They all count at the same time, you do not need to start them.'; }
+    else if (qsStep === 1) { step = 3; ftTgt = document.querySelector('#body-quest-side .qic') || $('body-quest-side'); nxt = 'Next';
+      txt = 'Every quest gives an <b>Upgrade Token</b>. When a quest is done, press <b>Collect</b>. The gold number on the Quests button shows how many are waiting.'; }
+    else { step = 4; ftTgt = document.querySelector('#quest-side [data-questcd]:not(:empty)') || document.querySelector('#quest-side .qreroll') || $('body-quest-side'); nxt = 'Got it';
+      txt = 'When this timer runs out, press <b>New quests</b> to get a fresh set. A green arrow on the Quests button tells you they are ready. Unfinished quests are lost.'; }
+  }
   document.body.classList.toggle('tut-tip', !!ftTgt && (step === 3 || step === 6 || step === 8));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
   let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
   document.querySelectorAll('.tutx').forEach(e => e.remove());
@@ -164,7 +182,7 @@ function placeFightTut() {
   // gdy miejsce koliduje z czymś ważnym – dymek przesuwa się za ten element (wtedy bez strzałki); pierwsza pozycja mieszcząca się w oknie wygrywa
   const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight, g = 30, M = 6;
   const pw = $('popwin'), avoid = [main, ...ex].map(b => ({ l: b[0], t: b[1], r: b[0] + b[2], b: b[1] + b[3] }));
-  if (pw && pw.offsetParent && document.body.matches('.pop-bag,.pop-q')) { const q = pw.getBoundingClientRect(); avoid.push({ l: q.left, t: q.top, r: q.right, b: q.bottom }); }
+  if (pw && pw.getClientRects().length && document.body.matches('.pop-bag,.pop-q')) { const q = pw.getBoundingClientRect(); avoid.push({ l: q.left, t: q.top, r: q.right, b: q.bottom }); }
   const hit = (x, y) => avoid.find(a => x < a.r + 4 && x + w > a.l - 4 && y < a.b + 4 && y + h > a.t - 4);
   const cy = r.top + r.height / 2 - 40, cx = r.left + r.width / 2 - w / 2;   // 40 = wysokość strzałki bocznej od góry dymku
   const cands = [['right', r.right + g, cy], ['below', cx, r.bottom + g], ['left', r.left - g - w, cy], ['above', cx, r.top - g - h]];
@@ -182,7 +200,7 @@ function placeFightTut() {
   bub.style.setProperty('--ay', Math.max(16, Math.min(h - 40, r.top + r.height / 2 - y - 12)) + 'px');   // strzałka boczna na wysokości środka celu
 }
 let ftT = 0;
-const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
+const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQs === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
 requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
