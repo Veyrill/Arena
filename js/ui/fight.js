@@ -183,7 +183,7 @@ function renderBest() {
       + (o.t ? `<div class="meta" style="margin-top:4px">Fastest win: <b>${o.t} ${o.t === 1 ? 'turn' : 'turns'}</b></div>` : '') + `</div></div>`
       + prog
       + `<div class="tiers">${tiers}</div>`
-      + `<div class="meta">Bonus from this enemy: <b style="color:#2f7a3c">${BEST_TIERS.slice(0, t).map((_, i) => bestRewTxt(bestRew(m, i))).join(' · ')}</b></div></div>`; }
+      + `<div class="meta">Bonus from this enemy:${BEST_TIERS.slice(0, t).map((_, i) => `<b style="display:block;color:#2f7a3c;margin-left:12px">${bestRewTxt(bestRew(m, i))}</b>`).join('')}</div></div>`; }   // każda statystyka w osobnej linii
   el.innerHTML = `<div class="bbook"><div class="bpage l">${left}</div><div class="bpage r">${right}<div class="pnum">- ${bestAct * 2 + 2} -</div></div></div>`;
 }
 function killFx(f, mob, delay) { if (!f || deadMob === mob) return; deadMob = mob; setTimeout(() => { if (deadMob === mob && document.contains(f)) { f.classList.add('dead'); if (f.offsetParent) deathSnd(); deathFx(f); } }, delay); }   // dźwięk tylko gdy animacja się odpala (okno walki widoczne)
