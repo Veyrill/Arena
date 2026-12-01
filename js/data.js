@@ -710,18 +710,19 @@ export const CRAFT_EQ = [
   { biome: 'Forest', to: 'timber_shield', boss: 0, mats: [['meat', 3], ['wood', 3]], gold: 100 },
   { biome: 'Forest', to: 'wolfhide_cap', boss: 0, mats: [['meat', 4], ['wood', 3]], gold: 50 },
   { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['claw', 2], ['wood', 5]], gold: 150 },
-  { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 15]], gold: 200 },
-  { biome: 'Graveyard', to: 'gravewalker_boots', boss: 0, mats: [['bone', 15]], gold: 200 },
-  { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['bone', 12], ['skull', 1]], gold: 300 },
-  { biome: 'Tundra', to: 'frostbound_boots', boss: 0, mats: [['frost_shard', 15]], gold: 300 },
-  { biome: 'Tundra', to: 'frostbite_gloves', boss: 0, mats: [['frost_shard', 15]], gold: 300 },
-  { biome: 'Tundra', to: 'dragonscale_armor', boss: 1, mats: [['frost_shard', 12], ['ice_dragon_scale', 1]], gold: 450 },
-  { biome: 'Desert', to: 'scarab_plate', boss: 0, mats: [['scarab_shell', 15]], gold: 400 },
-  { biome: 'Desert', to: 'scarab_helm', boss: 0, mats: [['scarab_shell', 15]], gold: 400 },
-  { biome: 'Desert', to: 'eye_of_the_sphinx', boss: 1, mats: [['scarab_shell', 10], ['sphinx_eye', 1]], gold: 600 },
-  { biome: 'Volcano', to: 'obsidian_edge', boss: 0, mats: [['obsidian', 15]], gold: 500 },
-  { biome: 'Volcano', to: 'magma_gauntlets', boss: 0, mats: [['obsidian', 15]], gold: 500 },
-  { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['obsidian', 10], ['ember_core', 1]], gold: 800 }
+  { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 6]], gold: 200 },
+  { biome: 'Graveyard', to: 'gravewalker_boots', boss: 0, mats: [['bone', 8]], gold: 100 },
+  { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['skull', 3], ['bone', 8]], gold: 400 },
+  // dalsze biomy (2026-12-01): im dalej, tym więcej materiału – zwykłe +4 na biom, z bossa +1 materiał bossa i +4 zwykłego; złoto: 1. przepis +100, 2. +50, bossowy +250 na biom
+  { biome: 'Tundra', to: 'frostbound_boots', boss: 0, mats: [['frost_shard', 10]], gold: 300 },
+  { biome: 'Tundra', to: 'frostbite_gloves', boss: 0, mats: [['frost_shard', 12]], gold: 150 },
+  { biome: 'Tundra', to: 'dragonscale_armor', boss: 1, mats: [['ice_dragon_scale', 4], ['frost_shard', 12]], gold: 650 },
+  { biome: 'Desert', to: 'scarab_plate', boss: 0, mats: [['scarab_shell', 14]], gold: 400 },
+  { biome: 'Desert', to: 'scarab_helm', boss: 0, mats: [['scarab_shell', 16]], gold: 200 },
+  { biome: 'Desert', to: 'eye_of_the_sphinx', boss: 1, mats: [['sphinx_eye', 5], ['scarab_shell', 16]], gold: 900 },
+  { biome: 'Volcano', to: 'obsidian_edge', boss: 0, mats: [['obsidian', 18]], gold: 500 },
+  { biome: 'Volcano', to: 'magma_gauntlets', boss: 0, mats: [['obsidian', 20]], gold: 250 },
+  { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['ember_core', 6], ['obsidian', 20]], gold: 1150 }
 ];
 export const CRAFT_EQ_CH = 0.07;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu (osobno na każdy zwykły przepis)
 
