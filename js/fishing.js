@@ -37,13 +37,13 @@ export function rodTier(level) {
 
 // Koszt ulepszenia z danego poziomu na następny: { mat: id materiału, qty: ilość } – wspólny dla wędki i haczyka.
 // UPGRADE_COSTS[poziom] = koszt przejścia z tego poziomu na następny:
-//   0 → 1 (szara/common → zielona/uncommon): 15 Crucian Carp (było 10)
+//   0 → 1 (szara/common → zielona/uncommon): 10 Crucian Carp (było 15) – wędka + haczyk = 20, tyle co quest 9
 //   1 → 2 (zielona/uncommon → niebieska/rare): 15 Barracuda Fang (było 10)
 //   2 → 3 (niebieska/rare → fioletowa/epic): 15 Shark Fin (było 10)
 //   3 → 4 (fioletowa/epic → złota/legendary): 15 Pearl of the Deep (było 10)
 // Ostatni poziom (→ mythic): jak dotąd Karasie, poziom + 1 (5); w DEV 1.
 const UPGRADE_COSTS = [
-  { mat: 'fish_carp', qty: 15 },
+  { mat: 'fish_carp', qty: 10 },
   { mat: 'barracuda_fang', qty: 15 },
   { mat: 'shark_fin', qty: 15 },
   { mat: 'pearl_of_the_deep', qty: 15 }
