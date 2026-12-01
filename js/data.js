@@ -200,7 +200,7 @@ export const STORY = [
   { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50 },
   { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20 },
   { g: 'Have 2 Wood', ic: 'materials/mat_wood.png', k: 'mat', mat: 'wood', n: 2 },   // mat = materiał w plecaku (Wood – Forest)
-  { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', give: 'rodDesign' },   // rw = nagroda (napis Reward), give = co dostaje gracz przy Claim; quest 4 i 5 = materiały na wędkę
+  { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // rw = nagroda (napis Reward), rwIc = ikona nagrody (zwój projektu), give = co dostaje gracz przy Claim; quest 4 i 5 = materiały na wędkę
 ];
 export const BEST_TIERS = [1, 5, 10, 25, 50];
 export const BEST_REW = [['sd', 1], ['con', 1], ['dmg', 0.2], ['hp', 0.2], ['arm', 0.2]];   // [statystyka, wartość] dla kolejnych progów; 'sd' = Strength albo Dexterity wg przeciwnika

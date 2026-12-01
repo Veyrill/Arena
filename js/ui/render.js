@@ -1083,5 +1083,5 @@ function renderStory() {
   $('body-story').innerHTML = `<div class="sq"><div class="sbox"><img src="${ASSETS_DIR}/${q.ic}" alt="" draggable="false"></div><div class="stx">`
     + `<div class="slbl">QUEST ${me.story.i + 1}</div><div class="sgoal">${q.g}</div>`
     + `<div class="sbar${f >= 1 ? ' done' : ''}"><i style="width:${f * 100}%"></i><b>${Math.min(v, q.n)} / ${q.n}</b></div>`
-    + `<div class="sft">${q.un || q.rw ? `<div class="sun"><span>${q.un ? 'Unlocks' : 'Reward'}</span><b>${q.un || q.rw}</b></div>` : ''}<button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
+    + `<div class="sft">${q.un || q.rw ? `<div class="sun"><span>${q.un ? 'Unlocks' : 'Reward'}</span>${q.rwIc && !q.un ? `<img src="${ASSETS_DIR}/${q.rwIc}" alt="" draggable="false" style="width:32px;height:32px;image-rendering:pixelated;align-self:center">` : ''}<b>${q.un || q.rw}</b></div>` : ''}<button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
 }
