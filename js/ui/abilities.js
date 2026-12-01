@@ -556,11 +556,11 @@ function setDps(by, turns) {
   { const ds = $('dps-side'); if (ds && ds.classList.contains('lf')) return; }   // panel pokazuje Last fight / No fights yet – reset przy wyborze przeciwnika go nie czyści
   dpsWrite(by, turns, dpsHist.slice(-5));
 }
-// LAST FIGHT (układ New): po walce meter zostaje z danymi ostatniej walki (przygaszony, pasek „Last fight · przeciwnik · Victory / Defeat”);
+// LAST FIGHT (układ New): po walce meter zostaje z danymi ostatniej walki (przygaszony, napis „Last fight”);
 // przed pierwszą walką – „No fights yet”. Widoczność i klasa .lf: renderActSide (items.js)
 function showLastFight(lf) {
   const h = $('dps-lf');
-  if (h) { h.hidden = false; h.innerHTML = lf ? `Last fight<small>${esc(lf.mob || '')} · <b class="${lf.win ? 'win' : 'lose'}">${lf.win ? 'Victory' : 'Defeat'}</b></small>` : ''; h.classList.toggle('none', !lf); }
+  if (h) { h.hidden = false; h.innerHTML = lf ? 'Last fight' : ''; h.classList.toggle('none', !lf); }   // sam napis, bez nazwy przeciwnika i wyniku
   if (lf) { dpsWrite(lf.by, lf.turns, lf.hist || []); return; }
   { const v = $('dps-tot'); if (v) v.textContent = '–'; }
   { const ps = $('body-dps-side'); if (ps) ps.innerHTML = `<div class="dpst dpnone"><b>No fights yet</b>Your damage will show here<br>after your first fight</div>`; }

@@ -787,11 +787,9 @@ body.lay-new #loccards .lcard.lock{cursor:not-allowed}body.lay-new #loccards .lc
 /* DAMAGE METER: schodkowe rogi (step) zamiast rombów .card; więcej miejsca u góry */
 body.lay-new #rcol #dps-side#dps-side{position:relative!important;overflow:visible!important;padding-top:24px!important}body.lay-new #rcol #dps-side::after{display:none!important}
 body.lay-new #rcol #dps-side::before{content:"";position:absolute;inset:-4px;pointer-events:none;z-index:1;border:0!important;transform:none!important;width:auto!important;height:auto!important;background:url(assets/ui/stats/step_tl.svg) left top/40px no-repeat,url(assets/ui/stats/step_tr.svg) right top/40px no-repeat,url(assets/ui/stats/step_bl.svg) left bottom/40px no-repeat,url(assets/ui/stats/step_br.svg) right bottom/40px no-repeat!important}
-/* LAST FIGHT: poza walką meter pokazuje ostatnią walkę – pasek „Last fight · przeciwnik · Victory / Defeat”, treść przygaszona; przed pierwszą walką „No fights yet” na środku */
+/* LAST FIGHT: poza walką meter pokazuje ostatnią walkę – napis „Last fight”, treść przygaszona; przed pierwszą walką „No fights yet” na środku */
 body.lay-new #dps-side .dplf{display:flex;justify-content:space-between;align-items:center;margin:-2px 0 8px;padding-bottom:6px;border-bottom:2px solid #5a4c32;box-shadow:0 1px 0 #000;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-shadow:1px 1px 0 #000}
 body.lay-new #dps-side .dplf[hidden],body.lay-new #dps-side .dplf.none{display:none}
-body.lay-new #dps-side .dplf small{font-size:16px;letter-spacing:0;text-transform:none;color:var(--mut)}
-body.lay-new #dps-side .dplf small b{font-weight:400}body.lay-new #dps-side .dplf .win{color:#7fc36a}body.lay-new #dps-side .dplf .lose{color:#d0604c}
 body.lay-new #dps-side.lf :is(#body-dps-side,.dpshd){opacity:.62;filter:saturate(.55)}
 body.lay-new #dps-side.lf:has(.dpnone) :is(#body-dps-side,.dpshd){opacity:1;filter:none}
 body.lay-new #dps-side .dpnone{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.35;color:var(--mut);font-size:16px;text-shadow:1px 1px 0 #000}
