@@ -584,7 +584,12 @@ const makeBag = () => ({ isBag: 1, sl: 'bag', r: BAG.r, name: BAG.name, val: BAG
 const bagDropOk = (extra = []) => !DEV && !me.bagGot && ![...inv, ...(me.pendLoot || []), ...extra].some(x => x && x.isBag);
 for (let k = inv.length - 1; k >= 0; k--) if (inv[k] && inv[k].isStrap) inv.splice(k, 1);   // stare zapisy: usunięty Backpack Strap znika z plecaka
 const invFullMsg = need => {   // komunikat o pełnym plecaku: dymek w prawym górnym rogu + mignięcie nagłówka plecaka
-  const pc = $('popup-container'); if (pc) { const d = document.createElement('div'); d.className = 'popup-msg'; d.innerHTML = `<span><b>Backpack full!</b> Sell or use items to free ${need > 1 ? need + ' slots' : 'a slot'}.</span>`; pc.appendChild(d); setTimeout(() => d.remove(), 3500); }
+  // jedno okienko naraz: kolejne kliknięcia tylko odświeżają tekst, czas 3,5 s od nowa i lekko je podbijają (wcześniej każde kliknięcie dokładało nowe – mogły zasłonić prawą stronę)
+  const pc = $('popup-container'); if (pc) { let d = pc.querySelector('.popup-msg.invfull');
+    if (!d) { d = document.createElement('div'); d.className = 'popup-msg invfull'; pc.appendChild(d); }
+    else d.animate([{ scale: 1 }, { scale: 1.06 }, { scale: 1 }], { duration: 180, easing: 'ease-out' });
+    d.innerHTML = `<span><b>Backpack full!</b> Sell or use items to free ${need > 1 ? need + ' slots' : 'a slot'}.</span>`;
+    clearTimeout(d._t); d._t = setTimeout(() => d.remove(), 3500); }
   const h = $('invcap'); if (h) { h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); }
 };
 // PULSUJĄCA RYBA (panel łowienia): przy każdym braniu sprite ryby nad paskiem zaczyna pulsować w losowym momencie
