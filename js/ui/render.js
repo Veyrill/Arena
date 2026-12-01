@@ -945,9 +945,10 @@ function toggleFishing() {
 }
 
 // DWA PIERŚCIENIE: przedmioty mają sl 'ring', a ekwipunek ma sloty 'ring' i 'ring2' (oba na stronie 1 i 2).
-// slotFits – czy przedmiot pasuje do slotu (pierścień także do ring2); ringSlot – kliknięty pierścień idzie do pierwszego wolnego slotu, gdy oba zajęte – podmienia pierwszy
+// slotFits – czy przedmiot pasuje do slotu (pierścień także do ring2); ringSlot – kliknięty pierścień idzie do pierwszego wolnego slotu, gdy oba zajęte – podmienia GORSZY (mniejsza suma statystyk, jak simItemVal w Battle simulatorze; remis → pierwszy)
 const slotFits = (i, s) => !!i && (s === i.sl || (i.sl === 'ring' && s === 'ring2'));
-const ringSlot = e => !e.ring ? 'ring' : !e.ring2 ? 'ring2' : 'ring';
+const ringVal = it => Object.values(it.s || {}).reduce((a, v) => a + (+v || 0), 0);   // suma statystyk pierścienia (także FP na stronie łowienia)
+const ringSlot = e => !e.ring ? 'ring' : !e.ring2 ? 'ring2' : ringVal(e.ring2) < ringVal(e.ring) ? 'ring2' : 'ring';
 // nowy przedmiot trafia do slotu, a stary wraca w to samo miejsce plecaka; slot = docelowy slot przy przeciąganiu (pierścień: ring / ring2)
 function swapIn(n, eqObj, i, slot) {
   if (i.req && me.lvl < i.req) { say(`<b class="t${i.r}">${i.name}</b> requires level ${i.req}.`, 'miss'); render(); return; }   // wymagany poziom postaci
