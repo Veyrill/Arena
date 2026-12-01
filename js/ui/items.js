@@ -3,7 +3,7 @@ import { NAME_SPRITE, QUEST_LVL, curMob, seriesMax } from './quests.js';
 import { isCraftEq, $, AMULET_SPRITES, ASSETS_DIR, BAG, BANNER, BOOTS_SPRITES, COOK_QTY, DESIGN_IMG, DISHES, FOOD_MIN, GLOVES_SPRITES, GUIDE, LAY_NEW, RECIPES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, UNLOCK, actsOn, armorSprite, bagDropOk, bannerAct, bannerDropOk, cookLvlOk, dishIco, gearRecipeOf, giveMat, helmSprite, invCap, knowsRecipe, makeBag, makeBanner, ringSprite, scrollIco, scrollKind, trinketSprite, uiIco, weaponSprite } from './core.js';
 import { TUT_CARP, fxLayer, knowsDesign, makeDesign, pediaCount, rodDesignInPool } from './fishing_fx.js';
 import { chestIco, fxLines, isBoss, pediaLine, setOf, setTip } from './fishing_bonus.js';
-import { bestBeatenMob, dfight, price } from './abilities.js';
+import { bestBeatenMob, dfight, price, showLastFight } from './abilities.js';
 import { render, say } from './render.js';
 import { diffColor } from './combat.js';
 import { dunRes, expRes, fightOn, mobIco } from './fight.js';
@@ -328,7 +328,13 @@ function renderActSide() {
   const side = $('act-side');
   if (!side) return;
   // PANEL DPS: w trakcie walki (i na ekranie wyniku, do Collect / Back) zamiast wyboru aktu; także w lochach i raidach
-  { const ds = $('dps-side'); if (ds) ds.hidden = !dpsSideOn(); }
+  { const ds = $('dps-side'); if (ds) {
+    // LAST FIGHT (układ New): poza walką w Expedition / Dungeons meter zostaje z ostatnią walką; przed pierwszą walką „No fights yet”
+    // (stary zapis bez me.lastFight, a już z postępem – panel ukryty do następnej walki)
+    const lf = me.lastFight, lfOn = LAY_NEW && !dpsSideOn() && (view === 'exp' || view === 'dun') && (!!lf || !Object.keys(me.eprog || {}).length);
+    ds.hidden = !dpsSideOn() && !lfOn; ds.classList.toggle('lf', lfOn);
+    if (!lfOn) { ds.lfShown = undefined; const h = $('dps-lf'); if (h) h.hidden = true; }
+    else if (ds.lfShown !== (lf || null)) { ds.lfShown = lf || null; showLastFight(lf); } } }
   side.hidden = !(view === 'exp' && actsOn()) || dpsSideOn() || LAY_NEW;   // układ New: akt zmienia ścieżka aktów nad kartami krain
   if (side.hidden) return;
   const cur = eact ?? 0, lock = busy || fishing.active;

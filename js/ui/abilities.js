@@ -547,9 +547,25 @@ const dpsTip = k => {
 const tipAttr = k => `data-tip="${dpsTip(k).replace(/"/g, '&quot;')}"`;
 // HISTORIA RUCHÓW nad listą obrażeń: 5 ostatnich Twoich ruchów (ikona, strzałka ›, obrażenia pod ikoną; krytyk – złota liczba; umiejętność bez obrażeń, np. Call to Arms – bez liczby)
 let dpsHist = [], heroBackT = 0;   // heroBackT: chwila, w której bohater wrócił na miejsce po swoim ruchu (samouczek: damage meter dopiero potem)
-const histHtml = () => { const L = dpsHist.slice(-5);   // 5 ostatnich ruchów (ikony 32 px)
+const histHtml = (L = dpsHist.slice(-5)) => {   // 5 ostatnich ruchów (ikony 32 px); L – inna historia (Last fight)
   return `<div class="dphist">${L.length ? L.map((h, i) => (i ? '<span class="dpar">›</span>' : '') + `<div class="dphc" ${tipAttr(h.k)}>${dpsIco(h.k, 32)}<em class="${h.cr ? 'cr' : ''}">${h.dm == null ? '&nbsp;' : fmtN(h.dm)}</em></div>`).join('') : '<small>No moves yet</small>'}</div>`; };
+// ostatni stan metera w walce (obrażenia wg źródła, Twoje tury) – po walce trafia do me.lastFight
+let dpsLast = { by: {}, turns: 0 };
 function setDps(by, turns) {
+  dpsLast = { by: { ...(by || {}) }, turns };
+  { const ds = $('dps-side'); if (ds && ds.classList.contains('lf')) return; }   // panel pokazuje Last fight / No fights yet – reset przy wyborze przeciwnika go nie czyści
+  dpsWrite(by, turns, dpsHist.slice(-5));
+}
+// LAST FIGHT (układ New): po walce meter zostaje z danymi ostatniej walki (przygaszony, pasek „Last fight · przeciwnik · Victory / Defeat”);
+// przed pierwszą walką – „No fights yet”. Widoczność i klasa .lf: renderActSide (items.js)
+function showLastFight(lf) {
+  const h = $('dps-lf');
+  if (h) { h.hidden = false; h.innerHTML = lf ? `Last fight<small>${esc(lf.mob || '')} · <b class="${lf.win ? 'win' : 'lose'}">${lf.win ? 'Victory' : 'Defeat'}</b></small>` : ''; h.classList.toggle('none', !lf); }
+  if (lf) { dpsWrite(lf.by, lf.turns, lf.hist || []); return; }
+  { const v = $('dps-tot'); if (v) v.textContent = '–'; }
+  { const ps = $('body-dps-side'); if (ps) ps.innerHTML = `<div class="dpst dpnone"><b>No fights yet</b>Your damage will show here<br>after your first fight</div>`; }
+}
+function dpsWrite(by, turns, hist) {
   const ent = Object.entries(by || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
   const tot = ent.reduce((a, e) => a + e[1], 0), top = ent.length ? ent[0][1] : 1;
   { const v = $('dps-tot'); if (v) v.textContent = turns ? fmtN(tot / turns) : '–'; }   // nagłówek panelu: sama liczba (podpis „average damage per turn” jest w index.html)   // nagłówek panelu DPS (prawy górny róg): łączne obrażenia na turę
@@ -557,7 +573,7 @@ function setDps(by, turns) {
     + `<span class="dpv">${fmtN(v)}</span></div></div>`).join('');
   // PANEL DPS (zamiast dymka nad kafelkiem): szczegóły w karcie po prawej, widocznej w trakcie walki
   const nr = dpsRowsMax(), empty = '<div class="dprow dpe"><span class="dpi"></span><div class="dpbar"></div></div>'.repeat(Math.max(0, nr - ent.length));
-  { const ps = $('body-dps-side'); if (ps) ps.innerHTML = histHtml() + `<div class="dpst" style="min-height:${nr * 37 - 3}px">${rows}${empty}`
+  { const ps = $('body-dps-side'); if (ps) ps.innerHTML = histHtml(hist) + `<div class="dpst" style="min-height:${nr * 37 - 3}px">${rows}${empty}`
     + `</div>`; }   // bez podpisu Total; stała wysokość (puste wiersze) – panel nie rośnie w trakcie walki
 }
 // RAGE (pasek pod zdrowiem bohatera): 0–100, na start walki 0; każdy zwykły atak gracza +RAGE_HIT (na razie nic nie zużywa rage)
@@ -606,4 +622,4 @@ export function __set_atkQueued(v) { return (atkQueued = v); }
 export function __set_dfight(v) { return (dfight = v); }
 export function __set_dsel(v) { return (dsel = v); }
 export function __set_dview(v) { return (dview = v); }
-export { ABILS, AB_LVL_NEED, AB_MAX_LVL, BAR_KEYS, DPS_NODE, DPS_PAS, FIGHTBOX, LORE_MS, PLAN_KEEP_HP, PLAN_MY_HP, PLAN_ORDER, PLAN_WHEN, RAGE_HIT, RAGE_MAX, TRAIL_HOLD, TRAIL_TIME, abCls, abCum, abDmg, abDragKey, abEff, abEff0, abIco, abLvl, abLvlBar, abMorphPick, abNeed, abPips, abPlanSel, abSub, abTip, abTrainable, abUse, applySettings, atkQueued, atkResolve, atkSlot, bestBeatenMob, canMorph, cost, dJustBeat, dfight, doAttack, dpsHist, dpsIco, dpsRowsMax, dpsTip, dsel, dview, esc, fightIo, fistIco, fmtN, heroBackT, histHtml, hpPct, isFull, loreAnim, loreHtml, loreTick, loreTimer, myAb, opt, planChip, planDef, planDnD, planDrag, planGet, planOpts, price, priceBase, rageGenB, refreshAb, renderAbilTab, renderAtkSlot, renderBarAbils, renderPlanTab, renderSettings, renderXpSide, setDps, setFull, setRage, tipAttr, trailT0, trails, ultOf, useAbility, useSkillOrStart, waitAttack, xpOf };
+export { dpsLast, showLastFight, ABILS, AB_LVL_NEED, AB_MAX_LVL, BAR_KEYS, DPS_NODE, DPS_PAS, FIGHTBOX, LORE_MS, PLAN_KEEP_HP, PLAN_MY_HP, PLAN_ORDER, PLAN_WHEN, RAGE_HIT, RAGE_MAX, TRAIL_HOLD, TRAIL_TIME, abCls, abCum, abDmg, abDragKey, abEff, abEff0, abIco, abLvl, abLvlBar, abMorphPick, abNeed, abPips, abPlanSel, abSub, abTip, abTrainable, abUse, applySettings, atkQueued, atkResolve, atkSlot, bestBeatenMob, canMorph, cost, dJustBeat, dfight, doAttack, dpsHist, dpsIco, dpsRowsMax, dpsTip, dsel, dview, esc, fightIo, fistIco, fmtN, heroBackT, histHtml, hpPct, isFull, loreAnim, loreHtml, loreTick, loreTimer, myAb, opt, planChip, planDef, planDnD, planDrag, planGet, planOpts, price, priceBase, rageGenB, refreshAb, renderAbilTab, renderAtkSlot, renderBarAbils, renderPlanTab, renderSettings, renderXpSide, setDps, setFull, setRage, tipAttr, trailT0, trails, ultOf, useAbility, useSkillOrStart, waitAttack, xpOf };

@@ -3,7 +3,7 @@ import { fightGen, mobXp, winTag } from './combat.js';
 import { $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
 import { SPECIAL_DROPS, makeDesign, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
-import { FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
+import { dpsLast, FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
 import { curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
 import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
@@ -353,6 +353,7 @@ $('go').onclick = async ev => {
       }
     } else { say('<b>You lost.</b> Get stronger and try again.'); questLost(); }   // QUEST: przegrana zeruje serię wygranych
     if (view == 'dun') dunRes = { win: ph > 0 };   // LOCH: napis wyniku nad oknem walki
+    me.lastFight = { mob: mob.n, win: ph > 0, by: dpsLast.by, turns: dpsLast.turns, hist: dpsHist.slice(-5).map(h => ({ ...h })) };   // LAST FIGHT: meter po walce (zapis gry)
     for (const it of loot) { const same = it._mk && allLoot.find(x => x._mk === it._mk); if (same) same.qty = (same.qty || 1) + (it.qty || 1); else allLoot.push(it); }   // materiały w stos (np. 3× Meat jako jedno pole)
     totXp += rwXp; totGold += rwGold; if (ph > 0) wins++;
     if (view == 'exp') me.pendLoot = allLoot;   // zapis gry: łup całej serii czeka na Collect
