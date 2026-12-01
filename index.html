@@ -566,6 +566,25 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .upg-line.on{stroke:#f2c200;filter:drop-shadow(0 0 3px #f2c200)}.upg-line.off{stroke-dasharray:4 5;opacity:.75}
 .upg-badge{position:absolute;bottom:-4px;right:-4px;background:var(--ac);color:var(--on-ac);font-size:14px;font-weight:700;padding:1px 4px;border-radius:6px;border:1px solid var(--card)}
 .upg-node.bought .upg-badge{background:#f2c200;color:#2b2118}
+/* PLANSZA WACHLARZA (Warrior): płaskie jednolite tło, wyższe okno, nody bez ramek (sama ikona), stan = jasność ikony.
+   Duży 64 px, cap 96 px, mały 32 px, Fortitude 48 px. Dostępny node: zielony „+” w rogu. Paski rang (.pv) po prawej. */
+.upg-tree-container.fan{height:calc(100vh - 380px);min-height:320px;background:#16110d;border:4px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #4a3a28}
+.upg-tree-container.fan .upg-svg-lines{overflow:visible}
+.fan .upg-node,.fan .upg-node.bought,.fan .upg-node.avail,.fan .upg-node.disabled{width:64px;height:64px;border:0;border-radius:0;background:none;box-shadow:none;opacity:1}
+.fan .upg-node img{width:64px!important;height:64px!important;border-radius:0!important}
+.fan .upg-node.cap,.fan .upg-node.cap img{width:96px!important;height:96px!important}
+.fan .upg-node.small,.fan .upg-node.small img{width:32px!important;height:32px!important;image-rendering:pixelated}
+.fan .upg-node.small img{background:#16110d}
+.fan .upg-node.center-node,.fan .upg-node.center-node img{width:48px!important;height:48px!important;image-rendering:pixelated}
+.fan .upg-node.avail img{filter:brightness(.8)}
+.fan .upg-node.disabled img{filter:brightness(.38) saturate(.4)}
+.fan .upg-node.soon img{filter:grayscale(1) brightness(.32)}
+.fan .upg-node.avail::after{content:'+';position:absolute;right:-6px;top:-6px;width:16px;height:16px;background:#3c7a2c;box-shadow:0 0 0 2px #000;color:#fff;font-size:18px;line-height:14px;text-align:center}
+.fan .upg-node.small.avail::after{right:-8px;top:-8px;width:12px;height:12px;font-size:14px;line-height:10px}
+.fan .upg-node.cap.avail::after{right:0;top:0}
+.fan .upg-node .upg-badge{display:none}
+.fan .pv{position:absolute;left:calc(100% + 6px);top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:4px}
+.fan .pv i{width:8px;height:12px;box-shadow:0 0 0 2px #000;background:#2a2119}
 /* BONUSY PRZECIWNIKA: 2 kwadraty nad prawym górnym rogiem kafelka (XP – fiolet, Gold – moneta); zablokowane – ciemne, puste */
 .tiles.mobt{row-gap:30px;margin-top:26px}
 /* LISTA DROPÓW: ikona skrzyni w prawym górnym rogu okna walki (wiersz Back), dymek z dropami przeciwnika */

@@ -402,33 +402,6 @@ export const UPG = [
   // Linie od wszystkich trzech finałów (from + fromX). Za każdą klątwę na wrogu −10% jego statystyk (liczone w walce, ui.js).
   { id: 'ag', from: 'ds', fromX: ['shp', 'ug'], reqAny: ['shp', 'ds', 'ug'], reqN: 3, vis: 'fr', x: 1055, y: -225, k: 'b', ic: CUR('curse_agony', '🌑'), n: 'Torment', d: 'For every curse on the enemy, its stats are lowered by 10%', eff: { agony: 1 }, max: 1 },
 
-  // ===== NOWA ODNOGA – prawy dolny róg (lustro drzewka klątw: te same kolumny, y dodatnie) =====
-  // Środek → 3 plusy Vitality (po przekątnej w prawy dół) → Determination → 3 ścieżki (y = 105 / 225 / 345) → finały → node łączący.
-  // Ścieżki widać dopiero po kupieniu Determination (vis: 'dt'). Wszystko za Determination to na razie placeholdery (ph: 🔒).
-  ...plus3('w', 'center', 'con', [[55, 55], [110, 110], [165, 165]]),
-  big('dt', 'w3', 235, 225, CUR('skill_determination', '🔥'), 'Determination', r => `Your first attack in combat deals ${10 * r}% more damage`, { firstDmg: 10 }, null),   // +10% za rangę (30% przy 3/3)
-  // ścieżka d0 (y = 105, małe nody: Dexterity): Cruelty → Rage Within → Bloodlust
-  ...[315, 375, 435].map((x, i) => plus1('d0_' + i, i ? 'd0_' + (i - 1) : 'dt', x, 105, 'dex', 'dt')),
-  big('d0_3', 'd0_2', 520, 105, CUR('skill_cruelty', '🗡️'), 'Cruelty', r => `Dexterity counts ${v(r * 25 / 3)}% more toward critical hit chance`, { critEff: 1 / 30 }, 'dt'),   // 0.5% przy 3/3
-  ...[605, 665, 725].map((x, i) => plus1('d0_' + (i + 4), 'd0_' + (i + 3), x, 105, 'dex', 'dt')),
-  // RAGE WITHIN (3 rangi): za każdy stracony 1% zdrowia +0.2% / 0.4% / 0.6% obrażeń (przy 50% straconego HP: +10% / 20% / 30%); dawniej: +1/2/3% obrażeń broni za każdy krytyk (maks. 30%)
-  { ...big('d0_7', 'd0_6', 810, 105, CUR('skill_rage_within', '😤'), 'Rage Within', r => `For every 1% of health lost, deal ${+(0.2 * r).toFixed(1)}% more damage`, { rage: 1 }, 'dt'), buff: 1 },
-  big('d0_8', 'd0_7', 925, 105, CUR('skill_bloodlust', '🩸'), 'Bloodlust', r => `Your critical hits deal ${10 * r}% more damage`, { critBonus: 10 }, 'dt'),   // +10% za rangę (przeniesione ze ścieżki d1)
-  // środkowa ścieżka d1 (y = 225, małe nody: Strength): Brutal Force → War Cry → Battle Fervor
-  ...[315, 375, 435].map((x, i) => plus1('d1_' + i, i ? 'd1_' + (i - 1) : 'dt', x, 225, 'str', 'dt')),
-  big('d1_3', 'd1_2', 520, 225, CUR('skill_brutal_force', '💪'), 'Brutal Force', r => `Each point of Strength gives +${v(1 + r / 30)}% weapon damage instead of +1%`, { strEff: 1 / 30 }, 'dt'),   // +0.1 przy 3/3
-  ...[605, 665, 725].map((x, i) => plus1('d1_' + (i + 4), 'd1_' + (i + 3), x, 225, 'str', 'dt')),
-  { ...big('d1_7', 'd1_6', 810, 225, CUR('skill_war_cry', '📯'), 'War Cry', 'Your first 4 attacks in combat deal 15% more damage', { warcry: 1 }, 'dt', 1), buff: 1 },   // 1/1: +15% obrażeń przez 4 pierwsze ataki
-  { ...big('d1_8', 'd1_7', 925, 225, CUR('skill_battle_fervor', '🔥'), 'Battle Fervor', r => `Each of your strikes increases your damage by ${r}% (max ${5 * r}%) for the rest of the combat`, { fervor: 1 }, 'dt'), buff: 1 },   // 1% / 2% / 3% za cios, maks. 5 stosów
-  // ścieżka d2 (y = 345, małe nody: Vitality): Headstrong → Thick Skin → Iron Will
-  ...[315, 375, 435].map((x, i) => plus1('d2_' + i, i ? 'd2_' + (i - 1) : 'dt', x, 345, 'con', 'dt')),
-  big('d2_3', 'd2_2', 520, 345, CUR('skill_headstrong', '🐂'), 'Headstrong', r => `Each point of Vitality gives ${v(4 + r / 3)} health instead of 4`, { vitEff: 1 / 3 }, 'dt'),   // 5 HP przy 3/3
-  ...[605, 665, 725].map((x, i) => plus1('d2_' + (i + 4), 'd2_' + (i + 3), x, 345, 'con', 'dt')),
-  big('d2_7', 'd2_6', 810, 345, CUR('skill_thick_skin', '🪨'), 'Thick Skin', 'Increases armor gained from items by 10%', { armPct: 10 }, 'dt', 1),   // 1/1
-  big('d2_8', 'd2_7', 925, 345, CUR('skill_iron_will', '⚜️'), 'Iron Will', r => `Increases your maximum health by ${v(20 / 3 * r)}%`, { hpPct: 20 / 3 }, 'dt'),   // +20% przy 3/3 (sumuje się z Shadow Prayers)
-  // ENDURE (finał, jak Torment): linie od trzech finałów; wymaga wymaksowania wszystkich trzech (Bloodlust, Battle Fervor, Iron Will)
-  { id: 'dj', from: 'd1_8', fromX: ['d0_8', 'd2_8'], reqAny: ['d0_8', 'd1_8', 'd2_8'], reqN: 3, vis: 'dt', x: 1055, y: 225, k: 'b', ic: CUR('skill_endure', '💖'), n: 'Endure', d: 'The first time your health reaches zero in combat, you revive with 30% of your maximum health (once per combat)', eff: { endure: 1 }, max: 1 },
-
   // ===== NOWA ODNOGA – lewy dolny róg (mag) =====
   // NAZWY W GRZE: l0_3 = Lightning Incantation (dawniej Lightning Bolt), l1_3 = Fire Incantation (Combustion), l2_3 = Water Incantation (Tidal Renewal)
   // Gotowe: 3 plusy Vitality po przekątnej (lw1–lw3) → Elemental Barrier (lr) → górna ścieżka: 3 plusy Vitality → Lightning Incantation (l0_3)
@@ -499,41 +472,28 @@ export const UPG = [
 
 // DODATKOWE 3 MAŁE NODY w każdej ścieżce (wszystkie 3 gałęzie): między przedostatnim (x 810) a ostatnim skillem ścieżki, ta sama
 // statystyka co pozostałe małe nody tej ścieżki. Ostatni skill przesunięty na x 1100, finał gałęzi (Torment / Endure / Master of All
-// Elements) na x 1230 (plansza drzewka poszerzona do 2800 px w ui.js). ID: s7–s9, c7–c9, b7–b9 (klątwy), d0_9–d0_11 itd. (wojownik),
+// Elements) na x 1230 (plansza drzewka poszerzona do 2800 px w ui.js). ID: s7–s9, c7–c9, b7–b9 (klątwy),
 // l0_9–l0_11 itd. (mag). Ostatni skill wymaga teraz wykupienia tych 3 nodów.
 [
   ['ex', 'shp', i => 's' + (7 + i), 'con', 'fr'], ['te', 'ds', i => 'c' + (7 + i), 'str', 'fr'], ['fe', 'ug', i => 'b' + (7 + i), 'dex', 'fr'],
-  ['d0_7', 'd0_8', i => 'd0_' + (9 + i), 'dex', 'dt'], ['d1_7', 'd1_8', i => 'd1_' + (9 + i), 'str', 'dt'], ['d2_7', 'd2_8', i => 'd2_' + (9 + i), 'con', 'dt'],
   ['l0_7', 'l0_8', i => 'l0_' + (9 + i), 'con', null], ['l1_7', 'l1_8', i => 'l1_' + (9 + i), 'dex', null], ['l2_7', 'l2_8', i => 'l2_' + (9 + i), 'str', null]
 ].forEach(([b7, b8, id, st, vis]) => {
   const n8 = UPG.find(n => n.id === b8), sg = Math.sign(n8.x);
   [895, 955, 1015].forEach((x, i) => UPG.push(plus1(id(i), i ? id(i - 1) : b7, sg * x, n8.y, st, vis)));
   n8.from = n8.req = id(2); n8.x = sg * 1100;
 });
-UPG.filter(n => ['ag', 'dj', 'lj'].includes(n.id)).forEach(n => { n.x = Math.sign(n.x) * 1230; });
+UPG.filter(n => ['ag', 'lj'].includes(n.id)).forEach(n => { n.x = Math.sign(n.x) * 1230; });
 
 // ŁĄCZNIKI MIĘDZY ŚCIEŻKAMI (wszystkie 3 gałęzie): nowy duży node między dwoma sąsiednimi skillami tej samej kolumny
 // (kolumna 1. skilla ścieżek x 520 i kolumna 3. skilla x 810), lekko w prawo od nich (+80 px), w połowie wysokości między ścieżkami.
 // Linie od obu skilli; kupno wymaga wymaksowania OBU (reqAny + reqN: 2). Na razie placeholdery (ph: dymek „Locked”, nie do kupienia).
-// ID: jk1–jk4 (Warlock), jd1–jd4 (Warrior), jl1–jl4 (Mage); kolejno: kolumna 520 góra / dół, kolumna 810 góra / dół.
+// ID: jk1–jk4 (Warlock), jl1–jl4 (Mage) (dawne jd1–jd4 Warriora – zastąpione planszą wachlarza na końcu pliku); kolejno: kolumna 520 góra / dół, kolumna 810 góra / dół.
 [['jk', [['su', 'cr'], ['cr', 'la'], ['ex', 'te'], ['te', 'fe']]],
- ['jd', [['d0_3', 'd1_3'], ['d1_3', 'd2_3'], ['d0_7', 'd1_7'], ['d1_7', 'd2_7']]],
  ['jl', [['l0_3', 'l1_3'], ['l1_3', 'l2_3'], ['l0_7', 'l1_7'], ['l1_7', 'l2_7']]]
 ].forEach(([pre, pairs]) => pairs.forEach(([a, b], i) => {
   const A = UPG.find(n => n.id === a), B = UPG.find(n => n.id === b), sg = Math.sign(A.x);
   UPG.push({ id: pre + (i + 1), from: a, fromX: [b], req: a, reqAny: [a, b], reqN: 2, vis: null, x: sg * (Math.abs(A.x) + 80), y: (A.y + B.y) / 2, k: 'b', ph: 1, n: 'Locked', d: SOON, eff: {}, max: 3 });
 }));
-// GOTOWE ŁĄCZNIKI (Warrior) – zastępują placeholdery; wymagają wymaksowania obu skilli, między którymi stoją:
-//   jd1 (Cruelty + Brutal Force) = Mounting Fury: zwykły atak generuje +2 / +3 / +4 Rage (rageGen = ranga; bonus = ranga + 1, liczony w walce w ui.js)
-//   jd3 (Rage Within + War Cry)  = Blade Control: Ultimate kosztuje 5 / 10 / 15 Rage mniej (ultCut = 5 za rangę, liczony w abEff w ui.js)
-//   jd2 (Brutal Force + Headstrong) = Steady Swing: Heavy Slash i jego morphy kosztują 5 / 10 / 15 Rage mniej (ohCut)
-//   jd4 (War Cry + Thick Skin)      = Reinforcements: Call to Arms i jego morphy trwają 1 / 2 / 3 tury dłużej (furyExt; odnowienie = czas trwania, więc też rośnie)
-// Ikony: assets/skills/curses/skill_mounting_fury.png, skill_blade_control.png, skill_steady_swing.png, skill_reinforcements.png (brak pliku → emoji)
-Object.assign(UPG.find(n => n.id === 'jd1'), { ph: 0, ic: CUR('skill_mounting_fury', '💢'), n: 'Mounting Fury', d: r => `Your basic attacks generate ${r + 1} more Rage`, eff: { rageGen: 1 }, buff: 1 });
-Object.assign(UPG.find(n => n.id === 'jd3'), { ph: 0, ic: CUR('skill_blade_control', '🗡️'), n: 'Blade Control', d: r => `Your Ultimate costs ${5 * r} less Rage`, eff: { ultCut: 5 } });
-Object.assign(UPG.find(n => n.id === 'jd2'), { ph: 0, ic: CUR('skill_steady_swing', '🔨'), n: 'Steady Swing', d: r => `Heavy Slash and its morphs cost ${5 * r} less Rage`, eff: { ohCut: 5 } });
-Object.assign(UPG.find(n => n.id === 'jd4'), { ph: 0, ic: CUR('skill_reinforcements', '🚩'), n: 'Reinforcements', d: r => `Call to Arms and its morphs last ${r} more turn${r > 1 ? 's' : ''}`, eff: { furyExt: 1 }, buff: 1 });
-
 // ===== ULEPSZENIA ZA UPGRADE TOKEN (zakładka Artifacts) =====
 // 5 kafelków; każdy poziom kupuje się za Upgrade Token (koszt rośnie z poziomem, cost[i] = koszt poziomu i+1).
 // per = efekt jednego poziomu, max = maks. poziom. img = ikona kafelka (assets/ui/tup_*.png, 32×32 pokazana ×2 = 64 px).
@@ -766,15 +726,94 @@ export const CRAFT_EQ_CH = 0.07;   // szansa na zwykły przepis ze zwykłego prz
 
 // GAŁĘZIE KLAS w drzewku Passives: prawy górny róg = Warlock (klątwy), prawy dolny = Warrior (Determination), lewy dolny = Mage (żywioły).
 // Gracz widzi tylko gałąź swojej klasy, ułożoną poziomo w prawo od środka: 3 małe nody pnia w linii prostej, środkowy tor na wysokości środka.
-export const upgBranch = n => n.x < 0 ? 'mage' : n.y < 0 ? 'warlock' : 'warrior';
+export const upgBranch = n => n.br ? n.br : n.x < 0 ? 'mage' : n.y < 0 ? 'warlock' : 'warrior';
 const UPG_ROW = 170;   // odstęp między ścieżkami drzewka Passives (px)
-const UPG_TRUNK = ['v1', 'v2', 'v3', 'w1', 'w2', 'w3', 'lw1', 'lw2', 'lw3'];
+const UPG_TRUNK = ['v1', 'v2', 'v3', 'lw1', 'lw2', 'lw3'];
 export const upgPos = n => {
+  if (n.br) return { x: n.x, y: n.y };   // plansza wachlarza (Warrior): pozycje bez przeliczania
   const b = upgBranch(n), x = Math.abs(n.x);
   if (UPG_TRUNK.includes(n.id)) return { x, y: 0 };
   // odstęp między ścieżkami: 170 px (było 120) – miejsce na łączniki między ścieżkami (w połowie wysokości)
   return { x, y: Math.round((b === 'warlock' ? n.y + 225 : n.y - 225) * UPG_ROW / 120) };
 };
+
+// ===== PLANSZA WARRIORA – WACHLARZ (makieta mockups/uklady-planszy/wachlarz_1node.png) =====
+// Fortitude (środek, 0, 0) na dole → Determination → Steady Swing / Mounting Fury / Reinforcements → Blade Control → 3 ścieżki
+// rozchodzące się wachlarzem w górę: Berserker w lewo (145°), Executioner prosto w górę (90°), Guardian w prawo (35°). Najlepsze skille (cap) na końcach.
+// Wszystkie ścieżki otwarte (punkty można wydać w każdej). Na KAŻDEJ linii dokładnie 1 mały node (+3 statystyki, 1 ranga) w połowie wolnego odcinka.
+// Węzeł z kilkoma rodzicami (Blade Control, t4, cap) wymaga wymaksowania KTÓREGOKOLWIEK z nich (reqAny + reqN: 1).
+// Nowe skille (soon: 1) są widoczne, ale na razie bez działania – ph: nie do kupienia, dymek z opisem i „Coming soon”.
+// Pole br: 'warrior' przypisuje node do gałęzi Warriora niezależnie od położenia (y ujemne = w górę od Fortitude); pt = ścieżka (kolor linii).
+// ID: wt_* (pień), wb_* (Berserker), we_* (Executioner), wg_* (Guardian), ws_<dziecko>_<rodzic>_<ścieżka> (małe nody).
+{
+  const rad = (cx, cy, a, r) => [cx + Math.cos(a * Math.PI / 180) * r, cy - Math.sin(a * Math.PI / 180) * r];
+  const LS = [0, 20, 20, 10, 0], BC = [0, -500];   // odchylenie boczne (°) wg głębokości; środek łuku = Blade Control
+  const arc = a0 => (d, l) => rad(BC[0], BC[1], a0 + l * LS[d], 230 + d * 195);
+  const W = [];
+  const node = (id, pt, [x, y], par, ic, n, d, eff, max = 3, extra = {}) => W.push({ id, br: 'warrior', pt, x, y, par, k: 'b', ic: CUR(ic, '❔'), n, d, eff, max, ...extra });
+  const soon = (id, pt, xy, par, ic, n, d, max = 3, extra = {}) => node(id, pt, xy, par, ic, n, d, {}, max, { ph: 1, soon: 1, ...extra });
+  // pień
+  node('wt_det', 'war', [0, -180], ['center'], 'skill_determination', 'Determination', r => `Your first attack in combat deals ${10 * r}% more damage`, { firstDmg: 10 });
+  node('wt_ss', 'war', [-180, -340], ['wt_det'], 'skill_steady_swing', 'Steady Swing', r => `Heavy Slash and its morphs cost ${5 * r} less Rage`, { ohCut: 5 });
+  node('wt_mf', 'war', [0, -340], ['wt_det'], 'skill_mounting_fury', 'Mounting Fury', r => `Your basic attacks generate ${r + 1} more Rage`, { rageGen: 1 }, 3, { buff: 1 });
+  node('wt_rf', 'war', [180, -340], ['wt_det'], 'skill_reinforcements', 'Reinforcements', r => `Call to Arms and its morphs last ${r} more turn${r > 1 ? 's' : ''}`, { furyExt: 1 }, 3, { buff: 1 });
+  node('wt_bc', 'war', BC, ['wt_ss', 'wt_mf', 'wt_rf'], 'skill_blade_control', 'Blade Control', r => `Your Ultimate costs ${5 * r} less Rage`, { ultCut: 5 });
+  // BERSERKER (lewo)
+  { const f = arc(145), P = 'ber';
+    node('wb_gate', P, f(0, 0), ['wt_bc'], 'skill_rage_within', 'Rage Within', r => `For every 1% of health lost, deal ${+(0.2 * r).toFixed(1)}% more damage`, { rage: 1 }, 3, { buff: 1 });
+    node('wb_t2_0', P, f(1, -1), ['wb_gate'], 'skill_cruelty', 'Cruelty', r => `Dexterity counts ${v(r * 25 / 3)}% more toward critical hit chance`, { critEff: 1 / 30 });
+    soon('wb_t2_1', P, f(1, 0), ['wb_gate'], 'skill_relentless_fury', 'Blood Frenzy', r => `While below 30% health, your critical hit chance is increased by ${5 * r}%`);
+    soon('wb_t2_2', P, f(1, 1), ['wb_gate'], 'skill_war_cry', 'Unstoppable', r => `When the enemy hits you with a critical hit, gain ${10 * r} Rage`);
+    node('wb_t3_0', P, f(2, -1), ['wb_t2_0'], 'skill_bloodlust', 'Bloodlust', r => `Your critical hits deal ${10 * r}% more damage`, { critBonus: 10 });
+    soon('wb_t3_1', P, f(2, 0), ['wb_t2_1'], 'skill_battle_fury', 'Echo Strike', r => `Your basic attacks have a ${5 * r}% chance to strike twice`);
+    soon('wb_t3_2', P, f(2, 1), ['wb_t2_2'], 'skill_overcharge', 'Overflow', r => `While above 80 Rage, your attacks deal ${10 * r}% more damage`);
+    node('wb_t4_0', P, f(3, -0.5), ['wb_t3_0', 'wb_t3_1'], 'skill_battle_fervor', 'Battle Fervor', r => `Each of your strikes increases your damage by ${r}% (max ${5 * r}%) for the rest of the combat`, { fervor: 1 }, 3, { buff: 1 });
+    soon('wb_t4_1', P, f(3, 0.5), ['wb_t3_1', 'wb_t3_2'], 'curse_frailty', 'Reckless Swing', 'You deal 20% more damage, but also take 10% more damage', 1);
+    soon('wb_cap', P, f(4, 0), ['wb_t4_0', 'wb_t4_1'], 'ab_fury_cry', 'Rampage', 'Your Ultimate can be used twice per combat', 1, { cap: 1 }); }
+  // EXECUTIONER (środek)
+  { const f = arc(90), P = 'exe';
+    node('we_gate', P, f(0, 0), ['wt_bc'], 'skill_brutal_force', 'Brutal Force', r => `Each point of Strength gives +${v(1 + r / 30)}% weapon damage instead of +1%`, { strEff: 1 / 30 });
+    soon('we_t2_0', P, f(1, -1), ['we_gate'], 'curse_soul_rend', 'Open Wounds', r => `Your critical hits apply Bleed: ${2 * r}% of the damage dealt every turn for 3 turns (stacks)`, 3, { debuff: 1 });
+    node('we_t2_1', P, f(1, 0), ['we_gate'], 'skill_war_cry', 'War Cry', 'Your first 4 attacks in combat deal 15% more damage', { warcry: 1 }, 1, { buff: 1 });
+    soon('we_t2_2', P, f(1, 1), ['we_gate'], 'curse_sunder', 'Armor Breaker', 'Every third attack ignores the enemy armor', 1);
+    soon('we_t3_0', P, f(2, -1), ['we_t2_0'], 'curse_death', 'Hemorrhage', r => `Bleeding enemies take ${5 * r}% more damage`);
+    soon('we_t3_1', P, f(2, 0), ['we_t2_1'], 'curse_lacerate', 'Lacerate', r => `Bleed lasts ${r} more turn${r > 1 ? 's' : ''}`);
+    soon('we_t3_2', P, f(2, 1), ['we_t2_2'], 'curse_cripple', 'Momentum', r => `Each ability used in a row without a basic attack deals ${5 * r}% more damage`);
+    soon('we_t4_0', P, f(3, -0.5), ['we_t3_0', 'we_t3_1'], 'curse_terror', 'Smell of Blood', r => `While the enemy is below 50% health, each 1% of its missing health gives ${[0.3, 0.6, 1][r - 1]}% more damage`);
+    soon('we_t4_1', P, f(3, 0.5), ['we_t3_1', 'we_t3_2'], 'curse_exposed', 'Merciless', 'If Decapitate does not kill, it refunds its full Rage cost', 1);
+    soon('we_cap', P, f(4, 0), ['we_t4_0', 'we_t4_1'], 'curse_agony', 'Final Judgement', 'Decapitate works from a 10% higher health threshold and always critically hits', 1, { cap: 1 }); }
+  // GUARDIAN (prawo)
+  { const f = arc(35), P = 'gua';
+    node('wg_gate', P, f(0, 0), ['wt_bc'], 'skill_headstrong', 'Headstrong', r => `Each point of Vitality gives ${v(4 + r / 3)} health instead of 4`, { vitEff: 1 / 3 });
+    node('wg_t2_0', P, f(1, -1), ['wg_gate'], 'skill_thick_skin', 'Thick Skin', 'Increases armor gained from items by 10%', { armPct: 10 }, 1);
+    soon('wg_t2_1', P, f(1, 0), ['wg_gate'], 'skill_elemental_barrier', 'Shield Wall', 'The first enemy attack in combat deals 50% less damage', 1);
+    soon('wg_t2_2', P, f(1, 1), ['wg_gate'], 'skill_mist_veil', 'Riposte', r => `When the enemy attacks you, you have a ${5 * r}% chance to counterattack for 60% weapon damage`);
+    soon('wg_t3_0', P, f(2, -1), ['wg_t2_0'], 'curse_unholy_grace', 'Spiked Plate', r => `When the enemy hits you, it takes damage equal to ${3 * r}% of your armor`);
+    node('wg_t3_1', P, f(2, 0), ['wg_t2_1'], 'skill_iron_will', 'Iron Will', r => `Increases your maximum health by ${v(20 / 3 * r)}%`, { hpPct: 20 / 3 });
+    soon('wg_t3_2', P, f(2, 1), ['wg_t2_2'], 'skill_tidal_renewal', 'Grudge', r => `Each hit you take gives ${4 * r}% more damage to your next attack (stacks, resets after you attack)`, 3, { buff: 1 });
+    soon('wg_t4_0', P, f(3, -0.5), ['wg_t3_0', 'wg_t3_1'], 'skill_life_essence', 'Stoneblood', r => `At the start of each of your turns, heal ${[0.5, 1, 1.5][r - 1]}% of your maximum health`);
+    soon('wg_t4_1', P, f(3, 0.5), ['wg_t3_1', 'wg_t3_2'], 'curse_shadow_mark', 'Last Stand', r => `While below 20% health, you take ${10 * r}% less damage`);
+    node('wg_cap', P, f(4, 0), ['wg_t4_0', 'wg_t4_1'], 'skill_endure', 'Endure', 'The first time your health reaches zero in combat, you revive with 30% of your maximum health (once per combat)', { endure: 1 }, 1, { cap: 1 }); }
+  // MAŁE NODY: na każdej linii rodzic → dziecko jeden mały node w połowie wolnego odcinka (między krawędziami ikon: duży 32 px, cap 48 px, Fortitude 28 px).
+  // Statystyka: Berserker Dexterity, Executioner Strength, Guardian Vitality; pień na zmianę (Strength / Dexterity / Vitality), linia od Fortitude: Vitality.
+  const ST = { ber: 'dex', exe: 'str', gua: 'con' }, TST = ['str', 'dex', 'con'], C0 = { id: 'center', x: 0, y: 0 };
+  const half = q => q.id === 'center' ? 28 : q.cap ? 48 : 32, r4 = x => Math.round(x / 4) * 4;
+  let ti = 0;
+  W.forEach(B => { B.x = r4(B.x); B.y = r4(B.y); });
+  W.slice().forEach(B => {
+    const ps = B.par.map(pid => {
+      const A = pid === 'center' ? C0 : W.find(q => q.id === pid), dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy);
+      const t = (half(A) + (l - half(A) - half(B)) / 2) / l, id = 'ws_' + B.id.slice(3) + '_' + (pid === 'center' ? 'center' : pid.slice(3)) + '_' + B.pt;
+      const st = pid === 'center' ? 'con' : B.pt === 'war' ? TST[ti++ % 3] : ST[B.pt];
+      W.push({ id, br: 'warrior', pt: B.pt, from: pid, req: pid, x: r4(A.x + dx * t), y: r4(A.y + dy * t), k: 's', ic: SKI(PLUS[st][0], PLUS[st][2], 16), n: 'Lesser ' + PLUS[st][1], d: '+3 ' + PLUS[st][1], eff: { [st]: 3 } });
+      return id;
+    });
+    // linie: z pierwszego małego noda (from) + z pozostałych (fromX); wymaganie: którykolwiek z nich wymaksowany
+    B.from = ps[0]; if (ps.length > 1) { B.fromX = ps.slice(1); B.reqAny = ps; B.reqN = 1; } else B.req = ps[0];
+    delete B.par;
+  });
+  UPG.push(...W);
+}
 
 // KRZYWA XP (płynna, bez „ścian”): XP za wygraną = 20 × poziom przeciwnika + 10; XP na awans = średnia liczba walk × XP przeciwnika z Twojego poziomu
 // (zaokrąglone do 10). Średnia liczba walk rośnie liniowo między punktami: Lv1 2 → Lv5 2.5 → Lv15 4 → Lv30 4.5 → Lv50–80 5

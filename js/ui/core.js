@@ -228,6 +228,7 @@ window.setEquipPage = p => { if (busy) return; setEquipPage(p); render(); };
 window.closeDunMsg = () => { setDunMsgClosed(true); render(); };
 window.closeQuestMsg = () => { me.questMsgClosed = 1; render(); };   // popup „Quests unlocked!” (od 5 poziomu) – zamknięcie zapisane w postaci
 window.closeNoRodMsg = () => { setShowNoRodMsg(false); render(); };
+window.closeTreeMsg = () => { me.treeMsg = 0; render(); };   // okienko „New Passives tree!” (zwrot punktów po zmianie drzewka)
 window.upgradeRod = () => { upgradeRod(render, t => say(t)); };
 // ulepszenie wędki albo haczyka ze slotu ulepszania (zakładka Tackle Upgrade)
 window.upgradeGear = () => { upgradeGear(render, (t, c) => say(t, c)); };

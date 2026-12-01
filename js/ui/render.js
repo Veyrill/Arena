@@ -86,6 +86,8 @@ function render() {
   // START LOCHÓW: za wbicie 10 poziomu jednorazowo 3 Dungeon Tickety (me.tixGift = już dane; starsze postacie 10+ dostają je przy pierwszym wczytaniu)
   if (me.lvl >= 10 && !me.tixGift) { me.tixGift = 1; for (let n = 0; n < DUN_TIX_GIFT; n++) giveMatQuiet('dungeon_ticket'); say(`<b>Dungeons unlocked!</b> +${DUN_TIX_GIFT} <b class="t${MATS.dungeon_ticket.r}">${MATS.dungeon_ticket.name}s</b>`, 'crit'); }
   if (me.lvl >= 10 && !dunMsgClosed) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('dun')}<span><b>Dungeons</b> unlocked! +${DUN_TIX_GIFT} Dungeon Tickets</span></span><button onclick="window.closeDunMsg()">X</button></div>`;
+  // NOWE DRZEWKO PASSIVES: stary zapis dostał zwrot wszystkich skill pointów (save.js, me.treeMsg = ile)
+  if (me.treeMsg) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('upg')}<span><b>New Passives tree!</b> Your ${me.treeMsg} skill point${me.treeMsg === 1 ? ' was' : 's were'} refunded</span></span><button onclick="window.closeTreeMsg()">X</button></div>`;
   if (showNoRodMsg) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('upgrade')}<span>${hasRod() ? 'Equip a rod on equipment page 2!' : 'You do not have a fishing rod!'}</span></span><button onclick="window.closeNoRodMsg()">X</button></div>`;
 
   if (popupContainer.innerHTML !== popupHtml) {
@@ -380,10 +382,17 @@ function render() {
   const skDesc = t => `<div style='color:#ffd100'>${t}</div>`;
   const skNext = t => `<div style='margin-top:12px;font-weight:700;color:#fff'>Next rank:</div><div style='color:#ffd100'>${t}</div>`;
   const skCost = `<div style='margin-top:12px;color:#3fdc3f'>Cost: ${SKILL_COST} ${spIco(16)} skill point</div>`;
-  const T = upgTree.nodes, X = 1400, Y = 400,   // X = połowa szerokości planszy (2800 px – miejsce na 3 dodatkowe małe nody w ścieżkach)
+  const T = upgTree.nodes,
   P0 = { center: { x: 0, y: 0 } };
   // tylko gałąź Twojej klasy, przestawiona poziomo w prawo (upgPos); kopie nodów z nowymi x / y
   const shown = UPG.filter(n => upgBranch(n) === (me.cls || 'warrior')).map(n => Object.assign({}, n, upgPos(n)));
+  // PLANSZA: zwykła 2800 × 800 (środek X = 1400, Y = 400); WACHLARZ Warriora (nody z br): 2000 × 1800, Fortitude na dole (X = 1000, Y = 1680).
+  // FC = punkt planszy (y, nad Fortitude) widoczny na środku okna przy pan = 0 – Fortitude stoi wtedy ok. 90 px nad dolną krawędzią okna (przy obecnym zoomie).
+  const fan = shown.some(n => n.br), BW = fan ? 2000 : 2800, BH = fan ? 1800 : 800, X = fan ? 1000 : 1400, Y = fan ? 1680 : 400;
+  const FC = fan ? Math.max(60, Math.round(((($('treeContainer') || {}).clientHeight || innerHeight - 380) / 2 - 90) / currentZoom)) : 0;
+  const FAN_COL = { war: '#e3b452', ber: '#e0483a', exe: '#a35ae0', gua: '#4f96e8' };   // kolor kupionej linii / pasków rang wg ścieżki
+  // paski rang (pionowa kolumna po prawej stronie dużego noda): wypełnione od dołu, w kolorze ścieżki
+  const pips = n => { const r = rankOf(n.id), m = n.max || 1; return Array.from({ length: m }, (_, i) => `<i${m - 1 - i < r ? ` style="background:${FAN_COL[n.pt]}"` : ''}></i>`).join(''); };
   shown.forEach(n => P0[n.id] = n);   // całe drzewko widoczne od początku (dawniej ścieżki odkrywały się dopiero po kupieniu Shatter / Determination – pole vis zostaje w data.js, ale nie jest już używane)
   const corners = [];   // (dawniej zablokowany róg – przy jednej gałęzi niepotrzebny)   // zablokowany róg (lewa góra); prawy dół i lewy dół zajęły nowe odnogi
   const lockTip = '<b>Locked</b><br>Coming in future updates';
@@ -432,12 +441,19 @@ function render() {
       + L(5, '#ffffff', .95, 'stroke-dasharray="6 34" class="laserflow"')   // płynące pakiety energii (od finału ścieżki do Master of All Elements)
       + spark(x1, y1) + spark(x2, y2) + `</g>`;
   };
-  const lines = corners.map(([x, y]) => ln(P0.center, { x, y }, 'off')).join('') +
+  // WACHLARZ: proste linie 6 px z czarnym obrysem 12 px; kupiona (oba końce wymaksowane) = kolor ścieżki, zwykła = ciemny brąz, do skilla „Coming soon” = prawie czarna
+  const fanLn = (a, b, n, f) => {
+    const c = T[n.id] && isMaxed(f) ? FAN_COL[n.pt] : n.ph ? '#2c241d' : '#55432f', p = `x1="${X + a.x}" y1="${Y + a.y}" x2="${X + b.x}" y2="${Y + b.y}"`;
+    return `<line ${p} stroke="#000" stroke-width="12"/><line ${p} stroke="${c}" stroke-width="6"/>`;
+  };
+  const lines = fan ? shown.map(n => [n.from].concat(n.fromX || []).map(f => fanLn(P0[f], n, n, f)).join('')).join('') : corners.map(([x, y]) => ln(P0.center, { x, y }, 'off')).join('') +
     shown.map(n => [n.from].concat(n.fromX || []).map(f => ln(P0[f], n, T[n.id] && isMaxed(f) ? 'on' : 'off') + (n.id === 'ag' ? tentacle(P0[f], n, !!T[n.id]) : n.id === 'dj' ? bloodVein(P0[f], n, !!T[n.id]) : n.id === 'lj' ? laser(P0[f], n, !!T[n.id], f) : '')).join('')).join('');
   // dymek: przy nodach z rangami – ranga, obecny efekt i efekt następnej rangi; wymagania mówią o wymaksowaniu poprzedniego
   // DYMEK SKILLA w stylu WoW: większa nazwa, szara ranga, opis działania na złoto,
   // wyraźnie oddzielona sekcja "Next rank:", koszt na zielono (tylko gdy można jeszcze dokupić)
   const tipOf = n => {
+    // nowy skill bez działania (soon): nazwa, ranga, opis 1. rangi i szary dopisek „Coming soon”
+    if (n.soon) return skTitle(n.n) + (n.k === 'b' ? skRank(`Rank 0/${n.max || 1}`) : '') + skDesc(descAt(n, 1)) + `<div style='margin-top:12px;color:#a39880'>Coming soon</div>`;
     // łącznik między ścieżkami (placeholder): „Locked” + wymaganie – oba sąsiednie skille wymaksowane
     if (n.ph) return n.reqN === 2 && n.reqAny ? lockTip + `<br><br>Requires: ${n.reqAny.map(id => (P0[id] || {}).n).join(' and ')} (max rank)` : lockTip;
     const r = rankOf(n.id), mx = n.max || 1, big = n.k === 'b';
@@ -449,13 +465,16 @@ function render() {
     if (r && r < mx && typeof n.d === 'function') t += skNext(descAt(n, r + 1));
     return isMaxed(n.id) ? t : t + skCost;   // bez dopisków "Requires ..." – wymagania widać po zablokowanym nodzie
   };
+  // klasy noda: small = mały node, cap = skill na końcu ścieżki (większy), soon = nowy skill bez działania (szary)
+  const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''} ${st}`;
   const nodes = shown.map(n => {
     const st = nst(n);
     // licznik rang (np. 1/3, 1/1) w prawym dolnym rogu każdego dużego noda: ciemne tło, wyraźna obwódka;
     // złoty = wymaksowany, biały = częściowo kupiony, szary = nic nie kupione
     const rk = rankOf(n.id), mx = n.max || 1, bcol = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880';
-    const badge = n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
-    return `<div class="upg-node${n.k == 's' ? ' small' : ''} ${st}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph ? '' : n.ic}</span>${badge}</div>`;
+    // WACHLARZ: zamiast licznika paski rang (.pv) obok noda
+    const badge = fan ? (n.k === 'b' && !n.ph ? `<div class="pv">${pips(n)}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
+    return `<div class="${ncls(n, st)}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph && !n.soon ? '' : n.ic}</span>${badge}</div>`;
   }).join('') + corners.map(([x, y]) => `<div class="upg-node disabled" style="left:${X + x}px;top:${Y + y}px" data-tip="${lockTip}"><span class="ic"></span></div>`).join('');
   const centerState = isBought ? 'bought' : (me.sp < SKILL_COST || busy ? 'disabled' : 'avail');
   const centerTip = skTitle('Fortitude') + skRank(`Rank ${isBought ? 1 : 0}/1`) + skDesc('Maximum health +5%.') + (isBought ? '' : skCost);
@@ -479,9 +498,10 @@ function render() {
     shown.forEach(n => {
       const el = tcOld.querySelector(`[data-id="${n.id}"]`); if (!el) return;
       const st = nst(n);
-      el.className = `upg-node${n.k == 's' ? ' small' : ''} ${st}`;
+      el.className = ncls(n, st);
       el.dataset.tip = tipOf(n);
       el.removeAttribute('onclick'); el.onclick = st == 'avail' ? () => window.buyNode(n.id) : null;
+      const pv = el.querySelector('.pv'); if (pv) pv.innerHTML = pips(n);
       const b = el.querySelector('.rkb');
       if (b) { const rk = rankOf(n.id), mx = n.max || 1, c = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880'; b.textContent = `${rk}/${mx}`; b.style.borderColor = c; b.style.color = c; }
     });
@@ -494,7 +514,7 @@ function render() {
     tcOld.style.transform = `translate(${panX}px,${panY}px) scale(${currentZoom})`;
   } else {
   __set_treeKey(key);
-  $('body-upg').innerHTML = `<div class="upg-tree-container" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:2800px;height:800px;margin:-400px 0 0 -1400px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 2800 800">${lines}</svg><div class="upg-node center-node ${centerState}" data-id="center" style="top:50%;left:50%" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div></div>${nodes}</div></div>`;
+  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="upg-node center-node ${centerState}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div></div>${nodes}</div></div>`;
   }
 
   const container = $('treeContainer');

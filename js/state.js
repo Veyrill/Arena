@@ -131,7 +131,7 @@ export let upgTree = { centerHp: 0, nodes: {} };
 export let fishing = { active: false, startAt: 0, nextAt: 0, rodLevel: 0, sel: 'fish_carp', hookGiven: false, sp: DEV ? 999 : 0, guides: {}, caught: {}, skills: {} };   // sp = Fishing Skill Points (start: 0, +1 za pierwszego Crucian Carp; DEV: 999); skills[id] = kupiona ranga w Fishing Skill Tree   // caught[id ryby] = złowiona choć raz (boczne menu pokazuje ją nawet przy za małym FP)   // guides[id ryby] = ile Fishing Guide zdobyto z tej ryby (limit: guideCap w ui.js)
 export let upgradeItem = null;
 export let equipPage = 1;
-export let currentZoom = 0.5, panX = -300, panY = 0, panMoved = false, panDrag = null;   // start: cała gałąź klasy widoczna (środek drzewka przy lewej krawędzi)
+export let currentZoom = 0.5, panX = 0, panY = 0, panMoved = false, panDrag = null;   // start: wachlarz Warriora na środku okna, Fortitude przy dolnej krawędzi (dawniej panX -300 dla poziomego drzewka)
 export let view = 'exp', eloc = null, esel = -1, dloc = null, dprog = 0;
 export let busy = false, cdEnd = 0, sellMode = false, drag = null, lastMob = null, showInfo = false;
 // eact = wybrany akt w Wyprawie (null = menu aktów), actsUnlocked = czy pokonano już Fire Lorda
