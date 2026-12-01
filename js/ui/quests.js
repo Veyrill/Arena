@@ -158,7 +158,21 @@ function renderQuestSide() {
   // brak questów do zrobienia: lekko wyszarzone okienko z samym przyciskiem Reroll (aktywny dopiero po upływie czasu, wcześniej odlicza)
   $('body-quest-side').innerHTML = rows || `<div class="qempty"><small>All quests completed</small>${qRerollBtn()}</div>`;
   questFlash(left);
-  if (LAY_NEW) { const b = $('lpq'); if (b) b.classList.toggle('dot', left.some(q => q.got >= q.need)); }   // czerwona kropka: jest quest do odebrania
+  questDock();
+}
+// PRZYCISK QUESTS (układ New, pasek na dole prawej kolumny): złota plakietka z liczbą questów do odebrania (Collect),
+// zielona plakietka ze strzałką, gdy można wylosować nowe questy (New quests); przy którejkolwiek ikona tokena pulsuje (.qpulse).
+// Wołane z renderQuestSide i co sekundę (panel.js) – reset staje się dostępny z upływem czasu, bez render().
+const RESET_SVG = '<svg viewBox="0 0 8 7" width="16" height="14" shape-rendering="crispEdges"><path fill="#fff" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/></svg>';   // strzałka w kółko, pixel art 8×8 ×2
+function questDock() {
+  const b = LAY_NEW && $('lpq'); if (!b) return;
+  const on = me.lvl >= QUEST_LVL && me.quests && me.quests.v === 2 && me.quests.list;
+  const n = on ? questsLeft().filter(q => q.got >= q.need).length : 0, rs = on && Date.now() >= me.quests.t;
+  const i = b.querySelector('i'); if (i && i.textContent !== (n ? String(n) : '')) i.textContent = n ? String(n) : '';
+  b.classList.toggle('dot', n > 0);
+  let u = b.querySelector('u.qrs'); if (rs && !u) { b.insertAdjacentHTML('beforeend', `<u class="qrs">${RESET_SVG}</u>`); } else if (!rs && u) u.remove();
+  b.classList.toggle('qpulse', n > 0 || !!rs);
+  b.title = [n ? `${n} ${n === 1 ? 'quest' : 'quests'} done – Collect` : '', rs ? 'New quests ready' : ''].filter(Boolean).join(' · ') || 'Quests';
 }
 // questy do pokazania: nieukończone + ukończone, ale nieodebrane (przycisk Collect); odebrane znikają
 const questsLeft = () => me.quests.list.filter(q => QUEST_KINDS[q.k] && (q.got < q.need || q.col === 0));
@@ -208,4 +222,4 @@ const NAME_SPRITE = {
   'Knight Shield': 'shield_knight', 'Drake Shield': 'shield_drake', 'Shadow Shield': 'shield_shadow',   // akt 2
   'Emerald Amulet': 'amulet_emerald', 'Frost Amulet': 'amulet_frost', 'Ruby Amulet': 'amulet_ruby'
 };
-export { DUN_TIX_GIFT, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };
+export { questDock, DUN_TIX_GIFT, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };

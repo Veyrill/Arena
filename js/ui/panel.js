@@ -4,7 +4,7 @@ import { $, ASSETS_DIR, BAG, BANNER, DISHES, GUIDE, LAY, RECIPES, SCROLLS, giveM
 import { RCOL, __set_fxQueue, __set_offlineLog, __set_sayMute, fub, fxQueue, makeDesign, makeRecipe, offlineLog, pediaCount, playFx, rareBanner, sayMute } from './fishing_fx.js';
 import { CHEST, makeChest } from './fishing_bonus.js';
 import { ABILS, AB_LVL_NEED, AB_MAX_LVL, BAR_KEYS, dsel, esc, myAb, renderSettings } from './abilities.js';
-import { curMob, fmtCd, questHead, renderQuestSide } from './quests.js';
+import { curMob, fmtCd, questDock, questHead, renderQuestSide } from './quests.js';
 import { MAX_LVL, buildNav, matIco, mk, renderBuffs, sizeIco } from './items.js';
 import { fishTick, render, say, scheduleCatch, updateFishUI } from './render.js';
 import { openSim } from './combat.js';
@@ -236,6 +236,7 @@ setInterval(() => { if (fishTick()) { render(); playFx(); } }, 100);
 // QUESTY: co sekundę licznik do resetu; po czasie – przycisk Reset w nagłówku (nowa pula dopiero po kliknięciu)
 setInterval(() => {
   if (!me.quests || !me.quests.t) return;
+  questDock();   // plakietki na przycisku Quests (licznik do odebrania, New quests gotowe)
   const rr = document.querySelector('#quest-side .qreroll');   // okienko „All quests completed”: odliczanie na przycisku, po czasie – aktywny NEW QUESTS
   if (rr) { if (Date.now() >= me.quests.t) { if (rr.disabled) renderQuestSide(); } else rr.querySelector('[data-qrr]').textContent = fmtCd(me.quests.t - Date.now()); return; }
   const e = document.querySelector('#quest-side [data-questcd]'); if (!e) return;
