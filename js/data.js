@@ -707,9 +707,9 @@ Object.assign(FIXED_ITEMS, {
 // PRZEPISY: biome = biom aktu 1 (LOCS), boss = przepis z pierwszego zabicia bossa, mats / gold = koszt (TYMCZASOWY)
 // kolejność w biomie = kolejność kafelków w Crafting → Gear (2 zwykłe, potem bossowy)
 export const CRAFT_EQ = [
-  { biome: 'Forest', to: 'timber_shield', boss: 0, mats: [['wood', 12], ['meat', 6]], gold: 100 },
-  { biome: 'Forest', to: 'wolfhide_cap', boss: 0, mats: [['meat', 10], ['wood', 6]], gold: 100 },
-  { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['wood', 10], ['claw', 1]], gold: 150 },
+  { biome: 'Forest', to: 'timber_shield', boss: 0, mats: [['meat', 3], ['wood', 3]], gold: 100 },
+  { biome: 'Forest', to: 'wolfhide_cap', boss: 0, mats: [['meat', 4], ['wood', 3]], gold: 50 },
+  { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['claw', 2], ['wood', 5]], gold: 150 },
   { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 15]], gold: 200 },
   { biome: 'Graveyard', to: 'gravewalker_boots', boss: 0, mats: [['bone', 15]], gold: 200 },
   { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['bone', 12], ['skull', 1]], gold: 300 },
