@@ -40,7 +40,7 @@ export const MATS={
   bone:{sl:'bone',grp:'upg',name:'Bone',val:10,e:'🦴',img:'materials/mat_bone.png',source:'Graveyard (all enemies)'},
   // Czaszka: ulepszacz (jakość Zwykła), jak kość. Wypada z Nekromanty na Cmentarzu.
   skull:{sl:'skull',grp:'upg',name:'Skull',val:25,e:'💀',img:'materials/mat_skull.png',source:'Graveyard (Necromancer)'},
-  // MATERIAŁY TUNDRA / DESERT / VOLCANO (ID 5006–5011): zwykły materiał biomu (50% z każdego przeciwnika, także z bossa) + materiał z bossa (10%, osobne losowanie).
+  // MATERIAŁY TUNDRA / DESERT / VOLCANO (ID 5006–5011): zwykły materiał biomu (50% z każdego przeciwnika, także z bossa) + materiał z bossa (20%, osobne losowanie).
   // Zastosowanie: do ustalenia (plan: kowal – ulepszanie ekwipunku). r = rzadkość: zwykłe Common, z Ice Dragon / Sphinx Uncommon, z Fire Lorda Rare.
   frost_shard:{sl:'frost_shard',grp:'upg',name:'Frost Shard',val:15,e:'❄️',img:'materials/mat_frost_shard.png',source:'Tundra (all enemies)'},
   ice_dragon_scale:{sl:'ice_dragon_scale',grp:'upg',name:'Ice Dragon Scale',val:40,e:'🔷',r:1,img:'materials/mat_ice_dragon_scale.png',source:'Tundra (Ice Dragon)'},
@@ -148,9 +148,9 @@ LOCS.forEach(l => l.mobs.forEach(m => {
   // Tundra / Desert / Volcano: jeden zwykły materiał biomu, 50% na walkę (m.matCh zamiast MAT_CH 45%)
   const BIO = { Tundra: 'frost_shard', Desert: 'scarab_shell', Volcano: 'obsidian' }[l.n];
   if(BIO) { m.mats = [[BIO, 1]]; m.matCh = 0.5; }
-  // BOSS biomu (ostatni przeciwnik): materiał z bossa 10% – OSOBNE losowanie, niezależne od zwykłego materiału (czasem oba naraz)
+  // BOSS biomu (ostatni przeciwnik): materiał z bossa 20% (było 10%, zmiana 2026-12-01) – OSOBNE losowanie, niezależne od zwykłego materiału (czasem oba naraz)
   const BOSS = { Bear: 'claw', Necromancer: 'skull', 'Ice Dragon': 'ice_dragon_scale', Sphinx: 'sphinx_eye', 'Fire Lord': 'ember_core' }[m.n];
-  if(BOSS) m.bossMat = [BOSS, 0.10];
+  if(BOSS) m.bossMat = [BOSS, 0.20];
 }));
 
 // AKTY 2 i 3 – przeciwnicy ze stałymi statystykami (st), skalowani od Fire Lorda (ostatni boss Aktu 1) do ostatniego przeciwnika Aktu 3.
@@ -712,17 +712,17 @@ export const CRAFT_EQ = [
   { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['claw', 2], ['wood', 5]], gold: 150 },
   { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 6]], gold: 200 },
   { biome: 'Graveyard', to: 'gravewalker_boots', boss: 0, mats: [['bone', 8]], gold: 100 },
-  { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['skull', 3], ['bone', 8]], gold: 400 },
-  // dalsze biomy (2026-12-01): im dalej, tym więcej materiału, ale maks. 15 sztuk jednego materiału – zwykłe +4 na biom, z bossa +1 materiał bossa i +4 zwykłego; złoto: 1. przepis +100, 2. +50, bossowy +250 na biom
-  { biome: 'Tundra', to: 'frostbound_boots', boss: 0, mats: [['frost_shard', 10]], gold: 300 },
-  { biome: 'Tundra', to: 'frostbite_gloves', boss: 0, mats: [['frost_shard', 12]], gold: 150 },
-  { biome: 'Tundra', to: 'dragonscale_armor', boss: 1, mats: [['ice_dragon_scale', 4], ['frost_shard', 12]], gold: 650 },
-  { biome: 'Desert', to: 'scarab_plate', boss: 0, mats: [['scarab_shell', 14]], gold: 400 },
-  { biome: 'Desert', to: 'scarab_helm', boss: 0, mats: [['scarab_shell', 15]], gold: 200 },
-  { biome: 'Desert', to: 'eye_of_the_sphinx', boss: 1, mats: [['sphinx_eye', 5], ['scarab_shell', 15]], gold: 900 },
-  { biome: 'Volcano', to: 'obsidian_edge', boss: 0, mats: [['obsidian', 15]], gold: 500 },
+  { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['skull', 2], ['bone', 8]], gold: 400 },
+  // dalsze biomy (2026-12-01): zwykły materiał rośnie do 15 w Volcano (maks. 15 sztuk jednego materiału); materiał z bossa: Graveyard 2 … Volcano 5 (+1 na biom); złoto: 1. przepis +100, 2. +50, bossowy +250 na biom
+  { biome: 'Tundra', to: 'frostbound_boots', boss: 0, mats: [['frost_shard', 9]], gold: 300 },
+  { biome: 'Tundra', to: 'frostbite_gloves', boss: 0, mats: [['frost_shard', 11]], gold: 150 },
+  { biome: 'Tundra', to: 'dragonscale_armor', boss: 1, mats: [['ice_dragon_scale', 3], ['frost_shard', 11]], gold: 650 },
+  { biome: 'Desert', to: 'scarab_plate', boss: 0, mats: [['scarab_shell', 12]], gold: 400 },
+  { biome: 'Desert', to: 'scarab_helm', boss: 0, mats: [['scarab_shell', 13]], gold: 200 },
+  { biome: 'Desert', to: 'eye_of_the_sphinx', boss: 1, mats: [['sphinx_eye', 4], ['scarab_shell', 13]], gold: 900 },
+  { biome: 'Volcano', to: 'obsidian_edge', boss: 0, mats: [['obsidian', 14]], gold: 500 },
   { biome: 'Volcano', to: 'magma_gauntlets', boss: 0, mats: [['obsidian', 15]], gold: 250 },
-  { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['ember_core', 6], ['obsidian', 15]], gold: 1150 }
+  { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['ember_core', 5], ['obsidian', 15]], gold: 1150 }
 ];
 export const CRAFT_EQ_CH = 0.07;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu (osobno na każdy zwykły przepis)
 

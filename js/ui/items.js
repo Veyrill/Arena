@@ -370,7 +370,7 @@ const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(
 //  • ekwipunek: GEAR_CH (80%) + OCHRONA PRZED PECHEM: każda walka bez ekwipunku +GEAR_PITY (10 pkt proc.), drop ekwipunku zeruje licznik (me.gearDry);
 //    przeciwnik bez materiałów (na razie Akty 2 i 3): GEAR_SOLO (90%), żeby pustych walk też było ok. 10%;
 //  • materiał: jedno losowanie MAT_CH (45%; własne mob.matCh: Forest 60%, Tundra / Desert / Volcano 50%), który materiał – w proporcji szans z data.js (np. Meat 1 : Wood 1);
-//  • materiał z bossa (mob.bossMat, 10%): osobne losowanie, niezależne od zwykłego materiału;
+//  • materiał z bossa (mob.bossMat, 20%): osobne losowanie, niezależne od zwykłego materiału;
 //  • przedmioty specjalne (Upgrade Token, Light Bag, War Banner, projekt wędki): każdy własne losowanie ze swoją szansą.
 // Średnio: ekwipunek ok. 82% walk (maks. 2 walki z rzędu bez), materiał 45%, walka bez niczego (poza złotem i XP) ok. 10%.
 const GEAR_CH = 0.80, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.45;
