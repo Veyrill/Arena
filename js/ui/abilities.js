@@ -12,9 +12,10 @@ import { attackSnd, getVol, levelUpSnd, readySnd, setVol, shineFx } from '../ski
 import { getMusVol, setMusVol } from '../music.js';
 // KUPOWANIE STATYSTYK: cena wielomianowa 15 + 3 × n² (n = ile razy ta statystyka była już kupiona): 15, 18, 27, 42, 63 … 10. ≈ 315, 20. ≈ 1215, 30. ≈ 2715
 const cost = k => 15 + 3 * up[k] ** 2;
-// XP za przeciwnika: poziom×20+10 (Lynx = 30)
-// XP ZA PRZECIWNIKA: m.l × 20 + 10 (xpWin w data.js), bez mnożnika – liczbę walk na awans ustawia krzywa xpNeedOf (data.js)
-const xpOf = m => xpWin(m.l);   // także w DEV (Lynx = 30 XP)
+// XP za przeciwnika: (poziom×20+10) × 0.7 (Lynx = 21)
+// XP ZA PRZECIWNIKA: m.l × 20 + 10 (xpWin w data.js) × XP_MUL 0.7 – liczbę walk na awans ustawia krzywa xpNeedOf (data.js)
+const XP_MUL = 0.7;   // XP z przeciwników −30% (2026-12-01); próg awansu (xpNeedOf) bez zmian, więc na poziom trzeba ok. 43% więcej walk
+const xpOf = m => Math.round(xpWin(m.l) * XP_MUL);   // także w DEV (Lynx = 21 XP)
 // WARTOŚĆ przedmiotu (sprzedaż, Value w dymku) = 50% wartości bazowej (priceBase); sklep liczy cenę od wartości bazowej, więc ceny w sklepie bez zmian
 const priceBase = i => i.val !== undefined ? i.val : Math.round((4 + me.lvl * 5) * RAR[i.r][1] ** 2);
 const price = i => Math.max(1, Math.round(priceBase(i) * 0.5));
