@@ -1,7 +1,7 @@
 // samouczek pierwszej walki, czas łowienia, bonusy łowienia, ikony debuffów
 import { FUPG, PEDIA_TIERS, RCOL, __set_fbOpen, __set_sdOpen, doubleCatch, fCanBuy, fMaxed, fRank, fSpent, fbOpen, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, offlineLog, knowsDesign, pct1, pediaCount, pediaStep, rewardTxt, sdOpen } from './fishing_fx.js';
 import { popSet, $, ASSETS_DIR, BAG_SLOTS, LAY_NEW, PULSE_CHANCE, __set_bagPage, bagPage, canCraftGear, craftSel, craftTab, gearRecipeOf, giveMatQuiet, matQty } from './core.js';
-import { FIGHTBOX, atkResolve, dpsHist, esc, heroBackT } from './abilities.js';
+import { ABILS, FIGHTBOX, atkResolve, dpsHist, esc, heroBackT } from './abilities.js';
 import { matIco } from './items.js';
 import { render, say } from './render.js';
 import { expRes, fightOn, refreshTip, skipFight, tip2, toLands } from './fight.js';
@@ -41,12 +41,25 @@ window.skipCraftTut = () => { me.tutCraft = 2; renderFightTut(); };
 window.tcNext = () => { me.tutCraft = 2; renderFightTut(); };
 window.tqNext = () => { me.tutQuest = 2; renderFightTut(); };
 window.btNext = () => { if (++btStep > 2) me.tutBest = 2; renderFightTut(); };
-// SAMOUCZEK QUESTÓW: me.tutQs = 1 po wbiciu 5 poziomu (fight.js / quests.js – awans), 2 = ukończony / pominięty. Wygląd jak samouczek Bestiary.
+// SAMOUCZEK QUESTÓW: me.tutQs = 1 po Claim questa 4 fabuły (Have 2 Wood – fight.js), 2 = ukończony / pominięty. Wygląd jak samouczek Bestiary.
 // Krok 1: przycisk Quests (układ New; Classic – Expedition w menu, panel questów jest tylko tam), 2: lista questów, 3: nagroda i Collect, 4: licznik / New quests.
 // qsStep (0–2) = krok wewnątrz otwartego panelu, nie jest zapisywany; zamknięcie panelu wraca do kroku 1
 let qsStep = 0;
 window.skipQsTut = () => { me.tutQs = 2; renderFightTut(); };
 window.qsNext = () => { if (++qsStep > 2) me.tutQs = 2; renderFightTut(); };
+// SAMOUCZEK ABILITIES: me.tutAb = 1 po Claim questa 2 fabuły (Have 50 gold – fight.js), 2 = ukończony / pominięty. Wygląd jak samouczek Bestiary.
+// Krok 1: Abilities w menu, 2: Train przy Heavy Slash (przed 3 poziomem – „wróć na 3 poziomie”, Next), 3: Rage i Battle Plan (Got it).
+let abStep = 0;   // 1 = gracz kliknął Next w kroku 2 (Heavy Slash jeszcze zablokowany); nie jest zapisywany
+window.skipAbTut = () => { me.tutAb = 2; renderFightTut(); };
+window.abNext = () => { if (abStep === 0 && !(me.abils && me.abils.overhead)) abStep = 1; else me.tutAb = 2; renderFightTut(); };   // Next w kroku 2 (Heavy Slash zablokowany) → krok 3; Got it → koniec
+// SAMOUCZEK PASSIVES: me.tutPas = 1 po Claim questa 3 (Reach 20 Strength), 2 = koniec. Krok 1: Passives w menu, 2: skill pointy i środek drzewka, 3: ścieżki (Got it).
+let pasStep = 0;
+window.skipPasTut = () => { me.tutPas = 2; renderFightTut(); };
+window.pasNext = () => { if (++pasStep > 1) me.tutPas = 2; renderFightTut(); };
+// SAMOUCZEK COOKING: me.tutCook = 1 po Claim questa 10 (Reach 500 health – nagroda: przepis Cooked Crucian Carp), 2 = koniec.
+// Krok 1: plecak, 2: kliknij przepis (= nauka), 3: Cooking w menu, 4: danie i Cook – jedzenie daje buff na czas (Got it). Przepis już znany → od kroku 3.
+window.skipCookTut = () => { me.tutCook = 2; renderFightTut(); };
+window.ckNext = () => { me.tutCook = 2; renderFightTut(); };
 // trwa jakaś skończona animacja w arenie (doskok, trafienie, liczby obrażeń)? zapętlone (np. oddech) się nie liczą
 const ftArenaAnim = () => { const ar = document.querySelector("#fightbox .arena"); return !!ar && document.getAnimations().some(a => { const t = a.effect && a.effect.target; return a.playState === "running" && t && t.nodeType === 1 && ar.contains(t) && isFinite(a.effect.getComputedTiming().endTime); }); };
 const ftVis = e => e && e.isConnected && e.offsetParent && !e.disabled && e.style.visibility !== 'hidden';
@@ -149,13 +162,50 @@ function renderFightTut() {
     tot = 4; skipFn = 'skipQsTut'; nxFn = 'qsNext';
     const side = $('quest-side'), open = LAY_NEW ? document.body.classList.contains('pop-q') : view === 'exp' && side && !side.hidden;
     if (!open) { qsStep = 0; ftTgt = LAY_NEW ? $('lpq') : document.querySelector('#nav button[data-v="exp"]'); if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
-      txt = LAY_NEW ? 'Level 5! <b>Quests</b> are unlocked. Open them here.' : 'Level 5! <b>Quests</b> are unlocked. Open <b>Expedition</b> to see them.'; }
+      txt = LAY_NEW ? 'Quest reward: <b>Quests</b> are unlocked! Open them here.' : 'Quest reward: <b>Quests</b> are unlocked! Open <b>Expedition</b> to see them.'; }
     else if (qsStep === 0) { step = 2; ftTgt = $('body-quest-side'); nxt = 'Next';
       txt = 'These are your <b>quests</b>. They all count at the same time, you do not need to start them.'; }
     else if (qsStep === 1) { step = 3; ftTgt = document.querySelector('#body-quest-side .qic') || $('body-quest-side'); nxt = 'Next';
       txt = 'Every quest gives an <b>Upgrade Token</b>. When a quest is done, press <b>Collect</b>. The gold number on the Quests button shows how many are waiting.'; }
     else { step = 4; ftTgt = document.querySelector('#quest-side [data-questcd]:not(:empty)') || document.querySelector('#quest-side .qreroll') || $('body-quest-side'); nxt = 'Got it';
       txt = 'When this timer runs out, press <b>New quests</b> to get a fresh set. A green arrow on the Quests button tells you they are ready. Unfinished quests are lost.'; }
+  }
+  const tutFree = () => !ftTgt && !ftHold && me.tutFight !== 1 && me.tutFight !== 3 && me.tutCraft !== 1 && me.tutFish !== 1 && !busy && !me.clsPick;
+  const navT = v => { const b = document.querySelector(`#nav button[data-v="${v}"]`); return b && !b.hidden ? b : null; };
+  if (tutFree() && me.tutAb === 1) {   // SAMOUCZEK ABILITIES
+    tot = 3; skipFn = 'skipAbTut'; nxFn = 'abNext';
+    const q = s => document.querySelector('#body-abil ' + s), hs = q('.abtrain[onclick*=overhead]'), card = hs && hs.closest('.abcard');
+    const learned = !!(me.abils && me.abils.overhead);
+    if (view !== 'abil') { abStep = learned ? 1 : 0; ftTgt = navT('abil'); txt = 'Quest reward: <b>Abilities</b> are unlocked! Open them.'; }
+    else if (!learned && abStep === 0) { step = 2;
+      if (me.lvl >= ABILS.overhead.lvl && hs && !hs.disabled) { ftTgt = hs; if (card) ftExtra = [card]; txt = 'Train <b>Heavy Slash</b>, your first ability. It goes straight onto your skill bar.'; }
+      else { ftTgt = card; nxt = 'Next'; txt = `<b>Heavy Slash</b> unlocks at <b>level ${ABILS.overhead.lvl}</b>. Come back here and press <b>Train</b> when you reach it.`; } }
+    else { step = 3; ftTgt = q('.absubs') || card; nxt = 'Got it';
+      txt = 'Abilities cost <b>Rage</b>, which fills up during a fight. In <b>Battle Plan</b> you can choose when each ability is used in Auto fights.'; }
+  }
+  if (tutFree() && me.tutPas === 1) {   // SAMOUCZEK PASSIVES
+    tot = 3; skipFn = 'skipPasTut'; nxFn = 'pasNext';
+    if (view !== 'upg') { pasStep = 0; ftTgt = navT('upg'); txt = 'Quest reward: <b>Passives</b> are unlocked! Open them.'; }
+    else if (pasStep === 0) { step = 2; ftTgt = document.querySelector('#body-upg .center-node'); nxt = 'Next';
+      const sp = $('sp'); if (sp && sp.offsetParent) ftExtra = [sp];
+      txt = 'Every level gives you a <b>skill point</b>. Spend them here, starting from the <b>center</b> of the tree.'; }
+    else { step = 3; ftTgt = $('treeContainer'); nxt = 'Got it';
+      txt = 'Each path gives different bonuses. Hover a node to see what it does.'; }
+  }
+  if (tutFree() && me.tutCook === 1) {   // SAMOUCZEK COOKING
+    tot = 4; skipFn = 'skipCookTut'; nxFn = 'ckNext';
+    const n = inv.findIndex(i => i && i.isRecipe), known = fishing.recipes && Object.keys(fishing.recipes).length;
+    if (!known && n >= 0) {   // przepis jeszcze w plecaku
+      const bag = $('lpc'), bagOpen = !bag || !bag.offsetParent || bag.classList.contains('on');
+      if (!bagOpen) { ftTgt = bag; txt = 'Quest reward: a <b>Recipe</b>! Open your <b>Backpack</b>.'; }
+      else { step = 2; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
+        if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { __set_bagPage(pg); render(); return; } }
+        if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
+        tipOn = true; txt = 'Click the <b>Recipe</b> to learn it.'; } }
+    else if (!known) me.tutCook = 2;   // przepis sprzedany / zniknął – koniec
+    else if (view !== 'cook') { step = 3; ftTgt = navT('cook'); txt = '<b>Cooking</b> is unlocked! Open it.'; }
+    else { step = 4; ftTgt = document.querySelector('#body-cook .rlist') ; nxt = 'Got it';
+      txt = 'Cook fish into food here. Eat it from your <b>Backpack</b> for a <b>buff</b> that lasts for a while.'; }
   }
   document.body.classList.toggle('tut-tip', !!ftTgt && (tipOn || (step === 3 || step === 6 || step === 8)));   // tipOn: dymek projektu wędki w samouczku craftingu (krok 2)   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
   let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
@@ -200,7 +250,7 @@ function placeFightTut() {
   bub.style.setProperty('--ay', Math.max(16, Math.min(h - 40, r.top + r.height / 2 - y - 12)) + 'px');   // strzałka boczna na wysokości środka celu
 }
 let ftT = 0;
-const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQs === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
+const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQs === 1 || me.tutAb === 1 || me.tutPas === 1 || me.tutCook === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
 requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
