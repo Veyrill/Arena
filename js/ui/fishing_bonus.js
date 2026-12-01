@@ -54,7 +54,7 @@ function renderFightTut() {
   if (me.tutFight === 1 && busy) me.tutFight = 3;
   const tw = () => Object.values(eq1).find(i => i && i.tut), tl = () => (expRes && expRes.loot || []).some(i => i.tut), ti = () => inv.findIndex(i => i.tut);
   if (me.tutFight === 3 && !busy) { const w = tw(); if (w) { delete w.tut; me.tutFight = 2; me.tutQuest = 1; requestAnimationFrame(toLands); } else if (!tl() && ti() < 0) me.tutFight = 1; }   // założona → koniec; przegrana (brak łupu) → od nowa
-  let txt = '', step = 1, nxt = '', ftHold = false, tot = 8, skipFn = 'skipFightTut', nxFn = 'ftNext'; ftTgt = null; ftExtra = [];
+  let tipOn = false, txt = '', step = 1, nxt = '', ftHold = false, tot = 8, skipFn = 'skipFightTut', nxFn = 'ftNext'; ftTgt = null; ftExtra = [];
   if (me.tutFight === 1) ftMid = 0;   // przegrana → kroki w walce pokażą się znowu
   if (me.tutFight === 3 && !me.clsPick && ftMid < 2) {   // DAMAGE METER (krok 4) czeka na Understood – także gdy walka skończyła się po jednym ciosie; potem AUTO (krok 5) tylko w trakcie ręcznej walki
     if (ftMid === 0) { const d = $('dps-side'); if (ftVis(d) && dpsHist.length) ftHold = true;   /* meter czeka na swoją kolejkę – kroki po walce jeszcze nie */
@@ -103,7 +103,7 @@ function renderFightTut() {
       else { step = 2; ftTgt = document.querySelector(`#inv .cell[data-n="${n}"]`);
         if (ftTgt && ftTgt.hidden && LAY_NEW) { const pg = Math.floor([...$('inv').children].indexOf(ftTgt) / BAG_SLOTS); if (pg >= 0 && pg !== bagPage) { __set_bagPage(pg); render(); return; } }
         if (ftTgt && !ftTgt.offsetParent) ftTgt = null;
-        txt = 'Click the <b>Crafting Design</b>. It teaches you how to make the <b>Stick and String</b>, your first Fishing Rod.'; } }
+        tipOn = true; txt = 'Click the <b>Crafting Design</b>. It teaches you how to make the <b>Stick and String</b>, your first Fishing Rod.'; } }
     else if (view !== 'craft') { step = 3; ftTgt = document.querySelector('#nav button[data-v="craft"]'); if (ftTgt && ftTgt.hidden) ftTgt = null;
       txt = 'You learned the design! The rod is now in <b>Crafting</b>. Open it.'; }
     else if (craftTab !== 'gear') { step = 4; ftTgt = q('[data-ctab="gear"]'); txt = 'Fishing gear is in the <b>Fishing</b> tab.'; }
@@ -157,7 +157,7 @@ function renderFightTut() {
     else { step = 4; ftTgt = document.querySelector('#quest-side [data-questcd]:not(:empty)') || document.querySelector('#quest-side .qreroll') || $('body-quest-side'); nxt = 'Got it';
       txt = 'When this timer runs out, press <b>New quests</b> to get a fresh set. A green arrow on the Quests button tells you they are ready. Unfinished quests are lost.'; }
   }
-  document.body.classList.toggle('tut-tip', !!ftTgt && (step === 3 || step === 6 || step === 8));   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
+  document.body.classList.toggle('tut-tip', !!ftTgt && (tipOn || (step === 3 || step === 6 || step === 8)));   // tipOn: dymek projektu wędki w samouczku craftingu (krok 2)   // dymek przedmiotu (mouseover) nad przyciemnieniem i w złotej ramce
   let dim = $('tutdim'), hole = $('tuthole'), bub = $('tutfb');
   document.querySelectorAll('.tutx').forEach(e => e.remove());
   if (!ftTgt) { dim?.remove(); hole?.remove(); bub?.remove(); return; }
