@@ -1,7 +1,7 @@
 // efekty walki, przebieg walki, nagrody, wybór przeciwnika
 import { fightGen, mobXp, winTag } from './combat.js';
-import { $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
-import { SPECIAL_DROPS, makeDesign, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
+import { knowsRecipe, $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
+import { SPECIAL_DROPS, makeDesign, makeRecipe, pediaCount, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { dpsLast, FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
 import { QUEST_LVL, curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
@@ -312,7 +312,7 @@ $('go').onclick = async ev => {
       rwXp = gainXp; rwGold = rewardGold;
       window.G_GLOBAL += rewardGold; me.xp += gainXp; say(`<b>Victory!</b> ${gainXp ? `+${xp} XP, ` : ''}+${rewardGold} gold`);
       setTimeout(() => flyReward(rewardGold, gainXp), 60);   // animacja: złoto do panelu Gold, XP do paska doświadczenia (po odświeżeniu ekranu)
-      while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++; if (me.lvl === QUEST_LVL && !me.tutQs) me.tutQs = 1;   /* 5 poziom: samouczek questów (fishing_bonus.js) */   /* awans: +1 do każdej statystyki (było +2) */ __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
+      while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++;   /* awans: +1 do każdej statystyki (było +2) */ __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
       if (me.lvl >= 10 && !showDunUnlockMsg) setShowDunUnlockMsg(true);
       // special dropy z lochu (stałe przedmioty, np. Forgotten Edge z pierwszego przeciwnika lochu – Spiderling)
       // MAKS. JEDEN special drop na walkę: jedno losowanie, szanse się sumują (np. 12 + 7 + 5 + 10 = 34% na cokolwiek)
@@ -332,6 +332,7 @@ $('go').onclick = async ev => {
       if (view == 'dun') {
         const di = curDun().mobs.indexOf(mob), dd = dloc ?? 0;
         if (di === dProgOf(dd)) { setDProgOf(dd, di + 1); __set_dJustBeat(true); }   // pierwszy raz pokonany → następny zostanie wybrany po Back
+        storyWin(mob);   // FABUŁA: questy „Defeat Spiderling / Spider Servant / Spider Queen” liczą też wygrane w lochu
       }
       // postęp w lokacji: pokonanie kolejnego przeciwnika odblokowuje następnego w tej samej lokacji
       { const li = ALL_LOCS.findIndex(l => l.mobs.includes(mob)); if (li >= 0) { const mi = ALL_LOCS[li].mobs.indexOf(mob); me.eprog = me.eprog || {}; if (mi === (me.eprog[li] || 0)) me.eprog[li] = mi + 1; if (view == 'exp') { bestWin(mob, io.res.turns); storyWin(mob); } } }   // BESTIARY: tylko wyprawy
@@ -742,12 +743,26 @@ document.addEventListener('click', e => {
       n.animate([{ translate: `${dir * 300}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1.1)' }).finished.catch(() => {}).then(() => clipBox(n.parentElement, false)); });
     return; }
 
-  const sc = t.closest('[data-story-claim]'); if (sc && !sc.disabled) {   // FABUŁA: Claim – quest zaliczony, następny (licznik od zera)
+  const sc = t.closest('[data-story-claim]'); if (sc && !sc.disabled) {   // FABUŁA: Claim – quest zaliczony, nagroda, następny (licznik od zera)
     const r = sc.getBoundingClientRect(); floatText('<span style="color:#ffd36b">Quest complete!</span>', r.left + r.width / 2, r.top, false, 900);
     const first = me.story.i === 0, q = STORY[me.story.i]; if (first) me.tutClaim = 2; me.story.i++; me.story.c = 0;
+    const nq = STORY[me.story.i]; delete me.story.f0; if (nq && nq.k === 'fish') me.story.f0 = pediaCount(nq.fish);   // quest z łowieniem liczy ryby od teraz
     if (q && q.give === 'rodDesign') { const it = makeDesign('rod'); it.fresh = 1; inv.push(it); fishing.rodDesignGot = true; if (!me.tutCraft) me.tutCraft = 1; say('Quest reward: ' + it.name + ' added to your Backpack'); }   // quest 5: projekt wędki do plecaka
+    if (q && q.give === 'recipeCarp' && !fishing.recipeCarp && !knowsRecipe('cooked_carp')) { fishing.recipeCarp = true; const rc = makeRecipe('cooked_carp'); rc.fresh = 1; inv.push(rc); say('Quest reward: ' + rc.name + ' added to your Backpack'); }   // quest 10: przepis (jeśli nie wypadł wcześniej z karasia)
+    if (q && q.mats) q.mats.forEach(([k, n]) => { for (let j = 0; j < n; j++) giveMatQuiet(k); say(`Quest reward: ${n} ${MATS[k].name}${n > 1 ? 's' : ''}`); });   // Upgrade Tokeny / Dungeon Tickets do plecaka
+    let nav = first ? 'best' : null;
+    if (q && q.unl) {   // odblokowanie mechaniki + okienko „X unlocked!” + samouczek (fishing_bonus.js / fishing_fx.js)
+      me.unl = me.unl || {}; me.unl[q.unl] = 1;
+      nav = { abil: 'abil', upg: 'upg', quests: 'art', tackle: 'upgrade', cook: 'cook' }[q.unl];
+      if (q.unl !== 'quests') me.unlPop = { t: q.un, v: nav };   // Quests + Artifacts mają własne okienko (render.js, questMsgClosed)
+      if (q.unl === 'abil' && !me.tutAb) me.tutAb = 1;
+      if (q.unl === 'upg' && !me.tutPas) me.tutPas = 1;
+      if (q.unl === 'quests' && !me.tutQs) me.tutQs = 1;
+      if (q.unl === 'tackle' && !me.tutRod) me.tutRod = 1;
+      if (q.unl === 'cook' && !me.tutCook) me.tutCook = 1;
+    }
     if (first && !me.tutBest) me.tutBest = 1;   // nagroda za quest 1: zakładka Bestiary odblokowana + samouczek Bestiary
-    render(); if (first) flashNav('best'); return; }
+    render(); if (nav) flashNav(nav); return; }
   const bs = t.closest('[data-bsel]'); if (bs) { bestSel = bs.dataset.bsel; render(); return; }   // BESTIARY: wybór wpisu
   const ba = t.closest('[data-bact]'); if (ba) { bestAct = +ba.dataset.bact; bestSel = null; render(); return; }   // BESTIARY: zmiana aktu
   const fc = t.closest('[data-fish]');

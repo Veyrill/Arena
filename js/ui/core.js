@@ -227,6 +227,7 @@ for (let n = inv.length - 1; n >= 0; n--) if (inv[n] && inv[n].fixed && !FIXED_I
 window.setEquipPage = p => { if (busy) return; setEquipPage(p); render(); };
 window.closeDunMsg = () => { setDunMsgClosed(true); render(); };
 window.closeQuestMsg = () => { me.questMsgClosed = 1; render(); };   // popup „Quests unlocked!” (od 5 poziomu) – zamknięcie zapisane w postaci
+window.closeUnlPop = () => { me.unlPop = null; render(); };   // popup „X unlocked!” po Claim questu fabuły (me.unlPop = { t: nazwa, v: zakładka })
 window.closeNoRodMsg = () => { setShowNoRodMsg(false); render(); };
 window.closeTreeMsg = () => { me.treeMsg = 0; render(); };   // okienko „New Passives tree!” (zwrot punktów po zmianie drzewka)
 window.upgradeRod = () => { upgradeRod(render, t => say(t)); };

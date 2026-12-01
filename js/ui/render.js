@@ -1,10 +1,10 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
 import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
 import { isCraftEq, popSet, $, ASSETS_DIR, BAG, FSPDS, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
-import { DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
+import { pediaCount, DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
-import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
-import { DUN_TIX_GIFT, QUEST_LVL, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
+import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
+import { DUN_TIX_GIFT, unl, unlInit, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
 import { mobXp, winTag } from './combat.js';
 import { renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
@@ -63,6 +63,7 @@ function fightIntro() {
     .forEach(h => h.animate([{ translate: '0 -40px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 180, delay: 220, easing: 'ease-out', fill: 'backwards' }));
 }
 function render() {
+  unlInit();   // jednorazowa migracja odblokowań fabuły (stare zapisy)
   const d = der(), g = gear(), r = Math.round;
 
   document.querySelectorAll('#nav button').forEach(btn => {
@@ -82,7 +83,8 @@ function render() {
   let popupHtml = '';
   // ikony w popupach = ikony zakładek z menu (NAV_ICO): Artifacts – Upgrade Token, Dungeons – Spider Queen, wędka – Tackle Upgrade (rod1); 32 px, natywna skala
   const popIco = k => `<img class="popico" src="${ASSETS_DIR}/${NAV_ICO[k]}" alt="" draggable="false">`;
-  if (me.lvl >= QUEST_LVL && !me.questMsgClosed) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('art')}<span><b>Quests</b> and <b>Artifacts</b> unlocked!</span></span><button onclick="window.closeQuestMsg()">X</button></div>`;
+  if (me.unlPop) popupHtml += `<div class="popup-msg"><span class="pops">${popIco(me.unlPop.v)}<span><b>${me.unlPop.t}</b> unlocked!</span></span><button onclick="window.closeUnlPop()">X</button></div>`;   // FABUŁA: quest odblokował mechanikę (Abilities, Passives, Tackle Upgrade, Cooking)
+  if (unl('quests') && !me.questMsgClosed) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('art')}<span><b>Quests</b> and <b>Artifacts</b> unlocked!</span></span><button onclick="window.closeQuestMsg()">X</button></div>`;
   // START LOCHÓW: za wbicie 10 poziomu jednorazowo 3 Dungeon Tickety (me.tixGift = już dane; starsze postacie 10+ dostają je przy pierwszym wczytaniu)
   if (me.lvl >= 10 && !me.tixGift) { me.tixGift = 1; for (let n = 0; n < DUN_TIX_GIFT; n++) giveMatQuiet('dungeon_ticket'); say(`<b>Dungeons unlocked!</b> +${DUN_TIX_GIFT} <b class="t${MATS.dungeon_ticket.r}">${MATS.dungeon_ticket.name}s</b>`, 'crit'); }
   if (me.lvl >= 10 && !dunMsgClosed) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('dun')}<span><b>Dungeons</b> unlocked! +${DUN_TIX_GIFT} Dungeon Tickets</span></span><button onclick="window.closeDunMsg()">X</button></div>`;
@@ -1073,8 +1075,25 @@ function say(t, c) {
 export { PITY_MULT, SLOT_PH, buy, dropMult, equip, fishTick, flyCoins, render, renderSlots, ringSlot, roll, say, scheduleCatch, sell, slotFits, slotPh, swapIn, toggleFishing, unequip, updateFishUI };
 
 // FABUŁA (wariant J3): widoczna w Expedition tylko na wyborze krain (eloc == null). me.story = { i: numer questu, c: licznik wygranych od startu questu }.
-// Postęp: kill – me.story.c, gold – złoto w plecaku, str – łączna siła z Attributes, mat – materiał w plecaku. Claim aktywny dopiero po zapełnieniu paska.
-export const storyVal = q => q.k === 'kill' ? ((me.story && me.story.c) || 0) : q.k === 'gold' ? Math.floor(window.G_GLOBAL || 0) : q.k === 'str' ? Math.round(der().str) : q.k === 'mat' ? matQty(q.mat) : 0;
+// Postęp: kill – me.story.c, gold – złoto w plecaku, str – łączna siła z Attributes, mat – materiał w plecaku, ablv – poziom umiejętności, lvl – poziom postaci,
+// hp – maks. zdrowie, fish – złowione q.fish od startu questu (me.story.f0 = licznik Fishpedii przy starcie), ult – wytrenowany Ultimate (0/1), stat2 – większa z Strength / Dexterity.
+// Claim aktywny dopiero po zapełnieniu paska.
+export const storyVal = q => {
+  const d = () => der(), S = me.story || {};
+  switch (q.k) {
+    case 'kill': return S.c || 0;
+    case 'gold': return Math.floor(window.G_GLOBAL || 0);
+    case 'str': return Math.round(d().str);
+    case 'mat': return matQty(q.mat);
+    case 'ablv': return (me.abils && me.abils[q.ab]) ? abLvl(q.ab).l : 0;
+    case 'lvl': return me.lvl;
+    case 'hp': return Math.round(d().hp);
+    case 'fish': { const n = pediaCount(q.fish); if (S.f0 == null) S.f0 = n; return Math.max(0, n - S.f0); }
+    case 'ult': return ultOf() ? 1 : 0;
+    case 'stat2': return Math.round(Math.max(d().str, d().dex));
+  }
+  return 0;
+};
 function renderStory() {
   const card = $('v-story'); if (!card) return;
   const on = view === 'exp' && eloc == null && !me.clsPick; card.hidden = !on; card.style.display = on ? '' : 'none'; if (!on) return;
@@ -1084,5 +1103,5 @@ function renderStory() {
   $('body-story').innerHTML = `<div class="sq"><div class="sbox"><img src="${ASSETS_DIR}/${q.ic}" alt="" draggable="false"></div><div class="stx">`
     + `<div class="slbl">QUEST ${me.story.i + 1}</div><div class="sgoal">${q.g}</div>`
     + `<div class="sbar${f >= 1 ? ' done' : ''}"><i style="width:${f * 100}%"></i><b>${Math.min(v, q.n)} / ${q.n}</b></div>`
-    + `<div class="sft">${q.un || q.rw ? `<div class="sun"><span>${q.un ? 'Unlocks' : 'Reward'}</span>${q.rwIc && !q.un ? `<img src="${ASSETS_DIR}/${q.rwIc}" alt="" draggable="false" style="width:32px;height:32px;image-rendering:pixelated;align-self:center">` : ''}<b>${q.un || q.rw}</b></div>` : ''}<button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
+    + `<div class="sft">${q.un || q.rw ? `<div class="sun"><span>${q.un ? 'Unlocks' : 'Reward'}</span>${q.rwIc ? `<img src="${ASSETS_DIR}/${q.rwIc}" alt="" draggable="false" style="width:32px;height:32px;image-rendering:pixelated;align-self:center">` : ''}<b>${q.un || q.rw}</b></div>` : ''}<button class="sclaim" data-story-claim${f >= 1 ? '' : ' disabled'}>Claim</button></div></div></div>`;
 }

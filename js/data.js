@@ -193,14 +193,35 @@ export const ALL_LOCS=[...LOCS,...LOCS2,...LOCS3];
 // BESTIARY (zakładka ADVENTURE → Bestiary): wygrane z każdym przeciwnikiem wypraw (bez lochów) – me.best[nazwa] = { k: wygrane, t: najszybsza wygrana w turach }.
 // Nagrody za progi (na stałe, sumują się ze wszystkich przeciwników) – na razie te same dla każdego, skalowanie do zbalansowania:
 // 1 wygrana: +1 Strength albo +1 Dexterity (stałe dla przeciwnika: kolejno Dexterity, Strength, Dexterity… – Lynx = Dexterity), 5: +1 Vitality, 10: % armor, 25: % health, 50: % damage (Forest 0.1%, Graveyard 0.2% … +0.1 na biom)
-// FABUŁA (główne questy) – panel pod wyborem krain w Expedition; tylko obecny quest. k: kill = wygrane z mob od startu questu,
-// gold = złoto w plecaku, str = łączna siła (Attributes), mat = ilość materiału q.mat w plecaku. Nagrody – na razie brak (Claim tylko zalicza).
+// FABUŁA (główne questy) – panel pod wyborem krain w Expedition; tylko obecny quest (plan: notatki/PLAN_QUESTOW.md). Typy k:
+// kill = wygrane z mob od startu questu (wyprawy i lochy), gold = złoto w plecaku, str = łączna siła (Attributes), mat = ilość materiału q.mat w plecaku,
+// ablv = poziom umiejętności q.ab, lvl = poziom postaci, hp = maks. zdrowie, fish = złowione q.fish od startu questu, ult = wytrenowany Ultimate, stat2 = większa z Strength / Dexterity.
+// un = co odblokowuje (napis Unlocks; unl = klucz w me.unl), rw / rwIc = nagroda w panelu, give = specjalna nagroda, mats = [[materiał, ilość]] do plecaka.
+const UT = 'materials/upgrade_token.png', DT = 'materials/dungeon_ticket.png', HP_IC = 'skills/skill_con.png', LV_IC = 'ui/level/ui_level_d.png';
+const tok = n => ({ rw: n + ' Upgrade Token' + (n > 1 ? 's' : ''), rwIc: UT, mats: [['upgrade_token', n]] });
+const tix = n => ({ rw: n + ' Dungeon Tickets', rwIc: DT, mats: [['dungeon_ticket', n]] });
 export const STORY = [
-  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3, un: 'Bestiary' },   // un = co odblokowuje (napis UNLOCKS w panelu)
-  { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50 },
-  { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20 },
-  { g: 'Have 2 Wood', ic: 'materials/mat_wood.png', k: 'mat', mat: 'wood', n: 2 },   // mat = materiał w plecaku (Wood – Forest)
-  { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // rw = nagroda (napis Reward), rwIc = ikona nagrody (zwój projektu), give = co dostaje gracz przy Claim; quest 4 i 5 = materiały na wędkę
+  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3, un: 'Bestiary' },
+  { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50, un: 'Abilities', unl: 'abil' },
+  { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20, un: 'Passives', unl: 'upg' },
+  { g: 'Have 2 Wood', ic: 'materials/mat_wood.png', k: 'mat', mat: 'wood', n: 2, un: 'Quests', unl: 'quests' },   // razem z Quests odblokowuje Artifacts
+  { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // give = projekt wędki (samouczek craftingu i łowienia)
+  { g: 'Defeat Bear', ic: 'enemies/enemy_bear.png', k: 'kill', mob: 'Bear', n: 1, ...tok(1) },
+  { g: 'Reach Heavy Slash level 4', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 4, ...tok(1) },
+  { g: 'Reach level 10', ic: LV_IC, k: 'lvl', n: 10, ...tix(2) },
+  { g: 'Catch 20 Crucian Carp', ic: 'fish/fish_carp.png', k: 'fish', fish: 'fish_carp', n: 20, un: 'Tackle Upgrade', unl: 'tackle' },   // 20 karasi = ulepszenie wędki i haczyka (po 10)
+  { g: 'Reach 500 health', ic: HP_IC, k: 'hp', n: 500, un: 'Cooking', unl: 'cook', rwIc: 'food/cooked_carp.png', give: 'recipeCarp' },   // + przepis Cooked Crucian Carp
+  { g: 'Defeat Necromancer', ic: 'enemies/enemy_necromancer.png', k: 'kill', mob: 'Necromancer', n: 1, ...tix(2) },
+  { g: 'Defeat Spiderling', ic: 'enemies/enemy_spiderling.png', k: 'kill', mob: 'Spiderling', n: 1, ...tok(1) },
+  { g: 'Reach Call to Arms level 4', ic: 'skills/abilities/ab_fury.png', k: 'ablv', ab: 'fury', n: 4, ...tok(1) },
+  { g: 'Reach 800 health', ic: HP_IC, k: 'hp', n: 800, ...tix(2) },
+  { g: 'Reach Heavy Slash level 6', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 6, ...tok(1) },
+  { g: 'Reach 80 Strength or Dexterity', ic: 'ui/stat_str.png', k: 'stat2', n: 80, ...tok(1) },
+  { g: 'Learn your Ultimate', ic: 'skills/abilities/ab_storm.png', k: 'ult', n: 1, ...tix(2) },
+  { g: 'Reach 1100 health', ic: HP_IC, k: 'hp', n: 1100, ...tok(1) },
+  { g: 'Defeat Spider Servant', ic: 'enemies/enemy_spider_servant.png', k: 'kill', mob: 'Spider Servant', n: 1, ...tix(2) },
+  { g: 'Reach level 25', ic: LV_IC, k: 'lvl', n: 25, ...tok(2) },
+  { g: 'Defeat Spider Queen', ic: 'enemies/enemy_spider_queen.png', k: 'kill', mob: 'Spider Queen', n: 1 },   // finał – nagroda do decyzji
 ];
 export const BEST_TIERS = [1, 5, 10, 25, 50];
 export const BEST_REW = [['sd', 1], ['con', 1], ['arm', 0.1], ['hp', 0.1], ['dmg', 0.1]];   // [statystyka, wartość] dla kolejnych progów; 'sd' = Strength albo Dexterity wg przeciwnika; % = wartość w Forest, każdy kolejny biom +0.1 (Graveyard 0.2 … Throne of Chaos 1.5)

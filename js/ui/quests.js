@@ -1,10 +1,12 @@
 // Artifacts (Upgrade Token), questy, Battle Series, loch – powtarzanie
 import { ABILS, dsel, myAb, ultOf } from './abilities.js';
-import { $, ASSETS_DIR, BANNER, LAY_NEW, curDun, dKey, dunProg, giveMatQuiet, goldIco, mobOpen, uiIco } from './core.js';
+import { $, ASSETS_DIR, BANNER, LAY_NEW, UNLOCK, curDun, dKey, dunProg, giveMatQuiet, goldIco, mobOpen, uiIco } from './core.js';
 import { MAX_LVL, __set_spDot, matIco, placeQuestSide, spDot, xpNeed } from './items.js';
 import { render, say } from './render.js';
-import { busy, dloc, eloc, esel, fishing, inv, me, view } from '../state.js';
-import { ALL_LOCS, DEV, FISH, FIXED_ITEMS, I, MATS, TOKEN_UPG, devFlag } from '../data.js';
+import { busy, dloc, eloc, eq1, eq2, esel, fishing, inv, me, upgTree, upgradeItem, view } from '../state.js';
+import { pediaCount } from './fishing_fx.js';
+import { gearLevel, isRod } from '../fishing.js';
+import { STORY, ALL_LOCS, DEV, FISH, FIXED_ITEMS, I, MATS, TOKEN_UPG, devFlag } from '../data.js';
 import { saveGame } from '../save.js';
 // ===== ULEPSZENIA ZA UPGRADE TOKEN (zakładka Artifacts) =====
 // 5 kafelków w rzędzie: nazwa, poziom, efekt teraz → po ulepszeniu, przycisk z kosztem (liczba + ikona Upgrade Token). Kupno zabiera tokeny z plecaka.
@@ -63,7 +65,20 @@ delete me.arts; delete me.artSlots;   // stary zapis: dane usuniętych artefakt�
 // Nagroda: dokładnie 1 Upgrade Token (materiał, na razie bez zastosowania) – od razu do plecaka, gdy licznik dojdzie do celu.
 // Bez złota, XP i przedmiotów. Liczą się prawdziwe walki (wyprawa i loch, bez symulacji szans) oraz łowienie.
 // Reset kasuje nieukończone questy (postęp przepada). Ultimate: tylko gdy gracz ma wytrenowany Ultimate.
-const QUEST_LVL = 5;   // questy dostępne od 5 poziomu
+const QUEST_LVL = 5;   // dawny próg questów (5 poziom) – dziś questy odblokowuje quest 4 fabuły (unl('quests')); zostaje tylko dla zgodności importów
+// ODBLOKOWANIA Z FABUŁY (STORY, pole unl): abil = Abilities, upg = Passives, quests = Quests + Artifacts, tackle = Tackle Upgrade, cook = Cooking.
+// Mechanika jest dostępna, gdy quest, który ją odblokowuje, został zaliczony (Claim), albo gdy me.unl[k] ustawiła migracja starego zapisu. DEV „odblokuj wszystko” – zawsze.
+const unl = k => { const i = STORY.findIndex(q => q.unl === k); return UNLOCK() || i < 0 || ((me.story && me.story.i) || 0) > i || !!(me.unl && me.unl[k]); };
+// MIGRACJA (jednorazowo na zapis, me.unlV): stara postać ma od razu to, czego już używała – wytrenowana umiejętność, punkt w drzewku Passives,
+// questy dzienne, ulepszona wędka albo 15+ złowionych Crucian Carp, przepis (nauczony, w plecaku albo już wylosowany).
+function unlInit() {
+  if (me.unlV) return; me.unlV = 1; const u = me.unl = me.unl || {};
+  if (me.abils && Object.keys(me.abils).length) u.abil = 1;
+  if (upgTree.centerHp > 0 || Object.keys(upgTree.nodes || {}).length) u.upg = 1;
+  if (me.quests) u.quests = 1;
+  if ([...inv, ...Object.values(eq1), ...Object.values(eq2), upgradeItem].some(i => i && isRod(i) && gearLevel(i) >= 1) || pediaCount('fish_carp') >= 15) u.tackle = 1;
+  if ((fishing.recipes && Object.keys(fishing.recipes).length) || fishing.recipeCarp || inv.some(i => i && i.isRecipe)) u.cook = 1;
+}
 // liczba questów w puli (3 + Bounty Board) i czas do nowej puli (30 min − Swift Couriers)
 const questN = () => 3 + tupVal('bounty');
 const questReset = () => (30 - tupVal('couriers')) * 60e3;
@@ -111,7 +126,7 @@ const questHead = () => Date.now() >= me.quests.t ? `<button class="qreset" oncl
 function addXp(x) {
   if (me.lvl >= MAX_LVL) return 0;
   me.xp += x;
-  while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++; if (me.lvl === QUEST_LVL && !me.tutQs) me.tutQs = 1; __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
+  while (me.lvl < MAX_LVL && me.xp >= xpNeed(me.lvl)) { me.xp -= xpNeed(me.lvl); me.lvl++; me.str += 1; me.dex += 1; me.con += 1; me.sp++; __set_spDot(true); say(`<b>Level up: ${me.lvl}!</b> +1 skill point`, 'crit'); }
   return x;
 }
 // postęp questów: k = rodzaj, n = ile, fish = id ryby (quest łowienia liczy tylko swoją rybę); cel osiągnięty → +1 Upgrade Token od razu
@@ -130,7 +145,7 @@ function questFlash(left) {
 }
 addEventListener('arena:questsopen', () => { if (qFlash.size && me.quests) questFlash(questsLeft()); });   // okno Quests (układ New) właśnie otwarte
 function questEv(k, n = 1, fish) {
-  const Q = me.quests; if (me.lvl < QUEST_LVL || !Q || Q.v !== 2) return;
+  const Q = me.quests; if (!unl('quests') || !Q || Q.v !== 2) return;
   let ch = false;
   for (const q of Q.list) {
     if (q.k !== k || q.got >= q.need || (k === 'fish' && q.fish !== fish)) continue;
@@ -143,7 +158,7 @@ function questEv(k, n = 1, fish) {
 function questLost() { const Q = me.quests; if (!Q || Q.v !== 2) return; let ch = false; for (const q of Q.list) if (q.k === 'streak' && q.got < q.need && q.got) { q.got = 0; ch = true; } if (ch) renderQuestSide(); }
 function renderQuestSide() {
   const side = $('quest-side'); if (!side) return;
-  side.hidden = (!LAY_NEW && view !== 'exp') || me.lvl < QUEST_LVL; if (side.hidden) return;   // od 5 poziomu; w układzie New na każdej zakładce (panel Quests po lewej)
+  side.hidden = (!LAY_NEW && view !== 'exp') || !unl('quests'); if (side.hidden) return;   // po questcie 4 fabuły (unl); w układzie New na każdej zakładce (panel Quests po lewej)
   ensureQuests();
   placeQuestSide();
   const Q = me.quests, cd = side.querySelector('[data-questcd]'), left = questsLeft();
@@ -166,7 +181,7 @@ function renderQuestSide() {
 const RESET_SVG = '<svg viewBox="0 0 8 7" width="16" height="14" shape-rendering="crispEdges"><path fill="#fff" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/></svg>';   // strzałka w kółko, pixel art 8×8 ×2
 function questDock() {
   const b = LAY_NEW && $('lpq'); if (!b) return;
-  const on = me.lvl >= QUEST_LVL && me.quests && me.quests.v === 2 && me.quests.list;
+  const on = unl('quests') && me.quests && me.quests.v === 2 && me.quests.list;
   const n = on ? questsLeft().filter(q => q.got >= q.need).length : 0, rs = on && Date.now() >= me.quests.t;
   const i = b.querySelector('i'); if (i && i.textContent !== (n ? String(n) : '')) i.textContent = n ? String(n) : '';
   b.classList.toggle('dot', n > 0);
@@ -222,4 +237,4 @@ const NAME_SPRITE = {
   'Knight Shield': 'shield_knight', 'Drake Shield': 'shield_drake', 'Shadow Shield': 'shield_shadow',   // akt 2
   'Emerald Amulet': 'amulet_emerald', 'Frost Amulet': 'amulet_frost', 'Ruby Amulet': 'amulet_ruby'
 };
-export { questDock, DUN_TIX_GIFT, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };
+export { unl, unlInit, questDock, DUN_TIX_GIFT, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };

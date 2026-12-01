@@ -448,7 +448,7 @@ const pediaStep = id => (fishing.pedia && fishing.pedia[id]) || 0;
 const rewardTxt = t => [t.sp ? `+${t.sp} Fishing Skill Point` : '', t.fp ? `+${t.fp} FP` : ''].filter(Boolean).join(', ');
 // dolicza n złowionych sztuk i od razu przyznaje osiągnięte progi
 // ===== SAMOUCZEK: ULEPSZ WĘDKĘ =====
-// Start: gracz złowił łącznie TUT_CARP Crucian Carp (licznik Fishpedii). me.tutRod: brak/0 = nie zaczęty, 1 = trwa, 3 = wędka ulepszona – dymek o haczyku, 2 = ukończony lub pominięty (zapis w save).
+// Start: Claim questu 9 fabuły „Catch 20 Crucian Carp” (fight.js, me.tutRod = 1); TUT_CARP zostaje tylko dla migracji starych zapisów. me.tutRod: brak/0 = nie zaczęty, 1 = trwa, 3 = wędka ulepszona – dymek o haczyku, 2 = ukończony lub pominięty (zapis w save).
 // Dymek (#tutbub) prowadzi krok po kroku: zakładka Tackle Upgrade → przeciągnij wędkę do slotu → złów brakujące karasie → kliknij Upgrade.
 // Po ulepszeniu wędki: dymek przy slocie „Your hook can be upgraded the same way!” – znika po ✕, po wyjściu z zakładki albo po włożeniu haczyka do slotu.
 // Koniec: dowolna wędka gracza ma rzadkość ≥ uncommon. Stare zapisy z już ulepszoną wędką – samouczek od razu oznaczony jako ukończony (bez dymka).
@@ -459,7 +459,6 @@ window.skipTut = () => { me.tutRod = 2; renderTut(); };
 let tutTgt = null, tutSide = 'right';
 function renderTut() {
   if (!me.tutRod && rodUpgraded()) me.tutRod = 2;
-  if (!me.tutRod && pediaCount('fish_carp') >= TUT_CARP) me.tutRod = 1;
   if (me.tutRod === 1 && rodUpgraded()) me.tutRod = 3;   // wędka ulepszona → dymek o haczyku
   if (me.tutRod === 3 && (view !== 'upgrade' || isUpgradable(upgradeItem) && !isRod(upgradeItem))) me.tutRod = 2;   // wyjście z zakładki albo haczyk w slocie = koniec
   let txt = ''; tutTgt = null;

@@ -1,5 +1,5 @@
 // generowanie przedmiotów, ikony, dymki, drzewko Passives, nawigacja, dropy
-import { NAME_SPRITE, QUEST_LVL, curMob, seriesMax } from './quests.js';
+import { NAME_SPRITE, curMob, seriesMax, unl } from './quests.js';
 import { isCraftEq, $, AMULET_SPRITES, ASSETS_DIR, BAG, BANNER, BOOTS_SPRITES, COOK_QTY, DESIGN_IMG, DISHES, FOOD_MIN, GLOVES_SPRITES, GUIDE, LAY_NEW, RECIPES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, UNLOCK, actsOn, armorSprite, bagDropOk, bannerAct, bannerDropOk, cookLvlOk, dishIco, gearRecipeOf, giveMat, helmSprite, invCap, knowsRecipe, makeBag, makeBanner, ringSprite, scrollIco, scrollKind, trinketSprite, uiIco, weaponSprite } from './core.js';
 import { TUT_CARP, fxLayer, knowsDesign, makeDesign, pediaCount, rodDesignInPool } from './fishing_fx.js';
 import { chestIco, fxLines, isBoss, pediaLine, setOf, setTip } from './fishing_bonus.js';
@@ -233,12 +233,12 @@ function renderPortrait() {
   lv.textContent = me.lvl;
   el.dataset.tip = `<b>${me.name || 'Hero'}</b>${cls[0].toUpperCase() + cls.slice(1)} · Level ${me.lvl}`;
 }
-// ZAKŁADKI ODBLOKOWYWANE: Cooking – po znalezieniu pierwszego przepisu (drop, plecak albo nauczony); Tackle Upgrade – po złowieniu 15 Crucian Carp (licznik Fishpedii, jak dymek samouczka)
+// ZAKŁADKI ODBLOKOWYWANE: patrz NAV_LOCK niżej (questy fabuły). recipeFound – czy gracz ma jakikolwiek przepis
 const recipeFound = () => !!(fishing.recipes && Object.keys(fishing.recipes).length) || Object.keys(fishing).some(k => /^recipe[A-Z]/.test(k) && fishing[k]) || inv.some(i => i && i.isRecipe);
 const NAV_GROUPS = [['ADVENTURE', ['exp', 'dun', 'art', 'best']], ['CHARACTER', ['abil', 'upg']], ['PROFESSIONS', ['fish', 'upgrade', 'cook', 'craft']], ['', ['set']]];   // grupy w menu ('' = linia oddzielająca)
 const NAV_ICO = { exp: 'weapon/weapon_sword.png', dun: 'enemies/enemy_spider_queen.png', art: 'materials/upgrade_token.png', best: 'enemies/enemy_wolf.png', abil: 'skills/abilities/ab_overhead.png', upg: 'ui/ui_skills.png',
   fish: 'fish/fish_carp.png', upgrade: 'fishing_rods/rod1.png', cook: 'food/cooked_carp.png', craft: 'materials/crafting_design.png' };   // brak wpisu (Settings) → ⚙️
-const NAV_LOCK = { cook: () => !recipeFound(), upgrade: () => pediaCount('fish_carp') < TUT_CARP, art: () => me.lvl < QUEST_LVL, dun: () => me.lvl < 10 && !UNLOCK(), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Artifacts – od 5 poziomu, razem z Quests; Dungeons – od 10 poziomu ; Bestiary – nagroda za quest 1 fabuły (Claim) (DEV „odblokuj wszystko” pokazuje zawsze)
+const NAV_LOCK = { abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), dun: () => me.lvl < 10 && !UNLOCK(), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – od 10 poziomu; Bestiary – quest 1 fabuły (DEV „odblokuj wszystko” pokazuje zawsze)
 function navLocks() {
   for (const k in NAV_LOCK) {
     const hide = NAV_LOCK[k](), b = document.querySelector(`#nav button[data-v="${k}"]`); if (b) b.hidden = hide;
