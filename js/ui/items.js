@@ -9,7 +9,7 @@ import { diffColor } from './combat.js';
 import { dunRes, expRes, fightOn, mobIco } from './fight.js';
 import { xpNeedOf, makeFixed, CRAFT_EQ, CRAFT_EQ_CH, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
 import { ENEMY_HP, HP_MUL, buffDexEnd, buffStrEnd, busy, currentZoom, der, eact, fishing, foodBuff, inv, locUnlocked, me, mstats, panMoved, panX, panY, setPanX, setPanY, setView, upgTree, view } from '../state.js';
-import { ROD_TIERS, canFish, fishPower } from '../fishing.js';
+import { ROD_TIERS, canFish, fishPower, hasRod } from '../fishing.js';
 import { armorRed } from '../combat.js';
 // OBRAŻENIA BRONI: średnia = (5 + poziom × 1.5) × 1.3 × losowo 0.8–1.2; ROZRZUT losowy: max = min × 1.05…1.9
 // (np. 34-36 albo 34-65 przy tym samym poziomie). Średnia nie zależy od rozrzutu – wąska broń ma wyższe minimum, szeroka niższe.
@@ -238,7 +238,11 @@ const recipeFound = () => !!(fishing.recipes && Object.keys(fishing.recipes).len
 const NAV_GROUPS = [['ADVENTURE', ['exp', 'dun', 'art', 'best']], ['CHARACTER', ['abil', 'upg']], ['PROFESSIONS', ['fish', 'upgrade', 'cook', 'craft']], ['', ['set']]];   // grupy w menu ('' = linia oddzielająca)
 const NAV_ICO = { exp: 'weapon/weapon_sword.png', dun: 'enemies/enemy_spider_queen.png', art: 'materials/upgrade_token.png', best: 'enemies/enemy_wolf.png', abil: 'skills/abilities/ab_overhead.png', upg: 'ui/ui_skills.png',
   fish: 'fish/fish_carp.png', upgrade: 'fishing_rods/rod1.png', cook: 'food/cooked_carp.png', craft: 'materials/crafting_design.png' };   // brak wpisu (Settings) → ⚙️
-const NAV_LOCK = { abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), dun: () => me.lvl < 10 && !UNLOCK(), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – od 10 poziomu; Bestiary – quest 1 fabuły (DEV „odblokuj wszystko” pokazuje zawsze)
+// FISHING: widoczny od nauki projektu wędki Stick and String (craft wędki odblokowany); stary zapis – też gdy ma wędkę albo złowił już rybę.
+// CRAFTING: widoczny, gdy jest co wytworzyć – nauczony jakikolwiek Crafting Design (zwoje się nie liczą, są dostępne od początku).
+const fishNavOn = () => knowsDesign('rod') || hasRod() || !!(fishing.caught && Object.keys(fishing.caught).length);
+const craftNavOn = () => !!(fishing.designs && Object.keys(fishing.designs).some(k => fishing.designs[k]));
+const NAV_LOCK = { fish: () => !fishNavOn() && !UNLOCK(), craft: () => !craftNavOn() && !UNLOCK(), abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), dun: () => me.lvl < 10 && !UNLOCK(), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – od 10 poziomu; Bestiary – quest 1 fabuły (DEV „odblokuj wszystko” pokazuje zawsze)
 function navLocks() {
   for (const k in NAV_LOCK) {
     const hide = NAV_LOCK[k](), b = document.querySelector(`#nav button[data-v="${k}"]`); if (b) b.hidden = hide;
