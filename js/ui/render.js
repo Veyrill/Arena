@@ -151,7 +151,6 @@ function render() {
     // przycisk (+) owinięty w <span data-tip>, żeby dymek działał też na wyłączonym przycisku
     return `<div class="sr${k ? ' at' : ''}"><span class="lb" data-tip="<b>${n}</b>${tips[n]}">${n}</span><i class="sdot"></i><b class="sv">${v}</b>${k ? `<span class="plusw" data-tip="${(ok ? `Cost: ${goldAmt(c)}` : `Missing ${goldAmt(c - G0)} (cost: ${goldAmt(c)})`).replace(/"/g, '&quot;')}"><button class="plus" data-k="${k}"${busy || !ok ? ' disabled' : ''}${!busy && !ok ? ' data-nogold' : ''}>+</button></span>` : ''}</div>`;
   };
-  if (LAY_NEW) setHead(document.querySelector('#topbar .tbhead'), `hero/hero_${me.cls || 'warrior'}`, 3, 18);   // głowa bohatera w górnym pasku (×3)
   { const at = [['str', 'Strength', d.str], ['dex', 'Dexterity', d.dex], ['con', 'Vitality', d.con]].map(sRow).join('');
     const cb = [[0, 'Damage', r(d.min) + '-' + r(d.max)], [0, 'Health', d.hp], [0, 'Armor', d.arm], [0, 'Crit chance', r(d.crit) + '%'], [0, 'Crit damage', Math.round(d.critMul * 100) + '%']].map(sRow).join('');
     if (LAY_NEW) {
