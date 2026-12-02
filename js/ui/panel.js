@@ -1,6 +1,6 @@
 // ID przedmiotów, Panel DEV, postęp offline, edytor UI, ekran startowy
 import { deliverLoot, gameConfirm, tip2 } from './fight.js';
-import { $, ASSETS_DIR, BAG, BANNER, DISHES, GUIDE, LAY, RECIPES, SCROLLS, giveMatQuiet, makeBag, makeBanner, makeDish, savedAt } from './core.js';
+import { $, ASSETS_DIR, BAG, BAGS, bagOf, BANNER, DISHES, GUIDE, LAY, RECIPES, SCROLLS, giveMatQuiet, makeBag, makeBanner, makeDish, savedAt } from './core.js';
 import { RCOL, __set_fxQueue, __set_offlineLog, __set_sayMute, fub, fxQueue, makeDesign, makeRecipe, offlineLog, pediaCount, playFx, rareBanner, sayMute } from './fishing_fx.js';
 import { CHEST, makeChest } from './fishing_bonus.js';
 import { ABILS, AB_LVL_NEED, AB_MAX_LVL, BAR_KEYS, dsel, esc, myAb, renderSettings } from './abilities.js';
@@ -95,7 +95,7 @@ CRAFT_EQ_KEYS2.forEach((k, n) => regI(6321 + n, 'Crafting Design', makeDesign(k)
 regI(6401, 'Other', GUIDE.name, () => ({ isGuide: 1, sl: 'guide', r: GUIDE.r, name: GUIDE.name, qty: 1, val: GUIDE.val, s: {} }), { guide: true, stack: true });
 regI(6402, 'Other', CHEST.name, () => makeChest(), { chest: true, stack: true });
 regI(6403, 'Other', BANNER.name, () => makeBanner(), { banner: true });   // War Banner – Battle Series +1
-regI(6405, 'Other', BAG.name, () => makeBag(), { bag: true });   // Light Bag – +5 miejsc w plecaku (6404 Backpack Strap – usunięty, zarezerwowane)
+Object.keys(BAGS).forEach(k => regI(BAGS[k].id, 'Other', BAGS[k].name, () => makeBag(k), { bag: true }));   // torby 6405–6409 (+miejsca w plecaku; 6404 Backpack Strap – usunięty, zarezerwowane)
 // ID z istniejącego przedmiotu (np. z plecaka) – do przyszłych zapisów, statystyk, logów; w grze niewidoczne
 function itemId(i) {
   if (!i) return 0;
@@ -109,7 +109,7 @@ function itemId(i) {
   if (i.isDesign) return f(e => e.design === i.kind);
   if (i.isGuide) return 6401;
   if (i.isBanner) return 6403;
-  if (i.isBag) return 6405;
+  if (i.isBag) return bagOf(i).id;
   if (i.isChest) return 6402;
   if (i.isFishGear && i.sl === 'weapon') return f(e => e.rod === i.r);
   if (i.isFishGear && i.sl === 'hook') return f(e => e.hook === i.r);

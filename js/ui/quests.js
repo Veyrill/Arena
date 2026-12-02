@@ -1,6 +1,6 @@
 // Artifacts (Upgrade Token), questy, Battle Series, loch – powtarzanie
 import { ABILS, dsel, myAb, ultOf } from './abilities.js';
-import { $, ASSETS_DIR, BANNER, LAY_NEW, UNLOCK, curDun, dKey, dunProg, giveMatQuiet, goldIco, mobOpen, uiIco } from './core.js';
+import { $, ASSETS_DIR, BANNER, INV_START, LAY_NEW, UNLOCK, curDun, dKey, dunProg, giveMatQuiet, goldIco, mobOpen, uiIco } from './core.js';
 import { MAX_LVL, __set_spDot, matIco, placeQuestSide, spDot, xpNeed } from './items.js';
 import { render, say } from './render.js';
 import { busy, dloc, eloc, eq1, eq2, esel, fishing, inv, me, upgTree, upgradeItem, view } from '../state.js';
@@ -80,6 +80,10 @@ function unlInit() {
   if ([...inv, ...Object.values(eq1), ...Object.values(eq2), upgradeItem].some(i => i && isRod(i) && gearLevel(i) >= 1) || pediaCount('fish_carp') >= 15) u.tackle = 1;
   if ((fishing.recipes && Object.keys(fishing.recipes).length) || fishing.recipeCarp || inv.some(i => i && i.isRecipe)) u.cook = 1;
 }
+// MIEJSCA W PLECAKU ZA STORY QUESTY (STORY.slots – questy 2, 4, 10 po +2): każdy quest tylko raz (me.slotQ[nr questu]).
+// Wołane przy każdym render() – działa po Claim, dla starych zapisów (questy już zaliczone) i po przeskoku w Panelu.
+const storySlots = () => { const si = (me.story && me.story.i) || 0;
+  STORY.forEach((q, j) => { if (!q.slots || si <= j || (me.slotQ && me.slotQ[j])) return; me.slotQ = me.slotQ || {}; me.slotQ[j] = 1; me.invCap = (me.invCap || INV_START) + q.slots; }); };
 // liczba questów w puli (3 + Bounty Board) i czas do nowej puli (30 min − Swift Couriers)
 const questN = () => 3 + tupVal('bounty');
 const questReset = () => (30 - tupVal('couriers')) * 60e3;
@@ -238,4 +242,4 @@ const NAME_SPRITE = {
   'Knight Shield': 'shield_knight', 'Drake Shield': 'shield_drake', 'Shadow Shield': 'shield_shadow',   // akt 2
   'Emerald Amulet': 'amulet_emerald', 'Frost Amulet': 'amulet_frost', 'Ruby Amulet': 'amulet_ruby'
 };
-export { unl, unlInit, questDock, DUN_TIX_GIFT, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };
+export { unl, unlInit, storySlots, questDock, DUN_TIX_GIFT, NAME_SPRITE, QUEST_KINDS, QUEST_LVL, addQuest, addXp, artTokens, curMob, dunDrops, dunFightBtn, dunTix, ensureQuests, fmtCd, genQuests, hasAbil, newQuest, qRerollBtn, questCollectOne, questEv, questHead, questLost, questN, questReset, questsLeft, renderArt, useTicket, renderQuestSide, seriesMax, seriesN, tupFmt, tupLvl, tupVal };

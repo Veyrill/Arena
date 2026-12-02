@@ -1,6 +1,6 @@
 // efekty walki, przebieg walki, nagrody, wybór przeciwnika
 import { fightGen, mobXp, winTag } from './combat.js';
-import { knowsRecipe, $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
+import { knowsRecipe, makeBag, $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
 import { SPECIAL_DROPS, makeDesign, makeRecipe, pediaCount, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { dpsLast, FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
@@ -402,6 +402,7 @@ function updateTip(x, y, target) {
     if (it === 'upgrade') i = upgradeItem;
     else if (it === 'upgprev') i = isUpgradable(upgradeItem) ? previewGear(upgradeItem) : null;
     else if (it.startsWith('fixed:')) i = makeFixed(it.split(':')[1]);
+    else if (it.startsWith('bag:')) i = makeBag(it.split(':')[1]);   // torba w Crafting → Gear (wiersz Bags)
     else if (it === 'rod:new') i = makeRod();   // wynik przepisu wędki (Crafting → Fishing Gear)
     else if (it.startsWith('dish:')) i = makeDish(it.split(':')[1]);   // danie w zakładce Cooking   // przepisy craftingu sprzętu: Seasoned Angler, Sea Raider (wynik i składnik)
     else if (it === 'craft:ring' || it === 'craft:amulet') i = makeCraftFish(it.split(':')[1]);
@@ -749,6 +750,7 @@ document.addEventListener('click', e => {
     const first = me.story.i === 0, q = STORY[me.story.i]; if (first) me.tutClaim = 2; me.story.i++; me.story.c = 0;
     const nq = STORY[me.story.i]; delete me.story.f0; if (nq && nq.k === 'fish') me.story.f0 = pediaCount(nq.fish);   // quest z łowieniem liczy ryby od teraz
     if (q && q.give === 'rodDesign') { const it = makeDesign('rod'); it.fresh = 1; inv.push(it); fishing.rodDesignGot = true; if (!me.tutCraft) me.tutCraft = 1; say('Quest reward: ' + it.name + ' added to your Backpack'); }   // quest 5: projekt wędki do plecaka
+    if (q && q.slots) say(`Quest reward: <b>+${q.slots} backpack slots</b>`, 'crit');   // miejsca dolicza storySlots (quests.js) przy render()
     if (q && q.mats) q.mats.forEach(([k, n]) => { for (let j = 0; j < n; j++) giveMatQuiet(k); say(`Quest reward: ${n} ${MATS[k].name}${n > 1 ? 's' : ''}`); });   // Upgrade Tokeny / Dungeon Tickets do plecaka
     let nav = first ? 'best' : null;
     if (q && q.unl) {   // odblokowanie mechaniki + okienko „X unlocked!” + samouczek (fishing_bonus.js / fishing_fx.js)

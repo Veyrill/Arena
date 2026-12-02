@@ -289,7 +289,11 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6402 | Sunken Chest (stos) |
 | 6403 | War Banner (jeden na akt: 2% z przeciwników aktu na wyprawie; kliknięcie = Battle Series +1, maks. x4) |
 | 6404 | ~~Backpack Strap~~ (usunięty, ID zarezerwowane) |
-| 6405 | Light Bag (common; 3% z każdego przeciwnika, tylko raz w grze; kliknięcie = +5 miejsc w plecaku) |
+| 6405 | Light Bag (common; 3% z przeciwników aktu 1 na wyprawie, tylko raz w grze; kliknięcie = +5 miejsc w plecaku) |
+| 6406 | Sturdy Bag (uncommon; 3% z przeciwników aktu 2 na wyprawie, tylko raz w grze; +5 miejsc) |
+| 6407 | Explorer Pack (rare; 3% z przeciwników aktu 3 na wyprawie, tylko raz w grze; +5 miejsc) |
+| 6408 | Leather Satchel (common; Crafting → Gear, wiersz Bags: 10 Bear Paw + 10 Wood + 500 gold, raz w grze; +4 miejsca) |
+| 6409 | Reinforced Satchel (uncommon; Crafting → Gear, wiersz Bags: 10 Frost Shard + 10 Scarab Shell + 5 Obsidian + 2000 gold, raz w grze; +4 miejsca) |
 
 ## Artifacts
 

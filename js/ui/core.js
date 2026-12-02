@@ -275,8 +275,8 @@ let craftTab = 'eq';   // domyślna zakładka Crafting: Gear (kolejność kart: 
 const craftSel = { scrolls: 'scroll:str', gear: null };
 let craftQty = 1;
 // Craft xN: wykonuje przepis N razy z rzędu (przerywa, gdy zabraknie materiałów); licznik wraca do 1
-window.craftMany = (n, t, k) => { const can = () => t === 'scroll' ? canCraftScroll(k) : canCraftGear(k);
-  for (let i = 0; i < n && !busy && can(); i++) t === 'scroll' ? window.craftScroll(k) : window.craftGear(k);
+window.craftMany = (n, t, k) => { const can = () => t === 'scroll' ? canCraftScroll(k) : t === 'bag' ? canCraftBag(k) : canCraftGear(k);
+  for (let i = 0; i < n && !busy && can(); i++) t === 'scroll' ? window.craftScroll(k) : t === 'bag' ? window.craftBag(k) : window.craftGear(k);
   craftQty = 1; render(); };
 
 // Sprzęt wędkarski z Wytwarzania (Niezwykły, 25 FP – było 20, zakładany na stronie 2). Zawsze ta sama grafika co na ikonie przepisu.
@@ -574,17 +574,45 @@ const BANNER = { name: 'War Banner', r: 3, val: 300, e: '🚩', img: 'materials/
 const makeBanner = () => ({ isBanner: 1, sl: 'banner', r: BANNER.r, name: BANNER.name, val: BANNER.val, s: {} });
 const bannerAct = m => ACTS.findIndex(a => a.locs.some(l => l.mobs.includes(m)));   // -1 = poza aktami (np. loch)
 const bannerDropOk = m => { const a = bannerAct(m); return a >= 0 && !(me.banAct && me.banAct[a]); };
-// PLECAK (wersja A): na start 11 miejsc (+5 z Light Bag) (każdy przedmiot / stos = 1 miejsce); DEV – bez limitu. Puste miejsca widać jako wolne pola (bez kłódek).
+// PLECAK (wersja A): na start 11 miejsc, maks. 40 (każdy przedmiot / stos = 1 miejsce); DEV – bez limitu. Puste miejsca widać jako wolne pola (bez kłódek).
+// Źródła miejsc (razem +29): torby z dropu po jednej na akt (+5 ×3), torby z craftingu (+4 ×2), story questy 2, 4, 10 (+2 ×3, STORY.slots w data.js).
 // Pełny plecak: walka (wyprawa i loch) się nie zaczyna, a sprzętu nie da się zdjąć – trzeba sprzedać albo użyć przedmiotów.
 // Łup z innych źródeł (łowienie, crafting, gotowanie, nagrody) trafia do plecaka nawet ponad limit (nic nie przepada) – licznik świeci na czerwono.
-// LIGHT BAG (ID 6405, common): +5 miejsc w plecaku po kliknięciu; 3% z każdego przeciwnika (wyprawa i lochy), wypada TYLKO RAZ w całej grze
-// (me.bagGot = 1 w chwili dropu – potem znika z puli i z listy dropów). Dawny Backpack Strap (ID 6404) usunięty, ID zarezerwowane.
+// TORBY (kliknięcie w plecaku = +miejsca, przedmiot znika). Każda torba TYLKO RAZ w całej grze (me.bagsGot[klucz] = 1 w chwili dropu / craftu).
+//   act = torba z dropu: 3% z każdego przeciwnika tego aktu na wyprawie (Light Bag – akt 1, Sturdy Bag – akt 2, Explorer Pack – akt 3)
+//   craft = torba z Crafting → Gear (wiersz Bags; przepis znany od razu): materiały + złoto
+// Stary zapis: me.bagGot (dawny Light Bag z dowolnego przeciwnika) = Light Bag zdobyty; torba bez pola bag = Light Bag.
+// Dawny Backpack Strap (ID 6404) usunięty, ID zarezerwowane.
 const INV_START = 11;
 const invCap = () => DEV ? Infinity : (me.invCap || INV_START);
 const invFree = () => invCap() - inv.length;
-const BAG = { name: 'Light Bag', r: 0, val: 50, e: '👜', img: 'materials/light_bag.png', ch: 0.03, slots: 5 };
-const makeBag = () => ({ isBag: 1, sl: 'bag', r: BAG.r, name: BAG.name, val: BAG.val, s: {} });
-const bagDropOk = (extra = []) => !DEV && !me.bagGot && ![...inv, ...(me.pendLoot || []), ...extra].some(x => x && x.isBag);
+const BAGS = {
+  light:     { id: 6405, name: 'Light Bag', r: 0, val: 50, slots: 5, act: 0, ch: 0.03 },
+  sturdy:    { id: 6406, name: 'Sturdy Bag', r: 1, val: 150, slots: 5, act: 1, ch: 0.03 },
+  explorer:  { id: 6407, name: 'Explorer Pack', r: 2, val: 400, slots: 5, act: 2, ch: 0.03 },
+  satchel:   { id: 6408, name: 'Leather Satchel', r: 0, val: 100, slots: 4, craft: { mats: [['claw', 10], ['wood', 10]], gold: 500 } },
+  rsatchel:  { id: 6409, name: 'Reinforced Satchel', r: 1, val: 300, slots: 4, craft: { mats: [['frost_shard', 10], ['scarab_shell', 10], ['obsidian', 5]], gold: 2000 } }
+};
+const BAG = { e: '👜', img: 'materials/light_bag.png' };   // wspólna ikona toreb (na razie jedna grafika, kolor ramki = rzadkość)
+const bagKey = i => (i && i.bag) || 'light', bagOf = i => BAGS[bagKey(i)];
+const makeBag = (k = 'light') => ({ isBag: 1, bag: k, sl: 'bag', r: BAGS[k].r, name: BAGS[k].name, val: BAGS[k].val, s: {} });
+const bagGot = k => !!((me.bagsGot && me.bagsGot[k]) || (k === 'light' && me.bagGot));
+const bagHeld = (k, extra = []) => [...inv, ...(me.pendLoot || []), ...extra].some(x => x && x.isBag && bagKey(x) === k);
+const markBag = k => { me.bagsGot = me.bagsGot || {}; me.bagsGot[k] = 1; };
+// torby z dropu możliwe od przeciwnika m (tylko wyprawa, akt przeciwnika = akt torby)
+const bagDrops = (m, extra = []) => DEV ? [] : Object.keys(BAGS).filter(k => BAGS[k].act != null && BAGS[k].act === bannerAct(m) && !bagGot(k) && !bagHeld(k, extra));
+// torby z craftingu: znane od razu; da się zrobić raz (potem wiersz pokazuje „Crafted”)
+const BAG_CRAFT = Object.keys(BAGS).filter(k => BAGS[k].craft);
+const canCraftBag = k => { const c = BAGS[k].craft; return !!c && !bagGot(k) && c.mats.every(([m, q]) => matQty(m) >= q) && window.G_GLOBAL >= (c.gold || 0); };
+window.craftBag = k => {
+  if (busy || !canCraftBag(k)) return;
+  const c = BAGS[k].craft;
+  c.mats.forEach(([m, q]) => { const x = inv.find(y => y.mat && y.sl === m); x.qty -= q; if (x.qty <= 0) inv.splice(inv.indexOf(x), 1); });
+  window.G_GLOBAL -= c.gold || 0; markBag(k);
+  const it = makeBag(k); it.fresh = 1; inv.push(it);
+  say(`Crafted: <b class="t${it.r}">${it.name}</b>!`, 'crit');
+  render(); flyToInv('bag:' + k, it);
+};
 for (let k = inv.length - 1; k >= 0; k--) if (inv[k] && inv[k].isStrap) inv.splice(k, 1);   // stare zapisy: usunięty Backpack Strap znika z plecaka
 const invFullMsg = need => {   // komunikat o pełnym plecaku: dymek w prawym górnym rogu + mignięcie nagłówka plecaka
   // jedno okienko naraz: kolejne kliknięcia tylko odświeżają tekst, czas 3,5 s od nowa i lekko je podbijają (wcześniej każde kliknięcie dokładało nowe – mogły zasłonić prawą stronę)
@@ -635,4 +663,4 @@ document.head.insertAdjacentHTML('beforeend', '<style>@keyframes fishpulse{0%,10
 export function __set_bagPage(v) { return (bagPage = v); }
 export function __set_craftQty(v) { return (craftQty = v); }
 export function __set_craftTab(v) { return (craftTab = v); }
-export { FSPDS, FSPD_UNL, isCraftEq, $, AMULET_SPRITES, ARMOR_SPRITES, ASSETS_DIR, BAG, BAG_SLOTS, BANNER, BGKS, BOOTS_SPRITES, COOK_MAX, COOK_QTY, CRAFT_FISH, CRAFT_FISH_FP, DESIGN_IMG, DISHES, EMO, EMO_CUT, EMO_HAS, FBGS, FONT, FONTS, FOOD_MIN, GEAR_RECIPES, GLOVES_SPRITES, GUIDE, HELM_SPRITES, INV_START, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NUMFS, PRESS_SEL, PULSE_CHANCE, PULSE_FROM, PULSE_TO, RECIPES, RING_SPRITES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, STORNS, TRINKET_SPRITES, UNLOCK, WEAPON_SPRITES, actsOn, addCookXp, armorSprite, bagDropOk, bagPage, bannerAct, bannerDropOk, canCook, canCraftFish, canCraftGear, canCraftScroll, cookLvl, cookLvlOk, cookNeed, cookShown, cookXp, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, deEmoji, dishIco, dunLvlOk, dunProg, eatFood, fishGlowing, gearRecipeOf, giveGuide, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, hasFixed, helmSprite, invCap, invFree, invFullMsg, knowsRecipe, locOpen, makeBag, makeBanner, makeCraftFish, makeDish, matQty, matRow, mobOpen, newRecipeTimers, newRecipes, noEmo, popClosing, popKey, popPlace, popSet, pressRel, recipeRow, recipeRowCompact, renderCook, ringSprite, savedAt, scrollIco, scrollKind, setDProgOf, setHead, slp, spIco, trinketSprite, uiIco, updateCookBar, useScroll, weaponSprite };
+export { FSPDS, FSPD_UNL, BAGS, BAG_CRAFT, bagKey, bagOf, bagDrops, bagGot, markBag, canCraftBag, isCraftEq, $, AMULET_SPRITES, ARMOR_SPRITES, ASSETS_DIR, BAG, BAG_SLOTS, BANNER, BGKS, BOOTS_SPRITES, COOK_MAX, COOK_QTY, CRAFT_FISH, CRAFT_FISH_FP, DESIGN_IMG, DISHES, EMO, EMO_CUT, EMO_HAS, FBGS, FONT, FONTS, FOOD_MIN, GEAR_RECIPES, GLOVES_SPRITES, GUIDE, HELM_SPRITES, INV_START, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NUMFS, PRESS_SEL, PULSE_CHANCE, PULSE_FROM, PULSE_TO, RECIPES, RING_SPRITES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, STORNS, TRINKET_SPRITES, UNLOCK, WEAPON_SPRITES, actsOn, addCookXp, armorSprite,  bagPage, bannerAct, bannerDropOk, canCook, canCraftFish, canCraftGear, canCraftScroll, cookLvl, cookLvlOk, cookNeed, cookShown, cookXp, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, deEmoji, dishIco, dunLvlOk, dunProg, eatFood, fishGlowing, gearRecipeOf, giveGuide, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, hasFixed, helmSprite, invCap, invFree, invFullMsg, knowsRecipe, locOpen, makeBag, makeBanner, makeCraftFish, makeDish, matQty, matRow, mobOpen, newRecipeTimers, newRecipes, noEmo, popClosing, popKey, popPlace, popSet, pressRel, recipeRow, recipeRowCompact, renderCook, ringSprite, savedAt, scrollIco, scrollKind, setDProgOf, setHead, slp, spIco, trinketSprite, uiIco, updateCookBar, useScroll, weaponSprite };

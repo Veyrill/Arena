@@ -1,10 +1,10 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
 import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
-import { isCraftEq, popSet, $, ASSETS_DIR, BAG, FSPDS, FSPD_UNL, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
+import { isCraftEq, popSet, $, ASSETS_DIR, BAG, BAGS, BAG_CRAFT, bagOf, bagGot, canCraftBag, makeBag, FSPDS, FSPD_UNL, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
 import { pediaCount, DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
-import { DUN_TIX_GIFT, unl, unlInit, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
+import { DUN_TIX_GIFT, unl, unlInit, storySlots, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
 import { mobXp, winTag } from './combat.js';
 import { renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
@@ -64,6 +64,7 @@ function fightIntro() {
 }
 function render() {
   unlInit();   // jednorazowa migracja odblokowań fabuły (stare zapisy)
+  storySlots();   // +miejsca w plecaku za zaliczone story questy (2, 4, 10)
   const d = der(), g = gear(), r = Math.round;
 
   document.querySelectorAll('#nav button').forEach(btn => {
@@ -209,12 +210,16 @@ function render() {
   const fixedIco = (k, px) => ico(makeFixed(k)).replace(/width:\d+px;height:\d+px/, `width:${px}px;height:${px}px`);
   const learnedGear = GEAR_RECIPES.filter(r => knowsDesign(r.to) && !isCraftEq(r.to));   // zakładka Fishing: bez ekwipunku z przepisów
   // zakładka Gear (craftTab 'eq'): ekwipunek z przepisów (CRAFT_EQ w data.js) – tylko nauczone przepisy da się wybrać
-  const crList = craftTab === 'eq' ? CRAFT_EQ.filter(r => knowsDesign(r.to)).map(r => 'gear:' + r.to) : craftTab === 'gear' ? learnedGear.map(r => 'gear:' + r.to) : Object.keys(SCROLLS).map(k => 'scroll:' + k);
+  const crList = craftTab === 'eq' ? CRAFT_EQ.filter(r => knowsDesign(r.to)).map(r => 'gear:' + r.to).concat(BAG_CRAFT.map(k => 'bag:' + k)) : craftTab === 'gear' ? learnedGear.map(r => 'gear:' + r.to) : Object.keys(SCROLLS).map(k => 'scroll:' + k);
   if (!crList.includes(craftSel[craftTab])) craftSel[craftTab] = crList[0];
   const crInfo = id => {   // dane przepisu: ikony, nazwa, rzadkość, efekt, składniki, złoto, ile razy da się zrobić
     const [t, k] = id.split(':');
     if (t === 'scroll') { const d = SCROLLS[k], mats = d.mats.map(([m, q]) => ({ ico: matIco(m, 32, 26), it: 'mat:' + m, name: MATS[m].name, have: matQty(m), need: q }));
       return { r: 2, name: d.name, ico: px => scrollIco(k, px === 'L' ? 72 : 48), it: 'craft:scroll_' + k, eff: `Use: <b class="t1" style="display:inline">+10% ${d.stat}</b> for 30 minutes`, mats, gold: d.gold, can: canCraftScroll(k), go: `window.craftScroll('${k}')`, key: 'scroll:' + k }; }
+    if (t === 'bag') { const b = BAGS[k], c = b.craft, got = bagGot(k), mats = c.mats.map(([m, q]) => ({ ico: matIco(m, 32, 26), it: 'mat:' + m, name: MATS[m].name, have: matQty(m), need: q }));   // torba z craftingu (raz w grze)
+      return { r: b.r, name: b.name, ico: px => ico(makeBag(k), px === 'L' ? 64 : 48), it: 'bag:' + k, one: 1,
+        eff: `Backpack · Use: <b class="t1" style="display:inline">+${b.slots} backpack slots</b>` + (got ? `<br><span style="color:var(--mut)">Already crafted (one per game)</span>` : '<br><span style="color:var(--mut)">One per game</span>'),
+        mats, gold: c.gold, can: canCraftBag(k), go: `window.craftBag('${k}')`, key: 'bag:' + k }; }
     const r = gearRecipeOf(k);
     if (k === 'rod') return { r: ROD_TIERS[0].r, name: ROD_TIERS[0].name, ico: px => ico(makeRod()).replace(/width:\d+px;height:\d+px/, `width:${px === 'L' ? 64 : 48}px;height:${px === 'L' ? 64 : 48}px`), it: 'rod:new',
       eff: `Fishing Rod · FP <b class="t2" style="display:inline">${ROD_TIERS[0].fp}</b>`, mats: r.mats.map(([m, q]) => ({ ico: matIco(m, 32, 26), it: 'mat:' + m, name: MATS[m].name, have: matQty(m), need: q })), gold: r.gold, can: canCraftGear('rod'), go: `window.craftGear('rod')`, key: 'gear:rod' };
@@ -227,7 +232,7 @@ function render() {
       : `Fishing ${slot} · FP <b class="t2" style="display:inline">${it.fp}</b>` + (sk ? `<br><span style="color:#e69500">Set: ${FISH_SETS[sk].name}</span>` : ''),
       mats, gold: r.gold, can: canCraftGear(k), go: `window.craftGear('${k}')`, key: 'gear:' + k };
   };
-  const crMax = o => Math.max(0, Math.min(...o.mats.map(m => Math.floor(m.have / m.need)), o.gold ? Math.floor(window.G_GLOBAL / o.gold) : Infinity));
+  const crMax = o => Math.max(0, Math.min(o.one ? (o.can ? 1 : 0) : Infinity, ...o.mats.map(m => Math.floor(m.have / m.need)), o.gold ? Math.floor(window.G_GLOBAL / o.gold) : Infinity));
   const crItem = id => { const o = crInfo(id), ok = o.can;
     return `<div class="crli ${ok ? 'ok' : 'no'}${craftSel[craftTab] === id ? ' sel' : ''}" data-crsel="${id}"><div class="cell r${o.r}" data-it="${o.it}">${o.ico('S')}</div><b class="t${o.r}">${o.name}</b></div>`; };
   let crDet = '';
@@ -245,7 +250,10 @@ function render() {
   const crGrid = () => `<div class="crgrid">` + [...new Set(CRAFT_EQ.map(r => r.biome))].map(b => `<div class="crgb">${b}</div>` + CRAFT_EQ.filter(r => r.biome === b).map(r => {
     const it = FIXED_ITEMS[r.to], id = 'gear:' + r.to, L = LOCS.find(l => l.n === b), src = r.boss ? `First ${L.mobs[L.mobs.length - 1].n} kill` : `${b} enemies (5%)`;
     if (!knowsDesign(r.to)) return `<div class="cell crt lock${r.boss ? ' crb' : ''}" data-tip="<b>???</b><br>Crafting Design<br><span style='color:var(--mut)'>Drops from: ${src}</span>">${fixedIco(r.to, 48)}</div>`;
-    return `<div class="cell r${it.r} crt${r.boss ? ' crb' : ''}${canCraftGear(r.to) ? ' ok' : ''}${craftSel[craftTab] === id ? ' sel' : ''}" data-crsel="${id}" data-it="fixed:${r.to}">${fixedIco(r.to, 48)}</div>`; }).join('')).join('') + `</div>`;
+    return `<div class="cell r${it.r} crt${r.boss ? ' crb' : ''}${canCraftGear(r.to) ? ' ok' : ''}${craftSel[craftTab] === id ? ' sel' : ''}" data-crsel="${id}" data-it="fixed:${r.to}">${fixedIco(r.to, 48)}</div>`; }).join('')).join('')
+    // wiersz Bags: torby z craftingu (przepis znany od razu, każda raz w grze; zrobiona = przygaszona)
+    + `<div class="crgb">Bags</div>` + BAG_CRAFT.map(k => { const id = 'bag:' + k, got = bagGot(k);
+      return `<div class="cell r${BAGS[k].r} crt${canCraftBag(k) ? ' ok' : ''}${craftSel[craftTab] === id ? ' sel' : ''}" data-crsel="${id}" data-it="bag:${k}"${got ? ' style="opacity:.45"' : ''}>${ico(makeBag(k), 48)}</div>`; }).join('') + `</div>`;
   const craftSt = (($('body-craft') || document).querySelector('.crlist') || {}).scrollTop || 0;   // pozycja przewinięcia listy Crafting
   $('body-craft').innerHTML = `<div class="crwrap"><div><div class="ctabs"><button data-ctab="eq" class="${craftTab === 'eq' ? 'on' : ''}">Gear</button><button data-ctab="gear" class="${craftTab === 'gear' ? 'on' : ''}">Fishing</button><button data-ctab="scrolls" class="${craftTab === 'scrolls' ? 'on' : ''}">Scrolls</button></div>`
     + (craftTab === 'eq' ? crGrid() : `<div class="crlist rlist">${crList.map(crItem).join('')}</div>`) + `</div>${crDet}</div>`;
@@ -984,8 +992,8 @@ function equip(n) {
     say(`Learned: <b class="t${i.r}">${DISHES[i.kind].name}</b> – now cookable in Cooking!`, 'crit');
     render(); flashNav('cook'); return;
   }
-  if (i.isBag) {   // Light Bag: +5 miejsc w plecaku, zużywa przedmiot
-    inv.splice(n, 1); me.invCap = (me.invCap || INV_START) + BAG.slots; me.bagUsed = 1;
+  if (i.isBag) {   // torba: +miejsca w plecaku (BAGS w core.js), zużywa przedmiot
+    inv.splice(n, 1); me.invCap = (me.invCap || INV_START) + bagOf(i).slots; me.bagUsed = 1;
     say(`<b class="t${i.r}">${i.name}</b> used – backpack now has <b>${me.invCap}</b> slots.`, 'crit');
     saveGame(); render(); return;
   }

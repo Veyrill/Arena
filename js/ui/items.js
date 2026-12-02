@@ -1,6 +1,6 @@
 // generowanie przedmiotów, ikony, dymki, drzewko Passives, nawigacja, dropy
 import { NAME_SPRITE, curMob, seriesMax, unl } from './quests.js';
-import { isCraftEq, $, AMULET_SPRITES, ASSETS_DIR, BAG, BANNER, BOOTS_SPRITES, COOK_QTY, DESIGN_IMG, DISHES, FOOD_MIN, GLOVES_SPRITES, GUIDE, LAY_NEW, RECIPES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, UNLOCK, actsOn, armorSprite, bagDropOk, bannerAct, bannerDropOk, cookLvlOk, dishIco, gearRecipeOf, giveMat, helmSprite, invCap, knowsRecipe, makeBag, makeBanner, ringSprite, scrollIco, scrollKind, trinketSprite, uiIco, weaponSprite } from './core.js';
+import { isCraftEq, $, AMULET_SPRITES, ASSETS_DIR, BAG, BANNER, BOOTS_SPRITES, COOK_QTY, DESIGN_IMG, DISHES, FOOD_MIN, GLOVES_SPRITES, GUIDE, LAY_NEW, RECIPES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, UNLOCK, actsOn, armorSprite, BAGS, bagDrops, bagOf, markBag, bannerAct, bannerDropOk, cookLvlOk, dishIco, gearRecipeOf, giveMat, helmSprite, invCap, knowsRecipe, makeBag, makeBanner, ringSprite, scrollIco, scrollKind, trinketSprite, uiIco, weaponSprite } from './core.js';
 import { TUT_CARP, fxLayer, knowsDesign, makeDesign, pediaCount, rodDesignInPool } from './fishing_fx.js';
 import { chestIco, fxLines, isBoss, pediaLine, setOf, setTip } from './fishing_bonus.js';
 import { bestBeatenMob, dfight, price, showLastFight } from './abilities.js';
@@ -138,7 +138,7 @@ const quoteOf = i => i.unique ? UNIQUES[i.unique].quote
   : i.r === 5 && i.isFishGear && i.sl === 'hook' ? 'Once it bites, it never lets go.' : '';
 const quoteLine = i => quoteOf(i) ? `<br><i style="color:${UNIQUE_COLOR};opacity:.9">"${quoteOf(i)}"</i>` : '';
 const cardRaw = i => i.mat ? `<b class="t${i.r || 0}">${i.name}${i.qty > 1 ? ' ×' + i.qty : ''}</b><br>Material${MATS[i.sl].desc ? '<br>' + MATS[i.sl].desc : ''}<br>Source: ${MATS[i.sl].source}<br>Value: ${price(i)}` :
-  i.isBag ? `<b class="t${i.r}">${i.name}</b><br>Use: <span class="t1" style="font-weight:700">+${BAG.slots} backpack slots</span> (${invCap() === Infinity ? 'unlimited' : invCap() + ' → ' + (invCap() + BAG.slots)})<br><small style="color:var(--mut)">Click to use</small>` :
+  i.isBag ? `<b class="t${i.r}">${i.name}</b><br>Use: <span class="t1" style="font-weight:700">+${bagOf(i).slots} backpack slots</span> (${invCap() === Infinity ? 'unlimited' : invCap() + ' → ' + (invCap() + bagOf(i).slots)})<br><small style="color:var(--mut)">Click to use</small>` :
   i.isBanner ? `<b class="t${i.r}">${i.name}</b><br>Use: Battle Series ${seriesMax() >= BANNER.max + 1 ? '<span style="color:var(--mut)">already at maximum (x' + seriesMax() + ')</span>' : `x${seriesMax()} → <b class="t1" style="display:inline">x${seriesMax() + 1}</b>`}<br><span style="color:var(--mut)">Auto fights several times in a row (buttons next to Auto, Expedition only). Loot is collected together at the end.</span><br>Value: ${price(i)}` :
   i.isGuide ? `<b class="t${i.r}">${i.name}${i.qty > 1 ? ' ×' + i.qty : ''}</b><br>Use: gain 1 Fishing Skill Point<br><span style="color:var(--mut)">Spend it in the Fishing Skill Tree</span><br>Value: ${price(i)}` :
   i.isScroll ? `<b class="t2">${i.name}</b>${i.qty > 1 ? ' ×' + i.qty : ''}<br>Increases ${SCROLLS[scrollKind(i)].stat} by 10% for 30 minutes<br>Cannot be sold` :
@@ -390,7 +390,7 @@ function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walk
   // projekt wędki Stick and String nie wypada już z przeciwników – nagroda za quest 5 fabuły (STORY)
   if (exp && bannerDropOk(mob)) P.push({ p: BANNER.ch, k: 'banner', give: () => { me.banAct = me.banAct || [0, 0, 0]; me.banAct[bannerAct(mob)] = 1; put(makeBanner(), 'crit'); } });
   if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
-  if (bagDropOk(extra)) P.push({ p: BAG.ch, k: 'bag', give: () => { me.bagGot = 1; put(makeBag(), 'crit'); } });
+  if (exp) bagDrops(mob, extra).forEach(bk => P.push({ p: BAGS[bk].ch, k: 'bag', bk, give: () => { markBag(bk); put(makeBag(bk), 'crit'); } }));   // torba aktu (raz w grze)
   const mats = (mob.mats || []), mw = mats.reduce((a, x) => a + x[1], 0);   // materiały: jedno losowanie MAT_CH, podział wg szans z data.js
   const own = k => k == 'upgrade_token' || k == 'dungeon_ticket' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
   for (const [k, ch] of mobMats(mob)) if (exp || (k != 'upgrade_token' && k != 'dungeon_ticket')) P.push({ p: own(k) ? ch : (mob.matCh ?? MAT_CH) * ch / mw, grp: own(k) ? '' : 'mat', k, give: () => { if (!exp) return giveMat(k); const d = MATS[k]; loot.push({ sl: d.sl, r: d.r || 0, name: d.name, mat: 1, qty: 1, val: d.val, s: {}, _mk: k }); say(`Loot: <b class="t${d.r || 0}">${d.name}</b>`); } });   // _mk: klucz materiału (po Collect → giveMat)
@@ -414,7 +414,7 @@ const dropTip = m => { const L = mobMats(m),  bd = bannerDropOk(m), bz = bd ? ma
     .concat(L.filter(([k]) => mp(k)).map(([k]) => row(matIco(k, 32, 24), `t${MATS[k].r || 0}`, MATS[k].name, mp(k) * 100, 1, MATS[k].r || 0)))
     .concat(eqDesignFor(m).map(cd => (z => row(ico(z, 32), `t${z.r}`, z.name, cd.p * 100, 2, z.r))(makeDesign(cd.k))))   // + przepis na ekwipunek (Crafting → Gear)
     .concat(bd ? [row(ico(bz, 32), `t${bz.r}`, bz.name, BANNER.ch * 100, 2, bz.r)] : [])   // + War Banner (dopóki nie wypadł w tym akcie)
-    .concat(bagDropOk() ? (bz2 => [row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAG.ch * 100, 2, bz2.r)])(makeBag()) : []);
+    .concat(view == 'exp' ? bagDrops(m).map(bk => (bz2 => row(ico(bz2, 32), `t${bz2.r}`, bz2.name, BAGS[bk].ch * 100, 2, bz2.r))(makeBag(bk))) : []);   // + torba aktu (dopóki nie wypadła)
   // drhd: pusty znacznik dymku dropów (style #tip:has(.drhd)); bez napisu DROPS, linii i rombów
   return `<span class='drhd'></span>` + (rows.length ? rows.sort((a, b) => a[0] - b[0] || a[1] - b[1] || b[2] - a[2]).map(r => r[3]).join('') : '<small>No drops</small>'); };
 function renderInfo(m) {
