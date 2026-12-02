@@ -56,7 +56,7 @@ window.abNext = () => { if (abStep === 0 && !(me.abils && me.abils.overhead)) ab
 let pasStep = 0;
 window.skipPasTut = () => { me.tutPas = 2; renderFightTut(); };
 window.pasNext = () => { if (++pasStep > 1) me.tutPas = 2; renderFightTut(); };
-// SAMOUCZEK COOKING: me.tutCook = 1 po Claim questa 10 (Reach 500 health – nagroda: przepis Cooked Crucian Carp), 2 = koniec.
+// SAMOUCZEK COOKING: me.tutCook = 1 po pierwszym przepisie z ryby (render.js – razem z odblokowaniem Cooking), 2 = koniec.
 // Krok 1: plecak, 2: kliknij przepis (= nauka), 3: Cooking w menu, 4: danie i Cook – jedzenie daje buff na czas (Got it). Przepis już znany → od kroku 3.
 window.skipCookTut = () => { me.tutCook = 2; renderFightTut(); };
 window.ckNext = () => { me.tutCook = 2; renderFightTut(); };

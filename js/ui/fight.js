@@ -748,7 +748,6 @@ document.addEventListener('click', e => {
     const first = me.story.i === 0, q = STORY[me.story.i]; if (first) me.tutClaim = 2; me.story.i++; me.story.c = 0;
     const nq = STORY[me.story.i]; delete me.story.f0; if (nq && nq.k === 'fish') me.story.f0 = pediaCount(nq.fish);   // quest z łowieniem liczy ryby od teraz
     if (q && q.give === 'rodDesign') { const it = makeDesign('rod'); it.fresh = 1; inv.push(it); fishing.rodDesignGot = true; if (!me.tutCraft) me.tutCraft = 1; say('Quest reward: ' + it.name + ' added to your Backpack'); }   // quest 5: projekt wędki do plecaka
-    if (q && q.give === 'recipeCarp' && !fishing.recipeCarp && !knowsRecipe('cooked_carp')) { fishing.recipeCarp = true; const rc = makeRecipe('cooked_carp'); rc.fresh = 1; inv.push(rc); say('Quest reward: ' + rc.name + ' added to your Backpack'); }   // quest 10: przepis (jeśli nie wypadł wcześniej z karasia)
     if (q && q.mats) q.mats.forEach(([k, n]) => { for (let j = 0; j < n; j++) giveMatQuiet(k); say(`Quest reward: ${n} ${MATS[k].name}${n > 1 ? 's' : ''}`); });   // Upgrade Tokeny / Dungeon Tickets do plecaka
     let nav = first ? 'best' : null;
     if (q && q.unl) {   // odblokowanie mechaniki + okienko „X unlocked!” + samouczek (fishing_bonus.js / fishing_fx.js)

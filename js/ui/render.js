@@ -851,6 +851,12 @@ function fishTick(upTo = Date.now(), offline = false) {
           say(`Found: <b class="t${rc.r}">${rc.name}</b>!`, 'crit');
         }
       }
+      // COOKING: pierwszy przepis z ryby odblokowuje zakładkę Cooking + okienko „Cooking unlocked!” + samouczek Cooking (fishing_bonus.js)
+      if (!unl('cook') && inv.some(i => i && i.isRecipe)) {
+        me.unl = me.unl || {}; me.unl.cook = 1; me.unlPop = { t: 'Cooking', v: 'cook' };
+        if (!me.tutCook) me.tutCook = 1;
+        setTimeout(() => flashNav('cook'));   // po render() – przycisk Cooking już widoczny
+      }
       // special drop: naszyjnik Anglerfish Lure Necklace (epic) – 5% przy złowionej Żabnicy, jednorazowo
       if (f.id === 'fish_anglerfish' && !fishing.lureNecklace && roll('lureNecklace', 5)) {
         fishing.lureNecklace = true;

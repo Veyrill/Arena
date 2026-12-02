@@ -210,7 +210,7 @@ export const STORY = [
   { g: 'Reach Heavy Slash level 4', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 4, un: 'Passives', unl: 'upg' },
   { g: 'Reach level 10', ic: LV_IC, k: 'lvl', n: 10, ...tix(2) },
   { g: 'Catch 20 Crucian Carp', ic: 'fish/fish_carp.png', k: 'fish', fish: 'fish_carp', n: 20, un: 'Tackle Upgrade', unl: 'tackle' },   // 20 karasi = ulepszenie wędki i haczyka (po 10)
-  { g: 'Reach 500 health', ic: HP_IC, k: 'hp', n: 500, un: 'Cooking', unl: 'cook', rwIc: 'food/cooked_carp.png', give: 'recipeCarp' },   // + przepis Cooked Crucian Carp
+  { g: 'Reach 500 health', ic: HP_IC, k: 'hp', n: 500 },   // bez nagrody (dawniej Cooking + przepis Cooked Crucian Carp – Cooking odblokowuje teraz pierwszy przepis z ryby)
   { g: 'Defeat Necromancer', ic: 'enemies/enemy_necromancer.png', k: 'kill', mob: 'Necromancer', n: 1, ...tix(2) },
   { g: 'Defeat Spiderling', ic: 'enemies/enemy_spiderling.png', k: 'kill', mob: 'Spiderling', n: 1, ...tok(1) },
   { g: 'Reach Call to Arms level 4', ic: 'skills/abilities/ab_fury.png', k: 'ablv', ab: 'fury', n: 4, ...tok(1) },

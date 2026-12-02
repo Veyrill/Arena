@@ -66,9 +66,10 @@ delete me.arts; delete me.artSlots;   // stary zapis: dane usuniętych artefakt�
 // Bez złota, XP i przedmiotów. Liczą się prawdziwe walki (wyprawa i loch, bez symulacji szans) oraz łowienie.
 // Reset kasuje nieukończone questy (postęp przepada). Ultimate: tylko gdy gracz ma wytrenowany Ultimate.
 const QUEST_LVL = 5;   // dawny próg questów (5 poziom) – dziś questy odblokowuje quest 6 fabuły (Defeat Bear) (unl('quests')); zostaje tylko dla zgodności importów
-// ODBLOKOWANIA Z FABUŁY (STORY, pole unl): abil = Abilities, upg = Passives, quests = Quests + Artifacts, tackle = Tackle Upgrade, cook = Cooking.
+// ODBLOKOWANIA Z FABUŁY (STORY, pole unl): abil = Abilities, upg = Passives, quests = Quests + Artifacts, tackle = Tackle Upgrade. cook = Cooking – z pierwszego przepisu z ryby.
 // Mechanika jest dostępna, gdy quest, który ją odblokowuje, został zaliczony (Claim), albo gdy me.unl[k] ustawiła migracja starego zapisu. DEV „odblokuj wszystko” – zawsze.
-const unl = k => { const i = STORY.findIndex(q => q.unl === k); return UNLOCK() || i < 0 || ((me.story && me.story.i) || 0) > i || !!(me.unl && me.unl[k]); };
+// Wyjątek: Cooking (cook) NIE jest nagrodą fabuły – odblokowuje go pierwszy przepis z ryby (render.js, cookUnlock), więc tylko me.unl.cook albo DEV.
+const unl = k => { if (k === 'cook') return UNLOCK() || !!(me.unl && me.unl.cook); const i = STORY.findIndex(q => q.unl === k); return UNLOCK() || i < 0 || ((me.story && me.story.i) || 0) > i || !!(me.unl && me.unl[k]); };
 // MIGRACJA (jednorazowo na zapis, me.unlV): stara postać ma od razu to, czego już używała – wytrenowana umiejętność, punkt w drzewku Passives,
 // questy dzienne, ulepszona wędka albo 15+ złowionych Crucian Carp, przepis (nauczony, w plecaku albo już wylosowany).
 function unlInit() {
