@@ -65,7 +65,7 @@ delete me.arts; delete me.artSlots;   // stary zapis: dane usuniętych artefakt�
 // Nagroda: dokładnie 1 Upgrade Token (materiał, na razie bez zastosowania) – od razu do plecaka, gdy licznik dojdzie do celu.
 // Bez złota, XP i przedmiotów. Liczą się prawdziwe walki (wyprawa i loch, bez symulacji szans) oraz łowienie.
 // Reset kasuje nieukończone questy (postęp przepada). Ultimate: tylko gdy gracz ma wytrenowany Ultimate.
-const QUEST_LVL = 5;   // dawny próg questów (5 poziom) – dziś questy odblokowuje quest 4 fabuły (unl('quests')); zostaje tylko dla zgodności importów
+const QUEST_LVL = 5;   // dawny próg questów (5 poziom) – dziś questy odblokowuje quest 6 fabuły (Defeat Bear) (unl('quests')); zostaje tylko dla zgodności importów
 // ODBLOKOWANIA Z FABUŁY (STORY, pole unl): abil = Abilities, upg = Passives, quests = Quests + Artifacts, tackle = Tackle Upgrade, cook = Cooking.
 // Mechanika jest dostępna, gdy quest, który ją odblokowuje, został zaliczony (Claim), albo gdy me.unl[k] ustawiła migracja starego zapisu. DEV „odblokuj wszystko” – zawsze.
 const unl = k => { const i = STORY.findIndex(q => q.unl === k); return UNLOCK() || i < 0 || ((me.story && me.story.i) || 0) > i || !!(me.unl && me.unl[k]); };
@@ -158,7 +158,7 @@ function questEv(k, n = 1, fish) {
 function questLost() { const Q = me.quests; if (!Q || Q.v !== 2) return; let ch = false; for (const q of Q.list) if (q.k === 'streak' && q.got < q.need && q.got) { q.got = 0; ch = true; } if (ch) renderQuestSide(); }
 function renderQuestSide() {
   const side = $('quest-side'); if (!side) return;
-  side.hidden = (!LAY_NEW && view !== 'exp') || !unl('quests'); if (side.hidden) return;   // po questcie 4 fabuły (unl); w układzie New na każdej zakładce (panel Quests po lewej)
+  side.hidden = (!LAY_NEW && view !== 'exp') || !unl('quests'); if (side.hidden) return;   // po questcie 6 fabuły (unl); w układzie New na każdej zakładce (panel Quests po lewej)
   ensureQuests();
   placeQuestSide();
   const Q = me.quests, cd = side.querySelector('[data-questcd]'), left = questsLeft();
