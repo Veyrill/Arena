@@ -420,6 +420,8 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 #gorow :is(#series,#fspd) button.on{color:#fbf0ea;background:#87434d;box-shadow:inset 0 2px 0 #c07a83,inset 0 -3px 0 #45202a}
 #gorow :is(#series,#fspd) button:hover:not(:disabled){border-color:#000;translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
 #gorow :is(#series,#fspd) button:active:not(:disabled){translate:0 3px;filter:none}
+#gorow #fspd button.new:not(.on){animation:fspdnew 1.4s ease-in-out infinite}   /* nowy (jeszcze nie kliknięty) stopień prędkości: złota poświata (mockups/fspd_pulse.html, wariant A) */
+@keyframes fspdnew{0%,100%{box-shadow:inset 0 2px 0 #6e5b4b,inset 0 -3px 0 #2b221b,0 0 0 0 #ffd24a00}50%{box-shadow:inset 0 2px 0 #6e5b4b,inset 0 -3px 0 #2b221b,0 0 0 2px #ffd24a,0 0 12px #ffd24a}}
 #gorow #fspd{margin-right:10px}   /* odstęp od Auto (jak kreska w makiecie) */
 #go{display:block;width:auto;margin:20px auto 0;padding:6px 16px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}
 /* DPS METER: średnie obrażenia na Twoją turę; dymek = obrażenia z każdego źródła */
