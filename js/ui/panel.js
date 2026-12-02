@@ -8,7 +8,7 @@ import { curMob, fmtCd, questDock, questHead, renderQuestSide } from './quests.j
 import { MAX_LVL, buildNav, matIco, mk, renderBuffs, sizeIco } from './items.js';
 import { fishTick, render, say, scheduleCatch, updateFishUI } from './render.js';
 import { openSim } from './combat.js';
-import { DEV, DEV_TIME, FISH, FIXED_ITEMS, MATS, PANEL_KEY, UNIQUES, devFlag, makeFixed, makeUnique, setTimeOff } from '../data.js';
+import { DEV, DEV_TIME, FISH, FIXED_ITEMS, MATS, PANEL_KEY, STORY, UNIQUES, devFlag, makeFixed, makeUnique, setTimeOff } from '../data.js';
 import { HOOK_TIERS, ROD_TIERS, makeHook, makeRod } from '../fishing.js';
 import { buffDexEnd, buffStrEnd, busy, dloc, fishing, foodBuff, inv, me, view } from '../state.js';
 import { SAVE_KEY, SAVE_SLOTS, SLOT, chooseSlot, deleteSlot, resetSave, saveGame, slotInfo, startAutosave } from '../save.js';
@@ -140,6 +140,19 @@ function spawnItem(id, r = 0, qty = 1) {
   const pb = document.createElement('button'); pb.id = 'devpbtn'; pb.textContent = 'Panel'; document.body.appendChild(pb);
   let open = false;
   const setFlag = (k, v) => { try { localStorage.setItem(PANEL_KEY + k, v ? '1' : '0'); } catch (e) {} };
+  // STORY QUESTS: ◀ / ▶ i lista – przeskok do questu fabuły; Complete – pełny pasek obecnego questu (Claim w grze robi resztę: nagroda, okienka, samouczki).
+  // Przeskok naprzód odblokowuje mechaniki pominiętych questów (me.unl), bez tokenów, biletów i przedmiotów; cofnięcie zostawia odblokowane.
+  const storyI = () => (me.story && me.story.i) || 0;
+  const storyRow = () => { const i = storyI(), n = STORY.length, done = i >= n, S = me.story || {};
+    return `<h4>Story quests</h4><div class="dvrow" style="flex-wrap:nowrap"><button data-dva="sprev"${i <= 0 || busy ? ' disabled' : ''}>◀</button>`
+      + `<select data-dv="sjump" style="flex:1 1 0;min-width:0;width:auto">${STORY.map((q, k) => `<option value="${k}"${k === i ? ' selected' : ''}>${k + 1}. ${q.g}</option>`).join('')}<option value="${n}"${done ? ' selected' : ''}>All done</option></select>`
+      + `<button data-dva="snext"${done || busy ? ' disabled' : ''}>▶</button></div>`
+      + `<div class="dvrow" style="margin-top:6px"><button data-dva="sdone"${done || S.dv === i || busy ? ' disabled' : ''}>Complete</button><small style="color:var(--mut)">fill progress, then Claim in game</small></div>`; };
+  const storyJump = k => {
+    if (busy) return; const S = me.story = me.story || { i: 0, c: 0 }; k = Math.max(0, Math.min(STORY.length, k));
+    for (let j = S.i; j < k; j++) if (STORY[j].unl) { me.unl = me.unl || {}; me.unl[STORY[j].unl] = 1; }   // pominięte questy: tylko odblokowania
+    S.i = k; S.c = 0; delete S.dv; delete S.f0; const q = STORY[k]; if (q && q.k === 'fish') S.f0 = pediaCount(q.fish);   // quest z łowieniem liczy ryby od teraz
+    say(`DEV: story quest ${k < STORY.length ? k + 1 + ' – ' + STORY[k].g : 'all done'}`); saveGame(); render(); draw(); };
   const fmtOff = ms => { const m = Math.round(ms / 60000); return m <= 0 ? '0 min' : (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60 ? m % 60 + ' min' : ''); };
   const draw = () => {
     let p = $('devpanel');
@@ -155,6 +168,7 @@ function spawnItem(id, r = 0, qty = 1) {
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="spawn">Spawn</button><small style="color:var(--mut)">rarity: IDs 1001–1036, qty: stackables</small></div>`
       + `<h4>Progress</h4><label><input type="checkbox" data-dvf="unlockall"${devFlag('unlockall', false) ? ' checked' : ''}> Unlock all content</label>`
       + `<div class="dvrow" style="margin-top:6px"><button data-dva="abmax">Max all abilities</button><small style="color:var(--mut)">learn + level 5</small></div>`
+      + storyRow()
       + `<h4>Balance</h4><div class="dvrow"><button data-dva="sim">Battle simulator</button><small style="color:var(--mut)">win chance and time vs act 1</small></div>`
       + `<h4>Enemies</h4><label><input type="checkbox" data-dvf="onehp"${devFlag('onehp', true) ? ' checked' : ''}> 1 HP enemies</label>`
       + `<h4>Character</h4><div class="dvgrid"><span>Level</span>${num('lvl', me.lvl)}<span>Gold</span>${num('gold', Math.floor(window.G_GLOBAL))}<span>Strength</span>${num('str', me.str)}<span>Dexterity</span>${num('dex', me.dex)}<span>Vitality</span>${num('con', me.con)}<span>Skill Points</span>${num('sp', me.sp)}</div>`
@@ -162,6 +176,7 @@ function spawnItem(id, r = 0, qty = 1) {
   };
   pb.onclick = () => { open = !open; draw(); };
   document.addEventListener('click', e => {
+    if (open && e.target.closest('[data-story-claim]')) setTimeout(draw);   // Claim w grze → sekcja Story quests pokazuje nowy quest
     const p = $('devpanel'); if (!p || !p.contains(e.target)) return;
     const t = e.target.closest('[data-dvt]'), a = e.target.closest('[data-dva]');
     if (t) {   // przewinięcie czasu: łowienie liczone jak powrót po nieobecności (okno „While you were away”, limit AFK Fishing)
@@ -175,6 +190,9 @@ function spawnItem(id, r = 0, qty = 1) {
     if (act === 'close') { open = false; draw(); }
     else if (act === 'sim') { open = false; draw(); openSim(); }   // SYMULATOR WALK: osobne szerokie okno
     else if (act === 'treset') { setTimeOff(0); render(); draw(); }
+    else if (act === 'sprev') storyJump(storyI() - 1);
+    else if (act === 'snext') storyJump(storyI() + 1);
+    else if (act === 'sdone') { if (busy || storyI() >= STORY.length) return; me.story.dv = storyI(); say(`DEV: story quest ${storyI() + 1} completed – Claim it in Expedition`); saveGame(); render(); draw(); }
     else if (act === 'abmax') {   // wszystkie umiejętności Twojej klasy wytrenowane (bez wymogu poziomu) i na 5 poziomie; Ultimate – tylko już wybrany (build)
       if (busy) return;
       const ids = Object.keys(ABILS).filter(id => myAb(id) && (!ABILS[id].ult || (me.abils && me.abils[id])));
@@ -214,6 +232,7 @@ function spawnItem(id, r = 0, qty = 1) {
   document.addEventListener('change', e => {
     const p = $('devpanel'); if (!p || !p.contains(e.target)) return;
     if (e.target.dataset.dvf) { setFlag(e.target.dataset.dvf, e.target.checked); render(); return; }
+    if (e.target.dataset.dv === 'sjump') { storyJump(+e.target.value); return; }   // STORY QUESTS: wybór questu z listy
     if (e.target.id === 'dvfile' && e.target.files[0]) {   // import: wczytanie pliku, nadpisanie zapisu DEV i restart gry
       const f = e.target.files[0], rd = new FileReader();
       rd.onload = () => {

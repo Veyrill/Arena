@@ -1086,6 +1086,7 @@ export { PITY_MULT, SLOT_PH, buy, dropMult, equip, fishTick, flyCoins, render, r
 // Claim aktywny dopiero po zapełnieniu paska.
 export const storyVal = q => {
   const d = () => der(), S = me.story || {};
+  if (S.dv != null && STORY[S.dv] === q) return q.n;   // PANEL „Complete”: pasek pełny dla questu nr S.dv (po Claim / przeskoku nieaktualne)
   switch (q.k) {
     case 'kill': return S.c || 0;
     case 'gold': return Math.floor(window.G_GLOBAL || 0);
