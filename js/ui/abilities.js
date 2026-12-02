@@ -156,6 +156,7 @@ window.abLevelUp = id => {
   if (fightOn || busy) return;
   const v = abLvl(id); if (!v.ready) return;
   me.abLv[id] = v.l + 1;
+  if (me.tutAbLv === 1) me.tutAbLv = 3;   // samouczek levelowania: „+” kliknięty → krok 2 (opis)
   document.querySelectorAll('#skillbar .sk').forEach(s => delete s.dataset.built);   // pasek: nowy opis / koszt
   say(`<b>${abEff(id).n}</b> reached <b>Lvl ${v.l + 1}</b>!`, 'crit');
   saveGame(); render();
@@ -184,6 +185,8 @@ function renderXpSide() {
   const el = $('xp-side'); if (!el) return;
   const ids = Object.keys(ABILS).filter(id => myAb(id) && !ABILS[id].ult && me.abils && me.abils[id] && abLvl(id).need).sort((x, y) => ABILS[x].lvl - ABILS[y].lvl);
   el.hidden = !ids.length; if (!ids.length) { el.innerHTML = ''; return; }
+  // SAMOUCZEK LEVELOWANIA (fishing_bonus.js): pierwsza umiejętność z pełnym paskiem → me.tutAbLv = 1, nazwa do dymku w me.tutAbLvN
+  if (!me.tutAbLv) { const r = ids.find(id => abLvl(id).ready); if (r) { me.tutAbLv = 1; me.tutAbLvN = abEff(r).n; } }
   el.innerHTML = ids.map(id => { const v = abLvl(id), a = abEff(id);
     return `<div class="xpr${v.ready ? ' ready' : ''}" data-id="${id}" data-tip="${abTip(id).replace(/"/g, '&quot;')}">${abIco(a, 'xpi')}<div class="xpt"><b>Lvl ${v.l}</b><div class="xpb"><i style="width:${v.cur / v.need * 100}%"></i></div></div>`
       + (v.ready ? `<button class="xpup" onclick="window.abLevelUp('${id}')"${fightOn || busy ? ' disabled' : ''} data-tip="${fightOn || busy ? 'Not during a fight' : `Level up to Lvl ${v.l + 1}`}">+</button>` : '<span class="xpup0"></span>') + `</div>`; }).join('');

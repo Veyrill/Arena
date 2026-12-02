@@ -52,6 +52,10 @@ window.qsNext = () => { if (++qsStep > 2) me.tutQs = 2; renderFightTut(); };
 let abStep = 0;   // 1 = gracz kliknął Next w kroku 2 (Heavy Slash jeszcze zablokowany); nie jest zapisywany
 window.skipAbTut = () => { me.tutAb = 2; renderFightTut(); };
 window.abNext = () => { if (abStep === 0 && !(me.abils && me.abils.overhead)) abStep = 1; else me.tutAb = 2; renderFightTut(); };   // Next w kroku 2 (Heavy Slash zablokowany) → krok 3; Got it → koniec
+// SAMOUCZEK LEVELOWANIA UMIEJĘTNOŚCI: me.tutAbLv = 1, gdy pierwsza umiejętność ma pełny pasek treningu (abilities.js, renderXpSide), 3 = „+” kliknięty, 2 = koniec.
+// Krok 1: przycisk „+” w panelu treningu (po prawej; w walce zablokowany – samouczek czeka), 2: skąd biorą się poziomy (Got it).
+window.skipAbLvTut = () => { me.tutAbLv = 2; renderFightTut(); };
+window.abLvNext = () => { me.tutAbLv = 2; renderFightTut(); };
 // SAMOUCZEK PASSIVES: me.tutPas = 1 po Claim questa 3 (Reach 20 Strength), 2 = koniec. Krok 1: Passives w menu, 2: skill pointy i środek drzewka, 3: ścieżki (Got it).
 let pasStep = 0;
 window.skipPasTut = () => { me.tutPas = 2; renderFightTut(); };
@@ -183,6 +187,14 @@ function renderFightTut() {
     else { step = 3; ftTgt = q('.absubs') || card; nxt = 'Got it';
       txt = 'Abilities cost <b>Rage</b>, which fills up during a fight. In <b>Battle Plan</b> you can choose when each ability is used in Auto fights.'; }
   }
+  if (tutFree() && (me.tutAbLv === 1 || me.tutAbLv === 3)) {   // SAMOUCZEK LEVELOWANIA UMIEJĘTNOŚCI
+    tot = 2; skipFn = 'skipAbLvTut'; nxFn = 'abLvNext';
+    if (me.tutAbLv === 1) { const r = document.querySelector('#xp-side .xpr.ready'), b = r && r.querySelector('.xpup:not(:disabled)');
+      if (!r) { const xs = $('xp-side'); if (xs && xs.offsetParent && xs.children.length) me.tutAbLv = 2; }   // panel widoczny, a nic nie czeka na „+” (np. DEV) – koniec; panel ukryty – czekamy
+      else if (b && b.offsetParent) { ftTgt = b; ftExtra = [r]; txt = `<b>${esc(me.tutAbLvN || 'Your ability')}</b> is ready to level up! Press <b>+</b> to make it stronger.`; } }
+    else { const xs = $('xp-side'); if (xs && xs.offsetParent) { step = 2; ftTgt = xs; nxt = 'Got it';
+      txt = 'Abilities gain experience every time you use them in a fight. When the bar is full, press <b>+</b> to level up. Higher levels make the ability stronger.'; } }
+  }
   if (tutFree() && me.tutPas === 1) {   // SAMOUCZEK PASSIVES
     tot = 3; skipFn = 'skipPasTut'; nxFn = 'pasNext';
     if (view !== 'upg') { pasStep = 0; ftTgt = navT('upg'); txt = 'Quest reward: <b>Passives</b> are unlocked! Open them.'; }
@@ -250,7 +262,7 @@ function placeFightTut() {
   bub.style.setProperty('--ay', Math.max(16, Math.min(h - 40, r.top + r.height / 2 - y - 12)) + 'px');   // strzałka boczna na wysokości środka celu
 }
 let ftT = 0;
-const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQs === 1 || me.tutAb === 1 || me.tutPas === 1 || me.tutCook === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
+const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQs === 1 || me.tutAb === 1 || me.tutAbLv === 1 || me.tutAbLv === 3 || me.tutPas === 1 || me.tutCook === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
 requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
