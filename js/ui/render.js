@@ -1,6 +1,6 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
 import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
-import { isCraftEq, popSet, $, ASSETS_DIR, BAG, FSPDS, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
+import { isCraftEq, popSet, $, ASSETS_DIR, BAG, FSPDS, FSPD_UNL, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
 import { pediaCount, DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
@@ -82,8 +82,8 @@ function render() {
   const popupContainer = $('popup-container');
   let popupHtml = '';
   // ikony w popupach = ikony zakładek z menu (NAV_ICO): Artifacts – Upgrade Token, Dungeons – Spider Queen, wędka – Tackle Upgrade (rod1); 32 px, natywna skala
-  const popIco = k => `<img class="popico" src="${ASSETS_DIR}/${NAV_ICO[k]}" alt="" draggable="false">`;
-  if (me.unlPop) popupHtml += `<div class="popup-msg"><span class="pops">${popIco(me.unlPop.v)}<span><b>${me.unlPop.t}</b> unlocked!</span></span><button onclick="window.closeUnlPop()">X</button></div>`;   // FABUŁA: quest odblokował mechanikę (Abilities, Passives, Tackle Upgrade, Cooking)
+  const popIco = (k, ic) => `<img class="popico" src="${ASSETS_DIR}/${ic || NAV_ICO[k]}" alt="" draggable="false">`;   // ic = własna ikona (np. Fight Speed)
+  if (me.unlPop) popupHtml += `<div class="popup-msg"><span class="pops">${popIco(me.unlPop.v, me.unlPop.ic)}<span><b>${me.unlPop.t}</b> unlocked!</span></span><button onclick="window.closeUnlPop()">X</button></div>`;   // FABUŁA: quest odblokował mechanikę (Abilities, Passives, Tackle Upgrade, Cooking)
   if (unl('quests') && !me.questMsgClosed) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('art')}<span><b>Quests</b> and <b>Artifacts</b> unlocked!</span></span><button onclick="window.closeQuestMsg()">X</button></div>`;
   // START LOCHÓW: za wbicie 10 poziomu jednorazowo 3 Dungeon Tickety (me.tixGift = już dane; starsze postacie 10+ dostają je przy pierwszym wczytaniu)
   if (me.lvl >= 10 && !me.tixGift) { me.tixGift = 1; for (let n = 0; n < DUN_TIX_GIFT; n++) giveMatQuiet('dungeon_ticket'); say(`<b>Dungeons unlocked!</b> +${DUN_TIX_GIFT} <b class="t${MATS.dungeon_ticket.r}">${MATS.dungeon_ticket.name}s</b>`, 'crit'); }
@@ -677,12 +677,16 @@ function render() {
       sr.hidden = !show;
       if (show) sr.innerHTML = fightOn && seriesTot > 1 ? `<span class="serp">Fight ${seriesRun}/${seriesTot}</span>`
         : Array.from({ length: seriesMax() - 1 }, (_, i) => i + 2).map(n => `<button data-ser="${n}" class="${seriesN() === n ? 'on' : ''}"${busy ? ' disabled' : ''} data-tip="<b>Battle Series</b>Auto fights ${n} times in a row. Loot and rewards are collected together at the end. The series stops if you lose.">${n}x</button>`).join(''); }
-    // DEV: PRĘDKOŚĆ WALKI na lewo od Auto (1.5x / 2x / 2.5x / 3x) – ta sama wartość co Settings → Fight speed (test); klik w aktywny = powrót do 1x
-    if (DEV) { let fs = $('fspd'); if (!fs) { fs = document.createElement('div'); fs.id = 'fspd'; $('go').insertAdjacentElement('beforebegin', fs);
-        fs.addEventListener('click', e => { const b = e.target.closest('button[data-dspd]'); if (!b) return; const v = +b.dataset.dspd, nv = window.FIGHT_SPD === v ? 1 : v;
-          window.FIGHT_SPD = nv; try { localStorage.setItem('arena_fspd', String(nv)); } catch (er) {} fs.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.dspd === nv)); }); }
-      if (!fs.firstChild) fs.innerHTML = FSPDS.filter(v => v > 1).map(v => `<button data-dspd="${v}" data-tip="<b>Fight speed (DEV)</b>Shorter pauses and faster animations. Click again to go back to 1x.">${v}x</button>`).join('');
-      fs.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.dspd === window.FIGHT_SPD));
+    // PRĘDKOŚĆ WALKI na lewo od Auto: tylko stopnie odblokowane story questami (FSPD_UNL); klik = wybór (zapis w postaci, me.fspd), klik w aktywny = powrót do 1x.
+    // Działa od razu, także w trwającej walce (od następnego ruchu). Brak odblokowanych stopni → brak przycisków.
+    { const ok = FSPDS.filter(v => v > 1 && unl(FSPD_UNL[v]));
+      if (!ok.includes(me.fspd)) me.fspd = 1; window.FIGHT_SPD = me.fspd || 1;   // stopień nieodblokowany (np. inna postać) → 1x
+      let fs = $('fspd'); if (!fs) { fs = document.createElement('div'); fs.id = 'fspd'; $('go').insertAdjacentElement('beforebegin', fs);
+        fs.addEventListener('click', e => { const b = e.target.closest('button[data-dspd]'); if (!b) return; const v = +b.dataset.dspd;
+          me.fspd = me.fspd === v ? 1 : v; window.FIGHT_SPD = me.fspd; fs.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.dspd === me.fspd)); }); }
+      const key = ok.join(); if (fs.dataset.k !== key) { fs.dataset.k = key; fs.innerHTML = ok.map(v => `<button data-dspd="${v}" data-tip="<b>Fight speed ${v}x</b>Shorter pauses and faster animations. Same hits and turns. Click again to go back to 1x.">${v}x</button>`).join(''); }
+      fs.hidden = !ok.length;
+      fs.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.dspd === me.fspd));
       fs.style.visibility = $('go').style.visibility; }
   }   // AUTO: przed walką i w jej trakcie – gra walczy sama wg Battle Plan
   refreshTip();

@@ -208,19 +208,19 @@ export const STORY = [
   { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // give = projekt wędki (samouczek craftingu i łowienia)
   { g: 'Defeat Bear', ic: 'enemies/enemy_bear.png', k: 'kill', mob: 'Bear', n: 1, un: 'Quests', unl: 'quests' },   // razem z Quests odblokowuje Artifacts
   { g: 'Reach Heavy Slash level 3', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 3, un: 'Passives', unl: 'upg' },
-  { g: 'Reach level 10', ic: LV_IC, k: 'lvl', n: 10, ...tix(2) },
+  { g: 'Reach level 10', ic: LV_IC, k: 'lvl', n: 10, un: 'Fight Speed 1.5x', unl: 'spd15', unIc: 'ui/ft_time.png' },   // przyspieszenie walki (dawniej 2 Dungeon Tickets)
   { g: 'Catch 20 Crucian Carp', ic: 'fish/fish_carp.png', k: 'fish', fish: 'fish_carp', n: 20, un: 'Tackle Upgrade', unl: 'tackle' },   // 20 karasi = ulepszenie wędki i haczyka (po 10)
   { g: 'Reach 500 health', ic: HP_IC, k: 'hp', n: 500 },   // bez nagrody (dawniej Cooking + przepis Cooked Crucian Carp – Cooking odblokowuje teraz pierwszy przepis z ryby)
   { g: 'Defeat Necromancer', ic: 'enemies/enemy_necromancer.png', k: 'kill', mob: 'Necromancer', n: 1, ...tix(2) },
-  { g: 'Defeat Spiderling', ic: 'enemies/enemy_spiderling.png', k: 'kill', mob: 'Spiderling', n: 1, ...tok(1) },
+  { g: 'Defeat Spiderling', ic: 'enemies/enemy_spiderling.png', k: 'kill', mob: 'Spiderling', n: 1, un: 'Fight Speed 2x', unl: 'spd2', unIc: 'ui/ft_time.png' },   // dawniej 1 Upgrade Token
   { g: 'Reach Call to Arms level 4', ic: 'skills/abilities/ab_fury.png', k: 'ablv', ab: 'fury', n: 4, ...tok(1) },
   { g: 'Reach 800 health', ic: HP_IC, k: 'hp', n: 800, ...tix(2) },
   { g: 'Reach Heavy Slash level 6', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 6, ...tok(1) },
-  { g: 'Reach 80 Strength or Dexterity', ic: 'ui/stat_str.png', k: 'stat2', n: 80, ...tok(1) },
+  { g: 'Reach 80 Strength or Dexterity', ic: 'ui/stat_str.png', k: 'stat2', n: 80, un: 'Fight Speed 2.5x', unl: 'spd25', unIc: 'ui/ft_time.png' },   // dawniej 1 Upgrade Token
   { g: 'Learn your Ultimate', ic: 'skills/abilities/ab_storm.png', k: 'ult', n: 1, ...tix(2) },
   { g: 'Reach 1100 health', ic: HP_IC, k: 'hp', n: 1100, ...tok(1) },
   { g: 'Defeat Spider Servant', ic: 'enemies/enemy_spider_servant.png', k: 'kill', mob: 'Spider Servant', n: 1, ...tix(2) },
-  { g: 'Reach level 25', ic: LV_IC, k: 'lvl', n: 25, ...tok(2) },
+  { g: 'Reach level 25', ic: LV_IC, k: 'lvl', n: 25, un: 'Fight Speed 3x', unl: 'spd3', unIc: 'ui/ft_time.png' },   // dawniej 2 Upgrade Tokeny
   { g: 'Defeat Spider Queen', ic: 'enemies/enemy_spider_queen.png', k: 'kill', mob: 'Spider Queen', n: 1 },   // finał – nagroda do decyzji
 ];
 export const BEST_TIERS = [1, 5, 10, 25, 50];

@@ -753,7 +753,7 @@ document.addEventListener('click', e => {
     if (q && q.unl) {   // odblokowanie mechaniki + okienko „X unlocked!” + samouczek (fishing_bonus.js / fishing_fx.js)
       me.unl = me.unl || {}; me.unl[q.unl] = 1;
       nav = { abil: 'abil', upg: 'upg', quests: 'art', tackle: 'upgrade', cook: 'cook' }[q.unl];
-      if (q.unl !== 'quests') me.unlPop = { t: q.un, v: nav };   // Quests + Artifacts mają własne okienko (render.js, questMsgClosed)
+      if (q.unl !== 'quests') me.unlPop = { t: q.un, v: nav, ic: q.unIc };   // unIc = własna ikona okienka (Fight Speed)   // Quests + Artifacts mają własne okienko (render.js, questMsgClosed)
       if (q.unl === 'abil' && !me.tutAb) me.tutAb = 1;
       if (q.unl === 'upg' && !me.tutPas) me.tutPas = 1;
       if (q.unl === 'quests' && !me.tutQs) me.tutQs = 1;
