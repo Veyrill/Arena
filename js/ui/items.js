@@ -242,7 +242,7 @@ const NAV_ICO = { exp: 'weapon/weapon_sword.png', dun: 'enemies/enemy_spider_que
 // CRAFTING: widoczny, gdy jest co wytworzyć – nauczony jakikolwiek Crafting Design (zwoje się nie liczą, są dostępne od początku).
 const fishNavOn = () => knowsDesign('rod') || hasRod() || !!(fishing.caught && Object.keys(fishing.caught).length);
 const craftNavOn = () => !!(fishing.designs && Object.keys(fishing.designs).some(k => fishing.designs[k]));
-const NAV_LOCK = { fish: () => !fishNavOn() && !UNLOCK(), craft: () => !craftNavOn() && !UNLOCK(), abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), dun: () => me.lvl < 10 && !UNLOCK(), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – od 10 poziomu; Bestiary – quest 1 fabuły (DEV „odblokuj wszystko” pokazuje zawsze)
+const NAV_LOCK = { fish: () => !fishNavOn() && !UNLOCK(), craft: () => !craftNavOn() && !UNLOCK(), abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – zawsze widoczne (wejście do lochu nadal od 10 poziomu, DUN.req); Bestiary – quest 1 fabuły (DEV „odblokuj wszystko” pokazuje zawsze)
 function navLocks() {
   for (const k in NAV_LOCK) {
     const hide = NAV_LOCK[k](), b = document.querySelector(`#nav button[data-v="${k}"]`); if (b) b.hidden = hide;

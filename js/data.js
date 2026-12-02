@@ -207,7 +207,7 @@ export const STORY = [
   { g: 'Have 2 Wood', ic: 'materials/mat_wood.png', k: 'mat', mat: 'wood', n: 2 },   // bez nagrody (dawniej Quests + Artifacts)
   { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // give = projekt wędki (samouczek craftingu i łowienia)
   { g: 'Defeat Bear', ic: 'enemies/enemy_bear.png', k: 'kill', mob: 'Bear', n: 1, un: 'Quests', unl: 'quests' },   // razem z Quests odblokowuje Artifacts
-  { g: 'Reach Heavy Slash level 4', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 4, un: 'Passives', unl: 'upg' },
+  { g: 'Reach Heavy Slash level 3', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 3, un: 'Passives', unl: 'upg' },
   { g: 'Reach level 10', ic: LV_IC, k: 'lvl', n: 10, ...tix(2) },
   { g: 'Catch 20 Crucian Carp', ic: 'fish/fish_carp.png', k: 'fish', fish: 'fish_carp', n: 20, un: 'Tackle Upgrade', unl: 'tackle' },   // 20 karasi = ulepszenie wędki i haczyka (po 10)
   { g: 'Reach 500 health', ic: HP_IC, k: 'hp', n: 500 },   // bez nagrody (dawniej Cooking + przepis Cooked Crucian Carp – Cooking odblokowuje teraz pierwszy przepis z ryby)
