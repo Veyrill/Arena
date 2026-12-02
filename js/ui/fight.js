@@ -368,6 +368,7 @@ $('go').onclick = async ev => {
     __set_fightIo(null); refreshAb();   // ABILITIES: po walce sloty znów normalne
     { const sb = $('skillbar'); if (sb) sb.classList.remove('fighting'); } __set_atkQueued(false);
     fightOn = false; skipFight = false; fightTempo(1);
+    { const fs = $('fspd'); if (fs && !fs.hidden) me.fspdSeen = [...new Set([...(me.fspdSeen || []), ...[...fs.querySelectorAll('button')].map(b => +b.dataset.dspd)])]; }   // PRĘDKOŚĆ WALKI: nowe stopnie pulsują tylko do końca pierwszej walki (albo do kliknięcia)
     setBusy(false); setCdEnd(Date.now() + 1000); render();
   }
 };

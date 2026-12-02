@@ -688,7 +688,7 @@ function render() {
           fs.querySelectorAll('button').forEach(x => { x.classList.toggle('on', +x.dataset.dspd === me.fspd); x.classList.toggle('new', !me.fspdSeen.includes(+x.dataset.dspd)); }); }); }
       const key = ok.join(); if (fs.dataset.k !== key) { fs.dataset.k = key; fs.innerHTML = ok.map(v => `<button data-dspd="${v}" data-tip="<b>Fight speed ${v}x</b>Shorter pauses and faster animations. Same hits and turns. Click again to go back to 1x.">${v}x</button>`).join(''); }
       fs.hidden = !ok.length;
-      fs.querySelectorAll('button').forEach(x => { x.classList.toggle('on', +x.dataset.dspd === me.fspd); x.classList.toggle('new', !(me.fspdSeen || []).includes(+x.dataset.dspd)); });   // NOWY stopień pulsuje złotem, dopóki gracz go nie kliknie (mockups/fspd_pulse.html, wariant A)
+      fs.querySelectorAll('button').forEach(x => { x.classList.toggle('on', +x.dataset.dspd === me.fspd); x.classList.toggle('new', !(me.fspdSeen || []).includes(+x.dataset.dspd)); });   // NOWY stopień pulsuje złotem do końca pierwszej walki po odblokowaniu albo do kliknięcia (fight.js; mockups/fspd_pulse.html, wariant A)
       fs.style.visibility = $('go').style.visibility; }
   }   // AUTO: przed walką i w jej trakcie – gra walczy sama wg Battle Plan
   refreshTip();
