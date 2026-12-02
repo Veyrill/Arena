@@ -1,4 +1,4 @@
-# Arena – ID przedmiotów
+# Grindborn – ID przedmiotów
 
 Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 🧪 Panel → Spawn item.
 

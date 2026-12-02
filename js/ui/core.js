@@ -101,7 +101,7 @@ if (LAY_NEW) {
     const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; return e; };
     // A – górny pasek: logo, poziom / XP (tekst), buffy, Skill Points, złoto
     // A – górny pasek: logo, głowa, poziom + pasek XP pod nim, złoto (buffy i Skill Points schowane – SP widać w Passives)
-    const top = mk('header', 'topbar', `<div class="tlogo">ARENA</div><i class="hd tbhead"></i><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>`);
+    const top = mk('header', 'topbar', `<div class="tlogo">GRINDBORN</div><i class="hd tbhead"></i><div id="tb-who"></div><div id="tb-buffs"></div><span class="tsp"></span><div id="tb-cur"></div>`);
     w.prepend(top);
     $('tb-who').append($('lvl')); $('tb-buffs').append($('buffs-container')); $('tb-cur').append($('sp'), $('gold'));
     // pasek XP: pod walką, przyklejony do dołu ekranu (środkowa kolumna), nad jego środkiem obecny poziom; tekst poziomu w górnym pasku schowany

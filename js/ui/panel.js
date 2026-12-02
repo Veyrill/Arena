@@ -208,7 +208,7 @@ function spawnItem(id, r = 0, qty = 1) {
     else if (act === 'export') {   // zapis do pliku JSON (najpierw aktualny stan)
       saveGame();
       const txt = localStorage.getItem(SAVE_KEY) || '{}', d = new Date(Date.now()), pad = x => String(x).padStart(2, '0');
-      const name = `arena_save_lv${me.lvl}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+      const name = `grindborn_save_lv${me.lvl}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
       const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
       const l = document.createElement('a'); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       say(`Save exported (${name})`);
@@ -236,7 +236,7 @@ function spawnItem(id, r = 0, qty = 1) {
     if (e.target.id === 'dvfile' && e.target.files[0]) {   // import: wczytanie pliku, nadpisanie zapisu DEV i restart gry
       const f = e.target.files[0], rd = new FileReader();
       rd.onload = () => {
-        try { JSON.parse(rd.result); } catch (er) { alert('This file is not a valid Arena save.'); return; }
+        try { JSON.parse(rd.result); } catch (er) { alert('This file is not a valid Grindborn save.'); return; }
         if (!confirm(`Load save "${f.name}"? Your current ${DEV ? 'DEV ' : ''}game will be replaced.`)) return;
         resetSave();   // blokuje autozapis, żeby nie nadpisał importu przed przeładowaniem
         try { localStorage.setItem(SAVE_KEY, rd.result); } catch (er) {}
@@ -670,7 +670,7 @@ function tscrWins(root) {
   const settings = () => { open('Settings', $('body-set'), '<button class="tb main" data-t="back">Back</button>');
     win.querySelector('.twin').style.width = 'min(900px,90vw)'; renderSettings(); };
   const credits = () => open('Credits', `<div style="width:min(560px,80vw);text-align:center">`
-    + `<p><b>Arena</b><br>Game design and code: Veyrill</p>`
+    + `<p><b>Grindborn</b><br>Game design and code: Veyrill</p>`
     + `<p><b>Pixel art</b><br>Made with PixelLab</p>`
     + `<p><b>Music and sounds</b><br>Generated live in the game (Web Audio)</p>`
     + `<p><b>Fonts</b> (SIL Open Font License)<br>Pixelify Sans, Silkscreen, Teko, Alegreya Sans, Bebas Neue, Barlow Condensed, Bungee, Cascadia Mono, Pixeloid Sans (GGBotNet)<br>Pixel Operator by Jayvee Enaguas (CC0)<br>m5x7 and m6x11 by Daniel Linssen</p>`
@@ -714,7 +714,7 @@ function showTitle() {
   // (tytuł: width:auto – bez tego dziedziczył szerokość 90 px z logo górnego paska i wystawał w prawo; padding-left = letter-spacing, żeby napis był na środku)
   const ov = document.createElement('div'); ov.id = 'title'; ov.className = 'tscr';
   ov.innerHTML = `<div class="tbgs"><div class="tbio"></div><div class="tbio off"></div></div><div class="tvig"></div><div class="tin">`
-    + `<div><div class="tlogo">ARENA</div></div>`   // (podpis „A COZY PIXEL RPG” usunięty)
+    + `<div><div class="tlogo">GRINDBORN</div></div>`   // (podpis „A COZY PIXEL RPG” usunięty)
     + `<div class="tmenu"><button class="tb main" data-t="play">Play</button><button class="tb" data-t="set">Settings</button>`
     + `<button class="tb" data-t="cred">Credits</button>${window.arenaApp ? '<button class="tb" data-t="quit">Quit</button>' : ''}</div></div>`
     + `<div class="tslots" hidden></div><div class="tver">${GAME_VER}${DEV ? ' · DEV' : ''}</div>`;

@@ -5,6 +5,10 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
+// FOLDER DANYCH: zawsze %APPDATA%/arena (z czasów roboczej nazwy Arena) – tam są zapisy (localStorage) i arena-settings.json.
+// Bez tego build z productName „Grindborn” użyłby nowego folderu %APPDATA%/Grindborn i gracz straciłby zapisy.
+app.setPath('userData', path.join(app.getPath('appData'), 'arena'));
+
 const SETTINGS = () => path.join(app.getPath('userData'), 'arena-settings.json');
 const loadSettings = () => { try { return JSON.parse(fs.readFileSync(SETTINGS(), 'utf8')); } catch (e) { return {}; } };
 const saveSettings = s => { try { fs.writeFileSync(SETTINGS(), JSON.stringify(s)); } catch (e) {} };
@@ -17,7 +21,7 @@ function createWindow() {
     fullscreen: !!settings.fullscreen, // ostatnio wybrany tryb
     backgroundColor: '#000000',        // czarne tło od razu (bez białego błysku przy starcie; strona też jest czarna, dopóki gra się nie zbuduje)
     autoHideMenuBar: true,
-    title: 'Arena',
+    title: 'Grindborn',
     webPreferences: {
       devTools: !app.isPackaged,       // narzędzia deweloperskie tylko w trakcie pracy, nie w wersji dla gracza
       preload: path.join(__dirname, 'preload.js')   // most do gry: window.arenaApp (tryb pełnoekranowy)
