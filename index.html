@@ -1169,7 +1169,7 @@ body[data-lvb=e]{--lvbimg:url(assets/ui/level/ui_level_e.png)}body[data-lvb=f]{-
 body.lay-new:not([data-lvb=circle])[data-lvf=silk] #xplv b{font-family:'Silkscreen',monospace!important;font-weight:700!important;font-size:24px!important;letter-spacing:0;transform:translateY(-2px)}   /* korekta: środek cyfr = środek ramki (zmierzone) */
 body.lay-new:not([data-lvb=circle])[data-lvf=bungee] #xplv b{font-family:'Bungee',sans-serif!important;font-weight:400!important;font-size:25px!important}
 /* LICZBY XP: nie ma ich na końcu paska – tylko w dymku po najechaniu na pasek albo odznakę poziomu */
-body.lay-new #xptx{display:none}
+body.lay-new #xptx{display:none!important}   /* !important – animacja przyrostu XP (numPop w fishing_fx.js) ustawia display:inline-block w stylu elementu i napis wracał */
 /* OZDOBNE ROGI „Węzeł” (Settings → Corner ornaments, układ New) – NA RAZIE TEST TYLKO NA OKNIE EKWIPUNKU BOHATERA:
    4 rogi 48×48 z assets/ui/corners zamiast rombów; ::before nad panelem (inset −4 px), pod treścią (z-index −1 w kontekście panelu), ::after (drugi romb) ukryty */
 body.lay-new[data-orn=on] #eqcard{position:relative!important;z-index:0!important}
