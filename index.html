@@ -1129,6 +1129,16 @@ body:not(.hpv-off) .arena .bar .hpv{left:8px}
 /* TŁO STRONY (TEST, Settings → Background): czarne tło za panelami; panele i ich wnętrza (--bg w środku wierszy) bez zmian */
 body.lay-new[data-bgk=black]{background:#000}
 body.lay-new[data-bgk=black] :is(#xpdock,#dock){background:#000}
+/* ŚCIANA Z CEGIEŁ (Settings → Background → Brick wall, wariant F1): kafelek 32×16 ×3 (assets/ui/bg/bg_brick.png) + winieta na html::before,
+   ciepła poświata pochodni w dolnych rogach migocze na html::after (4 kroki, 1,2 s); body i doki przezroczyste, żeby ściana była widoczna między panelami */
+body.lay-new[data-bgk=brick]{background:transparent}
+body.lay-new[data-bgk=brick] :is(#xpdock,#dock){background:transparent}
+html:has(body.lay-new[data-bgk=brick]){background:#0b0a09}
+html:has(body.lay-new[data-bgk=brick])::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;image-rendering:pixelated;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_brick.png) 0 0/96px 48px repeat}
+html:has(body.lay-new[data-bgk=brick])::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:bgtorch 1.2s steps(4) infinite;
+  background:radial-gradient(520px 520px at 0% 100%,rgba(255,140,40,.16),transparent 70%),radial-gradient(520px 520px at 100% 100%,rgba(255,140,40,.16),transparent 70%)}
+@keyframes bgtorch{0%{opacity:1}30%{opacity:.8}55%{opacity:1}80%{opacity:.88}}
 /* ODZNAKA POZIOMU NA PASKU XP (TEST, Settings → Level badge): ramki z PixelLab (assets/ui/level/ui_level_a…h.png, 32×32 ×2 = 64 px) zamiast złotego koła;
    liczba złota na ciemnym środku ramki. 'circle' = dotychczasowe koło (bez zmian) */
 body.lay-new:not([data-lvb=circle]) #xpdock{padding:40px 6px 26px;overflow:hidden}   /* ramka nie wystaje poza dół kolumny (inaczej pasek przewijania) – dół ramki może być lekko przycięty */   /* ramka ×3 (96 px) na środku paska – mniej miejsca u góry, więcej na dole (nie wychodzi poza ekran) */
