@@ -113,7 +113,7 @@ if (LAY_NEW) {
     l.append(eqCard, mk('div', 'stats-tab', '<div class="stnew stsheet"></div>'));
     // OKNO WYSKAKUJĄCE (prawy dolny róg, nad paskiem przycisków): plecak albo lista questów – otwierane przyciskami Backpack / Quests z paska
     const pop = mk('div', 'popwin', '<button class="popx">X</button>'); w.appendChild(pop); pop.append($('invcard'), $('quest-side'), mk('div', 'qlocked', 'Quests unlock at level 5.'));
-    $('invcard').append(mk('div', 'invfoot')); $('invfoot').append($('gold'), $('sellbtn'));   // ZŁOTO: w dolnym pasku plecaka, po lewej (naprzeciw Sell)   // Sell w prawym dolnym rogu okna plecaka (X zajmuje prawy górny)
+    $('invcard').append(mk('div', 'invfoot')); $('invfoot').append($('sellbtn')); $('stats-tab').append($('gold'));   // ZŁOTO (2026-12-03): prawy dolny róg okna statystyk – zawsze widoczne, bez otwierania plecaka   // Sell w prawym dolnym rogu okna plecaka (X zajmuje prawy górny)
     $('invcard').prepend(mk('div', 'bagbar'));   // pusty pas u góry okna plecaka na X (X nie wchodzi na sloty)
     eqCard.id = 'eqcard'; eqCard.firstElementChild.classList.add('eqhead');   // górny wiersz okna postaci: przyciski stron 1 / 2
     // PRZEŁĄCZNIK STRON (układ New): „‹ COMBAT ›” / „‹ FISHING ›” ze strzałkami i kropkami stron zamiast przycisków 1 / 2 (obie strzałki przełączają na drugą stronę)

@@ -840,6 +840,12 @@ body.lay-new #invfoot{display:flex;justify-content:space-between;align-items:cen
 /* ZŁOTO w dolnym pasku plecaka: moneta 32 px (16 ×2) i liczba 32 px */
 body.lay-new #invfoot .gold{border:0;background:none;padding:0 0 0 4px}body.lay-new #invfoot .gold b{display:flex;align-items:center;gap:8px;font-weight:normal;color:#e8c96a;font-size:32px;font-family:var(--numf),monospace;line-height:1;text-shadow:2px 2px 0 #000}body.lay-new #invfoot .gold img{vertical-align:0!important;display:block}
 body.lay-new #invfoot .gold b>span{translate:-7px 3px}body.lay-new #invfoot .gold b>img{translate:0 2px}   /* z edytora UI (font cascadia) */
+/* ZŁOTO W OKNIE STATYSTYK (2026-12-03): okno statystyk wydłużone do dołu kolumny, złoto w prawym dolnym rogu; Sell sam w pasku plecaka (po prawej) */
+body.lay-new #invfoot{justify-content:flex-end}
+body.lay-new #lcol>#stats-tab{flex:1 1 auto;display:flex;flex-direction:column}
+body.lay-new #stats-tab>.gold{margin-top:auto;align-self:flex-end;border:0;background:none;padding:6px 4px 0 0}
+body.lay-new #stats-tab>.gold b{display:flex;align-items:center;gap:8px;font-weight:normal;color:#e8c96a;font-size:28px;font-family:var(--numf),monospace;line-height:1;text-shadow:2px 2px 0 #000}
+body.lay-new #stats-tab>.gold img{vertical-align:0!important;display:block;translate:0 1px}
 body.lay-new #popwin #invcard{background:#1c1c1e!important}   /* okno plecaka: grafitowe tło (jak tabliczka łupu) – brązowe sloty się odcinają */
 body.lay-new #bagbar{height:34px;margin:0 0 10px;padding:0!important;border-bottom:2px solid #5a4c32;box-shadow:0 1px 0 #000}   /* okno plecaka: pas na X oddzielony złotą linią */
 body.lay-new #quest-side>h2{height:34px;margin:0 0 10px!important;box-sizing:border-box;padding-bottom:8px;border-bottom:2px solid #5a4c32;box-shadow:0 1px 0 #000}   /* okno questów: nagłówek jak pas X w plecaku (złota linia pod spodem); padding-bottom 8 px – napis i licznik na wysokości środka X */
@@ -1129,7 +1135,7 @@ body[data-font=m6x11]{line-height:1.25}
 /* 1) wszystko w grze, dymkach i efektach = 16 px; poza tym: ikony-emoji (.ic), strzałki ◀ ▶, „+”, numer poziomu (Settings → Level number), ekran startowy / pauza (.tscr) */
 body[data-font=m6x11] :is(.wrap *,#tutbub,#tutbub *,.fx-float,.fx-float *,.fx-spark,.fx-setfull):not(.ic,.ic *,.plus,#xplv,#xplv *,#skillreset,.tscr *){font-size:16px!important}
 /* 2) duże napisy = 32 px, krytyk = 64 px (dodatkowe :not(#…) tylko podbijają ważność reguły ponad punkt 1) */
-body[data-font=m6x11] :is(.tlogo,#invfoot .gold b,#invfoot .gold b span,.epv .pvxp,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
+body[data-font=m6x11] :is(.tlogo,#invfoot .gold b,#invfoot .gold b span,#stats-tab>.gold b,#stats-tab>.gold b span,.epv .pvxp,.stsheet .str b,.pvst b,.pvgo,.dmgnum,.fx-float.big,.fx-float .fx-lvl,.fx-b-head):not(.dmgnum:is(.burn,.bleed)):not(.tscr *):not(#_m6a):not(#_m6b):not(#_m6c){font-size:32px!important}
 body[data-font=m6x11] .dmgnum.crit:not(#_m6a):not(#_m6b):not(#_m6c):not(#_m6d){font-size:64px!important}
 body[data-font=m6x11] #stats-tab#stats-tab .stsheet .stn{font-size:24px!important}   /* opisy w panelu statystyk (Strength, Damage…) 24 px */
 /* ikony w panelu statystyk na wysokości wielkich liter m6x11 (24 px): ikona 2 px wyżej, napis 1 px niżej – środki się pokrywają */
