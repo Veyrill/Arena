@@ -1,4 +1,4 @@
-import { __set_sayMute, floatText, flyToInv, knowsDesign, sayMute } from './fishing_fx.js';
+import { __set_sayMute, floatText, flyMade, flyToInv, knowsDesign, sayMute } from './fishing_fx.js';
 import { flashNav, matIco, wpnDmg } from './items.js';
 import { render, say, toggleFishing } from './render.js';
 import { CRAFT_EQ, TOKEN_UPG, DEV, SL, NAMES, RAR, ST, LOCS, ACTS, ALL_LOCS, ACT_START, DUN, DUNS, UPG, upgBranch, upgPos, SKILL_ICON_CENTER, MATS, FISH, FISH_LOCKED, R, I, P, UNIQUES, makeUnique, FIXED_ITEMS, makeFixed, FISH_SETS, GEAR_SETS, namesFor, devFlag, DEV_TIME, PANEL_KEY, setTimeOff } from '../data.js';
@@ -656,6 +656,8 @@ window.clickFishAvatar = () => {
   fishing.guides = fishing.guides || {}; fishing.guides[fishing.sel] = guidesGot(fishing.sel) + 1;
   giveGuide();
   render();
+  // ANIMACJA: Fishing Guide wylatuje z okna ryby do swojej komórki w plecaku (albo do ikony plecaka), komórka podskakuje, obok „+1 Fishing Guide”
+  const fr = document.querySelector('#fish-avatar .fish-av-frame'); if (fr && fr.offsetParent) flyMade(fr, inv.find(x => x.isGuide));
 };
 document.head.insertAdjacentHTML('beforeend', '<style>'
   + '.fdrops-lbl{font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 4px}'
