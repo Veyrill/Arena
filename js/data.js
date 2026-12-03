@@ -708,7 +708,10 @@ export const makeFixed = k => { const u = FIXED_ITEMS[k]; const o = { sl: u.sl, 
 // STATYSTYKI I KOSZTY TYMCZASOWE (do dostrojenia): średni losowy przedmiot tej rzadkości na poziomie bossa +10%.
 // img: na razie wygląd zwykłego ekwipunku aktu 1 – docelowo własne sprite'y.
 Object.assign(FIXED_ITEMS, {
+  // Timber Shield (8001) – usunięta z przepisów 2026-12-03 (zastąpiona przez Wildwood Pendant); wpis zostaje dla starych zapisów, ID zarezerwowane
   timber_shield: { sl: 'shield', r: 1, name: 'Timber Shield', crafted: 1, s: { arm: 21, con: 5 }, req: 6, val: 100, img: 'shield/shield_wood.png', e: '🛡️' },
+  // Wildwood Pendant (8016) – wisior z przepisu Forest (zamiast Timber Shield), żeby amulet był dostępny od początku gry; statystyki TYMCZASOWE
+  wildwood_pendant: { sl: 'amulet', r: 1, name: 'Wildwood Pendant', crafted: 1, s: { str: 3, con: 3 }, req: 6, val: 100, img: 'amulet/amulet_emerald.png', e: '📿' },
   bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, req: 6, val: 200, img: 'gloves/gloves_fur.png', e: '🧤' },
   bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, req: 12, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
   skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], req: 12, val: 300, img: 'weapon/weapon_mace.png', e: '🔨' },
@@ -728,7 +731,7 @@ Object.assign(FIXED_ITEMS, {
 // PRZEPISY: biome = biom aktu 1 (LOCS), boss = przepis z pierwszego zabicia bossa, mats / gold = koszt (TYMCZASOWY)
 // kolejność w biomie = kolejność kafelków w Crafting → Gear (2 zwykłe, potem bossowy)
 export const CRAFT_EQ = [
-  { biome: 'Forest', to: 'timber_shield', boss: 0, mats: [['meat', 3], ['wood', 3]], gold: 100 },
+  { biome: 'Forest', to: 'wildwood_pendant', boss: 0, mats: [['meat', 3], ['wood', 3]], gold: 100 },   // dawniej Timber Shield
   { biome: 'Forest', to: 'wolfhide_cap', boss: 0, mats: [['meat', 4], ['wood', 3]], gold: 50 },
   { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['claw', 2], ['wood', 5]], gold: 150 },
   { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 6]], gold: 200 },

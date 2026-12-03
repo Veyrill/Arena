@@ -265,7 +265,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6308 | Crafting Design: Sea Raider Lantern |
 | 6309 | Crafting Design: Ring of the Tide |
 | 6310 | Crafting Design: Stick and String (nagroda za quest 5 fabuły – Have 200 gold; wcześniej drop z Forest; crafting: 2 Wood + 200 złota) |
-| 6311 | Crafting Design: Timber Shield (Forest 5%) |
+| 6311 | ~~Crafting Design: Timber Shield~~ (usunięty – zastąpiony przez 6326, ID zarezerwowane) |
 | 6312 | Crafting Design: Bearclaw Gauntlets (pierwsze zabicie Bear) |
 | 6313 | Crafting Design: Bone Helm (Graveyard 5%) |
 | 6314 | Crafting Design: Skullcrusher (pierwsze zabicie Necromancer) |
@@ -280,6 +280,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6323 | Crafting Design: Frostbite Gloves (Tundra 5%) |
 | 6324 | Crafting Design: Scarab Helm (Desert 5%) |
 | 6325 | Crafting Design: Magma Gauntlets (Volcano 5%) |
+| 6326 | Crafting Design: Wildwood Pendant (Forest 7%) |
 
 ## Other
 
@@ -352,7 +353,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 
 | ID | Nazwa |
 |---|---|
-| 8001 | Timber Shield (Uncommon; przepis: Forest 5%) |
+| 8001 | ~~Timber Shield~~ (usunięty z przepisów 2026-12-03 – zastąpiony przez Wildwood Pendant 8016; stare sztuki działają, ID zarezerwowane) |
 | 8002 | Bearclaw Gauntlets (Rare; przepis: pierwsze zabicie Bear) |
 | 8003 | Bone Helm (Uncommon; przepis: Graveyard 5%) |
 | 8004 | Skullcrusher (Rare; przepis: pierwsze zabicie Necromancer) |
@@ -367,3 +368,4 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 8013 | Frostbite Gloves (Uncommon; przepis: Tundra 5%) |
 | 8014 | Scarab Helm (Uncommon; przepis: Desert 5%) |
 | 8015 | Magma Gauntlets (Uncommon; przepis: Volcano 5%) |
+| 8016 | Wildwood Pendant (Uncommon, amulet; przepis: Forest 7%, zamiast Timber Shield) |

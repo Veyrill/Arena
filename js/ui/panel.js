@@ -92,6 +92,9 @@ CRAFT_EQ_KEYS.forEach((k, n) => regI(6311 + n, 'Crafting Design', makeDesign(k).
 const CRAFT_EQ_KEYS2 = ['wolfhide_cap', 'gravewalker_boots', 'frostbite_gloves', 'scarab_helm', 'magma_gauntlets'];
 CRAFT_EQ_KEYS2.forEach((k, n) => regI(8011 + n, 'Crafted gear', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));
 CRAFT_EQ_KEYS2.forEach((k, n) => regI(6321 + n, 'Crafting Design', makeDesign(k).name, () => makeDesign(k), { design: k }));
+// Wildwood Pendant (przepis Forest zamiast Timber Shield – 8001 / 6311 zarezerwowane): przedmiot 8016, projekt 6326
+regI(8016, 'Crafted gear', FIXED_ITEMS.wildwood_pendant.name, () => makeFixed('wildwood_pendant'), { fixed: 'wildwood_pendant' });
+regI(6326, 'Crafting Design', makeDesign('wildwood_pendant').name, () => makeDesign('wildwood_pendant'), { design: 'wildwood_pendant' });
 regI(6401, 'Other', GUIDE.name, () => ({ isGuide: 1, sl: 'guide', r: GUIDE.r, name: GUIDE.name, qty: 1, val: GUIDE.val, s: {} }), { guide: true, stack: true });
 regI(6402, 'Other', CHEST.name, () => makeChest(), { chest: true, stack: true });
 regI(6403, 'Other', BANNER.name, () => makeBanner(), { banner: true });   // War Banner – Battle Series +1
