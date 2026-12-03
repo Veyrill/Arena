@@ -138,10 +138,10 @@ LOCS.flatMap(l => l.mobs).forEach((m, i, all) => { m.sl = m.l; m.l = Math.round(
 LOCS.forEach(l => l.mobs.forEach(m => {
   m.mats = [];
   if(l.n === 'Forest') {
-    // Forest: losowanie materiału 60% (m.matCh), podział Meat 1 : Wood 1 → Meat 30%, Wood 30% (było: 45%, Meat 30% / Wood 15%)
-    m.mats = [['meat', 0.5]];
-    m.mats.push(['wood', 0.5, true]);   // Wood z każdego przeciwnika w lesie
-    m.matCh = 0.6;
+    // Forest (2026-12-03): Meat i Wood – KAŻDY osobne losowanie 60% (m.matSolo) + ochrona przed pechem: najpóźniej w 3. walce
+    // (po 2 walkach bez danego materiału szansa 100%; licznik me.matDry[klucz] – items.js dropPool / rollDrops)
+    m.mats = [['meat', 0.6], ['wood', 0.6]];
+    m.matSolo = true;
   }
   // Cmentarz: kości z każdego przeciwnika (także z Nekromanty)
   if(l.n === 'Graveyard') m.mats = [['bone', 0.5]];

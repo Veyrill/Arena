@@ -378,6 +378,8 @@ const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(
 //  • przedmioty specjalne (Upgrade Token, Light Bag, War Banner, projekt wędki): każdy własne losowanie ze swoją szansą.
 // Średnio: ekwipunek ok. 82% walk (maks. 2 walki z rzędu bez), materiał 45%, walka bez niczego (poza złotem i XP) ok. 10%.
 const GEAR_CH = 0.80, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.45;
+// OCHRONA PRZED PECHEM dla materiałów z osobnym losowaniem (mob.matSolo – Forest: Meat i Wood): po MAT_PITY walkach bez materiału kolejna daje go na 100%
+const MAT_PITY = 2;
 // PRZEPIS NA EKWIPUNEK (Crafting Design, Crafting → Gear): boss biomu aktu 1 = przepis bossowy na 100% (czyli przy pierwszym zabiciu),
 // zwykły przeciwnik biomu = każdy zwykły przepis osobno CRAFT_EQ_CH (7%); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
 // zwraca listę { k, p } (pusta, gdy nic nie zostało do zdobycia)
@@ -392,20 +394,20 @@ function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walk
   if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
   if (exp) bagDrops(mob, extra).forEach(bk => P.push({ p: BAGS[bk].ch, k: 'bag', bk, give: () => { markBag(bk); put(makeBag(bk), 'crit'); } }));   // torba aktu (raz w grze)
   const mats = (mob.mats || []), mw = mats.reduce((a, x) => a + x[1], 0);   // materiały: jedno losowanie MAT_CH, podział wg szans z data.js
-  const own = k => k == 'upgrade_token' || k == 'dungeon_ticket' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
-  for (const [k, ch] of mobMats(mob)) if (exp || (k != 'upgrade_token' && k != 'dungeon_ticket')) P.push({ p: own(k) ? ch : (mob.matCh ?? MAT_CH) * ch / mw, grp: own(k) ? '' : 'mat', k, give: () => { if (!exp) return giveMat(k); const d = MATS[k]; loot.push({ sl: d.sl, r: d.r || 0, name: d.name, mat: 1, qty: 1, val: d.val, s: {}, _mk: k }); say(`Loot: <b class="t${d.r || 0}">${d.name}</b>`); } });   // _mk: klucz materiału (po Collect → giveMat)
+  const own = k => mob.matSolo || k == 'upgrade_token' || k == 'dungeon_ticket' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
+  for (const [k, ch] of mobMats(mob)) if (exp || (k != 'upgrade_token' && k != 'dungeon_ticket')) P.push({ p: own(k) ? (mob.matSolo && ((me.matDry || {})[k] || 0) >= MAT_PITY ? 1 : ch) : (mob.matCh ?? MAT_CH) * ch / mw, p0: own(k) ? ch : undefined, dry: mob.matSolo ? k : '', grp: own(k) ? '' : 'mat', k, give: () => { if (!exp) return giveMat(k); const d = MATS[k]; loot.push({ sl: d.sl, r: d.r || 0, name: d.name, mat: 1, qty: 1, val: d.val, s: {}, _mk: k }); say(`Loot: <b class="t${d.r || 0}">${d.name}</b>`); } });   // _mk: klucz materiału (po Collect → giveMat)
   const g0 = mats.length ? GEAR_CH : GEAR_SOLO;   // p0 = szansa bazowa (lista Drops), p = z ochroną przed pechem
   if (mob.drop && mob.drop.length) P.push({ p: Math.min(1, g0 + (mats.length ? GEAR_PITY * (me.gearDry || 0) : 0)), p0: g0, grp: 'gear', k: 'gear', give: () => put(mk(mob.drop, me.lvl < 10 && Math.random() < 0.10 ? 'weapon' : undefined, undefined, actOfMob(mob))) });   // poniżej 10 poziomu: +10 pkt proc. szansy, że przedmiot to broń
   return P;
 }
 // losowanie łupu z puli dropPool: każdy typ osobno (opis przy GEAR_CH)
 function rollDrops(P) {
-  for (const d of P) if (d.grp !== 'mat') { const hit = Math.random() < d.p; if (d.grp === 'gear') me.gearDry = hit ? 0 : (me.gearDry || 0) + 1; if (hit) d.give(); }
+  for (const d of P) if (d.grp !== 'mat') { const hit = Math.random() < d.p; if (d.grp === 'gear') me.gearDry = hit ? 0 : (me.gearDry || 0) + 1; if (d.dry) { me.matDry = me.matDry || {}; me.matDry[d.dry] = hit ? 0 : (me.matDry[d.dry] || 0) + 1; } if (hit) d.give(); }
   const M = P.filter(d => d.grp === 'mat'); let roll = Math.random();
   if (M.length) { const x = M.find(d => (roll -= d.p) < 0); if (x) x.give(); }
 }
 const dropTip = m => { const L = mobMats(m),  bd = bannerDropOk(m), bz = bd ? makeBanner() : null;
-  const pool = dropPool(m), gp = (pool.find(d => d.k == 'gear') || {}).p0, mp = k => (pool.find(d => d.k == k) || {}).p || 0;   // szanse jak w losowaniu (dropPool), ekwipunek – bazowa bez ochrony przed pechem
+  const pool = dropPool(m), gp = (pool.find(d => d.k == 'gear') || {}).p0, mp = k => (d => d ? d.p0 ?? d.p : 0)(pool.find(d => d.k == k));   // szanse jak w losowaniu (dropPool), ekwipunek – bazowa bez ochrony przed pechem
   // wiersze jako [rodzina, rzadkość, szansa %, html] – sortowanie: rodzinami (0 ekwipunek, 1 materiały, 2 przedmioty specjalne),
   // w rodzinie od najsłabszej rzadkości do najlepszej (najlepsza na dole), przy tej samej rzadkości – od najbardziej prawdopodobnego
   const row = (icn, cls, name, p, f = 0, r = 0) => [f, r, p, `<span class='drrow'>${icn}<span class='${cls}'>${name}</span><em>${+p.toFixed(1)}%</em></span>`];
