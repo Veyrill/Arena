@@ -22,6 +22,10 @@ const SLOT_PH = {
   2: { weapon: 'fishing_rods/rod1.png', helm: 'fishing_gear/helm_boonie.png', armor: 'fishing_gear/armor_parka.png', lantern: 'fishing_gear/lantern.png', hook: 'fishing_hook/fhook1.png',
        ring: 'fishing_gear/ring_whisker.png', ring2: 'fishing_gear/ring_whisker.png', amulet: 'fishing_gear/amulet_whisker.png', boots: 'fishing_gear/boots_wellies.png', trinket: 'fishing_gear/trinket_whisker_charm.png' }
 };
+// ZNACZKI NA POLU PRZEDMIOTU (plecak i okno łupu): torba = kremowy plus w prawym dolnym rogu (rozszerzenie plecaka),
+// sprzęt = szewron w lewym górnym rogu: zielony ^ lepszy, czerwony v gorszy niż założony (cmpGear)
+const cellMarks = i => (i.isBag ? `<img class="bagplus" src="${ASSETS_DIR}/ui/bag_plus.png" alt="">` : '')
+  + (c => c > 0 ? `<img class="upg" src="${ASSETS_DIR}/ui/cmp_up.png" alt="" title="Better than equipped">` : c < 0 ? `<img class="upg dn" src="${ASSETS_DIR}/ui/cmp_dn.png" alt="" title="Worse than equipped">` : '')(cmpGear(i));
 const slotPh = k => { const f = (SLOT_PH[equipPage] || {})[k]; return f ? `<img class="slph" src="${ASSETS_DIR}/${f}" alt="" draggable="false" onerror="this.remove()">` : ''; };
 function renderSlots() {
   const currentEq = (equipPage === 1) ? eq1 : eq2;
@@ -176,7 +180,7 @@ function render() {
   { const spShow = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl));   // punkty z poziomów jeszcze niepokazanych (XP leci / opóźnienie level-upu) dochodzą razem z animacją
     if (spEl) { spEl.hidden = spShow < 1; spEl.innerHTML = `<b>${spShow} ${spIco(16)}</b>`; } }   // tylko liczba + gwiazda (bez napisu)
   $('gold').innerHTML = LAY_NEW ? `<b>${goldIco(32)}<span>${holdGold ?? window.G_GLOBAL}</span></b>` : `<b>${holdGold ?? window.G_GLOBAL} ${goldIco(16)}</b>`;   // New: moneta 32 px przed liczbą (pasek plecaka)   // tylko liczba + moneta (bez napisu)   // holdGold: stara kwota, dopóki nie dolecą monety   // panel pod ekwipunkiem: ikona monety
-  $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}${i.isBag ? `<img class="bagplus" src="${ASSETS_DIR}/ui/bag_plus.png" alt="">` : ''}${(c => c > 0 ? `<img class="upg" src="${ASSETS_DIR}/ui/cmp_up.png" alt="" title="Better than equipped">` : c < 0 ? `<img class="upg dn" src="${ASSETS_DIR}/ui/cmp_dn.png" alt="" title="Worse than equipped">` : '')(cmpGear(i))}</div>`).join('');
+  $('inv').innerHTML = inv.map((i, n) => `<div class="cell r${i.r || 0}${i.fresh ? ' new' : ''}${i.req && me.lvl < i.req ? ' noreq' : ''}" draggable="true" data-n="${n}" data-it="inv:${n}">${invIco(i)}${(i.qty && i.qty > 1) || (i.isScroll && i.qty > 1) ? `<span class="qty">${i.qty}</span>` : ''}${cellMarks(i)}</div>`).join('');
   { const t = performance.now(); $('inv').querySelectorAll('.cell.r3,.cell.r4').forEach(c => c.style.animationDelay = -(t % (c.classList.contains('r4') ? 2000 : 2400)) + 'ms'); }   // POŁYSK Epic / Legendary: faza liczona od zegara – przebudowa plecaka nie restartuje pulsowania
   { const free = invFree(), cap = invCap(); if (free > 0 && free !== Infinity) $('inv').insertAdjacentHTML('beforeend', '<div class="cell em"></div>'.repeat(free));   // wolne miejsca (bez kłódek)
     const ic = $('invcap'); if (ic) { ic.textContent = cap === Infinity ? '' : `${inv.length} / ${cap}`; ic.classList.toggle('full', inv.length >= cap); }
@@ -623,11 +627,11 @@ function render() {
   $('loot').hidden = !(expRes && expRes.win && !fightOn);
   // układ New: tabliczka łupu – rząd przedmiotów, pod nim kula XP + liczba i moneta + liczba (bez napisu XP)
   if (!$('loot').hidden && LAY_NEW) $('loot').innerHTML = `<div class="li">${expRes.loot.length
-    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('')
+    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}${cellMarks(i)}</div>`).join('')
     : expRes.had ? '' : `<small>No loot</small>`}</div>`
     + `<div class="lr">${expRes.xp ? `<span class="x"><img src="${ASSETS_DIR}/ui/ui_xp.png" alt="" draggable="false"><b>+${expRes.xp}</b></span>` : ''}<span class="g"><img src="${ASSETS_DIR}/ui/ui_coin.png" alt="" draggable="false"><b>+${expRes.gold}</b></span></div>`;
   else if (!$('loot').hidden) $('loot').innerHTML = (expRes.loot.length
-    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}</div>`).join('')   // tylko podgląd (dymek, Shift = porównanie) – bez zakładania
+    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}${cellMarks(i)}</div>`).join('')   // tylko podgląd (dymek, Shift = porównanie) – bez zakładania
     : expRes.had ? '' : `<small>No loot</small>`)
     + `<div class="rw">${expRes.xp ? `<span style="color:#8e44ad">+${expRes.xp} XP</span>` : ''}<span style="color:#e69500">+${expRes.gold} ${goldIco(16)}</span></div>`   // pod łupem: +XP i +złoto;
   // walka niżej: pas na górze okna walki zarezerwowany na ikony buffów (lewo) i debuffów (prawo) – 6 px odstępu + 36 px kafelek,
