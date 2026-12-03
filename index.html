@@ -1131,12 +1131,25 @@ body.lay-new[data-bgk=black]{background:#000}
 body.lay-new[data-bgk=black] :is(#xpdock,#dock){background:#000}
 /* ŚCIANA Z CEGIEŁ (Settings → Background → Brick wall, wariant F1): kafelek 32×16 ×3 (assets/ui/bg/bg_brick.png) + winieta na html::before,
    ciepła poświata pochodni w dolnych rogach migocze na html::after (4 kroki, 1,2 s); body i doki przezroczyste, żeby ściana była widoczna między panelami */
-body.lay-new[data-bgk=brick]{background:transparent}
-body.lay-new[data-bgk=brick] :is(#xpdock,#dock){background:transparent}
-html:has(body.lay-new[data-bgk=brick]){background:#0b0a09}
-html:has(body.lay-new[data-bgk=brick])::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;image-rendering:pixelated;
-  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_brick.png) 0 0/96px 48px repeat}
+body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]){background:transparent}
+body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]) :is(#xpdock,#dock){background:transparent}
+html:has(body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2])){background:#0b0a09}
+html:has(body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]))::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;image-rendering:pixelated}
+html:has(body.lay-new[data-bgk=brick])::before{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_brick.png) 0 0/96px 48px repeat}
 html:has(body.lay-new[data-bgk=brick])::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:bgtorch 1.2s steps(4) infinite;
+  background:radial-gradient(520px 520px at 0% 100%,rgba(255,140,40,.16),transparent 70%),radial-gradient(520px 520px at 100% 100%,rgba(255,140,40,.16),transparent 70%)}
+/* POZOSTAŁE TŁA (Settings → Background, warianty z mockups/tlo/tla.html), wszystkie kafelki ×3:
+   cobble = A2 bruk 48×48, diamond = A3 romby 16×16, stitch = E3 ścieg 8×8 (same kafelki, bez efektów),
+   blocks = F2 duże bloki kamienne 48×32 + winieta + zimne światło księżyca u góry (bez migotania),
+   bricks2 = F3 drobne cegły 24×12 + mocna winieta + migocząca poświata pochodni jak w Brick wall */
+html:has(body.lay-new[data-bgk=cobble])::before{background:url(assets/ui/bg/bg_cobble.png) 0 0/144px 144px repeat}
+html:has(body.lay-new[data-bgk=diamond])::before{background:url(assets/ui/bg/bg_diamond.png) 0 0/48px 48px repeat}
+html:has(body.lay-new[data-bgk=stitch])::before{background:url(assets/ui/bg/bg_stitch.png) 0 0/24px 24px repeat}
+html:has(body.lay-new[data-bgk=blocks])::before{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_blocks.png) 0 0/144px 96px repeat}
+html:has(body.lay-new[data-bgk=blocks])::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 600px at 50% 0%,rgba(120,160,255,.10),transparent 70%)}
+html:has(body.lay-new[data-bgk=bricks2])::before{background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.8) 100%),url(assets/ui/bg/bg_brick_small.png) 0 0/72px 36px repeat}
+html:has(body.lay-new[data-bgk=bricks2])::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:bgtorch 1.2s steps(4) infinite;
   background:radial-gradient(520px 520px at 0% 100%,rgba(255,140,40,.16),transparent 70%),radial-gradient(520px 520px at 100% 100%,rgba(255,140,40,.16),transparent 70%)}
 @keyframes bgtorch{0%{opacity:1}30%{opacity:.8}55%{opacity:1}80%{opacity:.88}}
 /* ODZNAKA POZIOMU NA PASKU XP (TEST, Settings → Level badge): ramki z PixelLab (assets/ui/level/ui_level_a…h.png, 32×32 ×2 = 64 px) zamiast złotego koła;

@@ -446,7 +446,7 @@ function renderSettings() {
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Level number (test)</b><small>Font of the level number in the badge on the XP bar. Changes right away.</small></div>`
       + `<div class="setopt">${LVFS.map(([k, n]) => `<button data-lvf="${k}" class="${document.body.dataset.lvf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Background (test)</b><small>Color behind the panels. Changes right away.</small></div>`
-      + `<div class="setopt">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '');
+      + `<div class="setopt" style="flex-wrap:wrap">${BGKS.map(([k, n]) => `<button data-bgk="${k}" class="${document.body.dataset.bgk === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '');
 }
 // TRYB WYŚWIETLANIA (Settings → Display mode): Windowed / Fullscreen.
 // Aplikacja (Electron): przez window.arenaApp z preload.js – zmienia tryb okna, zapamiętuje go w pliku ustawień i przywraca przy starcie (F11 też działa).
