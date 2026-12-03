@@ -191,6 +191,7 @@ function render() {
       cells.forEach((c, i) => { c.hidden = Math.floor(i / BAG_SLOTS) !== bagPage; });
       const bt = $('bagtabs'); if (bt) bt.innerHTML = pages < 2 ? '' : Array.from({ length: pages }, (_, p) => { const part = cells.slice(p * BAG_SLOTS, (p + 1) * BAG_SLOTS);
         return `<button data-bag="${p}" class="${p === bagPage ? 'on' : ''}${p !== bagPage && part.some(c => c.classList.contains('new')) ? ' nb' : ''}">Bag ${p + 1} <em>${part.filter(c => !c.classList.contains('em') && !c.classList.contains('lk')).length}/${BAG_SLOTS}</em></button>`; }).join(''); } }
+  document.body.dataset.floc = view == 'exp' && eloc != null && ALL_LOCS[eloc] ? ALL_LOCS[eloc].n.toLowerCase().replace(/\s+/g, '_') : view;   // lokacja walki (forest, graveyard… / dun) – tło walki 'By location' w CSS
   $('sellbtn').classList.toggle('on', sellMode);document.body.classList.toggle('selling', sellMode);   // kursor monety na całym ekranie (CSS body.selling)
   $('sellbtn').innerHTML = goldIco(16) + (sellMode ? ' Click an item' : ' Sell');
 
