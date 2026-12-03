@@ -394,7 +394,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>'
   + '.rlist{display:flex;flex-direction:column;gap:6px;max-height:330px;overflow-y:auto;padding-right:4px}'
   // Cooking i Crafting: lista ma od razu pełną (maksymalną) wysokość – okno nie rośnie przy nauce kolejnych przepisów, nowe dochodzą w środku
   + '.rlist.rfix{height:330px;box-sizing:border-box}'
-  + '.rrow{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);cursor:url(assets/ui/cursor_t1.png) 2 2,help;flex:none}'
+  + '.rrow{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);cursor:url(assets/ui/cursor_t1.png) 1 1,help;flex:none}'
   // brak składników: stonowana czerwień (--lack = czerwień zmieszana z kolorem tekstu), delikatna ramka i ledwo widoczne tło
   + ':root{--lack:color-mix(in srgb,#e53935 55%,var(--tx))}'
   + '.rrow.lack{border-color:color-mix(in srgb,#e53935 30%,var(--bd));background:color-mix(in srgb,#e53935 3%,var(--card))}'
@@ -408,8 +408,8 @@ document.head.insertAdjacentHTML('beforeend', '<style>'
   + '.rlist::-webkit-scrollbar-thumb:hover{background:var(--ac)}'
   // wiersz kompaktowy (Cooking i Crafting): sama ikona wyniku, składniki po prawej (każdy z własnym dymkiem), przycisk
   + '.rrow.rlock>.cell{filter:grayscale(.8);opacity:.6}'
-  + '.rrow.compact{cursor:url(assets/ui/cursor_t1.png) 2 2,default}.rrow.compact .rmats{margin-left:auto;display:flex;gap:10px;align-items:center}'
-  + '.rrow.compact .rmats>span{display:inline-flex;align-items:center;gap:4px;font-weight:700;cursor:url(assets/ui/cursor_t1.png) 2 2,help}.rrow.compact button{margin-left:12px}'
+  + '.rrow.compact{cursor:url(assets/ui/cursor_t1.png) 1 1,default}.rrow.compact .rmats{margin-left:auto;display:flex;gap:10px;align-items:center}'
+  + '.rrow.compact .rmats>span{display:inline-flex;align-items:center;gap:4px;font-weight:700;cursor:url(assets/ui/cursor_t1.png) 1 1,help}.rrow.compact button{margin-left:12px}'
   + '.rrow.rnew::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-10%;width:14px;pointer-events:none;'
   + 'background:linear-gradient(90deg,transparent,rgba(255,255,255,.95) 45%,#fff6d0 50%,rgba(255,255,255,.95) 55%,transparent);'
   + 'filter:drop-shadow(0 0 4px #fff3b0);transform:skewX(-20deg);animation:rowshine 1s ease-in-out 2}'
@@ -658,15 +658,15 @@ window.clickFishAvatar = () => {
 };
 document.head.insertAdjacentHTML('beforeend', '<style>'
   + '.fdrops-lbl{font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 4px}'
-  + '.fdrops{display:flex;flex-wrap:wrap;gap:8px}.fdrop{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:url(assets/ui/cursor_t1.png) 2 2,help}'
-  + '.fdrop .cell{width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:url(assets/ui/cursor_t1.png) 2 2,help}.fdrop .cell.undisc{border-style:dashed}'
+  + '.fdrops{display:flex;flex-wrap:wrap;gap:8px}.fdrop{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:url(assets/ui/cursor_t1.png) 1 1,help}'
+  + '.fdrop .cell{width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:url(assets/ui/cursor_t1.png) 1 1,help}.fdrop .cell.undisc{border-style:dashed}'
   + '.fdrop small{font-size:14px;font-weight:700;color:var(--c2)}'
   + '</style>');
 document.head.insertAdjacentHTML('beforeend', '<style>@keyframes fishpulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #f2c20000)}50%{transform:scale(1.12);filter:drop-shadow(0 0 10px #f2c200)}}'
   + '#fish-avatar{display:flex;justify-content:center;width:100%;padding:6px 0;user-select:none}#fish-avatar img,#fish-avatar .ic{transition:opacity .2s}'
   + '#fish-avatar.idle img,#fish-avatar.idle .ic{opacity:.55}'
   // ramka ryby (180 px, sprite 160 px = ×10 siatki 16×16 – większa ryba, wypełnia stałą wysokość karty): jak komórka plecaka (tło karty, zaokrąglona obwódka w kolorze rzadkości ryby); kursor zawsze „palec wskazujący”
-  + '#fish-avatar .fish-av-frame{width:180px;height:180px;flex:none;border-radius:12px;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer}#fish-avatar.pulse img,#fish-avatar.pulse .ic{animation:fishpulse .6s ease-in-out infinite}</style>');
+  + '#fish-avatar .fish-av-frame{width:180px;height:180px;flex:none;border-radius:12px;cursor:url(assets/ui/cursor_t1_hover.png) 1 1,pointer}#fish-avatar.pulse img,#fish-avatar.pulse .ic{animation:fishpulse .6s ease-in-out infinite}</style>');
 
 // settery: zmienne tej części zmieniane w innych częściach (importy są tylko do odczytu)
 export function __set_bagPage(v) { return (bagPage = v); }

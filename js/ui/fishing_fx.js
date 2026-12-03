@@ -37,7 +37,7 @@ document.head.insertAdjacentHTML('beforeend', '<style>'
   + '#offline-ov{position:fixed;inset:0;z-index:250;background:#000b;display:flex;align-items:center;justify-content:center}'
   + '.off-box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 22px;max-width:540px;width:calc(100% - 32px);max-height:86vh;overflow:auto;box-shadow:0 10px 40px #000c;animation:fxin .35s ease-out both}'
   + '.off-box h2{margin:0 0 4px}.off-sec{margin:14px 0 6px;font-weight:700}.off-grid{display:flex;flex-wrap:wrap;gap:6px}'
-  + '.off-grid .cell{width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;cursor:url(assets/ui/cursor_t1.png) 2 2,help}'
+  + '.off-grid .cell{width:52px;height:52px;position:relative;display:flex;align-items:center;justify-content:center;cursor:url(assets/ui/cursor_t1.png) 1 1,help}'
   + '.off-grid .cell.rare{box-shadow:0 0 10px 2px var(--fc)}'
   + '.fx-setglow{position:absolute;border-radius:10px;border:2px solid #3fdc3f;box-shadow:0 0 10px 2px #3fdc3f99,inset 0 0 8px #3fdc3f66;animation:fxsetg 1.4s ease-out both}'
   + '.fx-setglow.full{border:3px solid #f2c200;box-shadow:0 0 14px 4px #f2c200aa,inset 0 0 10px #f2c20077;animation:fxsetf 2s ease-out both}'
@@ -494,7 +494,7 @@ function placeTut() {
 (function tutLoop() { placeTut(); requestAnimationFrame(tutLoop); })();
 document.head.insertAdjacentHTML('beforeend', `<style>
 #tutbub{position:fixed;z-index:60;max-width:220px;padding:8px 26px 8px 11px;border-radius:9px;background:var(--ac);color:var(--on-ac);font-size:14px;line-height:1.35;box-shadow:0 4px 14px #0006;pointer-events:none}
-#tutbub button{pointer-events:auto;position:absolute;top:3px;right:3px;padding:0 5px;min-width:0;border:0;background:none;color:inherit;font-size:14px;line-height:18px;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer;opacity:.75}
+#tutbub button{pointer-events:auto;position:absolute;top:3px;right:3px;padding:0 5px;min-width:0;border:0;background:none;color:inherit;font-size:14px;line-height:18px;cursor:url(assets/ui/cursor_t1_hover.png) 1 1,pointer;opacity:.75}
 #tutbub::before{content:"";position:absolute;border:8px solid transparent}
 #tutbub.tb-right::before{right:100%;top:50%;margin-top:-8px;border-right-color:var(--ac)}
 #tutbub.tb-left::before{left:100%;top:50%;margin-top:-8px;border-left-color:var(--ac)}
