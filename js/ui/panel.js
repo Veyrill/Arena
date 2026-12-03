@@ -95,7 +95,7 @@ CRAFT_EQ_KEYS2.forEach((k, n) => regI(6321 + n, 'Crafting Design', makeDesign(k)
 regI(6401, 'Other', GUIDE.name, () => ({ isGuide: 1, sl: 'guide', r: GUIDE.r, name: GUIDE.name, qty: 1, val: GUIDE.val, s: {} }), { guide: true, stack: true });
 regI(6402, 'Other', CHEST.name, () => makeChest(), { chest: true, stack: true });
 regI(6403, 'Other', BANNER.name, () => makeBanner(), { banner: true });   // War Banner – Battle Series +1
-Object.keys(BAGS).forEach(k => regI(BAGS[k].id, 'Other', BAGS[k].name, () => makeBag(k), { bag: true }));   // torby 6405–6409 (+miejsca w plecaku; 6404 Backpack Strap – usunięty, zarezerwowane)
+Object.keys(BAGS).forEach(k => regI(BAGS[k].id, 'Other', BAGS[k].name, () => makeBag(k), { bag: true }));   // torby 6405–6412 (+miejsca w plecaku wg rzadkości; 6404 Backpack Strap – usunięty, zarezerwowane)
 // ID z istniejącego przedmiotu (np. z plecaka) – do przyszłych zapisów, statystyk, logów; w grze niewidoczne
 function itemId(i) {
   if (!i) return 0;

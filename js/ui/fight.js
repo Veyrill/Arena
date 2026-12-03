@@ -1,6 +1,6 @@
 // efekty walki, przebieg walki, nagrody, wybór przeciwnika
 import { fightGen, mobXp, winTag } from './combat.js';
-import { knowsRecipe, makeBag, $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
+import { knowsRecipe, makeBag, BAGS, $, ASSETS_DIR, LAY_NEW, popSet, SCROLLS, UNLOCK, __set_craftQty, __set_craftTab, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, dunLvlOk, dunProg, giveMatQuiet, goldIco, invFree, invFullMsg, locOpen, makeCraftFish, makeDish, mobOpen, setDProgOf, slp } from './core.js';
 import { SPECIAL_DROPS, makeDesign, makeRecipe, pediaCount, __set_holdGold, __set_holdXp, floatText, flyReward, fxLayer, holdGold, holdXp, rareBanner } from './fishing_fx.js';
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { dpsLast, FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
@@ -750,7 +750,7 @@ document.addEventListener('click', e => {
     const first = me.story.i === 0, q = STORY[me.story.i]; if (first) me.tutClaim = 2; me.story.i++; me.story.c = 0;
     const nq = STORY[me.story.i]; delete me.story.f0; if (nq && nq.k === 'fish') me.story.f0 = pediaCount(nq.fish);   // quest z łowieniem liczy ryby od teraz
     if (q && q.give === 'rodDesign') { const it = makeDesign('rod'); it.fresh = 1; inv.push(it); fishing.rodDesignGot = true; if (!me.tutCraft) me.tutCraft = 1; say('Quest reward: ' + it.name + ' added to your Backpack'); }   // quest 5: projekt wędki do plecaka
-    if (q && q.slots) say(`Quest reward: <b>+${q.slots} backpack slots</b>`, 'crit');   // miejsca dolicza storySlots (quests.js) przy render()
+    if (q && q.bag) say(`Quest reward: <b class="t${BAGS[q.bag].r}">${BAGS[q.bag].name}</b> added to your Backpack`, 'crit');   // torbę wkłada storySlots (quests.js) przy render()
     if (q && q.mats) q.mats.forEach(([k, n]) => { for (let j = 0; j < n; j++) giveMatQuiet(k); say(`Quest reward: ${n} ${MATS[k].name}${n > 1 ? 's' : ''}`); });   // Upgrade Tokeny / Dungeon Tickets do plecaka
     let nav = first ? 'best' : null;
     if (q && q.unl) {   // odblokowanie mechaniki + okienko „X unlocked!” + samouczek (fishing_bonus.js / fishing_fx.js)

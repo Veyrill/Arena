@@ -574,25 +574,34 @@ const BANNER = { name: 'War Banner', r: 3, val: 300, e: '🚩', img: 'materials/
 const makeBanner = () => ({ isBanner: 1, sl: 'banner', r: BANNER.r, name: BANNER.name, val: BANNER.val, s: {} });
 const bannerAct = m => ACTS.findIndex(a => a.locs.some(l => l.mobs.includes(m)));   // -1 = poza aktami (np. loch)
 const bannerDropOk = m => { const a = bannerAct(m); return a >= 0 && !(me.banAct && me.banAct[a]); };
-// PLECAK (wersja A): na start 11 miejsc, maks. 40 (każdy przedmiot / stos = 1 miejsce); DEV – bez limitu. Puste miejsca widać jako wolne pola (bez kłódek).
-// Źródła miejsc (razem +29): torby z dropu po jednej na akt (+5 ×3), torby z craftingu (+4 ×2), story questy 2, 4, 10 (+2 ×3, STORY.slots w data.js).
+// PLECAK (wersja A): na start 11 miejsc, maks. 37 (siatka ma 40 pól, ostatnie 3 zostają puste); każdy przedmiot / stos = 1 miejsce; DEV – bez limitu. Puste miejsca widać jako wolne pola (bez kłódek).
+// Miejsca z torby zależą od jej rzadkości (BAG_RSL): Common +2, Uncommon +3, Rare +4, Epic +5.
+// Źródła (razem +26): torby z dropu po jednej na akt (Light Bag C, Sturdy Bag R, Explorer Pack E), torby z craftingu (Leather Satchel C, Reinforced Satchel R),
+// torby za story questy 2, 4, 10 (Small Pouch C, Traveler Bag U, Adventurer Bag R – STORY.bag w data.js, daje je storySlots w quests.js).
+// Stare zapisy: miejsca już dodane po dawnych wartościach (torby +5 / +4, questy +2) zostają bez zmian.
 // Pełny plecak: walka (wyprawa i loch) się nie zaczyna, a sprzętu nie da się zdjąć – trzeba sprzedać albo użyć przedmiotów.
 // Łup z innych źródeł (łowienie, crafting, gotowanie, nagrody) trafia do plecaka nawet ponad limit (nic nie przepada) – licznik świeci na czerwono.
 // TORBY (kliknięcie w plecaku = +miejsca, przedmiot znika). Każda torba TYLKO RAZ w całej grze (me.bagsGot[klucz] = 1 w chwili dropu / craftu).
 //   act = torba z dropu: 3% z każdego przeciwnika tego aktu na wyprawie (Light Bag – akt 1, Sturdy Bag – akt 2, Explorer Pack – akt 3)
 //   craft = torba z Crafting → Gear (wiersz Bags; przepis znany od razu): materiały + złoto
+//   quest = torba za story quest (indeks w STORY), trafia do plecaka po Claim
 // Stary zapis: me.bagGot (dawny Light Bag z dowolnego przeciwnika) = Light Bag zdobyty; torba bez pola bag = Light Bag.
 // Dawny Backpack Strap (ID 6404) usunięty, ID zarezerwowane.
 const INV_START = 11;
 const invCap = () => DEV ? Infinity : (me.invCap || INV_START);
 const invFree = () => invCap() - inv.length;
+const BAG_RSL = [2, 3, 4, 5];   // miejsca wg rzadkości torby: Common, Uncommon, Rare, Epic
 const BAGS = {
-  light:     { id: 6405, name: 'Light Bag', r: 0, val: 50, slots: 5, act: 0, ch: 0.03 },
-  sturdy:    { id: 6406, name: 'Sturdy Bag', r: 1, val: 150, slots: 5, act: 1, ch: 0.03 },
-  explorer:  { id: 6407, name: 'Explorer Pack', r: 2, val: 400, slots: 5, act: 2, ch: 0.03 },
-  satchel:   { id: 6408, name: 'Leather Satchel', r: 0, val: 100, slots: 4, craft: { mats: [['claw', 10], ['wood', 10]], gold: 500 } },
-  rsatchel:  { id: 6409, name: 'Reinforced Satchel', r: 1, val: 300, slots: 4, craft: { mats: [['frost_shard', 10], ['scarab_shell', 10], ['obsidian', 5]], gold: 2000 } }
+  light:     { id: 6405, name: 'Light Bag', r: 0, val: 50, act: 0, ch: 0.03 },
+  sturdy:    { id: 6406, name: 'Sturdy Bag', r: 2, val: 400, act: 1, ch: 0.03 },
+  explorer:  { id: 6407, name: 'Explorer Pack', r: 3, val: 800, act: 2, ch: 0.03 },
+  satchel:   { id: 6408, name: 'Leather Satchel', r: 0, val: 50, craft: { mats: [['wood', 2], ['meat', 2]], gold: 200 } },
+  rsatchel:  { id: 6409, name: 'Reinforced Satchel', r: 2, val: 400, craft: { mats: [['frost_shard', 5], ['bone', 5], ['wood', 5]], gold: 300 } },
+  pouch:     { id: 6410, name: 'Small Pouch', r: 0, val: 50, quest: 1 },      // story quest 2
+  traveler:  { id: 6411, name: 'Traveler Bag', r: 1, val: 150, quest: 3 },    // story quest 4
+  adventurer:{ id: 6412, name: 'Adventurer Bag', r: 2, val: 400, quest: 9 }   // story quest 10
 };
+Object.values(BAGS).forEach(b => b.slots = BAG_RSL[b.r]);
 const BAG = { e: '👜', img: 'materials/light_bag.png' };   // wspólna ikona toreb (na razie jedna grafika, kolor ramki = rzadkość)
 const bagKey = i => (i && i.bag) || 'light', bagOf = i => BAGS[bagKey(i)];
 const makeBag = (k = 'light') => ({ isBag: 1, bag: k, sl: 'bag', r: BAGS[k].r, name: BAGS[k].name, val: BAGS[k].val, s: {} });
