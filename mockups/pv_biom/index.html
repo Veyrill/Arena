@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Podgląd przeciwnika z tłem biomu</title>
+<style>html,body{margin:0;background:#000}iframe{border:0;width:1920px;height:1080px;display:block}</style></head><body>
+<script>
+// Tylko z serwera gry: http://localhost:5173/mockups/pv_biom/index.html#tło,przeciwnik[,y]
+// Wstawia testowy zapis (postać „Tester”, poziom 1) i ustawienia, uruchamia grę w ramce: Play → slot 1 → Forest,
+// potem kładzie tło biomu w górny pas podglądu przeciwnika (.epv, 262 px) w skali ×6 jak sprite i podmienia sprite.
+const SAVE = {"v":1,"xpv":2,"tv":2,"t":1796308761857,"played":330707,"me":{"lvl":1,"xp":0,"str":10,"dex":10,"con":10,"sp":0,"eprog":{},"unlV":1,"unl":{"abil":1,"quests":1,"upg":1,"spd15":1,"tackle":1},"best":{},"bar":{},"fspd":1,"cls":"warrior","name":"Tester","tutFight":2,"firstWpn":0,"story":{"i":10,"c":0},"slotQ":{"1":1,"3":1,"9":1},"bagsGot":{"pouch":1,"traveler":1,"adventurer":1},"quests":{"v":2,"t":1796310139180,"list":[]},"invCap":20,"bagUsed":1},"eq1":{"weapon":{"sl":"weapon","r":0,"name":"Rusty Sword","ic":"sword_bronze","rust":1,"s":{},"d":[4,6],"dv":2}},"eq2":{},"inv":[],"gold":0,"up":{"str":0,"dex":0,"con":0},"upgTree":{"centerHp":0,"nodes":{}},"fishing":{"active":false,"startAt":0,"nextAt":0,"rodLevel":0,"sel":"fish_carp","hookGiven":false,"sp":0,"guides":{},"caught":{},"skills":{},"treeFp":0},"upgradeItem":null,"locUnlocked":0,"actsUnlocked":false,"dprog":0,"buffStrEnd":0,"buffDexEnd":0,"dunMsgClosed":false,"foodBuff":{"kind":null,"pct":0,"end":0}};
+Object.entries({ arena_numf: 'm6x11', arena_font: 'm6x11', arena_bgk: 'brick', arena_layout: 'new', arena_fbg: 'loc', arena_font_v: '3', arena_save_1: JSON.stringify(SAVE) }).forEach(([k, v]) => localStorage.setItem(k, v));
+localStorage.removeItem('arena_dev');
+const [bg = 'bg_forest_olive', mob = '', y = '-108'] = location.hash.slice(1).split(',');
+const f = document.createElement('iframe'); f.src = '../../index.html'; document.body.append(f);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+f.onload = async () => {   // wybór slotu przeładowuje grę – onload przychodzi drugi raz
+  const d = f.contentDocument, q = s => d.querySelector(s);
+  await wait(1000);
+  if (q('[data-t="play"]')) { q('[data-t="play"]').click(); await wait(400); q('[data-t="slot"][data-n="1"]')?.click(); return; }
+  for (let i = 0; i < 20 && !q('.epv'); i++) { q('button[data-a="eloc"][data-i="0"]')?.click(); await wait(300); }   // karta lokacji Forest
+  await wait(500);
+  if (bg !== 'orig') { const s = d.createElement('style');
+    s.textContent = `.epv:not(#_){background:linear-gradient(transparent 262px,#2d251f 262px),#0e0a07 url(assets/ui/fight/${bg}.png) center ${y}px/828px 540px no-repeat!important;image-rendering:pixelated}`;
+    d.head.append(s); }
+  if (mob) q('.pvbig img').src = `assets/enemies/enemy_${mob}.png`;
+};
+</script></body></html>
