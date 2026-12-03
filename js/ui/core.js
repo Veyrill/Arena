@@ -83,7 +83,7 @@ window.FIGHT_SPD = 1;
 // ORNAMENTY PANELU STATYSTYK (TEST, Settings → Stats ornaments, układ New): clasp (domyślnie) / rule / step / off; localStorage 'arena_storn'
 const STORNS = [['clasp', 'Clasp'], ['rule', 'Rule'], ['step', 'Step'], ['off', 'Off']];
 // TŁO WALKI (TEST, Settings → Fight background, układ New): classic (gradienty, domyślnie) / bricks / dungeon / arena – pikselowe obrazy assets/ui/fight/bg_*.png; localStorage 'arena_fbg'
-const FBGS = [['classic', 'Classic'], ['bricks', 'Bricks'], ['dungeon', 'Dungeon'], ['arena', 'Arena']];
+const FBGS = [['classic', 'Classic'], ['bricks', 'Bricks'], ['dungeon', 'Dungeon'], ['arena', 'Arena'], ['forest', 'Forest']];
 document.body.dataset.fbg = (() => { try { const v = localStorage.getItem('arena_fbg'); return FBGS.some(x => x[0] === v) ? v : 'classic'; } catch (e) { return 'classic'; } })();
 document.body.dataset.storn = (() => { try { const v = localStorage.getItem('arena_storn'); return STORNS.some(x => x[0] === v) ? v : 'clasp'; } catch (e) { return 'clasp'; } })();
 // RAMKI SLOTÓW EKWIPUNKU (TEST, Settings → Slot frames, układ New): 'on' (domyślnie) = ramki PixelLab w kolorze rzadkości, 'off' = dawne sloty; localStorage 'arena_slotf'
