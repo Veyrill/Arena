@@ -8,7 +8,7 @@ import { QUEST_LVL, curMob, dunTix, questEv, questLost, seriesN, tupVal, useTick
 import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, bestBonus, bestInit, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
-import { ACTS, ACT_START, ALL_LOCS, STORY, BEST_FLAT, BEST_N, BEST_TIERS, bestRew, bestRewTxt, DEV, DUNS, LOCS, MATS, SL, ST, bestTier, devFlag, makeFixed } from '../data.js';
+import { FIXED_ITEMS, ACTS, ACT_START, ALL_LOCS, STORY, BEST_FLAT, BEST_N, BEST_TIERS, bestRew, bestRewTxt, DEV, DUNS, LOCS, MATS, SL, ST, bestTier, devFlag, makeFixed } from '../data.js';
 import { deathFx, deathSnd } from '../skillfx.js';
 import { isRod, isUpgradable, makeRod, previewGear } from '../fishing.js';
 // LICZBY OBRAŻEŃ: nad trafioną postacią wylatuje „37” (bez minusa) i znika w górę. Twoje ciosy – białe, ciosy wroga w Ciebie – czerwone,
@@ -632,7 +632,7 @@ document.addEventListener('drop', e => {
 
   if (sellB && drag) {
     const parts = drag.split(':');
-    if (parts[0] === 'inv') sell(+parts[1], sellB.getBoundingClientRect());   // upuszczony na Sell – monety lecą z przycisku Sell
+    if (parts[0] === 'inv') sellAsk(+parts[1], sellB.getBoundingClientRect());   // upuszczony na Sell – monety lecą z przycisku Sell
     setDrag(null);
     return;
   }
@@ -801,7 +801,7 @@ document.addEventListener('click', e => {
   if (pl) { const k = pl.dataset.k, v0 = me[k]; buy(k); if (me[k] > v0) setTimeout(() => statFx(k), 0); return; }   // po innych handlerach kliknięcia, które jeszcze przerysowują panel
 
   const c = t.closest('.cell[data-n]');
-  if (c) { return sellMode ? sell(+c.dataset.n) : equip(+c.dataset.n); }
+  if (c) { return sellMode ? sellAsk(+c.dataset.n) : equip(+c.dataset.n); }
 
   const s = t.closest('.slot[data-it]');
   if (s) { unequip(s.dataset.slot); }
@@ -834,6 +834,15 @@ function gameConfirm(msg, okTx = 'OK', onOk) {
   const key = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(e.key === 'Enter'); } };   // Enter = potwierdź, Esc = anuluj
   ov.onclick = e => { const b = e.target.closest('[data-gc]'); if (b) close(b.dataset.gc === '1'); else if (e.target === ov) close(false); };
   document.addEventListener('keydown', key, true); document.body.appendChild(ov); ov.querySelector('[data-gc="1"]').focus();
+}
+// SPRZEDAŻ RZADKICH PRZEDMIOTÓW: unikaty, ekwipunek z przepisów (Crafting → Gear / Fishing), sprzęt wędkarski z jednorazowych dropów, wędki, haczyki i torby
+// pytają o potwierdzenie (gameConfirm). Przedmioty z lochów (FIXED_ITEMS z grafiką w dungeon/) dropią wielokrotnie – sprzedają się od razu.
+const sellKeep = i => !!(i && (i.unique || i.isBag || i.isFishGear || (i.fixed && FIXED_ITEMS[i.fixed] && !String(FIXED_ITEMS[i.fixed].img || '').startsWith('dungeon/'))));
+function sellAsk(n, from) {
+  const i = inv[n]; if (!i || i.noSell) return;
+  if (!sellKeep(i)) return sell(n, from);
+  gameConfirm(`Sell <b class="t${i.r}" style="display:inline">${i.name}</b> for ${goldIco(16)} ${price(i)}?<br><span style="color:var(--mut)">This item drops only once or is crafted.</span>`, 'Sell',
+    () => { const k = inv.indexOf(i); if (k >= 0) sell(k, from); });   // indeks na nowo – plecak mógł się zmienić, gdy okno było otwarte
 }
 // Przycisk DEV: przełącza tryb i restartuje grę od zera (WYŁ = pusto, WŁ = wszystkie materiały itd.)
 const devBtn = $('devbtn');
