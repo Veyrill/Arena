@@ -184,9 +184,18 @@ function abUse(id) {
 function renderXpSide() {
   const el = $('xp-side'); if (!el) return;
   const ids = Object.keys(ABILS).filter(id => myAb(id) && !ABILS[id].ult && me.abils && me.abils[id] && abLvl(id).need).sort((x, y) => ABILS[x].lvl - ABILS[y].lvl);
-  el.hidden = !ids.length; if (!ids.length) { el.innerHTML = ''; return; }
+  el.hidden = !ids.length; if (!ids.length) { el.innerHTML = ''; el.dataset.k = ''; return; }
   // SAMOUCZEK LEVELOWANIA (fishing_bonus.js): pierwsza umiejętność z pełnym paskiem → me.tutAbLv = 1, nazwa do dymku w me.tutAbLvN
   if (!me.tutAbLv) { const r = ids.find(id => abLvl(id).ready); if (r) { me.tutAbLv = 1; me.tutAbLvN = abEff(r).n; } }
+  // BEZ MIGANIA: przebudowa HTML tylko, gdy zmienił się skład wierszy (umiejętności, poziomy, gotowość, blokada „+”);
+  // w pozostałych przypadkach (np. każde użycie umiejętności w walce) – tylko szerokość pasków i dymki, ikony zostają te same
+  const key = ids.map(id => { const v = abLvl(id); return `${id}:${v.l}:${v.ready ? 1 : 0}:${abEff(id).n}`; }).join('|') + (fightOn || busy ? '#b' : '');
+  if (el.dataset.k === key && el.children.length === ids.length) {
+    ids.forEach(id => { const r = el.querySelector(`.xpr[data-id="${id}"]`); if (!r) return; const v = abLvl(id), b = r.querySelector('.xpb i');
+      if (b) b.style.width = v.cur / v.need * 100 + '%'; r.dataset.tip = abTip(id); });
+    return;
+  }
+  el.dataset.k = key;
   el.innerHTML = ids.map(id => { const v = abLvl(id), a = abEff(id);
     return `<div class="xpr${v.ready ? ' ready' : ''}" data-id="${id}" data-tip="${abTip(id).replace(/"/g, '&quot;')}">${abIco(a, 'xpi')}<div class="xpt"><b>Lvl ${v.l}</b><div class="xpb"><i style="width:${v.cur / v.need * 100}%"></i></div></div>`
       + (v.ready ? `<button class="xpup" onclick="window.abLevelUp('${id}')"${fightOn || busy ? ' disabled' : ''} data-tip="${fightOn || busy ? 'Not during a fight' : `Level up to Lvl ${v.l + 1}`}">+</button>` : '<span class="xpup0"></span>') + `</div>`; }).join('');
