@@ -8,24 +8,26 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1812;--card:#2a231a;--tx:#f0e6d2;--mut:#a39880;--bd:#4a3e2c;--ac:#e8803c;--on-ac:#1d1208;--c0:#a39880;--c1:#5fcf70;--c2:#6aa5ff;--c3:#c685f5;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#1d1812;--card:#2a231a;--tx:#f0e6d2;--mut:#a39880;--bd:#4a3e2c;--ac:#e8803c;--on-ac:#1d1208;--c0:#a39880;--c1:#5fcf70;--c2:#6aa5ff;--c3:#c685f5;color-scheme:dark}
 *{box-sizing:border-box}
-/* KURSOR GRY: stalowa rękawica (assets/ui/cursor.png, 32×32), punkt kliknięcia = czubek palca (5, 4); brak pliku → zwykła strzałka.
-   Wersje (32×32, przezroczyste tło): cursor_hover.png – wszystko klikalne (punkt 6, 4); cursor_grab.png – przedmioty i rzeczy do przeciągnięcia,
+/* KURSOR GRY: ciemny trójkąt z kremowym obrysem (wariant T1 z mockups/kursor_trojkat, 16×16 ×2 = assets/ui/cursor_t1.png 32×32),
+   pionowa lewa krawędź, punkt kliknięcia = czubek (2, 2); brak pliku → zwykła strzałka. cursor_t1_hover.png – wszystko klikalne (niebieskawy, 2, 2);
+   cursor_t1_no.png – nieaktywne przyciski i zablokowane elementy (szary, 2, 2). Dawna rękawica (cursor.png, cursor_hover.png, cursor_no.png) zostaje w assets.
+   Pozostałe wersje (32×32, przezroczyste tło): cursor_grab.png – przedmioty i rzeczy do przeciągnięcia,
    plansza Passives (środek dłoni 16, 16); cursor_grabbing.png – wciśnięty przycisk myszy na tych elementach (17, 16).
-   cursor_help.png – elementy z dymkiem (punkt = niebieski kamień 6, 6); cursor_no.png – nieaktywne przyciski i zablokowane elementy (5, 4).
+   cursor_help.png – elementy z dymkiem (punkt = niebieski kamień 6, 6).
    Kolejność reguł: późniejsza wygrywa (np. przycisk z dymkiem = hover, nieaktywny przycisk = no); :not(#_) podbija ważność reguł grab / przeciągania
    (przedmiot w plecaku = grab, nie hover). !important – wygrywa ze stylami w kodzie. */
-html,body{cursor:url(assets/ui/cursor.png) 5 4,auto}
-[style*="cursor:default"],.hpw,#portrait{cursor:url(assets/ui/cursor.png) 5 4,default!important}
+html,body{cursor:url(assets/ui/cursor_t1.png) 2 2,auto}
+[style*="cursor:default"],.hpw,#portrait{cursor:url(assets/ui/cursor_t1.png) 2 2,default!important}
 :is([data-tip],.lb,[style*="cursor:help"],[style*="cursor: help"],.abtile){cursor:url(assets/ui/cursor_help.png) 6 6,help!important}
-:is(button:not(:disabled),a,[onclick],[data-a],[style*="cursor:pointer"],[style*="cursor: pointer"],.tile:not(:disabled),.upg-node:not(.disabled):not(.bought),.sk.ab,.sk.atk,.bpc,.absub,.eq-page-btn,.cell,.drow:not(.lck),.bppl span,.bpck,.bpck input,.qreset,.abmcancel,.bpoff,.bpreset,#xp-side .xpup){cursor:url(assets/ui/cursor_hover.png) 6 4,pointer!important}
+:is(button:not(:disabled),a,[onclick],[data-a],[style*="cursor:pointer"],[style*="cursor: pointer"],.tile:not(:disabled),.upg-node:not(.disabled):not(.bought),.sk.ab,.sk.atk,.bpc,.absub,.eq-page-btn,.cell,.drow:not(.lck),.bppl span,.bpck,.bpck input,.qreset,.abmcancel,.bpoff,.bpreset,#xp-side .xpup){cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer!important}
 :is([draggable=true],.slot[draggable],.upg-tree-container):not(#_){cursor:url(assets/ui/cursor_grab.png) 16 16,grab!important}
 :is([draggable=true],.slot[draggable],.upg-tree-container):active:not(#_){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important}
 body.dragging:not(#_),body.dragging *:not(#_):not(#__){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important;user-select:none}   /* w trakcie przeciągania (własne, nie natywne) – wszędzie zaciśnięta rękawica */
 /* TRYB SELL (przycisk Sell w plecaku): złota moneta z $ (assets/ui/cursor_sell.png z PixelLab, 32×32, punkt = środek 16, 16) na całym ekranie,
    dopóki nie klikniemy Sell drugi raz; body.selling ustawia render() w render.js. Przeciąganie (body.dragging) nadal wygrywa */
 body.selling:not(.dragging):not(#_),body.selling:not(.dragging) *:not(#_):not(#__){cursor:url(assets/ui/cursor_sell.png) 16 16,pointer!important}
-:is(.upg-node.bought,.sk.ab.off,.bpc.atk,.skillbar.fighting .sk.atk:not(.ready)){cursor:url(assets/ui/cursor.png) 5 4,default!important}
-:is(button:disabled,.tile:disabled,.upg-node.disabled,.cell.lock,[style*="cursor:not-allowed"],[style*="cursor: not-allowed"],.plusw:has(.plus:disabled)){cursor:url(assets/ui/cursor_no.png) 5 4,not-allowed!important}
+:is(.upg-node.bought,.sk.ab.off,.bpc.atk,.skillbar.fighting .sk.atk:not(.ready)){cursor:url(assets/ui/cursor_t1.png) 2 2,default!important}
+:is(button:disabled,.tile:disabled,.upg-node.disabled,.cell.lock,[style*="cursor:not-allowed"],[style*="cursor: not-allowed"],.plusw:has(.plus:disabled)){cursor:url(assets/ui/cursor_t1_no.png) 2 2,not-allowed!important}
 /* CZCIONKA GRY: Pixelify Sans (SIL OFL, assets/fonts/PixelifySans-wght.ttf – zmienna grubość 400–700, licencja w PixelifySans-OFL.txt) – cała gra, wszystkie układy */
 @font-face{font-family:'Pixelify Sans';src:url(assets/fonts/PixelifySans-wght.ttf) format('truetype');font-weight:400 700;font-display:block}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.35 'Pixelify Sans',system-ui,sans-serif}
