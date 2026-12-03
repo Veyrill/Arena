@@ -23,9 +23,9 @@ const SLOT_PH = {
        ring: 'fishing_gear/ring_whisker.png', ring2: 'fishing_gear/ring_whisker.png', amulet: 'fishing_gear/amulet_whisker.png', boots: 'fishing_gear/boots_wellies.png', trinket: 'fishing_gear/trinket_whisker_charm.png' }
 };
 // ZNACZKI NA POLU PRZEDMIOTU (plecak i okno łupu): torba = kremowy plus w prawym dolnym rogu (rozszerzenie plecaka),
-// sprzęt = szewron w lewym górnym rogu: zielony ^ lepszy, czerwony v gorszy niż założony (cmpGear)
-const cellMarks = i => (i.isBag ? `<img class="bagplus" src="${ASSETS_DIR}/ui/bag_plus.png" alt="">` : '')
-  + (c => c > 0 ? `<img class="upg" src="${ASSETS_DIR}/ui/cmp_up.png" alt="" title="Better than equipped">` : c < 0 ? `<img class="upg dn" src="${ASSETS_DIR}/ui/cmp_dn.png" alt="" title="Worse than equipped">` : '')(cmpGear(i));
+// sprzęt = szewron w lewym górnym rogu: zielony ^ lepszy, czerwony v gorszy niż założony (cmpGear) – tylko w plecaku (cmp = false w oknie łupu)
+const cellMarks = (i, cmp = true) => (i.isBag ? `<img class="bagplus" src="${ASSETS_DIR}/ui/bag_plus.png" alt="">` : '')
+  + (!cmp ? '' : (c => c > 0 ? `<img class="upg" src="${ASSETS_DIR}/ui/cmp_up.png" alt="" title="Better than equipped">` : c < 0 ? `<img class="upg dn" src="${ASSETS_DIR}/ui/cmp_dn.png" alt="" title="Worse than equipped">` : '')(cmpGear(i)));
 const slotPh = k => { const f = (SLOT_PH[equipPage] || {})[k]; return f ? `<img class="slph" src="${ASSETS_DIR}/${f}" alt="" draggable="false" onerror="this.remove()">` : ''; };
 function renderSlots() {
   const currentEq = (equipPage === 1) ? eq1 : eq2;
@@ -627,11 +627,11 @@ function render() {
   $('loot').hidden = !(expRes && expRes.win && !fightOn);
   // układ New: tabliczka łupu – rząd przedmiotów, pod nim kula XP + liczba i moneta + liczba (bez napisu XP)
   if (!$('loot').hidden && LAY_NEW) $('loot').innerHTML = `<div class="li">${expRes.loot.length
-    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}${cellMarks(i)}</div>`).join('')
+    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}${cellMarks(i, false)}</div>`).join('')
     : expRes.had ? '' : `<small>No loot</small>`}</div>`
     + `<div class="lr">${expRes.xp ? `<span class="x"><img src="${ASSETS_DIR}/ui/ui_xp.png" alt="" draggable="false"><b>+${expRes.xp}</b></span>` : ''}<span class="g"><img src="${ASSETS_DIR}/ui/ui_coin.png" alt="" draggable="false"><b>+${expRes.gold}</b></span></div>`;
   else if (!$('loot').hidden) $('loot').innerHTML = (expRes.loot.length
-    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}${cellMarks(i)}</div>`).join('')   // tylko podgląd (dymek, Shift = porównanie) – bez zakładania
+    ? expRes.loot.map((i, n) => `<div class="cell r${i.r || 0}" data-it="loot:${n}">${invIco(i)}${i.qty > 1 ? `<span class="qty">${i.qty}</span>` : ''}${cellMarks(i, false)}</div>`).join('')   // tylko podgląd (dymek, Shift = porównanie) – bez zakładania
     : expRes.had ? '' : `<small>No loot</small>`)
     + `<div class="rw">${expRes.xp ? `<span style="color:#8e44ad">+${expRes.xp} XP</span>` : ''}<span style="color:#e69500">+${expRes.gold} ${goldIco(16)}</span></div>`   // pod łupem: +XP i +złoto;
   // walka niżej: pas na górze okna walki zarezerwowany na ikony buffów (lewo) i debuffów (prawo) – 6 px odstępu + 36 px kafelek,
