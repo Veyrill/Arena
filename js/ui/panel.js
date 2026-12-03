@@ -136,7 +136,7 @@ function spawnItem(id, r = 0, qty = 1) {
 // ===== PANEL (DEV i zwykła gra) =====
 // Przycisk „🧪 Panel” obok „DEV: ON”: przewijanie czasu, eksport / import zapisu, przełączniki przeciwników, ustawianie statystyk.
 {
-  document.head.insertAdjacentHTML('beforeend', '<style>#devpbtn{position:fixed;left:126px;bottom:12px;z-index:60;font-weight:700;font-size:14px}#devpanel{position:fixed;left:12px;bottom:52px;z-index:61;width:300px;max-height:calc(100vh - 70px);overflow:auto;background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0007;font-size:14px}#devpanel h4{margin:10px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--ac)}#devpanel .dvrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#devpanel button{font-size:14px;padding:3px 8px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}#devpanel button:disabled{opacity:.5}#devpanel label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}#devpanel .dvgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}#devpanel input[type=number],#devpanel select{width:100%;box-sizing:border-box;padding:2px 4px;font:inherit}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>#devpbtn{position:fixed;left:126px;bottom:12px;z-index:60;font-weight:700;font-size:14px}#devpanel{position:fixed;left:12px;bottom:52px;z-index:61;width:300px;max-height:calc(100vh - 70px);overflow:auto;background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0007;font-size:14px}#devpanel h4{margin:10px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--ac)}#devpanel .dvrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#devpanel button{font-size:14px;padding:3px 8px;background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:700}#devpanel button:disabled{opacity:.5}#devpanel label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer}#devpanel .dvgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}#devpanel input[type=number],#devpanel select{width:100%;box-sizing:border-box;padding:2px 4px;font:inherit}</style>');
   const pb = document.createElement('button'); pb.id = 'devpbtn'; pb.textContent = 'Panel'; document.body.appendChild(pb);
   let open = false;
   const setFlag = (k, v) => { try { localStorage.setItem(PANEL_KEY + k, v ? '1' : '0'); } catch (e) {} };
@@ -351,16 +351,16 @@ function showClassPick() {
     + '#clsbox{background:var(--card);color:var(--tx);border:4px solid #111;border-radius:10px;box-shadow:0 6px 0 rgba(0,0,0,.4);padding:26px 34px 24px;text-align:center;max-width:94vw}'
     + '#clsbox h2{margin:0 0 4px;font-size:24px;letter-spacing:.06em}#clsbox#clsbox h2{font-size:48px!important;line-height:1;letter-spacing:2px}'   // tytuł 48 px (3× m6x11), bez podtytułu
     + '.clsrow{display:flex;gap:26px;justify-content:center;margin:22px 0 24px;flex-wrap:wrap}'
-    + '.clsc{position:relative;width:170px;min-height:260px;padding:14px 12px;box-sizing:border-box;border:4px solid #111;border-radius:8px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:transform .12s,box-shadow .12s}'
+    + '.clsc{position:relative;width:170px;min-height:260px;padding:14px 12px;box-sizing:border-box;border:4px solid #111;border-radius:8px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer;transition:transform .12s,box-shadow .12s}'
     + '.clsc:not(.lock):hover{transform:translateY(-3px)}'
     + '.clsc.on{border-color:var(--corner);box-shadow:0 0 0 3px var(--corner),0 0 18px var(--corner)}'   // wybrana klasa: złota ramka
     + '.clsc b{font-size:18px}.clsc small{color:var(--mut);font-size:14px;line-height:1.35}'
-    + '.clsc.lock{cursor:not-allowed;transform:scale(.92)}.clsc.lock>*{opacity:.45}.clsc.lock>img{opacity:.6;filter:grayscale(1)}'   // zablokowana klasa: szara, mniejsza, przygaszona
+    + '.clsc.lock{cursor:url(assets/ui/cursor_t1_no.png) 2 2,not-allowed;transform:scale(.92)}.clsc.lock>*{opacity:.45}.clsc.lock>img{opacity:.6;filter:grayscale(1)}'   // zablokowana klasa: szara, mniejsza, przygaszona
     + '.clsc .clk{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);white-space:nowrap;padding:4px 10px;font-size:14px;font-weight:800;letter-spacing:.1em;color:#fff;background:#2a2430;border:2px solid #111;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.4);opacity:1}'   // pieczątka COMING SOON na środku karty
     + '.clsname{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 18px}.clsname label{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}'
     + '#clsnm{width:260px;padding:8px 12px;font:700 18px inherit;font-family:inherit;text-align:center;color:var(--tx);background:var(--bg);border:3px solid #111;border-radius:8px;outline:none}#clsnm:focus{border-color:#111;box-shadow:none}'
     + '#clsnm#clsnm{width:420px;height:60px;padding:0 14px 4px;font-size:32px!important;line-height:1}'   // większe pole imienia: tekst 32 px (2× m6x11), mieści 16 znaków
-    + '#clsok{font-size:16px;font-weight:700;padding:6px 26px;background:var(--ac);color:var(--on-ac);border-color:var(--ac)}#clsok:disabled{opacity:.4;cursor:default}'
+    + '#clsok{font-size:16px;font-weight:700;padding:6px 26px;background:var(--ac);color:var(--on-ac);border-color:var(--ac)}#clsok:disabled{opacity:.4;cursor:url(assets/ui/cursor_t1.png) 2 2,default}'
     + '</style>');
   const ov = document.createElement('div'); ov.id = 'clsov';
   ov.innerHTML = `<div id="clsbox"><h2>CHOOSE YOUR CLASS</h2><div class="clsrow">`
@@ -422,11 +422,11 @@ uiedApply();
     + '#uied.left{right:auto;left:16px}#uied *{font-family:inherit;letter-spacing:0}'
     + '#uied .uh{display:flex;align-items:center;gap:6px;margin-bottom:6px}#uied .uh b{flex:1;font-size:16px;color:#ecd29c}'
     + '#uied .us{color:#b3a083;font-size:13px;margin-bottom:8px}#uied .ur{display:flex;align-items:center;gap:6px;margin:6px 0}#uied .ur>span{width:52px;color:#b3a083}'
-    + '#uied button{all:unset;cursor:pointer;white-space:nowrap;padding:3px 8px;background:#3a2b1f;border:1px solid #000;box-shadow:inset 0 0 0 1px #5e4930;color:#f1e5cc;font-size:13px}#uied button:hover{background:#4a3a24}#uied button.on{background:#c8962e;color:#2a1808}'
+    + '#uied button{all:unset;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer;white-space:nowrap;padding:3px 8px;background:#3a2b1f;border:1px solid #000;box-shadow:inset 0 0 0 1px #5e4930;color:#f1e5cc;font-size:13px}#uied button:hover{background:#4a3a24}#uied button.on{background:#c8962e;color:#2a1808}'
     + '#uied button::before{display:none!important}#uied select,#uied textarea{width:100%;box-sizing:border-box;background:#120d08;color:#f1e5cc;border:1px solid #5e4930;font-size:12px}#uied textarea{height:110px;margin-top:6px}'
     + '#uied input[type=color]{width:36px;height:24px;padding:0;border:1px solid #000;background:none}#uied input[type=number]{width:56px;box-sizing:border-box;padding:2px 4px;background:#120d08;color:#f1e5cc;border:1px solid #5e4930;font:inherit;font-size:13px}#uied hr{border:0;border-top:1px dashed #5a4c32;margin:8px 0}'
     + '#uied-hl i.gl{border:0;background:#ff3ea5;box-shadow:0 0 0 1px #0006}#uied-hl i.gm{border:0;background:none;color:#ff3ea5;font:11px/1 monospace;text-shadow:1px 1px 0 #000;white-space:nowrap}#uied-hl{position:fixed;inset:0;pointer-events:none;z-index:299}#uied-hl i{position:fixed;box-sizing:border-box;border:2px solid #ffd23c;box-shadow:0 0 0 1px #000}#uied-hl i.hv{border:2px dashed #7fd6ff}'
-    + 'body.uied-on,body.uied-on *{cursor:crosshair!important}body.uied-on #uied,body.uied-on #uied *{cursor:default!important}body.uied-on #uied button{cursor:pointer!important}'
+    + 'body.uied-on,body.uied-on *{cursor:crosshair!important}body.uied-on #uied,body.uied-on #uied *{cursor:url(assets/ui/cursor_t1.png) 2 2,default!important}body.uied-on #uied button{cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer!important}'
     + '</style>');
   let on = false, sel = '', cands = [], hov = null, drag = null, copied = '';
   // LINIE POMOCNICZE (jak w Figmie): przy przeciąganiu krawędzie i środek elementu przyciągają się (do 5 px) do krawędzi / środków rodzica,
@@ -628,7 +628,7 @@ function addTscrCss() {
   document.head.insertAdjacentHTML('beforeend', '<style>'
     + '.tscr{position:fixed;inset:0;z-index:10000;overflow:hidden;color:var(--tx);font-family:"Pixelify Sans",sans-serif;user-select:none}'
     + '.tscr [hidden]{display:none!important}'   // menu / lista slotów przełączane atrybutem hidden
-    + '.tscr .tb{position:relative;display:flex;align-items:center;justify-content:center;width:380px;height:min(64px,6vh);min-height:48px;padding:0;font:600 26px "Pixelify Sans",sans-serif;color:#f1e5cc;letter-spacing:1px;cursor:pointer;'
+    + '.tscr .tb{position:relative;display:flex;align-items:center;justify-content:center;width:380px;height:min(64px,6vh);min-height:48px;padding:0;font:600 26px "Pixelify Sans",sans-serif;color:#f1e5cc;letter-spacing:1px;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer;'
     + 'background:linear-gradient(#3a2b1e,#2a1f15);border:3px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #5a4632,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
     + '.tscr .tb:hover{color:#fff;box-shadow:inset 0 0 0 2px #c4a170,inset 0 -6px 0 #1c140d,0 4px 0 #000}'
     // MENU (ekran startowy, pauza) i LISTA POSTACI (Select Character): najechanie = przycisk lekko się podnosi (3 px, cień pod nim rośnie) zamiast podświetlenia;

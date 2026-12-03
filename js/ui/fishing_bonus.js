@@ -272,13 +272,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #tutfb b{color:inherit;font-weight:normal}
 #tutfb .st{font-size:16px;color:#a08c6a;margin-bottom:6px;letter-spacing:1px}
 #tutfb .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-#tutfb .ft button{font:inherit;font-size:17px;color:#a08c6a;background:none;border:0;padding:0;min-width:0;cursor:pointer;box-shadow:none}
+#tutfb .ft button{font:inherit;font-size:17px;color:#a08c6a;background:none;border:0;padding:0;min-width:0;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer;box-shadow:none}
 #tutfb .ft button:hover{color:#f1e4c8}
 #tutfb .ft button::before,#tutfb .ft button::after{display:none!important}
 #tutfb .ft button{white-space:nowrap}
 /* przycisk Understood / Got it pod kropkami – czerwony jak Collect / Auto */
 #tutfb .nxr{display:flex;justify-content:center;margin-top:12px}
-#tutfb .nxr .nx{font:inherit;font-size:18px;text-transform:uppercase;letter-spacing:.05em;min-width:0;padding:8px 22px 10px;cursor:pointer;background:var(--act,#87434d);color:var(--acttx,#fbf0ea);border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 var(--acthi,#c07a83),inset 0 -4px 0 var(--actlo,#45202a)}
+#tutfb .nxr .nx{font:inherit;font-size:18px;text-transform:uppercase;letter-spacing:.05em;min-width:0;padding:8px 22px 10px;cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer;background:var(--act,#87434d);color:var(--acttx,#fbf0ea);border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 var(--acthi,#c07a83),inset 0 -4px 0 var(--actlo,#45202a)}
 #tutfb .nxr .nx:hover{background:var(--acthov,#954e58)}#tutfb .nxr .nx:active{translate:0 3px}#tutfb .nxr .nx::before,#tutfb .nxr .nx::after{display:none!important}
 #tutfb .dots{display:flex;gap:6px}#tutfb .dots i{width:10px;height:10px;background:#5a3e24;display:block}#tutfb .dots i.on{background:#ffd27a}
 #tutfb::before{content:"";position:absolute;border:12px solid transparent}
