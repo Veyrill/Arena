@@ -18,8 +18,11 @@ const ARM_TIER = [1, 1.8, 2.8, 4.2, 5.9];
 const WPN_RAR = [1, 1.05, 1.12, 1.2, 1.3];   // mnożnik obrażeń broni za rzadkość: common, uncommon, rare, epic, legendary (tylko nowe przedmioty; stare bronie bez zmian)   // mnożnik pancerza za rzadkość: common, uncommon, rare, epic, legendary
 // AKT PRZEDMIOTU (tylko wygląd): akt lokacji przeciwnika; przeciwnik spoza wyprawy (loch) / brak → akt najlepszego pokonanego przeciwnika
 const actOfMob = m => { const li = m ? ALL_LOCS.findIndex(l => l.mobs.includes(m)) : -1; return li < 0 ? (m === bestBeatenMob() ? 0 : actOfMob(bestBeatenMob())) : ACT_START.filter(s => s <= li).length - 1; };
-function mk(pool, fSl, fBase, act) {   // fSl / fBase = wymuszony slot i nazwa bazowa (spawn po ID w panelu DEV); act = akt (0 = akt 1) – decyduje o nazwie i grafice
-  let r = Math.min(4, P(pool)), sl = fSl || P(Object.keys(SL));   // losowe przedmioty: maks. legendarne – mityczne są tylko unikaty
+const ACC_SL = ['ring', 'amulet', 'trinket'];   // akcesoria (bez pancerza i obrażeń)
+const pickW = L => { let x = Math.random() * L.reduce((a, [, w]) => a + w, 0); for (const [k, w] of L) if ((x -= w) < 0) return k; return L[L.length - 1][0]; };   // losowanie z wagami [[klucz, waga], …]
+function mk(pool, fSl, fBase, act, accW = 1) {   // fSl / fBase = wymuszony slot i nazwa bazowa (spawn po ID w panelu DEV); act = akt (0 = akt 1) – decyduje o nazwie i grafice
+  // accW = waga slotów Ring / Amulet / Talisman przy ZIELONYM (Uncommon) przedmiocie – reszta slotów ma wagę 1 (Forest i Graveyard: ACC_W)
+  let r = Math.min(4, P(pool)), sl = fSl || (r === 1 && accW !== 1 ? pickW(Object.keys(SL).map(k => [k, ACC_SL.includes(k) ? accW : 1])) : P(Object.keys(SL)));   // losowe przedmioty: maks. legendarne – mityczne są tylko unikaty
   const onlyCommon = pool.length === 1 && pool[0] === 0;
   while (!fSl && onlyCommon && (sl === 'amulet' || sl === 'ring' || sl === 'trinket')) sl = P(Object.keys(SL));
   while (!fSl && (sl == 'amulet' || sl == 'ring' || sl == 'trinket') && r === 0) sl = P(Object.keys(SL));
@@ -378,6 +381,10 @@ const mobMats = m => [...(m.mats || []), ...(m.bossMat ? [m.bossMat] : []), ...(
 //  • przedmioty specjalne (Upgrade Token, Light Bag, War Banner, projekt wędki): każdy własne losowanie ze swoją szansą.
 // Średnio: ekwipunek ok. 82% walk (maks. 2 walki z rzędu bez), materiał 45%, walka bez niczego (poza złotem i XP) ok. 10%.
 const GEAR_CH = 0.80, GEAR_PITY = 0.10, GEAR_SOLO = 0.90, MAT_CH = 0.45;
+// AKCESORIA WCZEŚNIEJ (2026-12-03): zielony przedmiot z Forest / Graveyard ma o 20% większą szansę być Ring / Amulet / Talisman niż każdy inny slot
+// (waga 1.2 zamiast 1 → razem 3.6 / 9.6 = 37.5% zamiast 33.3%)
+const ACC_W = 1.2, ACC_W_LOCS = ['Forest', 'Graveyard'];
+const accWOf = mob => LOCS.some(l => ACC_W_LOCS.includes(l.n) && l.mobs.includes(mob)) ? ACC_W : 1;
 // OCHRONA PRZED PECHEM dla materiałów z osobnym losowaniem (mob.matSolo – Forest: Meat i Wood): po MAT_PITY walkach bez materiału kolejna daje go na 100%
 const MAT_PITY = 2;
 // PRZEPIS NA EKWIPUNEK (Crafting Design, Crafting → Gear): boss biomu aktu 1 = przepis bossowy na 100% (czyli przy pierwszym zabiciu),
@@ -397,7 +404,7 @@ function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walk
   const own = k => mob.matSolo || k == 'upgrade_token' || k == 'dungeon_ticket' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
   for (const [k, ch] of mobMats(mob)) if (exp || (k != 'upgrade_token' && k != 'dungeon_ticket')) P.push({ p: own(k) ? (mob.matSolo && ((me.matDry || {})[k] || 0) >= MAT_PITY ? 1 : ch) : (mob.matCh ?? MAT_CH) * ch / mw, p0: own(k) ? ch : undefined, dry: mob.matSolo ? k : '', grp: own(k) ? '' : 'mat', k, give: () => { if (!exp) return giveMat(k); const d = MATS[k]; loot.push({ sl: d.sl, r: d.r || 0, name: d.name, mat: 1, qty: 1, val: d.val, s: {}, _mk: k }); say(`Loot: <b class="t${d.r || 0}">${d.name}</b>`); } });   // _mk: klucz materiału (po Collect → giveMat)
   const g0 = mats.length ? GEAR_CH : GEAR_SOLO;   // p0 = szansa bazowa (lista Drops), p = z ochroną przed pechem
-  if (mob.drop && mob.drop.length) P.push({ p: Math.min(1, g0 + (mats.length ? GEAR_PITY * (me.gearDry || 0) : 0)), p0: g0, grp: 'gear', k: 'gear', give: () => put(mk(mob.drop, me.lvl < 10 && Math.random() < 0.10 ? 'weapon' : undefined, undefined, actOfMob(mob))) });   // poniżej 10 poziomu: +10 pkt proc. szansy, że przedmiot to broń
+  if (mob.drop && mob.drop.length) P.push({ p: Math.min(1, g0 + (mats.length ? GEAR_PITY * (me.gearDry || 0) : 0)), p0: g0, grp: 'gear', k: 'gear', give: () => put(mk(mob.drop, me.lvl < 10 && Math.random() < 0.10 ? 'weapon' : undefined, undefined, actOfMob(mob), accWOf(mob))) });   // poniżej 10 poziomu: +10 pkt proc. szansy, że przedmiot to broń
   return P;
 }
 // losowanie łupu z puli dropPool: każdy typ osobno (opis przy GEAR_CH)
