@@ -55,7 +55,7 @@ out = {
  'M2': make(BROWN, trees=True),              # + ledwo widoczne sylwetki drzew
  'M3': make(BROWN, light=True),              # + słaba poświata na środku
  'M4': make(BROWN, trees=True, light=True),  # sylwetki + poświata
- 'M5': make(OLIVE, trees=True, light=True),  # to samo, przygaszona oliwkowa zieleń (las)
+ 'M5': make(OLIVE, trees=True),              # oliwkowy las – sylwetki drzew, bez poświaty (jednolita ściana i ziemia); w grze: assets/ui/fight/bg_forest_olive.png
  'M6': make(SLATE, trees=True, light=True),  # chłodny łupek (np. noc / jaskinia)
 }
 for k, im in out.items(): im.save(os.path.join(D, f'{k}.png'))
