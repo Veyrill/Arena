@@ -10,19 +10,18 @@
 *{box-sizing:border-box}
 /* KURSOR GRY: ciemny trójkąt z kremowym obrysem (wariant T1 z mockups/kursor_trojkat, 16×16 ×2 = assets/ui/cursor_t1.png 32×32),
    pionowa lewa krawędź, punkt kliknięcia = czubek (2, 2); brak pliku → zwykła strzałka. cursor_t1_hover.png – wszystko klikalne (niebieskawy, 2, 2);
-   cursor_t1_no.png – nieaktywne przyciski i zablokowane elementy (szary, 2, 2). Dawna rękawica (cursor.png, cursor_hover.png, cursor_no.png) zostaje w assets.
-   Pozostałe wersje (32×32, przezroczyste tło): cursor_grab.png – przedmioty i rzeczy do przeciągnięcia,
-   plansza Passives (środek dłoni 16, 16); cursor_grabbing.png – wciśnięty przycisk myszy na tych elementach (17, 16).
-   cursor_help.png – elementy z dymkiem (punkt = niebieski kamień 6, 6).
+   cursor_t1_no.png – nieaktywne przyciski i zablokowane elementy (szary, 2, 2). Rękawic już nie używamy: przedmioty do przeciągnięcia (grab) = t1_hover,
+   wciśnięty przycisk na nich i samo przeciąganie (grabbing) = t1, elementy z dymkiem (help) = t1. Dawne pliki rękawic (cursor*.png) zostają w assets.
+   Tryb Sell: moneta cursor_sell.png (bez zmian).
    Kolejność reguł: późniejsza wygrywa (np. przycisk z dymkiem = hover, nieaktywny przycisk = no); :not(#_) podbija ważność reguł grab / przeciągania
    (przedmiot w plecaku = grab, nie hover). !important – wygrywa ze stylami w kodzie. */
 html,body{cursor:url(assets/ui/cursor_t1.png) 2 2,auto}
 [style*="cursor:default"],.hpw,#portrait{cursor:url(assets/ui/cursor_t1.png) 2 2,default!important}
-:is([data-tip],.lb,[style*="cursor:help"],[style*="cursor: help"],.abtile){cursor:url(assets/ui/cursor_help.png) 6 6,help!important}
+:is([data-tip],.lb,[style*="cursor:help"],[style*="cursor: help"],.abtile){cursor:url(assets/ui/cursor_t1.png) 2 2,help!important}
 :is(button:not(:disabled),a,[onclick],[data-a],[style*="cursor:pointer"],[style*="cursor: pointer"],.tile:not(:disabled),.upg-node:not(.disabled):not(.bought),.sk.ab,.sk.atk,.bpc,.absub,.eq-page-btn,.cell,.drow:not(.lck),.bppl span,.bpck,.bpck input,.qreset,.abmcancel,.bpoff,.bpreset,#xp-side .xpup){cursor:url(assets/ui/cursor_t1_hover.png) 2 2,pointer!important}
-:is([draggable=true],.slot[draggable],.upg-tree-container):not(#_){cursor:url(assets/ui/cursor_grab.png) 16 16,grab!important}
-:is([draggable=true],.slot[draggable],.upg-tree-container):active:not(#_){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important}
-body.dragging:not(#_),body.dragging *:not(#_):not(#__){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important;user-select:none}   /* w trakcie przeciągania (własne, nie natywne) – wszędzie zaciśnięta rękawica */
+:is([draggable=true],.slot[draggable],.upg-tree-container):not(#_){cursor:url(assets/ui/cursor_t1_hover.png) 2 2,grab!important}
+:is([draggable=true],.slot[draggable],.upg-tree-container):active:not(#_){cursor:url(assets/ui/cursor_t1.png) 2 2,grabbing!important}
+body.dragging:not(#_),body.dragging *:not(#_):not(#__){cursor:url(assets/ui/cursor_t1.png) 2 2,grabbing!important;user-select:none}   /* w trakcie przeciągania (własne, nie natywne) – wszędzie zwykły trójkąt T1 */
 /* TRYB SELL (przycisk Sell w plecaku): złota moneta z $ (assets/ui/cursor_sell.png z PixelLab, 32×32, punkt = środek 16, 16) na całym ekranie,
    dopóki nie klikniemy Sell drugi raz; body.selling ustawia render() w render.js. Przeciąganie (body.dragging) nadal wygrywa */
 body.selling:not(.dragging):not(#_),body.selling:not(.dragging) *:not(#_):not(#__){cursor:url(assets/ui/cursor_sell.png) 16 16,pointer!important}
