@@ -21,6 +21,9 @@ html,body{cursor:url(assets/ui/cursor.png) 5 4,auto}
 :is([draggable=true],.slot[draggable],.upg-tree-container):not(#_){cursor:url(assets/ui/cursor_grab.png) 16 16,grab!important}
 :is([draggable=true],.slot[draggable],.upg-tree-container):active:not(#_){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important}
 body.dragging:not(#_),body.dragging *:not(#_):not(#__){cursor:url(assets/ui/cursor_grabbing.png) 17 16,grabbing!important;user-select:none}   /* w trakcie przeciągania (własne, nie natywne) – wszędzie zaciśnięta rękawica */
+/* TRYB SELL (przycisk Sell w plecaku): złota moneta z $ (assets/ui/cursor_sell.png z PixelLab, 32×32, punkt = środek 16, 16) na całym ekranie,
+   dopóki nie klikniemy Sell drugi raz; body.selling ustawia render() w render.js. Przeciąganie (body.dragging) nadal wygrywa */
+body.selling:not(.dragging):not(#_),body.selling:not(.dragging) *:not(#_):not(#__){cursor:url(assets/ui/cursor_sell.png) 16 16,pointer!important}
 :is(.upg-node.bought,.sk.ab.off,.bpc.atk,.skillbar.fighting .sk.atk:not(.ready)){cursor:url(assets/ui/cursor.png) 5 4,default!important}
 :is(button:disabled,.tile:disabled,.upg-node.disabled,.cell.lock,[style*="cursor:not-allowed"],[style*="cursor: not-allowed"],.plusw:has(.plus:disabled)){cursor:url(assets/ui/cursor_no.png) 5 4,not-allowed!important}
 /* CZCIONKA GRY: Pixelify Sans (SIL OFL, assets/fonts/PixelifySans-wght.ttf – zmienna grubość 400–700, licencja w PixelifySans-OFL.txt) – cała gra, wszystkie układy */
