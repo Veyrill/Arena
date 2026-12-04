@@ -162,6 +162,25 @@ let hoverAt = 0;
 export function hoverSnd() { if (!on()) return; const now = performance.now(); if (now - hoverAt < 40) return; hoverAt = now; try { PR = 1 + (Math.random() - .5) * .08; tickN(.012, .18, 3600, 3200); tick('sine', 1500, 1300, .015, .04); } catch (e) {} finally { PR = 1; } }
 // ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
 // pasek treningu pełny: krótkie retro „ding-ding”
+// GŁOS ZWIERZĘCIA (umiejętności przeciwników): piła z drżeniem wysokości (jitter) → chropowatość (AM, prostokąt 20–70 Hz) → filtry formantów (samogłoska)
+// pts = krzywa wysokości [[0–1, Hz]...]; fm = formanty [[Hz, Q, głośność]...]; sub = podton oktawę niżej (dudnienie); breath = szum oddechu
+function beastVoice({ pts, dur, v = .5, at = 0, fm, rough = .5, roughHz = 40, jit = 0, breath = .2, sub = 0, atk = .03 }) {
+  if (!on()) return; const c = ac(), t = c.currentTime + at, out = c.createGain(), am = c.createGain(), mix = c.createGain();
+  env(out, t, atk, v, dur);
+  const osc = (mul, g) => { const o = c.createOscillator(), og = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(pts[0][1] * mul * PR, t);
+    pts.slice(1).forEach(([k, hz]) => o.frequency.exponentialRampToValueAtTime(hz * mul * PR, t + k * dur));
+    if (jit) { const n = noise(c, dur + .1), lp = c.createBiquadFilter(), jg = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 18; jg.gain.value = jit * mul * 6; n.connect(lp).connect(jg).connect(o.frequency); n.start(t); n.stop(t + dur + .1); }
+    og.gain.value = g; o.connect(og).connect(mix); o.start(t); o.stop(t + dur + .05); };
+  osc(1, 1); if (sub) osc(.5, sub);
+  if (breath) { const n = noise(c, dur), hp = c.createBiquadFilter(), bg = c.createGain(); hp.type = 'highpass'; hp.frequency.value = 600; bg.gain.value = breath; n.connect(hp).connect(bg).connect(mix); n.start(t); n.stop(t + dur); }
+  am.gain.value = 1 - rough / 2; const l = c.createOscillator(), lg = c.createGain(); l.type = 'square'; l.frequency.value = roughHz; lg.gain.value = rough / 2; l.connect(lg).connect(am.gain); l.start(t); l.stop(t + dur + .05);
+  mix.connect(am);
+  fm.forEach(([hz, q, g]) => { const f = c.createBiquadFilter(), fg = c.createGain(); f.type = 'bandpass'; f.frequency.value = hz * PR; f.Q.value = q; fg.gain.value = g; am.connect(f).connect(fg).connect(out); });
+  out.connect(MG);
+}
+// DREAD HOWL (Boar): głuche uderzenie + niskie, ciężkie warczenie z dudnieniem (makieta mockups/dread_howl_sounds.html, wariant E5); losowa wysokość ±12%
+export function dreadHowlSnd() { rndPitch(() => { tone('sine', 55, 30, .35, .45);
+  beastVoice({ pts: [[0, 55], [.5, 64], [1, 48]], dur: 1.2, v: .8, fm: [[320, 3, 1.5], [800, 4, .8], [2200, 6, .2]], rough: .95, roughHz: 22, jit: 6, breath: .45, sub: 1.2, atk: .25 }); }); }
 export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
 // awans umiejętności: retro fanfara (arpeggio w górę + akord)
 export function levelUpSnd() { try { [523, 659, 784, 1047].forEach((f, i) => tone('square', f, 0, .09, .16, i * .07, 4000));
