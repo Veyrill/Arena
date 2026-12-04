@@ -70,7 +70,11 @@ function* fightGen(mob, io) {
     let sunder = 0, bleed = 0, bleedT = 0, doomSaid = false, firstHit = true, fCrits = 0;   // firstHit – Determination; fCrits – krytyki w tej walce (quest crit3)
     let warcry = U.warcry ? 4 : 0, endured = false;
     let mActs = 0, intimT = 0;   // UMIEJĘTNOŚĆ PRZECIWNIKA (mob.esk, np. Boar – Dread Howl): tury, w których wróg działał; Intimidated – ile Twoich ataków jeszcze osłabionych
-    const intimTip = () => `Deals ${mob.esk.p}% less damage<br>Attacks left: ${intimT}`;   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
+    const intimTip = () => `Deals ${mob.esk.p}% less damage<br>Attacks left: ${intimT}`;
+    // ATAK SPECJALNY (mob.swipe, np. Bear – Double Swipe): zapowiedź nad wrogiem (na razie wśród ikon wroga), gdy do ataku zostało ≤ warn jego tur
+    const swipeLeft = () => mob.swipe.every - (mActs % mob.swipe.every);   // tury wroga do najbliższego ataku specjalnego
+    const swipeWarn = () => { if (!mob.swipe) return; const k = swipeLeft(), S = mob.swipe;
+      if (k <= S.warn) deb.swipe = { st: k, tip: `${S.hits} hits of ${Math.round(S.mul * 100)}% damage<br>${k === 1 ? 'Next turn!' : `In ${k} turns`}` }; else delete deb.swipe; renderDebuffs(deb); };   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
     p.critBonus = U.critBonus || 0;   // Bloodlust: krytyk +10% / 20% / 30% obrażeń
     // SUNDER: zmniejszenie pancerza na cios i limit (w %), liczba stosów = limit / zmniejszenie na cios
     const sPer = U.sunder ? 2 * U.sunder - 1 : 0, sCap = sPer ? 3 * sPer + (U.sunderCap || 0) : 0, sMax = sPer ? Math.floor(sCap / sPer) : 0;
@@ -325,15 +329,20 @@ function* fightGen(mob, io) {
         if (mob.esk && mActs === mob.esk.turn) { const E = mob.esk; intimT = E.n; pbuf.intim = { st: intimT, tip: intimTip() }; renderPBuffs(pbuf);
           say(`${mob.n} uses <b>${E.name}</b>! You are <b>Intimidated</b>: your next ${E.n} attacks deal ${E.p}% less damage.`, 'crit');
           if (UI) { fm.classList.remove('eskfx'); void fm.offsetWidth; fm.classList.add('eskfx'); dreadHowlSnd(); }   // dźwięk: na razie jedyna umiejętność przeciwnika = Dread Howl
-          turn ^= 1; upd(); continue; }
+          swipeWarn(); turn ^= 1; upd(); continue; }
         // Crippling Strike: wróg zadaje cripP% mniej obrażeń przez cripT swoich ataków
         const Mc = cripT > 0 ? Object.assign({}, M, { min: M.min * (1 - cripP / 100), max: M.max * (1 - cripP / 100) }) : M;
         if (cripT > 0) { cripT--; if (cripT) deb.crip = { st: cripT, tip: `Deals ${cripP}% less damage<br>Turns left: ${cripT}` }; else delete deb.crip; renderDebuffs(deb); }
-        { const dm = hit(mob.n, 'You', Mc, p, fm, (t, c) => say(t, c));
+        const SW = mob.swipe && mActs % mob.swipe.every === 0 ? mob.swipe : null;   // Double Swipe: ta tura = atak specjalny
+        if (SW) say(`${mob.n} uses <b>${SW.name}</b>!`, 'crit');
+        for (let h = 0, nh = SW ? SW.hits : 1; h < nh && ph > 0; h++) {
+          if (h) yield 260;   // przerwa między ciosami serii
+          const Mh = SW ? Object.assign({}, Mc, { min: Mc.min * SW.mul, max: Mc.max * SW.mul }) : Mc;
+        { const dm = hit(mob.n, 'You', Mh, p, fm, (t, c) => say(t, c));
           // Elemental Barrier: tarcza pochłania obrażenia (najpierw tarcza, potem zdrowie)
           const ab = Math.min(sh, dm); if (ab > 0) { sh -= ab; say(`Elemental Barrier absorbs <b>${ab}</b>${sh ? ` (${sh} left)` : ' – the shield breaks!'}`, 'miss'); }
           ph -= dm - ab; phMin = Math.min(phMin, ph);   // QUEST: najniższe HP w walce
-          if (UI) { if (ab) dmgPop(fp, ab, false, 'shield'); if (!ab || dm > ab) dmgPop(fp, dm - ab, hit.crit, 'in'); hurtSnd(hit.crit); hurtFx(fp, hit.crit); } }   // dźwięk i feedback otrzymanych obrażeń: błysk + odrzut (krytyk wroga – mocniej)   // pochłonięte – niebieska liczba   // fm = wróg wyskakuje do ataku; liczba obrażeń nad Tobą
+          if (UI) { if (ab) dmgPop(fp, ab, false, 'shield'); if (!ab || dm > ab) dmgPop(fp, dm - ab, hit.crit, 'in'); hurtSnd(hit.crit); hurtFx(fp, hit.crit); } } upd(); }   // koniec serii ciosów (Double Swipe)   // dźwięk i feedback otrzymanych obrażeń: błysk + odrzut (krytyk wroga – mocniej)   // pochłonięte – niebieska liczba   // fm = wróg wyskakuje do ataku; liczba obrażeń nad Tobą
         // Endure: pierwszy raz, gdy HP spadnie do zera – powrót z 30% maks. HP (raz na walkę)
         if (ph <= 0 && U.endure && !endured) {
           endured = true; ph = 0; upd();                    // pasek zatrzymuje się na 0…
@@ -369,6 +378,7 @@ function* fightGen(mob, io) {
           exhaust++; applyStr(); strTips();
         }
       }
+      if (turn == 1 && ph > 0) swipeWarn();   // Double Swipe: odliczanie po turze wroga
       turn ^= 1; upd();
     }
     io.res = { ph, mh, rounds, phMin, hp: p.hp, turns: pTurns }; io.upd = upd;   // phMin / turns – questy
