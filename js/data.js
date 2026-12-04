@@ -136,6 +136,9 @@ LOCS.flatMap(l => l.mobs).forEach((m, i, all) => { m.sl = m.l; m.l = Math.round(
 const FOREST_FX = { Boar: { hp: 115, min: 10, max: 12, arm: 6, crit: 5 }, Deer: { hp: 150, min: 14, max: 20, arm: 8, crit: 5 },
   Wolf: { hp: 200, min: 18, max: 24, arm: 10, crit: 5 }, Bear: { hp: 300, min: 24, max: 30, arm: 13, crit: 5 } };
 LOCS[0].mobs.forEach(m => { if (FOREST_FX[m.n]) m.fx = FOREST_FX[m.n]; });
+// UMIEJĘTNOŚĆ PRZECIWNIKA (esk, 2026-12-04): w swojej turze nr `turn` (liczone tylko tury, w których przeciwnik działa – ogłuszenie się nie liczy)
+// zamiast ciosu nakłada na gracza debuff Intimidated (ikona 'intim' w DEBUFFS, fishing_bonus.js): p = −% obrażeń gracza, n = liczba Twoich ataków
+LOCS[0].mobs.find(m => m.n === 'Boar').esk = { name: 'Dread Howl', turn: 2, p: 20, n: 2 };
 
 // GRAFIKI PRZECIWNIKÓW (assets/enemies/, pixel art 32×32): ładowane automatycznie z nazwy – enemy_<nazwa>.png
 // (małe litery, spacje → _, np. Falcon → enemy_falcon.png, Ice Dragon → enemy_ice_dragon.png); brak pliku → emoji. Patrz mobIco w ui.js.

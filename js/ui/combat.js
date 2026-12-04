@@ -68,7 +68,9 @@ function* fightGen(mob, io) {
     // KLĄTWY (Curses): stan na czas tej jednej walki
     const U = ub(), baseArm = M.arm;
     let sunder = 0, bleed = 0, bleedT = 0, doomSaid = false, firstHit = true, fCrits = 0;   // firstHit – Determination; fCrits – krytyki w tej walce (quest crit3)
-    let warcry = U.warcry ? 4 : 0, endured = false;   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
+    let warcry = U.warcry ? 4 : 0, endured = false;
+    let mActs = 0, intimT = 0;   // UMIEJĘTNOŚĆ PRZECIWNIKA (mob.esk, np. Boar – Dread Howl): tury, w których wróg działał; Intimidated – ile Twoich ataków jeszcze osłabionych
+    const intimTip = () => `Deals ${mob.esk.p}% less damage<br>Attacks left: ${intimT}`;   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
     p.critBonus = U.critBonus || 0;   // Bloodlust: krytyk +10% / 20% / 30% obrażeń
     // SUNDER: zmniejszenie pancerza na cios i limit (w %), liczba stosów = limit / zmniejszenie na cios
     const sPer = U.sunder ? 2 * U.sunder - 1 : 0, sCap = sPer ? 3 * sPer + (U.sunderCap || 0) : 0, sMax = sPer ? Math.floor(sCap / sPer) : 0;
@@ -171,6 +173,9 @@ function* fightGen(mob, io) {
           if (warcry) pbuf.warcry = { st: warcry, tip: `Damage +15%<br>Attacks left: ${warcry}` }; else delete pbuf.warcry;
           renderPBuffs(pbuf);
         }
+        // Intimidated (od wroga, np. Dread Howl Boara): ten atak (także umiejętność) −p% obrażeń; −1 do licznika
+        if (intimT > 0) { const f = 1 - mob.esk.p / 100; A = Object.assign({}, A, { min: A.min * f, max: A.max * f }); intimT--;
+          if (intimT) pbuf.intim = { st: intimT, tip: intimTip() }; else delete pbuf.intim; renderPBuffs(pbuf); }
         if (firstHit && U.firstDmg) { const f = 1 + U.firstDmg / 100; A = Object.assign({}, A, { min: A.min * f, max: A.max * f }); }
         // Battle Fervor: +U.fervor% obrażeń za każdy wcześniejszy cios w walce (maks. 5 stosów)
         // Rage Within: bonus wg aktualnie straconego zdrowia; ikona na pasku buffów tylko gdy bonus > 0
@@ -315,6 +320,12 @@ function* fightGen(mob, io) {
         if (dot && !(stunT > 0)) yield { beat: 0.6 };   // TAKT: najpierw obrażenia z efektów, potem cios wroga
         // Earthshaker: ogłuszony wróg nie atakuje (po krwawieniu / podpaleniu), tura wraca do Ciebie
         if (stunT > 0) { stunT--; if (stunT) deb.stun = { st: stunT, tip: `Loses its turn<br>Turns left: ${stunT}` }; else delete deb.stun; renderDebuffs(deb); say(`${mob.n} is stunned and loses its turn.`, 'miss'); turn ^= 1; upd(); continue; }   // bez pauzy – od razu Twój kolejny ruch (kilka ataków z rzędu)
+        // UMIEJĘTNOŚĆ PRZECIWNIKA: w turze nr esk.turn zamiast ciosu – debuff na Tobie (to nie atak: Crippling, Soothing Tide, Water, Withering bez zmian)
+        mActs++;
+        if (mob.esk && mActs === mob.esk.turn) { const E = mob.esk; intimT = E.n; pbuf.intim = { st: intimT, tip: intimTip() }; renderPBuffs(pbuf);
+          say(`${mob.n} uses <b>${E.name}</b>! You are <b>Intimidated</b>: your next ${E.n} attacks deal ${E.p}% less damage.`, 'crit');
+          if (UI) { fm.classList.remove('eskfx'); void fm.offsetWidth; fm.classList.add('eskfx'); }
+          turn ^= 1; upd(); continue; }
         // Crippling Strike: wróg zadaje cripP% mniej obrażeń przez cripT swoich ataków
         const Mc = cripT > 0 ? Object.assign({}, M, { min: M.min * (1 - cripP / 100), max: M.max * (1 - cripP / 100) }) : M;
         if (cripT > 0) { cripT--; if (cripT) deb.crip = { st: cripT, tip: `Deals ${cripP}% less damage<br>Turns left: ${cripT}` }; else delete deb.crip; renderDebuffs(deb); }

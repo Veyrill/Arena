@@ -268,6 +268,8 @@ let ftT = 0;
 const ftLoop = t => { if ((me.tutFight === 1 || me.tutFight === 3 || me.tutBest === 1 || me.tutQs === 1 || me.tutAb === 1 || me.tutAbLv === 1 || me.tutAbLv === 3 || me.tutPas === 1 || me.tutCook === 1 || me.tutQuest === 1 || me.tutClaim === 1 || me.tutCraft === 1 || me.tutFish === 1) && (!(ftTgt && ftTgt.isConnected) || t - ftT > 150)) { ftT = t; renderFightTut(); } else placeFightTut(); requestAnimationFrame(ftLoop); };
 requestAnimationFrame(ftLoop);   // start w następnej klatce (expRes itd. są zadeklarowane niżej w module); co 150 ms ponowne sprawdzenie kroku (np. otwarcie plecaka nie woła render()); brak celu → szukaj co klatkę
 document.head.insertAdjacentHTML('beforeend', `<style>
+/* Dread Howl (umiejętność przeciwnika): krótki czerwony błysk wroga */
+.eskfx{animation:eskfx .6s steps(6)}@keyframes eskfx{0%,100%{filter:none}35%{filter:drop-shadow(0 0 8px #e53935) brightness(1.35)}}
 #tutdim{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none}#tutdim path{fill:rgba(8,5,3,.74)}
 #tuthole,.tutx{position:fixed;z-index:58;pointer-events:none;border:4px solid #ffd27a;box-shadow:0 0 0 8px rgba(255,210,122,.25)}
 .tutx{border-color:rgba(255,210,122,.55);box-shadow:none}
@@ -527,6 +529,7 @@ const DEBUFFS = {
   // mdeath / crip: morphy Pommel Strike (Marking Strike / Crippling Strike)
   stun: ['debuff_stun', 'Stunned', '💫'], mdeath: ['debuff_mark_of_death', 'Mark of Death', '🎯'], crip: ['debuff_crippled', 'Crippled', '🩼'], rend: ['curse_lacerate', 'Bleeding', '🩸'],   // Earthshaker / Skullsplitter (brak pliku → emoji)   // buff gracza (brak pliku → 📯)
   sunder: ['curse_sunder', 'Curse of Frailty'], exhaust: ['curse_cripple', 'Curse of Withering'], expose: ['curse_exposed', 'Exposed Weakness'], mark: ['curse_shadow_mark', 'Curse of the Void'], agony: ['curse_agony', 'Torment'], warcry: ['skill_war_cry', 'War Cry', '📯'], rage: ['skill_rage_within', 'Rage Within', '😤'], fervor: ['skill_battle_fervor', 'Battle Fervor', '🔥'],
+  intim: ['debuff_intimidated', 'Intimidated', '😨'],   // debuff NA GRACZU od Boara (Dread Howl) – brak pliku → emoji
   reap: ['curse_terror', 'Terror'], fire: ['skill_combustion', 'Fire Energy', '🔥'], water: ['skill_tidal_renewal', 'Water Energy', '💧'], tide: ['skill_soothing_tide', 'Soothing Tide', '🌊'], burn: ['skill_lingering_flames', 'Burning', '♨️'], bolt: ['skill_lightning_bolt', 'Lightning Energy', '⚡'], bleed: ['curse_lacerate', 'Bleeding'], doom: ['curse_death', 'Death Sentence']
 };
 // id = 'debuffs' (wróg, prawy górny róg) albo 'pbuffs' (gracz, lewy górny róg) – ta sama ikona, stosy i dymek
@@ -545,12 +548,12 @@ function renderAuras(id, list) {
     const ib = $('infobtn'); if (id === 'debuffs' && ib && ib.parentElement === FIGHTBOX && ib.offsetHeight) t = Math.max(t, ib.offsetTop + ib.offsetHeight + 4);
     el.style.top = t + 'px'; }
   // obwódka: czerwona = debuff na wrogu, zielona = buff gracza
-  const bc = id === 'pbuffs' ? '#3fbf4f' : '#e53935';
+  const bc = id === 'pbuffs' ? '#3fbf4f' : '#e53935', PDEB = ['intim'];   // PDEB: debuffy od wroga na graczu – też czerwona obwódka
   // ikony to pixel art 32×32 (plik 128 px = ×4) → wyświetlane dokładnie 32×32 (skala całkowita) bez wygładzania, żeby piksele były równe
   // STAŁA KOLEJNOŚĆ ikon (buffy i debuffy): ikona pojawiająca się / znikająca nie przestawia pozostałych
-  const ORD = ['stun', 'mdeath', 'crip', 'rend', 'fury', 'cry', 'rfury', 'warcry', 'rage', 'fervor', 'reap', 'bolt', 'fire', 'water', 'tide', 'sunder', 'exhaust', 'expose', 'mark', 'burn', 'bleed', 'doom', 'agony'];
+  const ORD = ['intim', 'stun', 'mdeath', 'crip', 'rend', 'fury', 'cry', 'rfury', 'warcry', 'rage', 'fervor', 'reap', 'bolt', 'fire', 'water', 'tide', 'sunder', 'exhaust', 'expose', 'mark', 'burn', 'bleed', 'doom', 'agony'];
   const pos = k => { const i = ORD.indexOf(k); return i < 0 ? 99 : i; };
-  el.innerHTML = Object.entries(list || {}).sort((a, b) => pos(a[0]) - pos(b[0])).map(([k, v]) => `<div data-tip="<b>${DEBUFFS[k][1]}</b>${v.tip}" style="position:relative;box-sizing:content-box;width:32px;height:32px;border:2px solid ${bc};border-radius:4px;overflow:hidden;box-shadow:0 0 4px #0008">`
+  el.innerHTML = Object.entries(list || {}).sort((a, b) => pos(a[0]) - pos(b[0])).map(([k, v]) => `<div data-tip="<b>${DEBUFFS[k][1]}</b>${v.tip}" style="position:relative;box-sizing:content-box;width:32px;height:32px;border:2px solid ${PDEB.includes(k) ? '#e53935' : bc};border-radius:4px;overflow:hidden;box-shadow:0 0 4px #0008">`
     + `<img src="${ASSETS_DIR}/skills/curses/${DEBUFFS[k][0]}.png" alt="" style="display:block;width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span style=&quot;display:flex;align-items:center;justify-content:center;height:100%;font-size:18px&quot;>${DEBUFFS[k][2] || '✨'}</span>'">`
     + (v.st ? `<span style="position:absolute;right:2px;bottom:0;font-size:14px;font-weight:800;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,1px 1px 0 #000">${v.st}</span>` : '') + `</div>`).join('');
   refreshTip();   // jeśli kursor stoi na ikonie, dymek od razu pokazuje nowe wartości (bez ruszania myszką)
