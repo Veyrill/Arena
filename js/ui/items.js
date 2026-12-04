@@ -7,7 +7,7 @@ import { bestBeatenMob, dfight, price, showLastFight } from './abilities.js';
 import { render, say } from './render.js';
 import { diffColor } from './combat.js';
 import { dunRes, expRes, fightOn, mobIco } from './fight.js';
-import { xpNeedOf, makeFixed, CRAFT_EQ, CRAFT_EQ_CH, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
+import { xpNeedOf, makeFixed, CRAFT_EQ, CRAFT_EQ_CH, CRAFT_EQ_CH_LOC, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
 import { ENEMY_HP, HP_MUL, buffDexEnd, buffStrEnd, busy, currentZoom, der, eact, fishing, foodBuff, inv, locUnlocked, me, mstats, panMoved, panX, panY, setPanX, setPanY, setView, upgTree, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, hasRod } from '../fishing.js';
 import { armorRed } from '../combat.js';
@@ -388,12 +388,12 @@ const accWOf = mob => LOCS.some(l => ACC_W_LOCS.includes(l.n) && l.mobs.includes
 // OCHRONA PRZED PECHEM dla materiałów z osobnym losowaniem (mob.matSolo – Forest: Meat i Wood): po MAT_PITY walkach bez materiału kolejna daje go na 100%
 const MAT_PITY = 2;
 // PRZEPIS NA EKWIPUNEK (Crafting Design, Crafting → Gear): boss biomu aktu 1 = przepis bossowy na 100% (czyli przy pierwszym zabiciu),
-// zwykły przeciwnik biomu = każdy zwykły przepis osobno CRAFT_EQ_CH (7%); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
+// zwykły przeciwnik biomu = każdy zwykły przepis osobno CRAFT_EQ_CH (7%, Forest 10% – CRAFT_EQ_CH_LOC); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
 // zwraca listę { k, p } (pusta, gdy nic nie zostało do zdobycia)
 const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if (!l) return [];
   const boss = l.mobs[l.mobs.length - 1] === mob ? 1 : 0;
   return CRAFT_EQ.filter(r => r.biome === l.n && r.boss === boss && !knowsDesign(r.to) && !(me.cdGot && me.cdGot[r.to]))
-    .map(r => ({ k: r.to, p: boss ? 1 : CRAFT_EQ_CH })); };
+    .map(r => ({ k: r.to, p: boss ? 1 : CRAFT_EQ_CH_LOC[l.n] ?? CRAFT_EQ_CH })); };
 function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walki (wyprawa)
   const exp = view == 'exp', P = [], put = (it, crit) => { it.fresh = 1; if (exp) loot.push(it); else inv.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`, crit); };
   // projekt wędki Stick and String nie wypada już z przeciwników – nagroda za quest 5 fabuły (STORY)

@@ -132,6 +132,11 @@ LOCS.flatMap(l => l.mobs).forEach((m, i, all) => {
 // Akt 1: statystyki zostają liczone od DAWNEGO poziomu (sl = 1…25), żeby nie zmieniać balansu walki; nowy poziom (l) liczy się do XP, złota i pancerza.
 LOCS.flatMap(l => l.mobs).forEach((m, i, all) => { m.sl = m.l; m.l = Math.round(1 + 29 * i / (all.length - 1)); });
 
+// FOREST (2026-12-04): stałe statystyki końcowe (fx – patrz mstats w state.js): hp, obrażenia min–max, Armor, Crit %; Lynx zostaje na wzorze
+const FOREST_FX = { Boar: { hp: 115, min: 10, max: 12, arm: 6, crit: 5 }, Deer: { hp: 150, min: 14, max: 20, arm: 8, crit: 5 },
+  Wolf: { hp: 200, min: 18, max: 24, arm: 10, crit: 5 }, Bear: { hp: 300, min: 24, max: 30, arm: 13, crit: 5 } };
+LOCS[0].mobs.forEach(m => { if (FOREST_FX[m.n]) m.fx = FOREST_FX[m.n]; });
+
 // GRAFIKI PRZECIWNIKÓW (assets/enemies/, pixel art 32×32): ładowane automatycznie z nazwy – enemy_<nazwa>.png
 // (małe litery, spacje → _, np. Falcon → enemy_falcon.png, Ice Dragon → enemy_ice_dragon.png); brak pliku → emoji. Patrz mobIco w ui.js.
 
@@ -703,7 +708,7 @@ export const makeFixed = k => { const u = FIXED_ITEMS[k]; const o = { sl: u.sl, 
   return o; };
 
 // EKWIPUNEK Z PRZEPISÓW (Crafting → Gear, ID 8001–8015): stałe statystyki, po 3 przepisy na biom aktu 1 (2 zwykłe + 1 bossowy).
-// Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (7% osobno na każdy z 2 przepisów, dopóki nie wypadł); przepis bossowy (Rare) –
+// Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (7% osobno na każdy z 2 przepisów, Forest 10%, dopóki nie wypadł); przepis bossowy (Rare) –
 // gwarantowany przy pierwszym zabiciu bossa biomu. Wymagany poziom = poziom bossa biomu. Przepis zostaje po użyciu (można robić kolejne sztuki).
 // STATYSTYKI I KOSZTY TYMCZASOWE (do dostrojenia): średni losowy przedmiot tej rzadkości na poziomie bossa +10%.
 // img: na razie wygląd zwykłego ekwipunku aktu 1 – docelowo własne sprite'y.
@@ -749,6 +754,7 @@ export const CRAFT_EQ = [
   { biome: 'Volcano', to: 'ember_ring', boss: 1, mats: [['ember_core', 5], ['obsidian', 15]], gold: 1150 }
 ];
 export const CRAFT_EQ_CH = 0.07;   // szansa na zwykły przepis ze zwykłego przeciwnika biomu (osobno na każdy zwykły przepis)
+export const CRAFT_EQ_CH_LOC = { Forest: 0.10 };   // wyjątki wg biomu (Forest 10% od 2026-12-04, było 7%)
 
 // GAŁĘZIE KLAS w drzewku Passives: prawy górny róg = Warlock (klątwy), prawy dolny = Warrior (Determination), lewy dolny = Mage (żywioły).
 // Gracz widzi tylko gałąź swojej klasy, ułożoną poziomo w prawo od środka: 3 małe nody pnia w linii prostej, środkowy tor na wysokości środka.

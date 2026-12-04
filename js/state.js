@@ -303,7 +303,13 @@ export function mstats(m, realHp) {   // realHp = zawsze prawdziwe HP (symulacja
   const boost = isExp ? (1.05 ** idx) : 1;
   const L = m.sl ?? m.l;   // poziom do statystyk (Akt 1: dawny poziom 1–25 – balans bez zmian)
   const baseSt = Object.assign({ hp: 30 + L * 28, min: (4 + L * 3.2) * 0.8, max: (4 + L * 3.2) * 1.2, arm: L * 2, crit: 5, dodge: Math.min(30, (3 + L * 2) * 0.5), dex: 3 + L * 2 }, m.st || {});
-  const U = ub(), A = (baseSt.min + baseSt.max) / 2 * boost, str = Math.max(0, (A - 2) / 0.6 + ENEMY_STR) * (1 - (U.esign || 0) / 100), kAtk = ((str * 0.6 + 2) / A) * (1 - (U.efear || 0) / 100);
+  const U = ub();
+  // fx = STAŁE statystyki końcowe (Forest od 2026-12-04: Boar, Deer, Wolf, Bear) – dokładnie te liczby w oknie przeciwnika i w walce,
+  // bez mnożników (×1.05^nr, HP_MUL, ENEMY_HP, wyprawa −10% HP, korekta Strength); klątwy gracza i DEV 1 HP działają dalej
+  if (m.fx) { const F = m.fx, FA = (F.min + F.max) / 2, fstr = (FA - 2) / 0.6 * (1 - (U.esign || 0) / 100), fk = ((fstr * 0.6 + 2) / FA) * (1 - (U.efear || 0) / 100);
+    return { str: fstr, hp: !realHp && devFlag('onehp', true) ? 1 : F.hp, min: F.min * fk, max: F.max * fk, arm: F.arm * (1 - (U.earm || 0) / 100),
+      crit: Math.max(0, F.crit - (U.ecrit || 0)), dodge: Math.max(0, baseSt.dodge - (U.edodge || 0)), dex: baseSt.dex * boost }; }
+  const A = (baseSt.min + baseSt.max) / 2 * boost, str = Math.max(0, (A - 2) / 0.6 + ENEMY_STR) * (1 - (U.esign || 0) / 100), kAtk = ((str * 0.6 + 2) / A) * (1 - (U.efear || 0) / 100);
   // SAMOUCZEK: pierwsza walka nowej postaci (me.tutFight 1 / 3) z Lynx jest krótka – Lynx ma tylko 23 HP (zamiast 62) i pada po 4–5 ciosach
   // (gracz Lv 1 zadaje ok. 5 na cios); obrażenia Lynx bez zmian
   const tutHp = idx === 0 && (me.tutFight === 1 || me.tutFight === 3) ? 23 : 0;
