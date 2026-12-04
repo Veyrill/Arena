@@ -560,9 +560,9 @@ function renderAuras(id, list) {
 }
 const renderDebuffs = deb => renderAuras('debuffs', deb);
 const renderPBuffs = buf => renderAuras('pbuffs', buf);
-// ZAPOWIEDŹ ataku specjalnego wroga (Bear – Double Swipe): pasek pod paskiem HP wroga; w = { name, f (0–1), full, tip } albo null = ukryty
+// ZAPOWIEDŹ ataku specjalnego wroga (Bear – Double Swipe): cienka linia pod paskiem HP wroga; w = { f (0–1), full, tip } albo null = ukryta
 const swipeBar = w => { const b = $('swb'); if (!b) return; b.style.visibility = w ? 'visible' : 'hidden'; b.classList.toggle('full', !!(w && w.full));
-  if (w) { $('sw2').style.width = w.f * 100 + '%'; $('swp2').textContent = w.name; b.dataset.tip = w.tip; } else { $('sw2').style.width = '0%'; delete b.dataset.tip; } refreshTip(); };
+  if (w) { $('sw2').style.width = w.f * 100 + '%'; b.dataset.tip = w.tip; } else { $('sw2').style.width = '0%'; delete b.dataset.tip; } refreshTip(); };
 // Curse of Frailty: HP, z którym wróg zaczyna walkę (maks. HP zostaje pełne, np. 196/205)
 const frailHp = max => Math.max(1, Math.round(max * (1 - (ub().efrail || 0) / 100)));
 export { swipeBar, ALL_SETS, BASE_MAX, BASE_MIN, CHEST, CHEST_MATS, CHEST_MAT_CHANCE, DEBUFFS, FX_TXT, F_BH, F_BW, F_EXT, F_OX, F_OY, F_PAD, MIN_CATCH, addCatch, bycatchBase, catchRange, catchSecs, catchTimeTip, chestBurst, chestIco, effBycatch, effDouble, effPulse, effTreasure, effTriple, fApply, fClamp, fDrag, fNodeCls, fPanInit, fPanMoved, fPanX, fPanY, fZoom, fishBonusRows, fishT, frailHp, ftArenaAnim, ftExtra, ftLoop, ftMid, ftT, ftTgt, ftVis, fxLines, gearFx, giveChest, isBoss, itemFx, makeChest, openChest, pediaLine, placeFightTut, renderAuras, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs, setCount, setEq, setFx, setOf, setTip, timeCut };
