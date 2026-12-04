@@ -530,7 +530,6 @@ const DEBUFFS = {
   stun: ['debuff_stun', 'Stunned', '💫'], mdeath: ['debuff_mark_of_death', 'Mark of Death', '🎯'], crip: ['debuff_crippled', 'Crippled', '🩼'], rend: ['curse_lacerate', 'Bleeding', '🩸'],   // Earthshaker / Skullsplitter (brak pliku → emoji)   // buff gracza (brak pliku → 📯)
   sunder: ['curse_sunder', 'Curse of Frailty'], exhaust: ['curse_cripple', 'Curse of Withering'], expose: ['curse_exposed', 'Exposed Weakness'], mark: ['curse_shadow_mark', 'Curse of the Void'], agony: ['curse_agony', 'Torment'], warcry: ['skill_war_cry', 'War Cry', '📯'], rage: ['skill_rage_within', 'Rage Within', '😤'], fervor: ['skill_battle_fervor', 'Battle Fervor', '🔥'],
   intim: ['debuff_intimidated', 'Intimidated', '😨'],
-  swipe: ['enemy_double_swipe', 'Double Swipe', '🐾'],   // ZAPOWIEDŹ ataku specjalnego wroga (Bear) z odliczaniem tur – brak pliku → emoji   // debuff NA GRACZU od Boara (Dread Howl) – brak pliku → emoji
   reap: ['curse_terror', 'Terror'], fire: ['skill_combustion', 'Fire Energy', '🔥'], water: ['skill_tidal_renewal', 'Water Energy', '💧'], tide: ['skill_soothing_tide', 'Soothing Tide', '🌊'], burn: ['skill_lingering_flames', 'Burning', '♨️'], bolt: ['skill_lightning_bolt', 'Lightning Energy', '⚡'], bleed: ['curse_lacerate', 'Bleeding'], doom: ['curse_death', 'Death Sentence']
 };
 // id = 'debuffs' (wróg, prawy górny róg) albo 'pbuffs' (gracz, lewy górny róg) – ta sama ikona, stosy i dymek
@@ -552,7 +551,7 @@ function renderAuras(id, list) {
   const bc = id === 'pbuffs' ? '#3fbf4f' : '#e53935', PDEB = ['intim'];   // PDEB: debuffy od wroga na graczu – też czerwona obwódka
   // ikony to pixel art 32×32 (plik 128 px = ×4) → wyświetlane dokładnie 32×32 (skala całkowita) bez wygładzania, żeby piksele były równe
   // STAŁA KOLEJNOŚĆ ikon (buffy i debuffy): ikona pojawiająca się / znikająca nie przestawia pozostałych
-  const ORD = ['swipe', 'intim', 'stun', 'mdeath', 'crip', 'rend', 'fury', 'cry', 'rfury', 'warcry', 'rage', 'fervor', 'reap', 'bolt', 'fire', 'water', 'tide', 'sunder', 'exhaust', 'expose', 'mark', 'burn', 'bleed', 'doom', 'agony'];
+  const ORD = ['intim', 'stun', 'mdeath', 'crip', 'rend', 'fury', 'cry', 'rfury', 'warcry', 'rage', 'fervor', 'reap', 'bolt', 'fire', 'water', 'tide', 'sunder', 'exhaust', 'expose', 'mark', 'burn', 'bleed', 'doom', 'agony'];
   const pos = k => { const i = ORD.indexOf(k); return i < 0 ? 99 : i; };
   el.innerHTML = Object.entries(list || {}).sort((a, b) => pos(a[0]) - pos(b[0])).map(([k, v]) => `<div data-tip="<b>${DEBUFFS[k][1]}</b>${v.tip}" style="position:relative;box-sizing:content-box;width:32px;height:32px;border:2px solid ${PDEB.includes(k) ? '#e53935' : bc};border-radius:4px;overflow:hidden;box-shadow:0 0 4px #0008">`
     + `<img src="${ASSETS_DIR}/skills/curses/${DEBUFFS[k][0]}.png" alt="" style="display:block;width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span style=&quot;display:flex;align-items:center;justify-content:center;height:100%;font-size:18px&quot;>${DEBUFFS[k][2] || '✨'}</span>'">`
@@ -561,6 +560,9 @@ function renderAuras(id, list) {
 }
 const renderDebuffs = deb => renderAuras('debuffs', deb);
 const renderPBuffs = buf => renderAuras('pbuffs', buf);
+// ZAPOWIEDŹ ataku specjalnego wroga (Bear – Double Swipe): pasek pod paskiem HP wroga; w = { name, f (0–1), full, tip } albo null = ukryty
+const swipeBar = w => { const b = $('swb'); if (!b) return; b.style.visibility = w ? 'visible' : 'hidden'; b.classList.toggle('full', !!(w && w.full));
+  if (w) { $('sw2').style.width = w.f * 100 + '%'; $('swp2').textContent = w.name; b.dataset.tip = w.tip; } else { $('sw2').style.width = '0%'; delete b.dataset.tip; } refreshTip(); };
 // Curse of Frailty: HP, z którym wróg zaczyna walkę (maks. HP zostaje pełne, np. 196/205)
 const frailHp = max => Math.max(1, Math.round(max * (1 - (ub().efrail || 0) / 100)));
-export { ALL_SETS, BASE_MAX, BASE_MIN, CHEST, CHEST_MATS, CHEST_MAT_CHANCE, DEBUFFS, FX_TXT, F_BH, F_BW, F_EXT, F_OX, F_OY, F_PAD, MIN_CATCH, addCatch, bycatchBase, catchRange, catchSecs, catchTimeTip, chestBurst, chestIco, effBycatch, effDouble, effPulse, effTreasure, effTriple, fApply, fClamp, fDrag, fNodeCls, fPanInit, fPanMoved, fPanX, fPanY, fZoom, fishBonusRows, fishT, frailHp, ftArenaAnim, ftExtra, ftLoop, ftMid, ftT, ftTgt, ftVis, fxLines, gearFx, giveChest, isBoss, itemFx, makeChest, openChest, pediaLine, placeFightTut, renderAuras, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs, setCount, setEq, setFx, setOf, setTip, timeCut };
+export { swipeBar, ALL_SETS, BASE_MAX, BASE_MIN, CHEST, CHEST_MATS, CHEST_MAT_CHANCE, DEBUFFS, FX_TXT, F_BH, F_BW, F_EXT, F_OX, F_OY, F_PAD, MIN_CATCH, addCatch, bycatchBase, catchRange, catchSecs, catchTimeTip, chestBurst, chestIco, effBycatch, effDouble, effPulse, effTreasure, effTriple, fApply, fClamp, fDrag, fNodeCls, fPanInit, fPanMoved, fPanX, fPanY, fZoom, fishBonusRows, fishT, frailHp, ftArenaAnim, ftExtra, ftLoop, ftMid, ftT, ftTgt, ftVis, fxLines, gearFx, giveChest, isBoss, itemFx, makeChest, openChest, pediaLine, placeFightTut, renderAuras, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs, setCount, setEq, setFx, setOf, setTip, timeCut };

@@ -1,7 +1,7 @@
 // rdzeń walki, szansa wygranej, Battle simulator
 import { say } from './render.js';
 import { $, goldIco } from './core.js';
-import { frailHp, renderDebuffs, renderPBuffs } from './fishing_bonus.js';
+import { frailHp, renderDebuffs, renderPBuffs, swipeBar } from './fishing_bonus.js';
 import { ABILS, AB_MAX_LVL, BAR_KEYS, PLAN_KEEP_HP, RAGE_HIT, RAGE_MAX, __set_dpsHist, __set_heroBackT, abEff, abNeed, abUse, cost, dpsHist, heroBackT, hpPct, myAb, planGet, planOpts, refreshAb, setDps, setRage, xpOf } from './abilities.js';
 import { questEv, tupVal } from './quests.js';
 import { SKILL_COST, __set_live, dropPool, isMaxed, live, mk, renderInfo, reqOk, xpNeed } from './items.js';
@@ -28,7 +28,7 @@ function* fightGen(mob, io) {
     // pasek HP gracza: stała skala = maks. HP + tarcza ze startu – tarcza działa jak dodatkowe zdrowie (niebieska końcówka skraca się jak HP);
     // napis = HP + tarcza / maks. HP (np. 1100/1000)
     const upd = !UI ? () => {} : () => { if (live) { live.hp = Math.max(0, mh); renderInfo(mob); } { const hw = Math.max(0, ph) / barTot * 100; $('hp1').style.width = hw + '%'; $('sh1').style.left = hw + '%'; $('sh1').style.width = sh / barTot * 100 + '%'; } $('hp2').style.width = Math.max(0, mh / M.hp * 100) + '%'; $('ht1').textContent = Math.max(0, Math.round(ph + sh)) + '/' + p.hp; $('ht2').textContent = Math.max(0, Math.round(mh)) + '/' + Math.round(M.hp); hpPct(1, ph, p.hp); hpPct(2, mh, M.hp); };
-    let rageBar = 0; if (UI) setRage(0);   // RAGE: nowa walka = pusty pasek
+    let rageBar = 0; if (UI) { setRage(0); swipeBar(null); }   // RAGE: nowa walka = pusty pasek
     const abCd = {}; io.cd = abCd;   // ABILITIES: odnowienia w tej walce (tury)
     // DPS METER: rejestr obrażeń zadanych wrogowi wg źródła (bez nadwyżki ponad pozostałe HP) i licznik Twoich tur
     const dmgBy = {}; let pTurns = 0;
@@ -71,10 +71,10 @@ function* fightGen(mob, io) {
     let warcry = U.warcry ? 4 : 0, endured = false;
     let mActs = 0, intimT = 0;   // UMIEJĘTNOŚĆ PRZECIWNIKA (mob.esk, np. Boar – Dread Howl): tury, w których wróg działał; Intimidated – ile Twoich ataków jeszcze osłabionych
     const intimTip = () => `Deals ${mob.esk.p}% less damage<br>Attacks left: ${intimT}`;
-    // ATAK SPECJALNY (mob.swipe, np. Bear – Double Swipe): zapowiedź nad wrogiem (na razie wśród ikon wroga), gdy do ataku zostało ≤ warn jego tur
+    // ATAK SPECJALNY (mob.swipe, np. Bear – Double Swipe): zapowiedź jako pasek pod paskiem HP wroga, gdy do ataku zostało ≤ warn jego tur (1/3 → 2/3 → pełny = atak w następnej turze)
     const swipeLeft = () => mob.swipe.every - (mActs % mob.swipe.every);   // tury wroga do najbliższego ataku specjalnego
-    const swipeWarn = () => { if (!mob.swipe) return; const k = swipeLeft(), S = mob.swipe;
-      if (k <= S.warn) deb.swipe = { st: k, tip: `${S.hits} hits of ${Math.round(S.mul * 100)}% damage<br>${k === 1 ? 'Next turn!' : `In ${k} turns`}` }; else delete deb.swipe; renderDebuffs(deb); };   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
+    const swipeWarn = () => { if (!mob.swipe || !UI) return; const k = swipeLeft(), S = mob.swipe; swipeBar(k <= S.warn ? { name: S.name, f: (S.warn + 1 - k) / S.warn, full: k === 1,
+      tip: `<b>${S.name}</b>${S.hits} hits of ${Math.round(S.mul * 100)}% damage<br>${k === 1 ? 'Next turn!' : `In ${k} turns`}` } : null); };   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
     p.critBonus = U.critBonus || 0;   // Bloodlust: krytyk +10% / 20% / 30% obrażeń
     // SUNDER: zmniejszenie pancerza na cios i limit (w %), liczba stosów = limit / zmniejszenie na cios
     const sPer = U.sunder ? 2 * U.sunder - 1 : 0, sCap = sPer ? 3 * sPer + (U.sunderCap || 0) : 0, sMax = sPer ? Math.floor(sCap / sPer) : 0;
@@ -381,6 +381,7 @@ function* fightGen(mob, io) {
       if (turn == 1 && ph > 0) swipeWarn();   // Double Swipe: odliczanie po turze wroga
       turn ^= 1; upd();
     }
+    if (UI) swipeBar(null);   // koniec walki – zapowiedź znika
     io.res = { ph, mh, rounds, phMin, hp: p.hp, turns: pTurns }; io.upd = upd;   // phMin / turns – questy
 }
 
