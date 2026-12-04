@@ -71,9 +71,9 @@ function* fightGen(mob, io) {
     let warcry = U.warcry ? 4 : 0, endured = false;
     let mActs = 0, intimT = 0;   // UMIEJĘTNOŚĆ PRZECIWNIKA (mob.esk, np. Boar – Dread Howl): tury, w których wróg działał; Intimidated – ile Twoich ataków jeszcze osłabionych
     const intimTip = () => `Deals ${mob.esk.p}% less damage<br>Attacks left: ${intimT}`;
-    // ATAK SPECJALNY (mob.swipe, np. Bear – Double Swipe): zapowiedź jako cienka linia pod paskiem HP wroga, gdy do ataku zostało ≤ warn jego tur (1/3 → 2/3 → pełny = atak w następnej turze)
+    // ATAK SPECJALNY (mob.swipe, np. Bear – Double Swipe): zapowiedź pod wrogiem (nazwa ataku + segmenty), gdy do ataku zostało ≤ warn jego tur – co turę zapala się jeden segment, wszystkie = atak w następnej turze
     const swipeLeft = () => mob.swipe.every - (mActs % mob.swipe.every);   // tury wroga do najbliższego ataku specjalnego
-    const swipeWarn = () => { if (!mob.swipe || !UI) return; const k = swipeLeft(), S = mob.swipe; swipeBar(k <= S.warn ? { f: (S.warn + 1 - k) / S.warn, full: k === 1,
+    const swipeWarn = () => { if (!mob.swipe || !UI) return; const k = swipeLeft(), S = mob.swipe; swipeBar(k <= S.warn ? { name: S.name, on: S.warn + 1 - k, of: S.warn, full: k === 1,
       tip: `<b>${S.name}</b>${S.hits} hits of ${Math.round(S.mul * 100)}% damage<br>${k === 1 ? 'Next turn!' : `In ${k} turns`}` } : null); };   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
     p.critBonus = U.critBonus || 0;   // Bloodlust: krytyk +10% / 20% / 30% obrażeń
     // SUNDER: zmniejszenie pancerza na cios i limit (w %), liczba stosów = limit / zmniejszenie na cios
