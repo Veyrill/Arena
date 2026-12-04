@@ -139,6 +139,7 @@ LOCS[0].mobs.forEach(m => { if (FOREST_FX[m.n]) m.fx = FOREST_FX[m.n]; });
 // UMIEJĘTNOŚĆ PRZECIWNIKA (esk, 2026-12-04): w swojej turze nr `turn` (liczone tylko tury, w których przeciwnik działa – ogłuszenie się nie liczy)
 // zamiast ciosu nakłada na gracza debuff Intimidated (ikona 'intim' w DEBUFFS, fishing_bonus.js): p = −% obrażeń gracza, n = liczba Twoich ataków
 LOCS[0].mobs.find(m => m.n === 'Boar').esk = { name: 'Dread Howl', turn: 2, p: 20, n: 5 };
+LOCS[0].mobs.find(m => m.n === 'Bear').esk = { name: 'Dread Howl', turn: 4, p: 20, n: 5 };   // Bear (boss Forest): to samo w 4. turze
 
 // GRAFIKI PRZECIWNIKÓW (assets/enemies/, pixel art 32×32): ładowane automatycznie z nazwy – enemy_<nazwa>.png
 // (małe litery, spacje → _, np. Falcon → enemy_falcon.png, Ice Dragon → enemy_ice_dragon.png); brak pliku → emoji. Patrz mobIco w ui.js.
