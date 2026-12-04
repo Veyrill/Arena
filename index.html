@@ -388,10 +388,10 @@ body.hpv-off .arena .bar .hpv{display:none}   /* Settings: tylko procenty */
 .arena .bar.rage{height:18px;margin-top:4px;background:#2e1806}
 .arena .bar.rage i{background:linear-gradient(#ffc06a 0 25%,#f07b16 25% 70%,#a84a08 70%);transition:width .25s}
 .arena .bar.rage .hpp{font-size:14px}
-/* ZAPOWIEDŹ ataku specjalnego wroga (Bear – Double Swipe): pod łapami wroga nazwa ataku + 3 segmenty, co turę wroga zapala się jeden; wszystkie (przygaszona czerwień) = atak w następnej turze. Bez pulsowania i dźwięku.
-   .swr ma wysokość 0 i stoi między grafiką a nazwą – wiersz jest podniesiony w puste dolne rzędy sprite'a (pod łapami), więc nic się nie przesuwa */
-.arena .swr{position:relative;height:0}
-.arena .swr>div{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:16px;white-space:nowrap;z-index:2}
+/* ZAPOWIEDŹ ataku specjalnego wroga (Bear – Double Swipe): pod paskiem HP wroga nazwa ataku + 3 segmenty, co turę wroga zapala się jeden; wszystkie (przygaszona czerwień) = atak w następnej turze. Bez pulsowania i dźwięku.
+   .swr zajmuje miejsce paska Rage po stronie wroga (18 px + 4 px odstępu) – kolumny bohatera i wroga mają tę samą wysokość, więc nic się nie przesuwa */
+.arena .swr{height:18px;margin-top:4px;display:flex;justify-content:center;align-items:center}
+.arena .swr>div{display:flex;align-items:center;gap:6px;height:16px;white-space:nowrap}
 .arena #swn{font-size:16px;line-height:16px;color:#d9c29a;text-shadow:1px 1px 0 #000}
 .arena #sws{display:flex;gap:3px}
 .arena #sws u{width:22px;height:6px;background:#120e0b;border:2px solid #0d0906;box-shadow:inset 0 0 0 1px #3b2a1c}
@@ -1383,7 +1383,7 @@ body[data-font] #v-story#v-story .sgoal{font-size:44px!important}body[data-font]
 <div class="row" id="fbackrow" style="display:none"><button data-a="fback">Back</button><b id="fres"></b></div>
 <div class="arena"><div><div class="fig" id="fp">🧙</div><b id="pname">You</b><div class="hpw" tabindex="0"><div class="bar" style="position:relative"><i class="hpg" id="hg1" style="width:100%"></i><i id="hp1" style="width:100%"></i><i id="sh1"></i><span class="hpv" id="hpv1"></span><span class="hpp" id="hpp1"></span></div><small id="ht1" class="hptip"></small></div><div class="bar rage" id="rgw"><i id="rg1" style="width:0%"></i><span class="hpp" id="rgp1">0</span></div></div>
 <div style="font-size:18px">VS</div>
-<div style="position:relative"><div class="fig" id="fm"></div><div class="swr"><div id="swb" style="visibility:hidden"><span id="swn"></span><span id="sws"></span></div></div><b id="nm"></b><div class="hpw" tabindex="0"><div class="bar"><i class="hpg" id="hg2" style="width:100%"></i><i id="hp2" style="width:100%"></i><span class="hpv" id="hpv2"></span><span class="hpp" id="hpp2"></span></div><small id="ht2" class="hptip"></small></div><div class="bar rage" style="visibility:hidden" aria-hidden="true"></div></div></div>
+<div style="position:relative"><div class="fig" id="fm"></div><b id="nm"></b><div class="hpw" tabindex="0"><div class="bar"><i class="hpg" id="hg2" style="width:100%"></i><i id="hp2" style="width:100%"></i><span class="hpv" id="hpv2"></span><span class="hpp" id="hpp2"></span></div><small id="ht2" class="hptip"></small></div><div class="swr"><div id="swb" style="visibility:hidden"><span id="swn"></span><span id="sws"></span></div></div></div></div>
 <div class="skillbar" id="skillbar"><div class="sk" data-key="1"><span class="kb">1</span></div><div class="sk" data-key="2"><span class="kb">2</span></div><div class="sk" data-key="3"><span class="kb">3</span></div><div class="sk" data-key="4"><span class="kb">4</span></div><div class="sk" data-key="5"><span class="kb">5</span></div><div class="sk" data-key="Q"><span class="kb">Q</span></div><div class="sk" data-key="W"><span class="kb">W</span></div><div class="sk" data-key="E"><span class="kb">E</span></div><div class="sk" data-key="R"><span class="kb">R</span></div></div>
 <div class="info" id="info"></div>
 <div id="loot" hidden></div><div id="gorow"><button id="go">Fight!</button></div><div id="log" hidden></div></div>
