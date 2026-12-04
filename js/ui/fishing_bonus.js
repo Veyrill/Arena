@@ -239,7 +239,10 @@ function placeFightTut() {
   const set = (el, b) => Object.assign(el.style, { left: b[0] + 'px', top: b[1] + 'px', width: b[2] + 'px', height: b[3] + 'px' });
   const main = box(ftTgt), ex = ftExtra.map(box);
   set(hole, main); document.querySelectorAll('.tutx').forEach((x, i) => ex[i] && set(x, ex[i]));
-  dim.querySelector('path').setAttribute('d', `M0 0H${innerWidth}V${innerHeight}H0Z` + [main, ...ex].map(b => `M${b[0]} ${b[1]}h${b[2]}v${b[3]}h${-b[2]}Z`).join(''));
+  // dziura w całości wewnątrz innej dziury (np. „+” w wierszu umiejętności) – pomijana: przy evenodd zostałaby z powrotem przyciemniona (ramka zostaje)
+  const inB = (a, b) => a[0] >= b[0] && a[1] >= b[1] && a[0] + a[2] <= b[0] + b[2] && a[1] + a[3] <= b[1] + b[3];
+  const holes = [main, ...ex].filter((b, i, all) => !all.some((o, j) => j !== i && inB(b, o) && (j < i || !inB(o, b))));   // dwie identyczne – zostaje pierwsza
+  dim.querySelector('path').setAttribute('d', `M0 0H${innerWidth}V${innerHeight}H0Z` + holes.map(b => `M${b[0]} ${b[1]}h${b[2]}v${b[3]}h${-b[2]}Z`).join(''));
   // DYMEK: nie zasłania podświetlonych elementów ani otwartego okna (plecak). Kolejno: z prawej, pod, z lewej, nad celem;
   // gdy miejsce koliduje z czymś ważnym – dymek przesuwa się za ten element (wtedy bez strzałki); pierwsza pozycja mieszcząca się w oknie wygrywa
   const r = ftTgt.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight, g = 30, M = 6;
