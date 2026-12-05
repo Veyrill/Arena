@@ -33,7 +33,8 @@ function renderSlots() {
   const fpTip = `<b>FP</b>Fishing power. Comes from fishing gear on page 2 and the Fishing Skill Tree. Each fish requires a minimum amount of FP to be caught.<br>Now: ${fpVal} FP`;
   // na stronie 2 (rybak) slot pod wędką to slot haczyka zamiast rękawic
   const slotNames = { hook: 'Hook', lantern: 'Lantern', ring2: 'Ring' };
-  const slotHtml = (k, tall) => { const i = currentEq[k];
+  // przed wyborem imienia i klasy (me.clsPick) okno postaci jest puste: bez bohatera i bez założonej broni (Rusty Sword pokazuje się po Accept)
+  const slotHtml = (k, tall) => { const i = me.clsPick ? null : currentEq[k];
     return `<div class="slot${tall ? ' tall' : ''}${i ? ' r' + i.r : ''}"${i ? '' : ` title="${slotNames[k] || SL[k][1]}${equipPage === 2 ? ' (Fishing)' : ''}"`} data-t="${k}" data-slot="${k}"${i ? ` draggable="true" data-it="eq:${k}"` : ''}>${i ? slotIco(i) : slotPh(k)}</div>`; };   // przedmiot albo szary placeholder slotu
   const fpBox = `<div class="ph fpbox"><span class="lb" data-tip="${fpTip}">FP: ${fpVal}</span></div>`;
   const shieldK = equipPage === 2 ? 'lantern' : 'shield', glovesK = equipPage === 2 ? 'hook' : 'gloves';   // strona 2 (rybak): latarnia zamiast tarczy, haczyk zamiast rękawic
@@ -41,7 +42,7 @@ function renderSlots() {
     // UKŁAD NEW – OKNO POSTACI: po lewej hełm, zbroja, rękawice, buty; po prawej amulet, 2 pierścienie, talizman (kolumny od górnej do dolnej krawędzi portretu);
     // w środku bohater w pełnej postaci (32 px ×6, portret dopasowany do sylwetki), pod nim broń i tarcza obok siebie (strona 2: haczyk, latarnia, FP w rogu portretu)
     $('slots').innerHTML = `<div class="eqside eql">${['helm', 'armor', glovesK, 'boots'].map(k => slotHtml(k)).join('')}</div>`
-      + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${heroIco(192)}`
+      + `<div class="eqhero">${equipPage === 2 ? fpBox : ''}<i class="eqbase"></i>${me.clsPick ? '' : heroIco(192)}`
       // podpis pod postacią: imię i „Level X Warrior” (pusty przed wyborem klasy)
       + (me.clsPick ? '' : `<div class="eqname"><b>${esc(me.name || 'Hero')}</b><span>Level ${me.lvl} ${me.cls ? me.cls[0].toUpperCase() + me.cls.slice(1) : 'Warrior'}</span></div>`) + `</div>`
       + `<div class="eqbot">${slotHtml('weapon')}${slotHtml(shieldK)}</div>`
