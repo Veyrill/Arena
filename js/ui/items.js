@@ -239,8 +239,8 @@ function renderPortrait() {
 // ZAKŁADKI ODBLOKOWYWANE: patrz NAV_LOCK niżej (questy fabuły). recipeFound – czy gracz ma jakikolwiek przepis
 const recipeFound = () => !!(fishing.recipes && Object.keys(fishing.recipes).length) || Object.keys(fishing).some(k => /^recipe[A-Z]/.test(k) && fishing[k]) || inv.some(i => i && i.isRecipe);
 const NAV_GROUPS = [['ADVENTURE', ['exp', 'dun', 'art', 'best']], ['CHARACTER', ['abil', 'upg']], ['PROFESSIONS', ['fish', 'upgrade', 'cook', 'craft']], ['', ['set']]];   // grupy w menu ('' = linia oddzielająca)
-const NAV_ICO = { exp: 'weapon/weapon_sword.png', dun: 'enemies/enemy_spider_queen.png', art: 'materials/upgrade_token.png', best: 'enemies/enemy_wolf.png', abil: 'skills/abilities/ab_overhead.png', upg: 'ui/ui_skills.png',
-  fish: 'fish/fish_carp.png', upgrade: 'fishing_rods/rod1.png', cook: 'food/cooked_carp.png', craft: 'materials/crafting_design.png' };   // brak wpisu (Settings) → ⚙️
+const NAV_ICO = { exp: 'ui/nav/nav_exp.png', dun: 'ui/nav/nav_dun.png', art: 'materials/upgrade_token.png', best: 'ui/nav/nav_best.png', abil: 'skills/abilities/ab_overhead.png', upg: 'ui/ui_skills.png',
+  fish: 'fish/fish_carp.png', upgrade: 'fishing_rods/rod1.png', cook: 'ui/nav/nav_cook.png', craft: 'materials/crafting_design.png', set: 'ui/nav/nav_set.png' };   // ikony menu z PixelLab: assets/ui/nav (16 px zapisane ×4, w menu 32 px = ×2); brak wpisu → ⚙️
 // FISHING: widoczny od nauki projektu wędki Stick and String (craft wędki odblokowany); stary zapis – też gdy ma wędkę albo złowił już rybę.
 // CRAFTING: widoczny, gdy jest co wytworzyć – nauczony jakikolwiek Crafting Design (zwoje się nie liczą, są dostępne od początku).
 const fishNavOn = () => knowsDesign('rod') || hasRod() || !!(fishing.caught && Object.keys(fishing.caught).length);

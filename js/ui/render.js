@@ -87,7 +87,7 @@ function render() {
 
   const popupContainer = $('popup-container');
   let popupHtml = '';
-  // ikony w popupach = ikony zakładek z menu (NAV_ICO): Artifacts – Upgrade Token, Dungeons – Spider Queen, wędka – Tackle Upgrade (rod1); 32 px, natywna skala
+  // ikony w popupach = ikony zakładek z menu (NAV_ICO): Artifacts – Upgrade Token, Dungeons – kamienna brama (ui/nav), wędka – Tackle Upgrade (rod1); 32 px
   const popIco = (k, ic) => `<img class="popico" src="${ASSETS_DIR}/${ic || NAV_ICO[k]}" alt="" draggable="false">`;   // ic = własna ikona (np. Fight Speed)
   if (me.unlPop) popupHtml += `<div class="popup-msg"><span class="pops">${popIco(me.unlPop.v, me.unlPop.ic)}<span><b>${me.unlPop.t}</b> unlocked!</span></span><button onclick="window.closeUnlPop()">X</button></div>`;   // FABUŁA: quest odblokował mechanikę (Abilities, Passives, Tackle Upgrade, Cooking)
   if (unl('quests') && !me.questMsgClosed) popupHtml += `<div class="popup-msg"><span class="pops">${popIco('art')}<span><b>Quests</b> and <b>Artifacts</b> unlocked!</span></span><button onclick="window.closeQuestMsg()">X</button></div>`;
