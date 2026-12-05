@@ -751,13 +751,17 @@ body.lay-new #nav button.new::after{top:4px;left:5px;right:auto;width:9px;height
 /* WIĘKSZE IKONY I TEKST MENU (makiety I1 + tekst 24 px, 2026-12-05): ikony 48 px (16 px ×3), przyciski 56 px, napisy 24 px (m6x11 – jak etykiety statystyk),
    dłuższe nazwy (Tackle Upgrade) łamią się na 2 linie. Ikona Abilities (ab_overhead) ma natywnie 32 px – 48 px to byłoby ×1,5, więc zostaje 32 px (×1) w środku pola 48 px.
    Tylko w dużym oknie: kolumna menu ma 180 px dopiero powyżej 1700 px szerokości, a 11 przycisków po 56 px potrzebuje ok. 760 px wysokości okna.
-   Mniejsze okno (np. 1280×720) – zostaje poprzedni wygląd: ikony 32 px, tekst 16 px, przyciski 46 px */
+   Mniejsze okno (np. 1280×720) – zostaje poprzedni wygląd: ikony 32 px, tekst 16 px, przyciski 46 px
+   ROZMIAR MENU (Settings → Menu size, makieta mockups/menu_rozmiary.html, warianty 1 + 5, 2026-12-05): body[data-navsz] = s / m (domyślnie) / l, localStorage 'arena_navsz'.
+   Large = 56 px, ikony 48, tekst 24 (opis wyżej) · Medium = 44 px, ikony 32 (×2), tekst 24 · Small = 40 px, ikony 32, tekst 16. Też tylko w dużym oknie. */
 @media (min-width:1701px) and (min-height:760px){
   body.lay-new #nav{gap:3px}
-  body.lay-new #nav button{min-height:56px;padding:2px 6px;gap:8px}
-  body.lay-new #nav .navi,body.lay-new #nav .navi img{width:48px;height:48px}
-  body.lay-new #nav .navi img[src*="/skills/"]{width:32px;height:32px}
-  body.lay-new[data-font=m6x11] #nav#nav .navn{font-size:24px!important;line-height:1;white-space:normal}   /* #nav#nav – musi wygrać z ogólną regułą m6x11 (16 px !important) */
+  body.lay-new[data-navsz=l] #nav button{min-height:56px;padding:2px 6px;gap:8px}
+  body.lay-new[data-navsz=l] #nav .navi,body.lay-new[data-navsz=l] #nav .navi img{width:48px;height:48px}
+  body.lay-new[data-navsz=l] #nav .navi img[src*="/skills/"]{width:32px;height:32px}
+  body.lay-new[data-navsz=m] #nav button{min-height:44px;padding:2px 6px;gap:8px}
+  body.lay-new[data-navsz=s] #nav button{min-height:40px;padding:2px 8px;gap:10px}
+  body.lay-new[data-font=m6x11]:not([data-navsz=s]) #nav#nav .navn{font-size:24px!important;line-height:1;white-space:normal}   /* #nav#nav – musi wygrać z ogólną regułą m6x11 (16 px !important) */
 }
 /* C – PANEL BOHATERA: 4 sloty po lewej, 4 po prawej, w środku postać (32 px ×6), pod nią broń i zbroja obok siebie */
 body.lay-new #eqcard{flex:none;display:flex;flex-direction:column}

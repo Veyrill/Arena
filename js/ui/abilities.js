@@ -1,6 +1,6 @@
 // zakup statystyk, pasek HP, umiejętności, Battle Plan, Settings, DPS, Rage, panel lochu
 import { DEBUFFS } from './fishing_bonus.js';
-import { $, ASSETS_DIR, BGKS, FBGS, FONTS, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NUMFS, STORNS, curDun, dKey } from './core.js';
+import { $, ASSETS_DIR, BGKS, FBGS, FONTS, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NAVSZS, NUMFS, STORNS, curDun, dKey } from './core.js';
 import { curMob } from './quests.js';
 import { rankOf, sizeIco } from './items.js';
 import { render, say } from './render.js';
@@ -444,6 +444,8 @@ function renderSettings() {
     + `<div class="setopt">${NUMFS.map(([k, n]) => `<button data-numf="${k}" class="${document.body.dataset.numf === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Slot frames (test)</b><small>Ornate equipment slots colored by item rarity.</small></div>`
       + `<div class="setopt"><button data-slotf="on" class="${document.body.dataset.slotf === 'on' ? 'on' : ''}">On</button><button data-slotf="off" class="${document.body.dataset.slotf === 'off' ? 'on' : ''}">Off</button></div></div>` : '')
+    + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Menu size</b><small>Size of the menu buttons on the left. Only in a big window. Changes right away.</small></div>`
+      + `<div class="setopt">${NAVSZS.map(([k, n]) => `<button data-navsz="${k}" class="${document.body.dataset.navsz === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Corner ornaments</b><small>Decorative gold corners on the panels.</small></div>`
       + `<div class="setopt"><button data-orn="on" class="${document.body.dataset.orn === 'on' ? 'on' : ''}">On</button><button data-orn="off" class="${document.body.dataset.orn === 'off' ? 'on' : ''}">Off</button></div></div>` : '')
     + (LAY_NEW ? `<div class="setrow" style="margin-top:8px"><div><b>Panel ornaments (test)</b><small>Decoration of the Stats and Expedition panels. Changes right away.</small></div>`
@@ -480,6 +482,10 @@ document.addEventListener('click', e => {   // Settings → Slot frames (test): 
 document.addEventListener('click', e => {   // Settings → Corner ornaments: zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-orn]'); if (!b) return;   // button – body też ma data-orn
   document.body.dataset.orn = b.dataset.orn; try { localStorage.setItem('arena_orn', b.dataset.orn); } catch (er) {} renderSettings();
+});
+document.addEventListener('click', e => {   // Settings → Menu size: zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-navsz]'); if (!b) return;   // button – body też ma data-navsz
+  document.body.dataset.navsz = b.dataset.navsz; try { localStorage.setItem('arena_navsz', b.dataset.navsz); } catch (er) {} renderSettings();
 });
 document.addEventListener('click', e => {   // Settings → Stats ornaments (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-storn]'); if (!b) return;   // button – body też ma data-storn
