@@ -138,11 +138,11 @@ const FOREST_FX = { Boar: { hp: 115, min: 10, max: 12, arm: 6, crit: 5 }, Deer: 
 LOCS[0].mobs.forEach(m => { if (FOREST_FX[m.n]) m.fx = FOREST_FX[m.n]; });
 // RUCHY SPECJALNE PRZECIWNIKA (2026-12-05): ruch w swojej turze nr `turn`, potem co `every` tur (liczą się tylko tury, w których przeciwnik działa – ogłuszenie się nie liczy)
 // każdy ruch zapowiadany `warn` tur wcześniej na tabliczce pod paskiem HP wroga (odliczanie 3 → 2 → 1); ruchy jednego przeciwnika ustawiamy tak, żeby zapowiedzi się nie nakładały
-// Bear (boss Forest) – cykl co 6 tur: Double Swipe 3, Dread Howl 6, Double Swipe 9, Dread Howl 12…   Boar – na razie bez ruchów
+// Bear (boss Forest) – cykl co 6 tur: Double Swipe 4, Dread Howl 7, Double Swipe 10, Dread Howl 13… (1. tura bez zapowiedzi)   Boar – na razie bez ruchów
 // esk – UMIEJĘTNOŚĆ: zamiast ciosu nakłada na gracza debuff Intimidated (ikona 'intim' w DEBUFFS, fishing_bonus.js): p = −% obrażeń gracza, n = liczba Twoich ataków
-LOCS[0].mobs.find(m => m.n === 'Bear').esk = { name: 'Dread Howl', turn: 6, every: 6, warn: 3, p: 20, n: 5 };
+LOCS[0].mobs.find(m => m.n === 'Bear').esk = { name: 'Dread Howl', turn: 7, every: 6, warn: 3, p: 20, n: 5 };
 // swipe – ATAK SPECJALNY: zamiast zwykłego ciosu `hits` ciosów po `mul` × obrażenia (każdy z osobną szansą na krytyk i pancerzem)
-LOCS[0].mobs.find(m => m.n === 'Bear').swipe = { name: 'Double Swipe', turn: 3, every: 6, warn: 3, hits: 2, mul: 0.7 };
+LOCS[0].mobs.find(m => m.n === 'Bear').swipe = { name: 'Double Swipe', turn: 4, every: 6, warn: 3, hits: 2, mul: 0.7 };
 
 // GRAFIKI PRZECIWNIKÓW (assets/enemies/, pixel art 32×32): ładowane automatycznie z nazwy – enemy_<nazwa>.png
 // (małe litery, spacje → _, np. Falcon → enemy_falcon.png, Ice Dragon → enemy_ice_dragon.png); brak pliku → emoji. Patrz mobIco w ui.js.
