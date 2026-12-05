@@ -182,9 +182,9 @@ function beastVoice({ pts, dur, v = .5, at = 0, fm, rough = .5, roughHz = 40, ji
 export function dreadHowlSnd() { rndPitch(() => { tone('sine', 55, 30, .35, .45);
   beastVoice({ pts: [[0, 55], [.5, 64], [1, 48]], dur: 1.2, v: .8, fm: [[320, 3, 1.5], [800, 4, .8], [2200, 6, .2]], rough: .95, roughHz: 22, jit: 6, breath: .45, sub: 1.2, atk: .25 }); }); }
 export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
-// awans umiejętności: retro fanfara (arpeggio w górę + akord)
-export function levelUpSnd() { try { [523, 659, 784, 1047].forEach((f, i) => tone('square', f, 0, .09, .16, i * .07, 4000));
-  for (const f of [523, 659, 784]) tone('square', f, 0, .45, .09, .3, 3000); tone('triangle', 1568, 0, .5, .12, .32); } catch (e) {} }
+// AWANS UMIEJĘTNOŚCI (2026-12-05, wcześniej retro fanfara): mniejsza wersja kalimby z awansu postaci – 2 nuty w górę (G-C), ten sam pogłos, ok. 0,5 s
+// (softTone i pogłos są niżej – funkcja woła je dopiero po załadowaniu modułu)
+export function levelUpSnd() { try { [[784, 0], [1047, .09]].forEach(([f, at]) => { softTone(f, .45, .15, at, .35); softTone(f * 3.1, .07, .035, at, .2); }); } catch (e) {} }
 // POGŁOS (echo sali): splot z zanikającym szumem ok. 1,6 s, tworzony raz przy pierwszym użyciu; wysyłka przez RV (idzie do MG, więc słucha Sound volume)
 let RV = null;
 const rv = () => { if (RV) return RV; const c = ac(), len = c.sampleRate * 1.6, b = c.createBuffer(2, len, c.sampleRate);
