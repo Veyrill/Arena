@@ -71,10 +71,16 @@ function* fightGen(mob, io) {
     let warcry = U.warcry ? 4 : 0, endured = false;
     let mActs = 0, intimT = 0;   // UMIEJĘTNOŚĆ PRZECIWNIKA (mob.esk, np. Boar – Dread Howl): tury, w których wróg działał; Intimidated – ile Twoich ataków jeszcze osłabionych
     const intimTip = () => `Deals ${mob.esk.p}% less damage<br>Attacks left: ${intimT}`;
-    // ATAK SPECJALNY (mob.swipe, np. Bear – Double Swipe): zapowiedź pod wrogiem (nazwa ataku + segmenty), gdy do ataku zostało ≤ warn jego tur – co turę zapala się jeden segment, wszystkie = atak w następnej turze
-    const swipeLeft = () => mob.swipe.every - (mActs % mob.swipe.every);   // tury wroga do najbliższego ataku specjalnego
-    const swipeWarn = () => { if (!mob.swipe || !UI) return; const k = swipeLeft(), S = mob.swipe; swipeBar(k <= S.warn ? { name: S.name, on: S.warn + 1 - k, of: S.warn, full: k === 1,
-      tip: `<b>${S.name}</b>${S.hits} hits of ${Math.round(S.mul * 100)}% damage<br>${k === 1 ? 'Next turn!' : `In ${k} turns`}` } : null); };   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
+    // RUCHY SPECJALNE (mob.swipe – Double Swipe, mob.esk – Dread Howl; data.js): ruch w turze wroga nr turn, potem co every tur
+    // ZAPOWIEDŹ pod wrogiem (nazwa ruchu + segmenty): najbliższy ruch, gdy zostało ≤ warn tur wroga – co turę zapala się jeden segment, wszystkie = ruch w następnej turze
+    const moveNext = (S, m) => m < S.turn ? S.turn : S.every ? S.turn + Math.ceil((m + 1 - S.turn) / S.every) * S.every : Infinity;   // nr najbliższej tury ruchu po m turach wroga
+    const moveNow = S => !!S && moveNext(S, mActs - 1) === mActs;   // ta tura wroga (mActs) = ruch S
+    const moveTip = S => S === mob.swipe ? `${S.hits} hits of ${Math.round(S.mul * 100)}% damage` : `Your next ${S.n} attacks deal ${S.p}% less damage`;
+    const swipeWarn = () => { if (!UI) return; let S = null, k = Infinity;
+      for (const X of [mob.swipe, mob.esk]) if (X) { const kx = moveNext(X, mActs) - mActs; if (kx < k) { S = X; k = kx; } }
+      const w = S ? (S.warn || 3) : 0; swipeBar(S && k <= w ? { name: S.name, on: w + 1 - k, of: w, full: k === 1,
+      tip: `<b>${S.name}</b>${moveTip(S)}<br>${k === 1 ? 'Next turn!' : `In ${k} turns`}` } : null); };
+    swipeWarn();   // ruch już w 1.–3. turze wroga – zapowiedź od początku walki   // War Cry: 4 pierwsze ataki (+15% obrażeń); Endure: raz na walkę
     p.critBonus = U.critBonus || 0;   // Bloodlust: krytyk +10% / 20% / 30% obrażeń
     // SUNDER: zmniejszenie pancerza na cios i limit (w %), liczba stosów = limit / zmniejszenie na cios
     const sPer = U.sunder ? 2 * U.sunder - 1 : 0, sCap = sPer ? 3 * sPer + (U.sunderCap || 0) : 0, sMax = sPer ? Math.floor(sCap / sPer) : 0;
@@ -324,16 +330,16 @@ function* fightGen(mob, io) {
         if (dot && !(stunT > 0)) yield { beat: 0.6 };   // TAKT: najpierw obrażenia z efektów, potem cios wroga
         // Earthshaker: ogłuszony wróg nie atakuje (po krwawieniu / podpaleniu), tura wraca do Ciebie
         if (stunT > 0) { stunT--; if (stunT) deb.stun = { st: stunT, tip: `Loses its turn<br>Turns left: ${stunT}` }; else delete deb.stun; renderDebuffs(deb); say(`${mob.n} is stunned and loses its turn.`, 'miss'); turn ^= 1; upd(); continue; }   // bez pauzy – od razu Twój kolejny ruch (kilka ataków z rzędu)
-        // UMIEJĘTNOŚĆ PRZECIWNIKA: w turze nr esk.turn zamiast ciosu – debuff na Tobie (to nie atak: Crippling, Soothing Tide, Water, Withering bez zmian)
+        // UMIEJĘTNOŚĆ PRZECIWNIKA: w turze esk (turn, potem co every) zamiast ciosu – debuff na Tobie (to nie atak: Crippling, Soothing Tide, Water, Withering bez zmian)
         mActs++;
-        if (mob.esk && mActs === mob.esk.turn) { const E = mob.esk; intimT = E.n; pbuf.intim = { st: intimT, tip: intimTip() }; renderPBuffs(pbuf);
+        if (moveNow(mob.esk)) { const E = mob.esk; intimT = E.n; pbuf.intim = { st: intimT, tip: intimTip() }; renderPBuffs(pbuf);
           say(`${mob.n} uses <b>${E.name}</b>! You are <b>Intimidated</b>: your next ${E.n} attacks deal ${E.p}% less damage.`, 'crit');
           if (UI) { fm.classList.remove('eskfx'); void fm.offsetWidth; fm.classList.add('eskfx'); eskPop(fm, E.name); setTimeout(() => debuffPop(fp, 'Intimidated'), 350 * (window.FIGHT_TEMPO || 1)); dreadHowlSnd(); }   // napis nad Tobą chwilę po okrzyku   // ikona umiejętności nad przeciwnikiem   // dźwięk: na razie jedyna umiejętność przeciwnika = Dread Howl
           swipeWarn(); turn ^= 1; upd(); continue; }
         // Crippling Strike: wróg zadaje cripP% mniej obrażeń przez cripT swoich ataków
         const Mc = cripT > 0 ? Object.assign({}, M, { min: M.min * (1 - cripP / 100), max: M.max * (1 - cripP / 100) }) : M;
         if (cripT > 0) { cripT--; if (cripT) deb.crip = { st: cripT, tip: `Deals ${cripP}% less damage<br>Turns left: ${cripT}` }; else delete deb.crip; renderDebuffs(deb); }
-        const SW = mob.swipe && mActs % mob.swipe.every === 0 ? mob.swipe : null;   // Double Swipe: ta tura = atak specjalny
+        const SW = moveNow(mob.swipe) ? mob.swipe : null;   // Double Swipe: ta tura = atak specjalny
         if (SW) say(`${mob.n} uses <b>${SW.name}</b>!`, 'crit');
         for (let h = 0, nh = SW ? SW.hits : 1; h < nh && ph > 0; h++) {
           if (h) yield 260;   // przerwa między ciosami serii
