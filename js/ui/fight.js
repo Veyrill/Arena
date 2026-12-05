@@ -149,7 +149,7 @@ function mobPick(back) {   // back = przycisk Back z render()
   const ST = [['Health', 'skill_con', r(s.hp)], ['Damage', 'ui/stat_damage', r(s.min) + '-' + r(s.max)], ['Armor', 'ui/stat_armor', r(s.arm)], ['Crit chance', 'skill_crit', r(s.crit) + '%']];
   return back('eback', `${L.e} ${L.n}`)   // bez licznika „x / y defeated”
     + `<div class="mobpick"><div class="pklist">${rows}</div><div class="epv">`
-    + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder.png" alt="" draggable="false">Drops</span>`
+    + `<span class="pvdrop" data-tip="${dropTip(m).replace(/"/g, '&quot;')}"><img src="${ASSETS_DIR}/ui/tup_plunder_light.png" alt="" draggable="false">Drops</span>`   // jaśniejsza skrzynia (wariant L4 z mockups/drops_jasne.html: jaśniejsza paleta + jasna obwódka 1 px) – ciemna ginęła na brązowym przycisku
     + `<div class="pvbig">${mobIco(m, 192)}</div><div class="pvdet">`
     + `<div class="pvh"><span class="pvbon"></span><div class="pvnm"><b>${m.n}</b><span class="pvxp">+${mobXp(m)} XP${winTag(m)}</span></div><i></i></div>`   // po lewej bonusy XP / Gold (44 px), nazwa i XP za walkę na środku (poziom tylko na liście; % wygranej – tylko DEV)
     + `<div class="pvgrid">${ST.map(([n, ic, v]) => `<div class="pvst"><img src="${ASSETS_DIR}/${ic.includes('/') ? ic : 'skills/' + ic}.png" alt="" draggable="false"><span>${n}</span><b>${v}</b></div>`).join('')}</div>`
