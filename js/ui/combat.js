@@ -5,7 +5,7 @@ import { frailHp, renderDebuffs, renderPBuffs, swipeBar } from './fishing_bonus.
 import { ABILS, AB_MAX_LVL, BAR_KEYS, PLAN_KEEP_HP, RAGE_HIT, RAGE_MAX, __set_dpsHist, __set_heroBackT, abEff, abNeed, abUse, cost, dpsHist, heroBackT, hpPct, myAb, planGet, planOpts, refreshAb, setDps, setRage, xpOf } from './abilities.js';
 import { questEv, tupVal } from './quests.js';
 import { SKILL_COST, __set_live, dropPool, isMaxed, live, mk, renderInfo, reqOk, xpNeed } from './items.js';
-import { AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, dmgPop, fireFx, fxMs, healFx, killFx, skipFight } from './fight.js';
+import { AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, dmgPop, eskPop, fireFx, fxMs, healFx, killFx, skipFight } from './fight.js';
 import { CRIT_CAP, der, eq1, equipPage, me, mstats, setEquipPage, ub, up, upgTree } from '../state.js';
 import { dreadHowlSnd, hitSnd, hurtFx, hurtSnd, impactFx, playSkill } from '../skillfx.js';
 import { hit } from '../combat.js';
@@ -328,7 +328,7 @@ function* fightGen(mob, io) {
         mActs++;
         if (mob.esk && mActs === mob.esk.turn) { const E = mob.esk; intimT = E.n; pbuf.intim = { st: intimT, tip: intimTip() }; renderPBuffs(pbuf);
           say(`${mob.n} uses <b>${E.name}</b>! You are <b>Intimidated</b>: your next ${E.n} attacks deal ${E.p}% less damage.`, 'crit');
-          if (UI) { fm.classList.remove('eskfx'); void fm.offsetWidth; fm.classList.add('eskfx'); dreadHowlSnd(); }   // dźwięk: na razie jedyna umiejętność przeciwnika = Dread Howl
+          if (UI) { fm.classList.remove('eskfx'); void fm.offsetWidth; fm.classList.add('eskfx'); eskPop(fm, E.name); dreadHowlSnd(); }   // ikona umiejętności nad przeciwnikiem   // dźwięk: na razie jedyna umiejętność przeciwnika = Dread Howl
           swipeWarn(); turn ^= 1; upd(); continue; }
         // Crippling Strike: wróg zadaje cripP% mniej obrażeń przez cripT swoich ataków
         const Mc = cripT > 0 ? Object.assign({}, M, { min: M.min * (1 - cripP / 100), max: M.max * (1 - cripP / 100) }) : M;

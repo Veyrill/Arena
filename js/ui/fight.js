@@ -85,6 +85,17 @@ function dmgPop(fig, v, crit, kind) {
   e.style.left = (r.left + r.width / 2 + (Math.random() - .5) * 34) + 'px'; const fb = FIGHTBOX.getBoundingClientRect(); e.style.top = Math.max(r.top - 14 - lvl * 24, fb.top + 50, 40) + 'px';   // tuż nad postacią (kolejne w serii wyżej)
   fxLayer().appendChild(e); setTimeout(() => e.remove(), crit ? 2200 : 1450);
 }
+// UMIEJĘTNOŚĆ PRZECIWNIKA (np. Dread Howl): w chwili rzucenia nad przeciwnikiem wyskakuje ikona umiejętności (32 px ×2 = 64 px) i po chwili znika
+// plik: assets/skills/curses/enemy_<nazwa>.png (Dread Howl → enemy_dread_howl) – ta sama ikona dla każdego przeciwnika z tą umiejętnością; brak pliku → nic
+function eskPop(fig, name) {
+  if (!fig || !fig.offsetParent) return;
+  const r = fig.getBoundingClientRect(), fb = FIGHTBOX.getBoundingClientRect(), e = document.createElement('img');
+  e.src = `${ASSETS_DIR}/skills/curses/enemy_${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`; e.alt = ''; e.className = 'eskpop'; e.onerror = () => e.remove();
+  e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = Math.max(r.top - 72, fb.top + 8) + 'px';   // tuż nad przeciwnikiem, nie wyżej niż górna krawędź okna walki
+  fxLayer().appendChild(e); setTimeout(() => e.remove(), 1550 * (window.FIGHT_TEMPO || 1));   // w Auto krócej (jak animacje wyskoku)
+}
+document.head.insertAdjacentHTML('beforeend', '<style>.eskpop{position:fixed;z-index:70;width:64px;height:64px;image-rendering:pixelated;pointer-events:none;transform:translate(-50%,0);filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 6px #e5393599);animation:eskpop calc(1.45s * var(--ftempo,1)) ease-out forwards}'
+  + '@keyframes eskpop{0%{opacity:0;transform:translate(-50%,12px) scale(.5)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}25%{transform:translate(-50%,0) scale(1)}75%{opacity:1;transform:translate(-50%,-6px)}100%{opacity:0;transform:translate(-50%,-14px)}}</style>');
 document.head.insertAdjacentHTML('beforeend', '<style>.dmgnum{position:fixed;z-index:70;transform:translate(-50%,0);font-weight:900;font-size:22px;pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 4px #000,1px 0 0 #000,-1px 0 0 #000;animation:dmgup 1.3s ease-out forwards}.dmgnum.out{color:#fff}.dmgnum.ab{color:#ffe14d}.dmgnum.shield{color:#5aa9ff}.dmgnum.bolt{color:#ffd84a}.dmgnum.fire{color:#ff7a1a}.dmgnum.burn{color:#ff9a3c;font-size:16px}.dmgnum.heal{color:#3fdc6f}.dmgnum.in{color:#ff5a4f}.dmgnum.bleed{color:#c0392b;font-size:16px}.dmgnum.crit.out,.dmgnum.crit.ab{font-size:44px;line-height:1;text-align:center}.dmgnum.crit{font-size:34px;letter-spacing:1px;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:0 3px 0 #000,0 0 6px #000,2px 0 0 #000,-2px 0 0 #000;animation:dmgcrit 2.1s ease-out forwards}@keyframes dmgup{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}@keyframes dmgcrit{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}12%{opacity:1;transform:translate(-50%,-10px) scale(1.35)}25%{transform:translate(-50%,-14px) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-56px) scale(1)}}</style>');
 
 // GRAFIKI PRZECIWNIKÓW: każdy przeciwnik szuka pliku assets/enemies/enemy_<nazwa>.png – nazwa małymi literami,
@@ -856,4 +867,4 @@ if (devBtn) {
     gameConfirm(msg, DEV ? 'Turn off' : 'Turn on', () => { try { localStorage.setItem('arena_dev', DEV ? '0' : '1'); } catch (e) {} location.reload(); });
   };
 }
-export { toLands, renderBest, AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };
+export { eskPop, toLands, renderBest, AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };
