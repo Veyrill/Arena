@@ -139,7 +139,7 @@ LOCS[0].mobs.forEach(m => { if (FOREST_FX[m.n]) m.fx = FOREST_FX[m.n]; });
 // UMIEJĘTNOŚĆ PRZECIWNIKA (esk, 2026-12-04): w swojej turze nr `turn` (liczone tylko tury, w których przeciwnik działa – ogłuszenie się nie liczy)
 // zamiast ciosu nakłada na gracza debuff Intimidated (ikona 'intim' w DEBUFFS, fishing_bonus.js): p = −% obrażeń gracza, n = liczba Twoich ataków
 LOCS[0].mobs.find(m => m.n === 'Boar').esk = { name: 'Dread Howl', turn: 2, p: 20, n: 5 };
-LOCS[0].mobs.find(m => m.n === 'Bear').esk = { name: 'Dread Howl', turn: 4, p: 20, n: 5 };   // Bear (boss Forest): to samo w 4. turze
+LOCS[0].mobs.find(m => m.n === 'Bear').esk = { name: 'Dread Howl', turn: 6, p: 20, n: 5 };   // Bear (boss Forest): to samo w 6. turze – po pierwszym Double Swipe (5. tura)
 // ATAK SPECJALNY (mob.swipe, 2026-12-04): w co `every`-tej turze przeciwnika (5, 10, 15…; liczą się tury, w których działa – także Dread Howl)
 // zamiast zwykłego ciosu `hits` ciosów po `mul` × obrażenia (każdy z osobną szansą na krytyk i pancerzem); zapowiedź `warn` tur wcześniej (odliczanie 3 → 2 → 1)
 LOCS[0].mobs.find(m => m.n === 'Bear').swipe = { name: 'Double Swipe', every: 5, warn: 3, hits: 2, mul: 0.7 };
