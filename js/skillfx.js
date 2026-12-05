@@ -142,18 +142,18 @@ export function typeSnd(kind) { if (!on()) return; try { PR = 1 + (Math.random()
   if (kind === 'key') { tickN(.018, .35, 3500, 3000); tick('sine', 1800, 1200, .02, .08); }
   else if (kind === 'space') tickN(.025, .35, 2200, 1800);
   else if (kind === 'del') { tickN(.02, .3, 2000, 2600); tick('sine', 900, 1300, .03, .07); }
-  else if (kind === 'enter') { tickN(.03, .4, 2500, 2000); tick('sine', 880, 0, .12, .12, .02); tick('sine', 1318, 0, .18, .1, .08); }
+  else if (kind === 'enter') { woodTok(600, .14); wTone('sine', 784, 0, .35, .1, .03, .35); wTone('sine', 784 * 3.1, 0, .07, .023, .03, .21); }   // Enter: drewniane „tok” + nuta kalimby (zestaw Wood, 2026-12-05)
 } catch (e) {} finally { PR = 1; } }
-// ---------- PRZYCISKI (Soft click): główny czerwony / zwykły / zakładka menu / zamknięcie X / zablokowany ----------
+// ---------- PRZYCISKI: główny czerwony / zamknięcie X / zablokowany – Soft click; zwykły i zakładka menu – drewniane „tok” (zestaw Wood) ----------
 const tickF = (type, f0, f1, dur, v, filt) => { const c = ac(), t = c.currentTime, o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(f0 * PR, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, .003, v, dur);
   let n = o; if (filt) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; } n.connect(g).connect(MG); o.start(t); o.stop(t + dur + .05); };
 export function btnSnd(kind) { if (!on()) return; try { PR = 1 + (Math.random() - .5) * .12;   // wysokość losowa ±6%
   if (kind === 'main') { tickN(.02, .45, 2600, 2000); tickF('sine', 700, 450, .05, .16); }
-  else if (kind === 'tab') tickN(.015, .32, 3800, 3200);
+  else if (kind === 'tab') woodTok(760, .14);   // zakładka menu / ikona doku: ciche drewniane „tok” (zestaw Wood, 2026-12-05)
   else if (kind === 'close') { tickN(.02, .35, 2400, 3200); tickF('sine', 600, 900, .04, .08); }
   else if (kind === 'locked') tickF('square', 140, 120, .08, .1, 900);
-  else { tickN(.018, .38, 3200, 2600); tickF('sine', 1100, 800, .03, .08); }
+  else woodTok(520, .22);   // zwykły przycisk: drewniane „tok” (zestaw Wood, 2026-12-05)
 } catch (e) {} finally { PR = 1; } }
 // NAJECHANIE NA PRZYCISK MENU (ekran startowy) – wariant A „Soft tick” z mockups/hover_sounds.html: bardzo ciche, suche „tyk”,
 // lżejsze niż kliknięcie (btnSnd); wysokość losowa ±4%, żeby szybkie przesuwanie myszką nie brzmiało jak seria;
@@ -161,7 +161,6 @@ export function btnSnd(kind) { if (!on()) return; try { PR = 1 + (Math.random() 
 let hoverAt = 0;
 export function hoverSnd() { if (!on()) return; const now = performance.now(); if (now - hoverAt < 40) return; hoverAt = now; try { PR = 1 + (Math.random() - .5) * .08; tickN(.012, .18, 3600, 3200); tick('sine', 1500, 1300, .015, .04); } catch (e) {} finally { PR = 1; } }
 // ---------- TRENING UMIEJĘTNOŚCI: gotowa do awansu / awans ----------
-// pasek treningu pełny: krótkie retro „ding-ding”
 // GŁOS ZWIERZĘCIA (umiejętności przeciwników): piła z drżeniem wysokości (jitter) → chropowatość (AM, prostokąt 20–70 Hz) → filtry formantów (samogłoska)
 // pts = krzywa wysokości [[0–1, Hz]...]; fm = formanty [[Hz, Q, głośność]...]; sub = podton oktawę niżej (dudnienie); breath = szum oddechu
 function beastVoice({ pts, dur, v = .5, at = 0, fm, rough = .5, roughHz = 40, jit = 0, breath = .2, sub = 0, atk = .03 }) {
@@ -181,7 +180,9 @@ function beastVoice({ pts, dur, v = .5, at = 0, fm, rough = .5, roughHz = 40, ji
 // DREAD HOWL (Boar): głuche uderzenie + niskie, ciężkie warczenie z dudnieniem (makieta mockups/dread_howl_sounds.html, wariant E5); losowa wysokość ±12%
 export function dreadHowlSnd() { rndPitch(() => { tone('sine', 55, 30, .35, .45);
   beastVoice({ pts: [[0, 55], [.5, 64], [1, 48]], dur: 1.2, v: .8, fm: [[320, 3, 1.5], [800, 4, .8], [2200, 6, .2]], rough: .95, roughHz: 22, jit: 6, breath: .45, sub: 1.2, atk: .25 }); }); }
-export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0, 4000); tone('square', 1175, 0, .12, .16, .08, 4000); }); }
+// GOTOWA DO AWANSU (pasek treningu pełny; zestaw Muted z mockups/ui_sounds_calm.html, 2026-12-05 – wcześniej retro „ding-ding”):
+// 2 ciepłe, stłumione tony w górę (E-B) z pogłosem, ok. 0,5 s; wysokość losowa ±3%
+export function readySnd() { if (!on()) return; PR = 1 + (Math.random() - .5) * .06; try { wTone('triangle', 659, 0, .35, .1, 0, .4, 1800, .01); wTone('triangle', 988, 0, .45, .08, .09, .4, 1800, .01); } catch (e) {} finally { PR = 1; } }
 // AWANS UMIEJĘTNOŚCI (2026-12-05, wcześniej retro fanfara): mniejsza wersja kalimby z awansu postaci – 2 nuty w górę (G-C), ten sam pogłos, ok. 0,5 s
 // (softTone i pogłos są niżej – funkcja woła je dopiero po załadowaniu modułu)
 export function levelUpSnd() { try { [[784, 0], [1047, .09]].forEach(([f, at]) => { softTone(f, .45, .15, at, .35); softTone(f * 3.1, .07, .035, at, .2); }); } catch (e) {} }
@@ -190,9 +191,18 @@ let RV = null;
 const rv = () => { if (RV) return RV; const c = ac(), len = c.sampleRate * 1.6, b = c.createBuffer(2, len, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
   const cv = c.createConvolver(); cv.buffer = b; RV = c.createGain(); RV.gain.value = .35; RV.connect(cv).connect(MG); return RV; };
-// miękki ton z bardzo krótkim atakiem (2 ms) i częścią sygnału w pogłos (wet 0–1)
-const softTone = (f, dur, vol, at, wet) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-  o.type = 'sine'; o.frequency.value = f; env(g, t, .002, vol, dur); o.connect(g).connect(MG); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(rv()); } o.start(t); o.stop(t + dur + .05); };
+// ton z częścią sygnału w pogłos (wet 0–1): f0 → f1 (0 = stała wysokość), filtr dolnoprzepustowy filt (0 = bez), atak atk; wysokość × PR (losowa, gdy ustawiona)
+const wTone = (type, f0, f1, dur, vol, at = 0, wet = 0, filt = 0, atk = .002) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0 * PR, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1 * PR, t + dur); env(g, t, atk, vol, dur);
+  let n = o; if (filt) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; }
+  n.connect(g).connect(MG); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(rv()); } o.start(t); o.stop(t + dur + .05); };
+// miękki ton (sinus, atak 2 ms) – kalimba w awansach
+const softTone = (f, dur, vol, at, wet) => wTone('sine', f, 0, dur, vol, at, wet);
+// DREWNIANE „TOK” (zestaw Wood z mockups/ui_sounds_calm.html): sinus z szybkim spadkiem wysokości + bardzo krótki stłumiony szum (pudło)
+const woodTok = (f, v, at = 0) => { if (!on()) return; wTone('sine', f * 1.5, f, .05, v, at);
+  const c = ac(), t = c.currentTime + at, n = noise(c, .012), fl = c.createBiquadFilter(), g = c.createGain();
+  fl.type = 'bandpass'; fl.Q.value = 3; fl.frequency.setValueAtTime(f * 3 * PR, t); fl.frequency.exponentialRampToValueAtTime(f * 2.5 * PR, t + .012); env(g, t, .001, v * 1.2, .012);
+  n.connect(fl).connect(g).connect(MG); n.start(t); n.stop(t + .012); };
 // AWANS POSTACI (wariant S „Kalimba” z mockups/levelup_sounds3.html, 2026-12-05; wcześniej C „War horn”): 3 drewniane nuty kalimby w górę (C-E-G)
 // z cichym alikwotem „drewna” i wysokie C na końcu, delikatny pogłos (ok. 0,7 s); spokojny, nie pikselowy; wysokość zawsze ta sama
 export function charLvlSnd() { try { [[523, 0], [659, .09], [784, .18]].forEach(([f, at]) => { softTone(f, .5, .16, at, .35); softTone(f * 3.1, .08, .04, at, .2); });
