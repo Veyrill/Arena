@@ -185,12 +185,18 @@ export function readySnd() { rndPitch(() => { tone('square', 784, 0, .07, .16, 0
 // awans umiejętności: retro fanfara (arpeggio w górę + akord)
 export function levelUpSnd() { try { [523, 659, 784, 1047].forEach((f, i) => tone('square', f, 0, .09, .16, i * .07, 4000));
   for (const f of [523, 659, 784]) tone('square', f, 0, .45, .09, .3, 3000); tone('triangle', 1568, 0, .5, .12, .32); } catch (e) {} }
-// AWANS POSTACI (wariant C „War horn” z mockups/levelup_sounds.html): 2 uderzenia bębna, róg w kwintach wznoszący się o stopień,
-// jasny szum i iskierki na górze (ok. 1,7 s); wysokość zawsze ta sama
-export function charLvlSnd() { try { tone('sine', 90, 40, .25, 1); hiss(.08, .4, 300, 150, 'lowpass', .7); tone('sine', 90, 40, .25, 1, .16); hiss(.08, .4, 300, 150, 'lowpass', .7, .16);
-  tone('sawtooth', 131, 0, .5, .2, .32, 1100); tone('sawtooth', 196, 0, .5, .16, .34, 1100);
-  tone('sawtooth', 175, 0, 1, .2, .78, 1400); tone('sawtooth', 262, 0, 1, .16, .8, 1400); tone('sawtooth', 349, 0, .9, .1, .84, 1600);
-  hiss(.9, .08, 4000, 8000, 'highpass', .7, .8); for (let i = 0; i < 6; i++) tone('sine', 2400 + Math.random() * 1800, 0, .15, .05, .9 + i * .07); } catch (e) {} }
+// POGŁOS (echo sali): splot z zanikającym szumem ok. 1,6 s, tworzony raz przy pierwszym użyciu; wysyłka przez RV (idzie do MG, więc słucha Sound volume)
+let RV = null;
+const rv = () => { if (RV) return RV; const c = ac(), len = c.sampleRate * 1.6, b = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  const cv = c.createConvolver(); cv.buffer = b; RV = c.createGain(); RV.gain.value = .35; RV.connect(cv).connect(MG); return RV; };
+// miękki ton z bardzo krótkim atakiem (2 ms) i częścią sygnału w pogłos (wet 0–1)
+const softTone = (f, dur, vol, at, wet) => { if (!on()) return; const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.value = f; env(g, t, .002, vol, dur); o.connect(g).connect(MG); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(rv()); } o.start(t); o.stop(t + dur + .05); };
+// AWANS POSTACI (wariant S „Kalimba” z mockups/levelup_sounds3.html, 2026-12-05; wcześniej C „War horn”): 3 drewniane nuty kalimby w górę (C-E-G)
+// z cichym alikwotem „drewna” i wysokie C na końcu, delikatny pogłos (ok. 0,7 s); spokojny, nie pikselowy; wysokość zawsze ta sama
+export function charLvlSnd() { try { [[523, 0], [659, .09], [784, .18]].forEach(([f, at]) => { softTone(f, .5, .16, at, .35); softTone(f * 3.1, .08, .04, at, .2); });
+  softTone(1047, .6, .08, .27, .4); } catch (e) {} }
 // połysk elementu: złota poświata + jasny pas przesuwający się w poprzek; big – do tego napis (np. „Lvl 3!”) i iskry
 export function shineFx(el, big, label) {
   if (!el || !el.offsetParent) return; const r = el.getBoundingClientRect();

@@ -133,7 +133,7 @@ function render() {
     const rc = L.getBoundingClientRect();
     // duży napis „LVL UP!” + pod nim przyrost każdej statystyki (bez Skill Point – licznik SP i tak się zmienia)
     const dl = showLvl - lastLvl;
-    charLvlSnd();   // dźwięk awansu postaci (War horn) – razem z animacją
+    charLvlSnd();   // dźwięk awansu postaci (Kalimba) – razem z animacją
     if (LAY_NEW) levelUpBurst(rc, dl);   // układ New: wybuch z odznaki poziomu (pierścienie, promienie, „LEVEL UP”, chipy statystyk)
     else floatText(`<span class="fx-lvl">LVL UP!</span>${['Strength', 'Dexterity', 'Vitality'].map(n => `<span class="fx-lvst">+${dl} ${n}</span>`).join('')}`, rc.left + 120, rc.top - 96, false);   // nad napisem, nie zasłania go
   }
