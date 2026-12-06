@@ -603,6 +603,12 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .fan .upg-node .upg-badge{display:none}
 .fan .rk{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:15px;line-height:15px;padding:1px 5px 2px;background:#120d08;border:1px solid #54463b;color:#c2b29b;white-space:nowrap;z-index:1}
 .fan .upg-node.has .rk{color:#f0dcae;border-color:#bf9d6e}
+/* LICZNIK SKILL POINTÓW (Passives, wariant C): pasek na środku dolnej krawędzi planszy, nie przesuwa się z drzewkiem; przy 0 – szary napis */
+.sp-bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 12px;background:#15131ae6;border:2px solid #a9e8c8;outline:2px solid #000;font-size:22px;color:#f0dcae;white-space:nowrap;pointer-events:none}
+.sp-bar img{width:32px;height:32px;image-rendering:pixelated;display:block}
+.sp-bar b{color:#a9e8c8}
+.sp-bar.zero{border-color:#4b4656;color:#a39880}
+.sp-bar.zero img{filter:grayscale(1) brightness(.7)}
 /* BONUSY PRZECIWNIKA: 2 kwadraty nad prawym górnym rogiem kafelka (XP – fiolet, Gold – moneta); zablokowane – ciemne, puste */
 .tiles.mobt{row-gap:30px;margin-top:26px}
 /* LISTA DROPÓW: ikona skrzyni w prawym górnym rogu okna walki (wiersz Back), dymek z dropami przeciwnika */

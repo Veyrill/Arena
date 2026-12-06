@@ -405,10 +405,10 @@ function render() {
   const shown = UPG.filter(n => upgBranch(n) === (me.cls || 'warrior')).map(n => Object.assign({}, n, upgPos(n)));
   // PLANSZA: zwykła 2800 × 800 (środek X = 1400, Y = 400); WARRIOR (nody z br, układ „15”): rozmiar z zasięgu nodów (+ zapas),
   // Fortitude na środku dolnej krawędzi (X = połowa szerokości, Y = 160 px nad dołem planszy).
-  // FC = punkt planszy (y, nad Fortitude) widoczny na środku okna przy pan = 0 – Fortitude stoi wtedy ok. 90 px nad dolną krawędzią okna (przy obecnym zoomie).
+  // FC = punkt planszy (y, nad Fortitude) widoczny na środku okna przy pan = 0 – Fortitude stoi wtedy ok. 130 px nad dolną krawędzią okna (przy obecnym zoomie) – nad paskiem Skill Points.
   const fan = shown.some(n => n.br), fanW = Math.max(...shown.map(n => Math.abs(n.x))) + 200, fanH = Math.max(...shown.map(n => -n.y)) + 360;
   const BW = fan ? 2 * fanW : 2800, BH = fan ? fanH : 800, X = fan ? fanW : 1400, Y = fan ? fanH - 160 : 400;
-  const FC = fan ? Math.max(60, Math.round(((($('treeContainer') || {}).clientHeight || innerHeight - 380) / 2 - 90) / currentZoom)) : 0;
+  const FC = fan ? Math.max(60, Math.round(((($('treeContainer') || {}).clientHeight || innerHeight - 380) / 2 - 130) / currentZoom)) : 0;
   const FAN_COL = { war: '#e3b452', ber: '#e0483a', exe: '#a35ae0', gua: '#4f96e8' };   // kolor kupionej linii / pasków rang wg ścieżki
   // paski rang (pionowa kolumna po prawej stronie dużego noda): wypełnione od dołu, w kolorze ścieżki
   const pips = n => { const r = rankOf(n.id), m = n.max || 1; return Array.from({ length: m }, (_, i) => `<i${m - 1 - i < r ? ` style="background:${FAN_COL[n.pt]}"` : ''}></i>`).join(''); };
@@ -538,6 +538,15 @@ function render() {
   }
 
   const container = $('treeContainer');
+  // LICZNIK SKILL POINTÓW: pasek na dole planszy (poza treeContent, więc stoi w miejscu przy przesuwaniu i przybliżaniu)
+  // ta sama liczba co przy złocie (punkty z poziomów jeszcze niepokazanych dochodzą razem z animacją level-upu)
+  if (container) {
+    const spN = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl));
+    let bar = container.querySelector('.sp-bar');
+    if (!bar) { bar = document.createElement('div'); container.appendChild(bar); }
+    bar.className = `sp-bar${spN ? '' : ' zero'}`;
+    bar.innerHTML = `<img src="${ASSETS_DIR}/ui/ui_sp.png" alt="">` + (spN ? `<span><b>${spN}</b> Skill Point${spN === 1 ? '' : 's'} to spend</span>` : '<span>No Skill Points left - level up to earn more</span>');
+  }
   if (container) {
     container.onmousedown = e => {
       e.preventDefault();
