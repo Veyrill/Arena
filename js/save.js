@@ -54,7 +54,7 @@ export function saveGame() {
   if (disabled) return;
   addPlayed();
   const s = {
-    v: SAVE_VER, xpv: 2, tv: 2, t: Date.now(), played,   // xpv 2 = płynna krzywa XP (xpNeedOf); tv 2 = drzewko Passives w układzie wachlarza
+    v: SAVE_VER, xpv: 2, tv: 3, t: Date.now(), played,   // xpv 2 = płynna krzywa XP (xpNeedOf); tv 3 = drzewko Passives w układzie „15” (3 ścieżki schodzące się na szczycie)
     me, eq1, eq2, inv, gold: window.G_GLOBAL, up, upgTree, fishing, upgradeItem,
     locUnlocked, actsUnlocked, dprog, buffStrEnd, buffDexEnd, dunMsgClosed, foodBuff
   };
@@ -74,7 +74,8 @@ export function loadGame() {
   fill(me, s.me); fill(eq1, s.eq1); fill(eq2, s.eq2); fill(up, s.up); fill(upgTree, s.upgTree); fill(fishing, s.fishing);
   // NOWE DRZEWKO (wachlarz): stary zapis (bez tv) → całe drzewko cofnięte, wszystkie wydane skill pointy wracają (1 SP za rangę + Fortitude);
   // me.treeMsg = liczba zwróconych punktów → jednorazowe okienko „New Passives tree!” (render.js)
-  if (!s.tv) {
+  // tv 3 (grudzień 2026): układ „15” – nody zmieniły miejsca i wymagania, więc zapis z tv < 3 też dostaje pełny zwrot
+  if ((s.tv || 0) < 3) {
     const back = (upgTree.centerHp ? 1 : 0) + Object.values(upgTree.nodes || {}).reduce((a, r) => a + (+r || 0), 0);
     upgTree.centerHp = 0; upgTree.nodes = {};
     if (back) { me.sp = (me.sp || 0) + back; me.treeMsg = back; }

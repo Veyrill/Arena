@@ -783,13 +783,16 @@ export const upgPos = n => {
 // Węzeł z kilkoma rodzicami (Blade Control, t4, cap) wymaga wymaksowania KTÓREGOKOLWIEK z nich (reqAny + reqN: 1).
 // Nowe skille (soon: 1) są widoczne, ale na razie bez działania – ph: nie do kupienia, dymek z opisem i „Coming soon”.
 // Pole br: 'warrior' przypisuje node do gałęzi Warriora niezależnie od położenia (y ujemne = w górę od Fortitude); pt = ścieżka (kolor linii).
-// ID: wt_* (pień), wb_* (Berserker), we_* (Executioner), wg_* (Guardian), ws_<dziecko>_<rodzic>_<ścieżka> (małe nody).
+// ID: wt_* (pień), wb_* (Berserker), we_* (Executioner), wg_* (Guardian), ws_<litera+dziecko>_<litera+rodzic>_<ścieżka> (małe nody, np. ws_b_gate_t_bc_ber).
 {
   const rad = (cx, cy, a, r) => [cx + Math.cos(a * Math.PI / 180) * r, cy - Math.sin(a * Math.PI / 180) * r];
   const LS = [0, 20, 20, 10, 0], BC = [0, -500];   // odchylenie boczne (°) wg głębokości; środek łuku = Blade Control
   const arc = a0 => (d, l) => rad(BC[0], BC[1], a0 + l * LS[d], 230 + d * 195);
   const W = [];
-  const node = (id, pt, [x, y], par, ic, n, d, eff, max = 3, extra = {}) => W.push({ id, br: 'warrior', pt, x, y, par, k: 'b', ic: CUR(ic, '❔'), n, d, eff, max, ...extra });
+  // OKRĄGŁE IKONY (assets/skills/round): ikony z assets/skills/curses wycięte w pikselowe koło z szałwiowym pierścieniem, 32 px natywnie
+  // (małe nody +3: 16 px) – skrypt mockups/drzewko-kola/make_icons.py, wariant B. Skalowanie w CSS całkowite (×3 / ×2, pixelated).
+  const RIC = f => `<img src="assets/skills/round/${f}.png" alt="" style="display:block;image-rendering:pixelated" onerror="this.outerHTML='❔'">`;
+  const node = (id, pt, [x, y], par, ic, n, d, eff, max = 3, extra = {}) => W.push({ id, br: 'warrior', pt, x, y, par, k: 'b', ic: RIC(ic), n, d, eff, max, ...extra });
   const soon = (id, pt, xy, par, ic, n, d, max = 3, extra = {}) => node(id, pt, xy, par, ic, n, d, {}, max, { ph: 1, soon: 1, ...extra });
   // pień
   node('wt_det', 'war', [0, -180], ['center'], 'skill_determination', 'Determination', r => `Your first attack in combat deals ${10 * r}% more damage`, { firstDmg: 10 });
@@ -833,18 +836,69 @@ export const upgPos = n => {
     soon('wg_t4_0', P, f(3, -0.5), ['wg_t3_0', 'wg_t3_1'], 'skill_life_essence', 'Stoneblood', r => `At the start of each of your turns, heal ${[0.5, 1, 1.5][r - 1]}% of your maximum health`);
     soon('wg_t4_1', P, f(3, 0.5), ['wg_t3_1', 'wg_t3_2'], 'curse_shadow_mark', 'Last Stand', r => `While below 20% health, you take ${10 * r}% less damage`);
     node('wg_cap', P, f(4, 0), ['wg_t4_0', 'wg_t4_1'], 'skill_endure', 'Endure', 'The first time your health reaches zero in combat, you revive with 30% of your maximum health (once per combat)', { endure: 1 }, 1, { cap: 1 }); }
-  // MAŁE NODY: na każdej linii rodzic → dziecko jeden mały node w połowie wolnego odcinka (między krawędziami ikon: duży 32 px, cap 48 px, Fortitude 28 px).
+  // ===== UKŁAD „15” (makieta mockups/drzewko-kola/zarys.html?lay=15): 3 ścieżki schodzące się na szczycie =====
+  // Pozycje z wachlarza wyżej są nadpisywane – skille, opisy i efekty bez zmian, zmienia się tylko miejsce i rodzice (par).
+  // Pień w jednej linii: Fortitude → Determination → Steady Swing → Blade Control; Mounting Fury i Reinforcements to krótkie odnogi pnia.
+  // Z Blade Control: Berserker w lewo-górę (-145°), Executioner prosto w górę, Guardian w prawo-górę (-35°). Boczne ścieżki po 5 nodach
+  // skręcają prosto do szczytu (APEX), na którym stoi Endure – wspólny finał, wymaga wymaksowania końca KTÓREJKOLWIEK ścieżki.
+  // ROMB (romb: [i]): node i ścieżki to 2 nody po bokach – oba wychodzą z poprzedniego i schodzą się w następnym (wystarczy jeden).
+  // PĘTLA (loop: [i, strona]): zablokowany node obok ścieżki między nodem i a i+1 – wychodzi z i, wraca do i+1 (strona +1 = do środka).
+  // Obecne skille ścieżki stoją po kolei od Blade Control (romb bierze 2 kolejne); wolne miejsca = zablokowane nody „Locked” (ph, bez ikony).
+  // Odległości (px): odstęp nodów STEP 285, odsunięcie rombu / pętli OFF 165, Blade Control y = -765, szczyt y = -3450.
+  {
+    const STEP = 285, OFF = 165, BCY = -765, APEX = [0, -3450];
+    const get = id => W.find(q => q.id === id);
+    const ph = (id, pt) => { W.push({ id, br: 'warrior', pt, x: 0, y: 0, par: [], k: 'b', ic: '', n: 'Locked', d: 'Coming in future updates', eff: {}, max: 3, ph: 1 }); return id; };
+    Object.assign(get('wt_det'), { x: 0, y: -255, par: ['center'] });
+    Object.assign(get('wt_ss'), { x: 0, y: -510, par: ['wt_det'] });
+    Object.assign(get('wt_bc'), { x: 0, y: BCY, par: ['wt_ss'] });
+    Object.assign(get('wt_mf'), { x: -255, y: -255, par: ['wt_det'] });
+    Object.assign(get('wt_rf'), { x: 255, y: -510, par: ['wt_ss'] });
+    const L9 = P => [`${P}_gate`, `${P}_t2_0`, `${P}_t2_1`, `${P}_t2_2`, `${P}_t3_0`, `${P}_t3_1`, `${P}_t3_2`, `${P}_t4_0`, `${P}_t4_1`];
+    const PATHS = [
+      { P: 'wb', pt: 'ber', deg: -145, sx: 1, romb: [1, 6], loop: [[2, -1], [8, 1]], ids: L9('wb'), cap: 'wb_cap' },
+      { P: 'we', pt: 'exe', deg: -90, sx: 1, romb: [1, 5], loop: [[3, 1], [6, -1]], ids: L9('we'), cap: 'we_cap' },
+      { P: 'wg', pt: 'gua', deg: -35, sx: -1, romb: [1, 6], loop: [[2, -1], [8, 1]], ids: L9('wg'), cap: null },   // Endure (wg_cap) idzie na szczyt
+    ];
+    PATHS.forEach(p => {
+      const a = p.deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a), at = i => [dx * STEP * (i + 1), BCY + dy * STEP * (i + 1)], pos = [];
+      if (p.pt === 'exe') for (let i = 0; i < 8; i++) pos.push(at(i));
+      else {   // 5 nodów prosto, potem prosto do szczytu (równe odstępy)
+        for (let i = 0; i < 5; i++) pos.push(at(i));
+        const [x4, y4] = pos[4], k = Math.round(Math.hypot(APEX[0] - x4, APEX[1] - y4) / STEP) - 1;
+        for (let i = 1; i <= k; i++) pos.push([x4 + (APEX[0] - x4) * i / (k + 1), y4 + (APEX[1] - y4) * i / (k + 1)]);
+      }
+      const queue = p.ids.slice(), slot = [];
+      const take = (i, suf) => i === pos.length - 1 ? (p.cap || ph(`${p.P}_x${i}`, p.pt)) : queue.length ? queue.shift() : ph(`${p.P}_x${i}${suf}`, p.pt);
+      let prev = ['wt_bc'];
+      pos.forEach(([x, y], i) => {
+        if (p.romb.includes(i)) {
+          const Pr = i ? pos[i - 1] : [0, BCY], N2 = pos[i + 1], l = Math.hypot(N2[0] - Pr[0], N2[1] - Pr[1]), qx = -(N2[1] - Pr[1]) / l, qy = (N2[0] - Pr[0]) / l;
+          slot[i] = [1, -1].map((sd, s) => { const id = take(i, 'ab'[s]); Object.assign(get(id), { x: x + qx * OFF * sd, y: y + qy * OFF * sd, par: prev.slice() }); return id; });
+        } else { const id = take(i, ''); Object.assign(get(id), { x, y, par: prev.slice() }); slot[i] = [id]; }
+        prev = slot[i];
+      });
+      p.loop.forEach(([i, sd]) => {
+        const A = get(slot[i][0]), B = get(slot[i + 1][0]), k = sd * p.sx, l = Math.hypot(B.x - A.x, B.y - A.y), qx = -(B.y - A.y) / l, qy = (B.x - A.x) / l;
+        const id = ph(`${p.P}_l${i}`, p.pt); Object.assign(get(id), { x: (A.x + B.x) / 2 + qx * OFF * k, y: (A.y + B.y) / 2 + qy * OFF * k, par: [A.id] });
+        B.par.push(id);   // pętla wraca do ścieżki w nodzie i+1
+      });
+      p.end = prev[0];
+    });
+    Object.assign(get('wg_cap'), { x: APEX[0], y: APEX[1], par: PATHS.map(p => p.end) });   // Endure na wspólnym szczycie
+  }
+  // MAŁE NODY: na każdej linii rodzic → dziecko jeden mały node w połowie wolnego odcinka (między krawędziami ikon: duże 96 px, Fortitude 96 px).
   // Statystyka: Berserker Dexterity, Executioner Strength, Guardian Vitality; pień na zmianę (Strength / Dexterity / Vitality), linia od Fortitude: Vitality.
   const ST = { ber: 'dex', exe: 'str', gua: 'con' }, TST = ['str', 'dex', 'con'], C0 = { id: 'center', x: 0, y: 0 };
-  const half = q => q.id === 'center' ? 28 : q.cap ? 48 : 32, r4 = x => Math.round(x / 4) * 4;
+  const half = () => 48, r4 = x => Math.round(x / 4) * 4;   // promień dużego noda i Fortitude (96 px)
   let ti = 0;
   W.forEach(B => { B.x = r4(B.x); B.y = r4(B.y); });
   W.slice().forEach(B => {
     const ps = B.par.map(pid => {
       const A = pid === 'center' ? C0 : W.find(q => q.id === pid), dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy);
-      const t = (half(A) + (l - half(A) - half(B)) / 2) / l, id = 'ws_' + B.id.slice(3) + '_' + (pid === 'center' ? 'center' : pid.slice(3)) + '_' + B.pt;
+      const t = (half(A) + (l - half(A) - half(B)) / 2) / l, id = 'ws_' + B.id.slice(1) + '_' + (pid === 'center' ? 'center' : pid.slice(1)) + '_' + B.pt;   // np. ws_g_cap_b_cap_gua (litera ścieżki rozróżnia końce Rampage / Final Judgement)
       const st = pid === 'center' ? 'con' : B.pt === 'war' ? TST[ti++ % 3] : ST[B.pt];
-      W.push({ id, br: 'warrior', pt: B.pt, from: pid, req: pid, x: r4(A.x + dx * t), y: r4(A.y + dy * t), k: 's', ic: SKI(PLUS[st][0], PLUS[st][2], 16), n: 'Lesser ' + PLUS[st][1], d: '+3 ' + PLUS[st][1], eff: { [st]: 3 } });
+      W.push({ id, br: 'warrior', pt: B.pt, from: pid, req: pid, x: r4(A.x + dx * t), y: r4(A.y + dy * t), k: 's', ic: RIC(PLUS[st][0]), n: 'Lesser ' + PLUS[st][1], d: '+3 ' + PLUS[st][1], eff: { [st]: 3 } });
       return id;
     });
     // linie: z pierwszego małego noda (from) + z pozostałych (fromX); wymaganie: którykolwiek z nich wymaksowany

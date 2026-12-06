@@ -403,9 +403,11 @@ function render() {
   P0 = { center: { x: 0, y: 0 } };
   // tylko gałąź Twojej klasy, przestawiona poziomo w prawo (upgPos); kopie nodów z nowymi x / y
   const shown = UPG.filter(n => upgBranch(n) === (me.cls || 'warrior')).map(n => Object.assign({}, n, upgPos(n)));
-  // PLANSZA: zwykła 2800 × 800 (środek X = 1400, Y = 400); WACHLARZ Warriora (nody z br): 2000 × 1800, Fortitude na dole (X = 1000, Y = 1680).
+  // PLANSZA: zwykła 2800 × 800 (środek X = 1400, Y = 400); WARRIOR (nody z br, układ „15”): rozmiar z zasięgu nodów (+ zapas),
+  // Fortitude na środku dolnej krawędzi (X = połowa szerokości, Y = 160 px nad dołem planszy).
   // FC = punkt planszy (y, nad Fortitude) widoczny na środku okna przy pan = 0 – Fortitude stoi wtedy ok. 90 px nad dolną krawędzią okna (przy obecnym zoomie).
-  const fan = shown.some(n => n.br), BW = fan ? 2000 : 2800, BH = fan ? 1800 : 800, X = fan ? 1000 : 1400, Y = fan ? 1680 : 400;
+  const fan = shown.some(n => n.br), fanW = Math.max(...shown.map(n => Math.abs(n.x))) + 200, fanH = Math.max(...shown.map(n => -n.y)) + 360;
+  const BW = fan ? 2 * fanW : 2800, BH = fan ? fanH : 800, X = fan ? fanW : 1400, Y = fan ? fanH - 160 : 400;
   const FC = fan ? Math.max(60, Math.round(((($('treeContainer') || {}).clientHeight || innerHeight - 380) / 2 - 90) / currentZoom)) : 0;
   const FAN_COL = { war: '#e3b452', ber: '#e0483a', exe: '#a35ae0', gua: '#4f96e8' };   // kolor kupionej linii / pasków rang wg ścieżki
   // paski rang (pionowa kolumna po prawej stronie dużego noda): wypełnione od dołu, w kolorze ścieżki
@@ -458,10 +460,10 @@ function render() {
       + L(5, '#ffffff', .95, 'stroke-dasharray="6 34" class="laserflow"')   // płynące pakiety energii (od finału ścieżki do Master of All Elements)
       + spark(x1, y1) + spark(x2, y2) + `</g>`;
   };
-  // WACHLARZ: proste linie 6 px z czarnym obrysem 12 px; kupiona (oba końce wymaksowane) = kolor ścieżki, zwykła = ciemny brąz, do skilla „Coming soon” = prawie czarna
+  // WARRIOR (wygląd B): kupiona linia (oba końce kupione, rodzic wymaksowany) = ciągła miętowa 4 px; pozostałe = szare kropki 3 px
   const fanLn = (a, b, n, f) => {
-    const c = T[n.id] && isMaxed(f) ? FAN_COL[n.pt] : n.ph ? '#2c241d' : '#55432f', p = `x1="${X + a.x}" y1="${Y + a.y}" x2="${X + b.x}" y2="${Y + b.y}"`;
-    return `<line ${p} stroke="#000" stroke-width="12"/><line ${p} stroke="${c}" stroke-width="6"/>`;
+    const p = `x1="${X + a.x}" y1="${Y + a.y}" x2="${X + b.x}" y2="${Y + b.y}"`;
+    return T[n.id] && isMaxed(f) ? `<line ${p} stroke="#a9e8c8" stroke-width="4"/>` : `<line ${p} stroke="#4b4656" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
   };
   const lines = fan ? shown.map(n => [n.from].concat(n.fromX || []).map(f => fanLn(P0[f], n, n, f)).join('')).join('') : corners.map(([x, y]) => ln(P0.center, { x, y }, 'off')).join('') +
     shown.map(n => [n.from].concat(n.fromX || []).map(f => ln(P0[f], n, T[n.id] && isMaxed(f) ? 'on' : 'off') + (n.id === 'ag' ? tentacle(P0[f], n, !!T[n.id]) : n.id === 'dj' ? bloodVein(P0[f], n, !!T[n.id]) : n.id === 'lj' ? laser(P0[f], n, !!T[n.id], f) : '')).join('')).join('');
@@ -483,14 +485,15 @@ function render() {
     return isMaxed(n.id) ? t : t + skCost;   // bez dopisków "Requires ..." – wymagania widać po zablokowanym nodzie
   };
   // klasy noda: small = mały node, cap = skill na końcu ścieżki (większy), soon = nowy skill bez działania (szary)
-  const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''} ${st}`;
+  // has = kupiona co najmniej 1 ranga (aureola), lock = pusty zablokowany node bez ikony (miejsce na przyszły skill)
+  const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''}${rankOf(n.id) ? ' has' : ''}${n.ph && !n.soon ? ' lock' : ''} ${st}`;
   const nodes = shown.map(n => {
     const st = nst(n);
     // licznik rang (np. 1/3, 1/1) w prawym dolnym rogu każdego dużego noda: ciemne tło, wyraźna obwódka;
     // złoty = wymaksowany, biały = częściowo kupiony, szary = nic nie kupione
     const rk = rankOf(n.id), mx = n.max || 1, bcol = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880';
-    // WACHLARZ: zamiast licznika paski rang (.pv) obok noda
-    const badge = fan ? (n.k === 'b' && !n.ph ? `<div class="pv">${pips(n)}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
+    // WARRIOR: licznik rang (.rk, np. 1/3) pod dużym nodem – także przy „Coming soon”, bez pustych „Locked”
+    const badge = fan ? (n.k === 'b' && (!n.ph || n.soon) ? `<div class="rk">${rk}/${mx}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
     return `<div class="${ncls(n, st)}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph && !n.soon ? '' : n.ic}</span>${badge}</div>`;
   }).join('') + corners.map(([x, y]) => `<div class="upg-node disabled" style="left:${X + x}px;top:${Y + y}px" data-tip="${lockTip}"><span class="ic"></span></div>`).join('');
   const centerState = isBought ? 'bought' : (me.sp < SKILL_COST || busy ? 'disabled' : 'avail');
@@ -518,20 +521,20 @@ function render() {
       el.className = ncls(n, st);
       el.dataset.tip = tipOf(n);
       el.removeAttribute('onclick'); el.onclick = st == 'avail' ? () => window.buyNode(n.id) : null;
-      const pv = el.querySelector('.pv'); if (pv) pv.innerHTML = pips(n);
+      const rkEl = el.querySelector('.rk'); if (rkEl) rkEl.textContent = `${rankOf(n.id)}/${n.max || 1}`;
       const b = el.querySelector('.rkb');
       if (b) { const rk = rankOf(n.id), mx = n.max || 1, c = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880'; b.textContent = `${rk}/${mx}`; b.style.borderColor = c; b.style.color = c; }
     });
     const ce = tcOld.querySelector('[data-id="center"]');
     if (ce) {
-      ce.className = `upg-node center-node ${centerState}`; ce.dataset.tip = centerTip;
+      ce.className = `upg-node center-node${isBought ? ' has' : ''} ${centerState}`; ce.dataset.tip = centerTip;
       ce.removeAttribute('onclick'); ce.onclick = centerState == 'avail' ? () => window.buyUpg('centerHp') : null;
       const ub0 = ce.querySelector('.upg-badge'); if (ub0) ub0.style.display = isBought ? 'none' : '';
     }
     tcOld.style.transform = `translate(${panX}px,${panY}px) scale(${currentZoom})`;
   } else {
   __set_treeKey(key);
-  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="upg-node center-node ${centerState}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div></div>${nodes}</div></div>`;
+  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="upg-node center-node${isBought ? ' has' : ''} ${centerState}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${fan ? `<img src="${ASSETS_DIR}/skills/round/skill_surprise.png" alt="">` : SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div></div>${nodes}</div></div>`;
   }
 
   const container = $('treeContainer');

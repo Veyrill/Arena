@@ -583,25 +583,26 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .upg-line.on{stroke:#f2c200;filter:drop-shadow(0 0 3px #f2c200)}.upg-line.off{stroke-dasharray:4 5;opacity:.75}
 .upg-badge{position:absolute;bottom:-4px;right:-4px;background:var(--ac);color:var(--on-ac);font-size:14px;font-weight:700;padding:1px 4px;border-radius:6px;border:1px solid var(--card)}
 .upg-node.bought .upg-badge{background:#f2c200;color:#2b2118}
-/* PLANSZA WACHLARZA (Warrior): płaskie jednolite tło, wyższe okno, nody bez ramek (sama ikona), stan = jasność ikony.
-   Duży 64 px, cap 96 px, mały 32 px, Fortitude 48 px. Dostępny node: zielony „+” w rogu. Paski rang (.pv) po prawej. */
-.upg-tree-container.fan{height:calc(100vh - 380px);min-height:320px;background:#16110d;border:4px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #4a3a28}
+/* PLANSZA WARRIORA (układ „15”, wygląd B z makiety mockups/drzewko-kola): nocne tło w kropki, okrągłe ikony bez ramek (pierścień jest w obrazku).
+   Wszystkie duże nody i Fortitude 96 px (32 px ×3), małe +3 32 px (16 px ×2). Stany: kupione (has) – miętowa aureola, dostępne – ciemnozielony krążek,
+   zablokowane – szare, „Coming soon” – ciemnoszare, puste „Locked” – ciemne koło z pierścieniem. Licznik rang (.rk) pod nodem. */
+.upg-tree-container.fan{height:calc(100vh - 380px);min-height:320px;background:#1f1c24 radial-gradient(#ffffff55 1px,transparent 1.6px) 13px 29px/97px 89px;border:4px solid #000;border-radius:0;box-shadow:inset 0 0 0 2px #4b4656}
+.upg-tree-container.fan::before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff33 1px,transparent 1.6px) 41px 7px/61px 73px;pointer-events:none}
 .upg-tree-container.fan .upg-svg-lines{overflow:visible}
-.fan .upg-node,.fan .upg-node.bought,.fan .upg-node.avail,.fan .upg-node.disabled{width:64px;height:64px;border:0;border-radius:0;background:none;box-shadow:none;opacity:1}
-.fan .upg-node img{width:64px!important;height:64px!important;border-radius:0!important}
-.fan .upg-node.cap,.fan .upg-node.cap img{width:96px!important;height:96px!important}
-.fan .upg-node.small,.fan .upg-node.small img{width:32px!important;height:32px!important;image-rendering:pixelated}
-.fan .upg-node.small img{background:#16110d}
-.fan .upg-node.center-node,.fan .upg-node.center-node img{width:48px!important;height:48px!important;image-rendering:pixelated}
-.fan .upg-node.avail img{filter:brightness(.8)}
-.fan .upg-node.disabled img{filter:brightness(.38) saturate(.4)}
-.fan .upg-node.soon img{filter:grayscale(1) brightness(.32)}
-.fan .upg-node.avail::after{content:'+';position:absolute;right:-6px;top:-6px;width:16px;height:16px;background:#3c7a2c;box-shadow:0 0 0 2px #000;color:#fff;font-size:18px;line-height:14px;text-align:center}
-.fan .upg-node.small.avail::after{right:-8px;top:-8px;width:12px;height:12px;font-size:14px;line-height:10px}
-.fan .upg-node.cap.avail::after{right:0;top:0}
+.fan .upg-node,.fan .upg-node.bought,.fan .upg-node.avail,.fan .upg-node.disabled{width:96px;height:96px;border:0;border-radius:50%;background:none;box-shadow:none;opacity:1}
+.fan .upg-node img{width:96px!important;height:96px!important;border-radius:0!important;image-rendering:pixelated}
+.fan .upg-node.small,.fan .upg-node.small img{width:32px!important;height:32px!important}
+.fan .upg-node.center-node,.fan .upg-node.center-node img{width:96px!important;height:96px!important}
+.fan .upg-node.disabled img{filter:grayscale(1) brightness(.42)}
+.fan .upg-node.soon img{filter:grayscale(1) brightness(.3)}
+.fan .upg-node.lock .ic{width:100%;height:100%;border-radius:50%;background:#18151d;box-shadow:inset 0 0 0 3px #3a3644,0 0 0 2px #0c0a0f}
+.fan .upg-node.has::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:#a9e8c8;box-shadow:0 0 14px 4px #7fe0b380;z-index:-1}
+.fan .upg-node.small.has::before{inset:-4px}
+.fan .upg-node.avail:not(.has)::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:#56664f;z-index:-1}
+.fan .upg-node.small.avail:not(.has)::before{inset:-3px}
 .fan .upg-node .upg-badge{display:none}
-.fan .pv{position:absolute;left:calc(100% + 6px);top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:4px}
-.fan .pv i{width:8px;height:12px;box-shadow:0 0 0 2px #000;background:#2a2119}
+.fan .rk{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:15px;line-height:15px;padding:1px 5px 2px;background:#120d08;border:1px solid #54463b;color:#c2b29b;white-space:nowrap;z-index:1}
+.fan .upg-node.has .rk{color:#f0dcae;border-color:#bf9d6e}
 /* BONUSY PRZECIWNIKA: 2 kwadraty nad prawym górnym rogiem kafelka (XP – fiolet, Gold – moneta); zablokowane – ciemne, puste */
 .tiles.mobt{row-gap:30px;margin-top:26px}
 /* LISTA DROPÓW: ikona skrzyni w prawym górnym rogu okna walki (wiersz Back), dymek z dropami przeciwnika */
