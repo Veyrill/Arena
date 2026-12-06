@@ -554,8 +554,6 @@ function render() {
       const z0 = currentZoom;
       setCurrentZoom(e.deltaY < 0 ? Math.min(2.5, currentZoom + 0.15) : Math.max(zMin, currentZoom - 0.15));
       const k = currentZoom / z0; setPanX(panX * k); setPanY(panY * k);
-      // przy najmniejszym przybliżeniu drzewko ustawia się na środku okna (środek = połowa drogi Fortitude → szczyt)
-      if (fan && currentZoom === zMin) { setPanX(0); setPanY((-FC - topY / 2) * currentZoom); }
       clampPan();
       const tc = $('treeContent');
       if (tc) tc.style.transform = `translate(${panX}px,${panY}px) scale(${currentZoom})`;
