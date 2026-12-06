@@ -3,6 +3,8 @@
 // WŁ  = testy: 999 każdego surowca, 100 000 złota, łowienie każdej ryby bez względu na FP, ulepszanie wędki za 1 karasia, wszyscy przeciwnicy mają 1 HP (przełącznik w panelu DEV)
 // WYŁ = normalna gra od zera (domyślnie)
 export const DEV = (() => { try { return localStorage.getItem('arena_dev') === '1'; } catch (e) { return false; } })();
+// WERSJA DEMO: część zawartości schowana (np. górna część drzewka Passives Warriora). Na pełną wersję gry zmienić na false.
+export const DEMO = true;
 // PANEL DEV – przełączniki (localStorage 'arena_dev_<k>' = '1' / '0'; brak = wartość domyślna). Działają tylko w DEV.
 // Panel działa w obu trybach; ustawienia osobno dla DEV ('arena_dev_…') i zwykłej gry ('arena_nrm_…'). W zwykłej grze wszystko domyślnie wyłączone.
 export const PANEL_KEY = DEV ? 'arena_dev_' : 'arena_nrm_';
@@ -905,6 +907,13 @@ export const upgPos = n => {
     B.from = ps[0]; if (ps.length > 1) { B.fromX = ps.slice(1); B.reqAny = ps; B.reqN = 1; } else B.req = ps[0];
     delete B.par;
   });
+  // DEMO: drzewko ucięte nad Iron Will / Armor Breaker – duże nody wyżej niż DEMO_TOP (y planszy) i małe nody prowadzące do nich znikają
+  // (w tym Battle Fervor, Overflow, Grudge, cała reszta ścieżek i Endure na szczycie). Dane zostają tutaj – wystarczy DEMO = false.
+  if (DEMO) {
+    const DEMO_TOP = -1700, cut = W.filter(n => n.k === 'b' && n.y < DEMO_TOP), gone = new Set(cut.map(n => n.id));
+    cut.forEach(n => [n.from, ...(n.fromX || [])].forEach(id => gone.add(id)));
+    for (let i = W.length - 1; i >= 0; i--) if (gone.has(W[i].id)) W.splice(i, 1);
+  }
   UPG.push(...W);
 }
 
