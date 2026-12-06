@@ -548,9 +548,14 @@ function render() {
       e.preventDefault();
       // przybliżanie względem ŚRODKA obecnego widoku: punkt planszy na środku ekranu zostaje na miejscu
       // (pozycja na ekranie = pan + punkt × zoom, więc przy zmianie zoomu pan skalujemy tym samym współczynnikiem)
+      // WARRIOR (układ „15”): najmniejsze przybliżenie = całe drzewko w oknie (od Fortitude po szczyt, + zapas), zamiast stałego 0.5
+      const topY = Math.min(...shown.map(n => n.y)), fanH = -topY + 170, fanW2 = 2 * Math.max(...shown.map(n => Math.abs(n.x))) + 170;
+      const zMin = fan ? Math.min(0.5, container.clientHeight / fanH, container.clientWidth / fanW2) : 0.5;
       const z0 = currentZoom;
-      setCurrentZoom(e.deltaY < 0 ? Math.min(2.5, currentZoom + 0.15) : Math.max(0.5, currentZoom - 0.15));
+      setCurrentZoom(e.deltaY < 0 ? Math.min(2.5, currentZoom + 0.15) : Math.max(zMin, currentZoom - 0.15));
       const k = currentZoom / z0; setPanX(panX * k); setPanY(panY * k);
+      // przy najmniejszym przybliżeniu drzewko ustawia się na środku okna (środek = połowa drogi Fortitude → szczyt)
+      if (fan && currentZoom === zMin) { setPanX(0); setPanY((-FC - topY / 2) * currentZoom); }
       clampPan();
       const tc = $('treeContent');
       if (tc) tc.style.transform = `translate(${panX}px,${panY}px) scale(${currentZoom})`;
