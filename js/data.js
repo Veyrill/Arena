@@ -888,6 +888,13 @@ export const upgPos = n => {
       p.end = prev[0];
     });
     Object.assign(get('wg_cap'), { x: APEX[0], y: APEX[1], par: PATHS.map(p => p.end) });   // Endure na wspólnym szczycie
+    // DEMO: Battle Fervor (gotowy skill) zamienia się miejscem z Echo Strike („Coming soon”) – najwyższy node Berserkera, który zostaje w demie
+    // (górna część drzewka jest w demie ucięta, niżej przy UPG.push). Zamiana pozycji i rodziców; nody, które wychodziły z jednego, wychodzą z drugiego.
+    if (DEMO) {
+      const A = get('wb_t4_0'), B = get('wb_t3_1'), sw = id => id === A.id ? B.id : id === B.id ? A.id : id;
+      [A.x, A.y, A.par, B.x, B.y, B.par] = [B.x, B.y, B.par.map(sw), A.x, A.y, A.par.map(sw)];
+      W.forEach(q => { if (q !== A && q !== B) q.par = q.par.map(sw); });
+    }
   }
   // MAŁE NODY: na każdej linii rodzic → dziecko jeden mały node w połowie wolnego odcinka (między krawędziami ikon: duże 96 px, Fortitude 96 px).
   // Statystyka: Berserker Dexterity, Executioner Strength, Guardian Vitality; pień na zmianę (Strength / Dexterity / Vitality), linia od Fortitude: Vitality.
