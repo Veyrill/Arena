@@ -75,7 +75,15 @@ function render() {
 
   document.querySelectorAll('#nav button').forEach(btn => {
     btn.classList.toggle('on', btn.dataset.v === view);   // (zakładka Raids usunięta z gry)
-    if (btn.dataset.v === 'upg') btn.classList.toggle('new', spDot && me.sp > 0);
+    // PASSIVES: czerwony bąbelek z liczbą Skill Pointów do wydania na ikonie zakładki (zamiast kropki) – widoczny, dopóki są punkty (nie znika po najechaniu);
+    // ta sama liczba co przy złocie (punkty z niepokazanych jeszcze poziomów dochodzą razem z animacją level-upu), powyżej 99 → „99+”
+    if (btn.dataset.v === 'upg') {
+      btn.classList.remove('new');
+      const spN = Math.max(0, me.sp - Math.max(0, me.lvl - lastLvl)), ni = btn.querySelector('.navi');
+      let c = ni && ni.querySelector('.navc');
+      if (spN > 0 && ni) { if (!c) { c = document.createElement('span'); c.className = 'navc'; ni.appendChild(c); } c.textContent = spN > 99 ? '99+' : spN; }
+      else if (c) c.remove();
+    }
     if (btn.dataset.v === 'abil') btn.classList.toggle('new', abTrainable());   // ABILITIES: czerwona kropka, gdy jest umiejętność do wytrenowania (znika po Train)
     if (btn.dataset.v === 'fish') btn.classList.toggle('new', fishSpDot());   // Fishing Skill Points do wydania
     btn.disabled = busy || (fishing.active && btn.dataset.v === 'exp');
