@@ -14,6 +14,9 @@
   "build": {
     "appId": "com.arena.game",
     "productName": "Grindborn",
+    "win": {
+      "icon": "assets/ui/app_icon.ico"
+    },
     "files": [
       "main.js",
       "preload.js",

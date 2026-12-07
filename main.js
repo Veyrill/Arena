@@ -22,6 +22,7 @@ function createWindow() {
     backgroundColor: '#000000',        // czarne tło od razu (bez białego błysku przy starcie; strona też jest czarna, dopóki gra się nie zbuduje)
     autoHideMenuBar: true,
     title: 'Grindborn',
+    icon: path.join(__dirname, 'assets/ui/app_icon.ico'),   // ikona okna i paska zadań (także przy npm start, zamiast logo Electrona)
     webPreferences: {
       devTools: !app.isPackaged,       // narzędzia deweloperskie tylko w trakcie pracy, nie w wersji dla gracza
       preload: path.join(__dirname, 'preload.js')   // most do gry: window.arenaApp (tryb pełnoekranowy)
