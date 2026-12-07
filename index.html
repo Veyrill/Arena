@@ -602,11 +602,12 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .fan .upg-node.lock .ic{width:100%;height:100%;border-radius:50%;background:#18151d;box-shadow:inset 0 0 0 3px #3a3644,0 0 0 2px #0c0a0f}
 .fan .upg-node.has::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:#a9e8c8;box-shadow:0 0 14px 4px #7fe0b380;z-index:-1}
 .fan .upg-node.small.has::before{inset:-4px}
+.fan .upg-node.max::before{background:#fff1b8;box-shadow:0 0 0 3px #e0a020,0 0 18px 6px #ffcc4499}.fan .upg-node.small.max::before{box-shadow:0 0 0 2px #e0a020,0 0 10px 3px #ffcc4466}   /* wymaksowany: ramka C (jasnozłota, pomarańczowy kontur) */
 .fan .upg-node.avail:not(.has)::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:#56664f;z-index:-1}
 .fan .upg-node.small.avail:not(.has)::before{inset:-3px}
 .fan .upg-node .upg-badge{display:none}
 .fan .rk{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:15px;line-height:15px;padding:1px 5px 2px;background:#120d08;border:1px solid #54463b;color:#c2b29b;white-space:nowrap;z-index:1}
-.fan .upg-node.has .rk{color:#f0dcae;border-color:#bf9d6e}
+.fan .upg-node.has .rk{color:#f0dcae;border-color:#bf9d6e}.fan .upg-node.max .rk{color:#ffd84a;border-color:#f2c200}
 /* LICZNIK SKILL POINTÓW (Passives, wariant C): pasek na środku dolnej krawędzi planszy, nie przesuwa się z drzewkiem; przy 0 – szary napis */
 .sp-bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 12px;background:#15131ae6;border:2px solid #a9e8c8;outline:2px solid #000;font-size:22px;color:#f0dcae;white-space:nowrap;pointer-events:none}
 .sp-bar img{width:32px;height:32px;image-rendering:pixelated;display:block}

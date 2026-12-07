@@ -495,7 +495,8 @@ function render() {
   };
   // klasy noda: small = mały node, cap = skill na końcu ścieżki (większy), soon = nowy skill bez działania (szary)
   // has = kupiona co najmniej 1 ranga (aureola), lock = pusty zablokowany node bez ikony (miejsce na przyszły skill)
-  const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''}${rankOf(n.id) ? ' has' : ''}${n.ph && !n.soon ? ' lock' : ''} ${st}`;
+  // max = wymaksowany (ramka C: jasnozłota aureola z pomarańczowym konturem, makieta mockups/drzewko-start)
+  const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''}${rankOf(n.id) ? ' has' : ''}${isMaxed(n.id) ? ' max' : ''}${n.ph && !n.soon ? ' lock' : ''} ${st}`;
   const nodes = shown.map(n => {
     const st = nst(n);
     // licznik rang (np. 1/3, 1/1) w prawym dolnym rogu każdego dużego noda: ciemne tło, wyraźna obwódka;
@@ -536,14 +537,14 @@ function render() {
     });
     const ce = tcOld.querySelector('[data-id="center"]');
     if (ce) {
-      ce.className = `upg-node center-node${isBought ? ' has' : ''} ${centerState}`; ce.dataset.tip = centerTip;
+      ce.className = `upg-node center-node${isBought ? ' has max' : ''} ${centerState}`; ce.dataset.tip = centerTip;
       ce.removeAttribute('onclick'); ce.onclick = centerState == 'avail' ? () => window.buyUpg('centerHp') : null;
       const ub0 = ce.querySelector('.upg-badge'); if (ub0) ub0.style.display = isBought ? 'none' : '';
     }
     tcOld.style.transform = `translate(${panX}px,${panY}px) scale(${currentZoom})`;
   } else {
   __set_treeKey(key);
-  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="upg-node center-node${isBought ? ' has' : ''} ${centerState}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${fan ? `<img src="${ASSETS_DIR}/skills/round/skill_surprise.png" alt="">` : SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div></div>${nodes}</div></div>`;
+  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="upg-node center-node${isBought ? ' has max' : ''} ${centerState}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${fan ? `<img src="${ASSETS_DIR}/skills/round/skill_surprise.png" alt="">` : SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div></div>${nodes}</div></div>`;
   }
 
   const container = $('treeContainer');
