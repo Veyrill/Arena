@@ -893,6 +893,7 @@ export const upgPos = n => {
           const Pr = i ? pos[i - 1] : [0, BCY], N2 = pos[i + 1], l = Math.hypot(N2[0] - Pr[0], N2[1] - Pr[1]), qx = -(N2[1] - Pr[1]) / l, qy = (N2[0] - Pr[0]) / l;
           slot[i] = [1, -1].map((sd, s) => { const id = take(i, 'ab'[s]); Object.assign(get(id), { x: x + qx * OFF * sd, y: y + qy * OFF * sd, par: prev.slice() }); return id; });
         } else { const id = take(i, ''); Object.assign(get(id), { x, y, par: prev.slice() }); slot[i] = [id]; }
+        slot[i].forEach(id => { get(id).pi = i; });   // pi = numer punktu na ścieżce (cięcie demo)
         prev = slot[i];
       });
       p.loop.forEach(([i, sd]) => {
@@ -907,7 +908,7 @@ export const upgPos = n => {
     // (górna część drzewka jest w demie ucięta, niżej przy UPG.push). Zamiana pozycji i rodziców; nody, które wychodziły z jednego, wychodzą z drugiego.
     if (DEMO) {
       const A = get('wb_t4_0'), B = get('wb_t3_1'), sw = id => id === A.id ? B.id : id === B.id ? A.id : id;
-      [A.x, A.y, A.par, B.x, B.y, B.par] = [B.x, B.y, B.par.map(sw), A.x, A.y, A.par.map(sw)];
+      [A.x, A.y, A.par, A.pi, B.x, B.y, B.par, B.pi] = [B.x, B.y, B.par.map(sw), B.pi, A.x, A.y, A.par.map(sw), A.pi];
       W.forEach(q => { if (q !== A && q !== B) q.par = q.par.map(sw); });
     }
   }
@@ -936,10 +937,10 @@ export const upgPos = n => {
     B.from = ps[0]; if (ps.length > 1) { B.fromX = ps.slice(1); B.reqAny = ps; B.reqN = 1; } else B.req = ps[0];
     delete B.par;
   });
-  // DEMO: drzewko ucięte nad Iron Will / Armor Breaker – duże nody wyżej niż DEMO_TOP (y planszy) i małe nody prowadzące do nich znikają
-  // (w tym Battle Fervor, Overflow, Grudge, cała reszta ścieżek i Endure na szczycie). Dane zostają tutaj – wystarczy DEMO = false.
+  // DEMO: każda z 3 ścieżek kończy się na tym samym punkcie (DEMO_LAST = 4): wejście → romb → node → romb → node na zwieńczenie (po 7 dużych nodów).
+  // Duże nody dalej na ścieżce, Endure na szczycie i małe nody prowadzące do nich znikają. Dane zostają tutaj – wystarczy DEMO = false.
   if (DEMO) {
-    const DEMO_TOP = -1700, cut = W.filter(n => n.k === 'b' && n.y < DEMO_TOP), gone = new Set(cut.map(n => n.id));
+    const DEMO_LAST = 4, cut = W.filter(n => n.k === 'b' && (n.pi > DEMO_LAST || n.id === 'wg_cap')), gone = new Set(cut.map(n => n.id));
     cut.forEach(n => [n.from, ...(n.fromX || [])].forEach(id => gone.add(id)));
     for (let i = W.length - 1; i >= 0; i--) if (gone.has(W[i].id)) W.splice(i, 1);
   }
