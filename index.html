@@ -600,7 +600,7 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .fan .upg-node.center-node,.fan .upg-node.center-node img{width:96px!important;height:96px!important}
 .fan .upg-node.disabled img{filter:grayscale(1) brightness(.42)}
 .fan .upg-node.soon img{filter:grayscale(1) brightness(.3)}
-.fan .upg-node.lock .ic{display:block;width:100%;height:100%;border-radius:50%;background:#18151d;box-shadow:inset 0 0 0 3px #3a3644,0 0 0 2px #0c0a0f}
+.fan .upg-node:is(.lock,.soon) .ic{display:block;width:100%;height:100%;border-radius:50%;background:#18151d;box-shadow:inset 0 0 0 3px #3a3644,0 0 0 2px #0c0a0f}
 .fan .upg-node.has::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:#a9e8c8;box-shadow:0 0 14px 4px #7fe0b380;z-index:-1}
 .fan .upg-node.small.has::before{inset:-4px}
 .fan .upg-node.max::before{background:#fff1b8;box-shadow:0 0 0 3px #e0a020,0 0 18px 6px #ffcc4499}.fan .upg-node.small.max::before{box-shadow:0 0 0 2px #e0a020,0 0 10px 3px #ffcc4466}   /* wymaksowany: ramka C (jasnozłota, pomarańczowy kontur) */

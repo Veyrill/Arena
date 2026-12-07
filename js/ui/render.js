@@ -472,6 +472,7 @@ function render() {
   };
   // klasy noda: small = mały node, cap = skill na końcu ścieżki (większy), soon = nowy skill bez działania (szary)
   // has = kupiona co najmniej 1 ranga (aureola), lock = pusty zablokowany node bez ikony (miejsce na przyszły skill)
+  // skille „Coming soon” (soon) też bez ikony – puste kółko jak Locked (2026-12-07; dawne zastępcze ikony innych skilli zostają w data.js na później)
   // max = wymaksowany (ramka C: jasnozłota aureola z pomarańczowym konturem, makieta mockups/drzewko-start)
   const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''}${rankOf(n.id) ? ' has' : ''}${isMaxed(n.id) ? ' max' : ''}${n.ph && !n.soon ? ' lock' : ''} ${st}`;
   const nodes = shown.map(n => {
@@ -481,7 +482,7 @@ function render() {
     const rk = rankOf(n.id), mx = n.max || 1, bcol = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880';
     // WARRIOR: licznik rang (.rk, np. 1/3) pod każdym dużym nodem – także przy „Coming soon” i pustych „Locked”
     const badge = fan ? (n.k === 'b' ? `<div class="rk">${rk}/${mx}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
-    return `<div class="${ncls(n, st)}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph && !n.soon ? '' : n.ic}</span>${badge}</div>`;
+    return `<div class="${ncls(n, st)}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph ? '' : n.ic}</span>${badge}</div>`;
   }).join('') + corners.map(([x, y]) => `<div class="upg-node disabled" style="left:${X + x}px;top:${Y + y}px" data-tip="${lockTip}"><span class="ic"></span></div>`).join('');
   const centerState = isBought ? 'bought' : (me.sp < SKILL_COST || busy ? 'disabled' : 'avail');
   const centerTip = skTitle('Fortitude') + skRank(`Rank ${isBought ? 1 : 0}/1`) + skDesc('Maximum health +5%.') + (isBought ? '' : skCost);
