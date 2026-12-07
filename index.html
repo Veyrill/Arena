@@ -1025,6 +1025,13 @@ body.lay-new :is(#inv .cell,#slots .slot).r2{box-shadow:inset 0 0 0 2px #6aa5ff}
 body.lay-new :is(#inv .cell,#slots .slot).r3{box-shadow:inset 0 0 0 2px #c685f5}
 body.lay-new :is(#inv .cell,#slots .slot).r4{box-shadow:inset 0 0 0 2px #f2c200,0 0 6px #f2c20088}
 body.lay-new :is(#inv .cell,#slots .slot).r5{box-shadow:inset 0 0 0 2px #e53935,0 0 6px #e5393588}
+/* POŚWIATA RZADKOŚCI (makieta OE2, 2026-12-07): miękka poświata 3 px w kolorze rzadkości wokół sylwetki przedmiotu, razem z kolorową ramką –
+   wszystkie komórki przedmiotów (plecak, sloty ekwipunku, łup, Crafting, dropy, ryby) w obu układach; Common bez poświaty */
+:is(.cell,.slot).r1>img.px{filter:drop-shadow(0 0 3px #5fcf70)}
+:is(.cell,.slot).r2>img.px{filter:drop-shadow(0 0 3px #6aa5ff)}
+:is(.cell,.slot).r3>img.px{filter:drop-shadow(0 0 3px #c685f5)}
+:is(.cell,.slot).r4>img.px{filter:drop-shadow(0 0 3px #f2c200)}
+:is(.cell,.slot).r5>img.px{filter:drop-shadow(0 0 3px #e53935)}
 /* POŁYSK W PLECAKU (makieta 5B): ramki przedmiotów Epic i Legendary powoli jaśnieją i ciemnieją (2,4 s / 2 s) – tylko plecak, nie założony ekwipunek */
 @keyframes invglow3{0%,100%{box-shadow:inset 0 0 0 2px #c685f5}50%{box-shadow:inset 0 0 0 2px #e2bdfc,0 0 12px #c685f5aa}}@keyframes invglow4{0%,100%{box-shadow:inset 0 0 0 2px #f2c200,0 0 6px #f2c20088}50%{box-shadow:inset 0 0 0 2px #ffe680,0 0 16px #f2c200cc}}
 body.lay-new #inv .cell.r3{animation:invglow3 2.4s ease-in-out infinite}body.lay-new #inv .cell.r4{animation:invglow4 2s ease-in-out infinite}
