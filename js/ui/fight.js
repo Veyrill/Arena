@@ -5,7 +5,7 @@ import { SPECIAL_DROPS, makeDesign, makeRecipe, pediaCount, __set_holdGold, __se
 import { FX_TXT, isBoss, itemFx, renderDebuffs, renderPBuffs, setOf, setTip } from './fishing_bonus.js';
 import { dpsLast, FIGHTBOX, __set_atkQueued, __set_dJustBeat, __set_dfight, __set_dpsHist, __set_dsel, __set_dview, __set_fightIo, __set_heroBackT, atkQueued, dJustBeat, dfight, doAttack, dpsHist, dsel, dview, fightIo, heroBackT, loreAnim, loreTick, price, refreshAb, setDps, waitAttack, xpOf } from './abilities.js';
 import { QUEST_LVL, curMob, dunTix, questEv, questLost, seriesN, tupVal, useTicket } from './quests.js';
-import { MAX_LVL, STAT_ORDER, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
+import { MAX_LVL, STAT_ORDER, gearHead, flashNav, __set_live, __set_spDot, cardRaw, clampPan, dl, dropPool, dropTip, live, lvlTag, mk, quoteLine, rollDrops, sgn, sizeIco, skillRefund, spDot, uniqueTag, xpNeed } from './items.js';
 import { buy, equip, render, renderSlots, say, sell, slotFits, swapIn, unequip } from './render.js';
 import { actsUnlocked, bestBonus, bestInit, busy, cdEnd, currentZoom, dloc, drag, eloc, eq1, eq2, equipPage, fishing, inv, lastMouseE, locUnlocked, me, mstats, panDrag, panX, panY, sellMode, setActsUnlocked, setBusy, setCdEnd, setDloc, setDrag, setEact, setEloc, setEquipPage, setEsel, setLastMob, setLastMouseE, setLocUnlocked, setPanDrag, setPanMoved, setPanX, setPanY, setSellMode, setShowDunUnlockMsg, setShowInfo, setUpgradeItem, setView, showDunUnlockMsg, showInfo, upgTree, upgradeItem, view } from '../state.js';
 import { FIXED_ITEMS, ACTS, ACT_START, ALL_LOCS, STORY, BEST_FLAT, BEST_N, BEST_TIERS, bestRew, bestRewTxt, DEV, DUNS, LOCS, MATS, SL, ST, bestTier, devFlag, makeFixed } from '../data.js';
@@ -477,10 +477,12 @@ function updateTip(x, y, target) {
 // DYMEK PRZEDMIOTU: „Value” zawsze w prawym dolnym rogu (stopka); hint = podpis po lewej w stopce (np. Hold Shift to compare)
 function moveVal(html, hint = '') {
   // podpowiedź (Hold Shift to compare) zaraz pod nazwą przedmiotu – w miejscu pustej linii pod nazwą
-  if (hint) html = html.replace(/^(<b[^>]*>.*?<\/b>(?:<span[^>]*>Unique<\/span>)?)(<br>)?/, `$1<div class="cmphint" style="margin:2px 0 6px">${hint}</div>`);
+  // dymek sprzętu (nagłówek z ikoną, gearHead): podpowiedź pod nagłówkiem, cena bez słowa „Value” – sama liczba z monetą wyrównaną do środka cyfr
+  const gear = html.includes('<!--ghd-->');
+  if (hint) html = gear ? html.replace('<!--ghd-->', `<div class="cmphint">${hint}</div>`) : html.replace(/^(<b[^>]*>.*?<\/b>(?:<span[^>]*>Unique<\/span>)?)(<br>)?/, `$1<div class="cmphint" style="margin:2px 0 6px">${hint}</div>`);
   const m = html.match(/<br>Value: ([^<]*)/);
   if (!m) return html;
-  return html.replace(m[0], '') + `<div class="tfoot"><span class="tval">Value: ${m[1]} ${goldIco(16)}</span></div>`;
+  return html.replace(m[0], '') + (gear ? `<div class="tfoot"><span class="tval gval">${m[1]}${goldIco(16)}</span></div>` : `<div class="tfoot"><span class="tval">Value: ${m[1]} ${goldIco(16)}</span></div>`);
 }
 const card = (i, hint) => moveVal(cardRaw(i), hint);
 // PORÓWNYWARKA: dwa dymki obok siebie – po LEWEJ nowy przedmiot (każda statystyka z różnicą względem założonego: zielone +, czerwone −),
@@ -520,7 +522,7 @@ function cmpLeft(i, cur) {
   const dmg = i.d ? `${dl(i).replace(/<br>$/, '')}${cdiff(avg(i) - avg(cur))}` : (cur && cur.d ? `<span style="color:var(--mut)">0 Damage</span>${cdiff(-avg(cur))}` : '');
   const keys = STAT_ORDER.concat([...Object.keys(sa), ...Object.keys(sb)].filter(k => !STAT_ORDER.includes(k))).filter((k, n, a) => a.indexOf(k) === n && (sa[k] || sb[k]));
   const st = keys.map(k => sb[k] ? `${sgn(k)}${sb[k]} ${ST[k]}${cdiff(sb[k] - (sa[k] || 0))}` : `<span style="color:var(--mut)">${sgn(k)}0 ${ST[k]}</span>${cdiff(-sa[k])}`).join('<br>');
-  return `<b class="t${i.r}">${i.name}</b>${uniqueTag(i)}${reqL}<br>${dmg}${dmg && st ? '<br>' : ''}${st}${setTip(i)}${setOf(i) ? '<br>' : ''}<br>Value: ${price(i)}`;
+  return `${gearHead(i)}${reqL.replace(/^<br>(.*)$/, '$1<br>')}${dmg}${dmg && st ? '<br>' : ''}${st}${setTip(i)}${setOf(i) ? '<br>' : ''}<br>Value: ${price(i)}`;
 }
 function cmpCard(i) { const cur = cmpEq(i); return cur === undefined || cur === i ? null : { left: moveVal(cmpLeft(i, cur)), right: cur ? `<div class="eqlbl">Equipped</div>` + card(cur) : null }; }
 // dwa dymki obok siebie (lewy = nowy, prawy = założony); razem mieszczą się w oknie

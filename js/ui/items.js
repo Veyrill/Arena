@@ -140,6 +140,10 @@ const quoteOf = i => i.unique ? UNIQUES[i.unique].quote
   : i.r === 5 && i.isFishGear && i.sl === 'weapon' ? 'Even the abyss bites, if you wait long enough.'
   : i.r === 5 && i.isFishGear && i.sl === 'hook' ? 'Once it bites, it never lets go.' : '';
 const quoteLine = i => quoteOf(i) ? `<br><i style="color:${UNIQUE_COLOR};opacity:.9">"${quoteOf(i)}"</i>` : '';
+// DYMEK SPRZĘTU (wariant B): nagłówek z ikoną w ramce w kolorze rzadkości, obok nazwa i typ (Weapon, Helmet…).
+// Znacznik <!--ghd--> = koniec nagłówka: moveVal (fight.js) wstawia tam podpowiedź „Hold Shift to compare” i rozpoznaje po nim dymek sprzętu (styl w index.html).
+const gearHead = i => `<div class="ghd"><div class="gic t${i.r}">${sizeIco(i, 48)}</div><div><b class="t${i.r}">${i.name}</b>${uniqueTag(i)}<span class="gty">${SL[i.sl] ? SL[i.sl][1] : ''}</span></div></div><!--ghd-->`;
+const reqLine = i => i.req ? `<span style="color:${me.lvl >= i.req ? 'var(--tx)' : 'var(--lack)'}">Requires level ${i.req}</span><br>` : '';
 const cardRaw = i => i.mat ? `<b class="t${i.r || 0}">${i.name}${i.qty > 1 ? ' ×' + i.qty : ''}</b><br>Material${MATS[i.sl].desc ? '<br>' + MATS[i.sl].desc : ''}<br>Source: ${MATS[i.sl].source}<br>Value: ${price(i)}` :
   i.isBag ? `<b class="t${i.r}">${i.name}</b><br>Use: <span class="t1" style="font-weight:700">+${bagOf(i).slots} backpack slots</span> (${invCap() === Infinity ? 'unlimited' : invCap() + ' → ' + (invCap() + bagOf(i).slots)})<br><small style="color:var(--mut)">Click to use</small>` :
   i.isBanner ? `<b class="t${i.r}">${i.name}</b><br>Use: Battle Series ${seriesMax() >= BANNER.max + 1 ? '<span style="color:var(--mut)">already at maximum (x' + seriesMax() + ')</span>' : `x${seriesMax()} → <b class="t1" style="display:inline">x${seriesMax() + 1}</b>`}<br><span style="color:var(--mut)">Auto fights several times in a row (buttons next to Auto, Expedition only). Loot is collected together at the end.</span><br>Value: ${price(i)}` :
@@ -152,7 +156,7 @@ const cardRaw = i => i.mat ? `<b class="t${i.r || 0}">${i.name}${i.qty > 1 ? ' �
   i.unique ? `<b class="t${i.r}">${i.name}</b>${uniqueTag(i)}<br>${i.isFishGear ? 'Fishing ' : ''}${SL[i.sl] ? SL[i.sl][1] : ''}<br>FP: <b class="t2" style="display:inline">${i.fp || 0}</b>${fxLines(i)}<br>Value: ${price(i)}${quoteLine(i)}` :
   i.isFishGear && i.sl !== 'weapon' ? `<b class="t${i.r}">${i.name}</b>${uniqueTag(i)}<br>FP: <b class="t2" style="display:inline">${i.fp || 0}</b>${fxLines(i)}${setTip(i)}${setOf(i) ? '<br>' : ''}<br>Value: ${price(i)}${quoteLine(i)}` :
   i.isFishGear ? `<b class="t${i.r}">${i.name}</b>${uniqueTag(i)}<br>FP: <b class="t2" style="display:inline">${i.fp || 0}</b>${fxLines(i)}<br>Value: ${price(i)}${quoteLine(i)}` :
-  `<b class="t${i.r}">${i.name}</b>${uniqueTag(i)}${i.req ? `<br><span style="color:${me.lvl >= i.req ? 'var(--tx)' : 'var(--lack)'}">Requires level ${i.req}</span>` : ''}<br>${dl(i)}${stxt(i.s)}${setTip(i)}${setOf(i) ? '<br>' : ''}<br>Value: ${price(i)}`;
+  `${gearHead(i)}${reqLine(i)}${dl(i)}${stxt(i.s)}${setTip(i)}${setOf(i) ? '<br>' : ''}<br>Value: ${price(i)}`;
 
 // SKILL POINTS: każdy skill w drzewku kosztuje dokładnie 1 skill point (złoto nie jest już używane)
 const SKILL_COST = 1;
@@ -457,4 +461,4 @@ export function __set_lastLvl(v) { return (lastLvl = v); }
 export function __set_treeExt(v) { return (treeExt = v); }
 export function __set_treeKey(v) { return (treeKey = v); }
 export function __set_live(v) { return (live = v); }
-export { ARM_TIER, EXP_MOBS, GEAR_CH, GEAR_PITY, GEAR_SOLO, GRID32, MAT_CH, MAX_LVL, NAV, NAV_GROUPS, NAV_ICO, NAV_LOCK, SKILL_COST, STAT_ORDER, TOKEN_DROP, TOKEN_FROM, UNIQUE_COLOR, WPN_RAR, actOfMob, buildNav, cardRaw, clampPan, descAt, designTip, dl, dpsSideOn, dropPool, dropTip, flashNav, hasNode, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, maxOf, mk, mobMats, navLocks, placeQuestSide, quoteLine, quoteOf, rankOf, recipeFound, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, rollDrops, sgn, sideBelow, sizeIco, skillRefund, slotIco, spDot, stxt, tokenMob, treeExt, treeKey, uniqueTag, wpnDmg, xpNeed };
+export { gearHead, reqLine, ARM_TIER, EXP_MOBS, GEAR_CH, GEAR_PITY, GEAR_SOLO, GRID32, MAT_CH, MAX_LVL, NAV, NAV_GROUPS, NAV_ICO, NAV_LOCK, SKILL_COST, STAT_ORDER, TOKEN_DROP, TOKEN_FROM, UNIQUE_COLOR, WPN_RAR, actOfMob, buildNav, cardRaw, clampPan, descAt, designTip, dl, dpsSideOn, dropPool, dropTip, flashNav, hasNode, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, maxOf, mk, mobMats, navLocks, placeQuestSide, quoteLine, quoteOf, rankOf, recipeFound, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, rollDrops, sgn, sideBelow, sizeIco, skillRefund, slotIco, spDot, stxt, tokenMob, treeExt, treeKey, uniqueTag, wpnDmg, xpNeed };

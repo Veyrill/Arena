@@ -1183,6 +1183,20 @@ body[data-font=m6x11] .wrap :is(#_m6,.card>h2,.stsheet h6,.eqsw-t,.abulth,.crsec
 body[data-font=m6x11] .wrap :is(#_m6,.tlogo){letter-spacing:4px!important}
 /* DYMKI PO NAJECHANIU MYSZĄ (#tip, #tip2 – przedmioty, umiejętności, statystyki, przeciwnicy…): zawsze Cascadia Mono, niezależnie od Settings → Font / Number font */
 :is(#tip,#tip2),:is(#tip,#tip2) *{font-family:'Cascadia Mono',Consolas,monospace!important}
+/* DYMEK SPRZĘTU (wariant B, nagłówek .ghd z gearHead w items.js): bardzo ciemne tło, kanciasta ramka, m6x11;
+   ikona w ramce w kolorze rzadkości (currentColor z klasy t0–t5), obok nazwa i typ; cena = liczba + moneta wyrównane do środka */
+:is(#tip,#tip2):has(.ghd){background:#1c1814!important;border:2px solid #4a4038!important;border-radius:4px!important;padding:10px 16px 10px 12px!important;font-size:22px!important;line-height:28px!important;min-width:200px;max-width:340px!important}
+:is(#tip,#tip2):has(.ghd),:is(#tip,#tip2):has(.ghd) *{font-family:m6x11,monospace!important}
+:is(#tip,#tip2):has(.ghd) b{font-size:22px!important;font-weight:normal;display:inline}   /* inline: <br> po nazwie setu nie robi pustej linii */
+.ghd{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.ghd>div:last-child>*{display:block}
+.ghd .gty{color:var(--tx)}
+.gic{width:52px;height:52px;flex:none;display:grid;place-items:center;background:#2c251f;border:2px solid currentColor;border-radius:3px}
+.gic img{width:48px!important;height:48px!important}
+:is(#tip,#tip2):has(.ghd) .cmphint{font-size:22px;font-style:normal;margin:-2px 0 6px}
+:is(#tip,#tip2):has(.ghd) .eqlbl{font-size:22px;letter-spacing:.04em}
+.tval.gval{display:inline-flex;align-items:center;gap:3px;color:var(--mut);line-height:1}
+.tval.gval img{vertical-align:0!important;display:block;position:relative;top:-3px}   /* cyfry m6x11 siedzą wyżej w linii – moneta w górę o 3 px = środek monety na środku cyfr (zmierzone na zrzucie) */
 body[data-numf=teko] #tip:has(.drhd) .drrow em{transform:none}   /* przesunięcie było tylko pod cyfry Teko */
 /* LICZBY NIE SKACZĄ: cyfry równej szerokości (Teko Num ma je wbudowane; inne kroje – tabular-nums, jeśli je mają) */
 :is(.stsheet .str b,.pvst b,.pvrw,#tb-cur .gold b,#xptx,#xplv b,.arena .bar .hpp,.arena .bar .hpv,.dmgnum,#skillbar .sk .abc,#gv){font-variant-numeric:tabular-nums}
