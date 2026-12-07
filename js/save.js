@@ -54,7 +54,7 @@ export function saveGame() {
   if (disabled) return;
   addPlayed();
   const s = {
-    v: SAVE_VER, xpv: 2, tv: 5, t: Date.now(), played,   // xpv 2 = płynna krzywa XP (xpNeedOf); tv 3 = drzewko Passives w układzie „15” (3 ścieżki schodzące się na szczycie); tv 4 = start drzewka jako romb 6 nodów; tv 5 = drugi romb na każdej ścieżce
+    v: SAVE_VER, xpv: 2, tv: 6, t: Date.now(), played,   // xpv 2 = płynna krzywa XP (xpNeedOf); tv 3 = drzewko Passives w układzie „15” (3 ścieżki schodzące się na szczycie); tv 4 = start drzewka jako romb 6 nodów; tv 5 = drugi romb na każdej ścieżce; tv 6 = romby na całej długości ścieżek
     me, eq1, eq2, inv, gold: window.G_GLOBAL, up, upgTree, fishing, upgradeItem,
     locUnlocked, actsUnlocked, dprog, buffStrEnd, buffDexEnd, dunMsgClosed, foodBuff
   };
@@ -77,7 +77,8 @@ export function loadGame() {
   // tv 3 (grudzień 2026): układ „15” – nody zmieniły miejsca i wymagania, więc zapis z tv < 3 też dostaje pełny zwrot
   // tv 4 (grudzień 2026): start drzewka przebudowany w romb – małe nody pnia dostały nowe id, więc też pełny zwrot
   // tv 5: drugi romb na każdej ścieżce – zniknęły małe nody na środkowych liniach, też pełny zwrot
-  if ((s.tv || 0) < 5) {
+  // tv 6: ścieżki z rombami co drugi punkt (aż do szczytu), bez pętli – też pełny zwrot
+  if ((s.tv || 0) < 6) {
     const back = (upgTree.centerHp ? 1 : 0) + Object.values(upgTree.nodes || {}).reduce((a, r) => a + (+r || 0), 0);
     upgTree.centerHp = 0; upgTree.nodes = {};
     if (back) { me.sp = (me.sp || 0) + back; me.treeMsg = back; }

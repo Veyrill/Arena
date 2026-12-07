@@ -855,12 +855,12 @@ export const upgPos = n => {
   // Pień w jednej linii: Fortitude → Determination → Steady Swing → Blade Control; Mounting Fury i Reinforcements to krótkie odnogi pnia.
   // Z Blade Control: Berserker w lewo-górę (-145°), Executioner prosto w górę, Guardian w prawo-górę (-35°). Boczne ścieżki po 5 nodach
   // skręcają prosto do szczytu (APEX), na którym stoi Endure – wspólny finał, wymaga wymaksowania końca KTÓREJKOLWIEK ścieżki.
-  // ROMB (romb: [i]): node i ścieżki to 2 nody po bokach – oba wychodzą z poprzedniego i schodzą się w następnym (wystarczy jeden).
+  // ROMB (co drugi punkt ścieżki): node i ścieżki to 2 nody po bokach – oba wychodzą z poprzedniego i schodzą się w następnym (wystarczy jeden).
   // PĘTLA (loop: [i, strona]): zablokowany node obok ścieżki między nodem i a i+1 – wychodzi z i, wraca do i+1 (strona +1 = do środka).
   // Obecne skille ścieżki stoją po kolei od Blade Control (romb bierze 2 kolejne); wolne miejsca = zablokowane nody „Locked” (ph, bez ikony).
   // Odległości (px): odstęp nodów STEP 285, odsunięcie rombu / pętli OFF 165, Blade Control y = -765, szczyt y = -3450.
   {
-    const STEP = 285, OFF = 165, BCY = -765, APEX = [0, -3450], DIA = 2;   // DIA = odcinek ścieżki zamieniony w drugi romb (node 2 → node 3)
+    const STEP = 285, OFF = 165, BCY = -765, APEX = [0, -3450];
     const get = id => W.find(q => q.id === id);
     const ph = (id, pt) => { W.push({ id, br: 'warrior', pt, x: 0, y: 0, par: [], k: 'b', ic: '', n: 'Locked', d: 'Coming in future updates', eff: {}, max: 3, ph: 1 }); return id; };
     // START DRZEWKA (makieta mockups/drzewko-start, układ B): romb 6 nodów – Fortitude → Determination / Mounting Fury →
@@ -872,9 +872,9 @@ export const upgPos = n => {
     Object.assign(get('wt_bc'), { x: 0, y: BCY, par: ['wt_ss', 'wt_rf'] });
     const L9 = P => [`${P}_gate`, `${P}_t2_0`, `${P}_t2_1`, `${P}_t2_2`, `${P}_t3_0`, `${P}_t3_1`, `${P}_t3_2`, `${P}_t4_0`, `${P}_t4_1`];
     const PATHS = [
-      { P: 'wb', pt: 'ber', deg: -145, sx: 1, romb: [1, 6], loop: [[2, -1], [8, 1]], ids: L9('wb'), cap: 'wb_cap' },
-      { P: 'we', pt: 'exe', deg: -90, sx: 1, romb: [1, 5], loop: [[3, 1], [6, -1]], ids: L9('we'), cap: 'we_cap' },
-      { P: 'wg', pt: 'gua', deg: -35, sx: -1, romb: [1, 6], loop: [[2, -1], [8, 1]], ids: L9('wg'), cap: null },   // Endure (wg_cap) idzie na szczyt
+      { P: 'wb', pt: 'ber', deg: -145, sx: 1, loop: [], ids: L9('wb'), cap: 'wb_cap' },
+      { P: 'we', pt: 'exe', deg: -90, sx: 1, loop: [], ids: L9('we'), cap: 'we_cap' },
+      { P: 'wg', pt: 'gua', deg: -35, sx: -1, loop: [], ids: L9('wg'), cap: null },   // Endure (wg_cap) idzie na szczyt
     ];
     PATHS.forEach(p => {
       const a = p.deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a), at = i => [dx * STEP * (i + 1), BCY + dy * STEP * (i + 1)], pos = [];
@@ -888,7 +888,8 @@ export const upgPos = n => {
       const take = (i, suf) => i === pos.length - 1 ? (p.cap || ph(`${p.P}_x${i}`, p.pt)) : queue.length ? queue.shift() : ph(`${p.P}_x${i}${suf}`, p.pt);
       let prev = ['wt_bc'];
       pos.forEach(([x, y], i) => {
-        if (p.romb.includes(i)) {
+        // ROMBY NA CAŁEJ ŚCIEŻCE (grudzień 2026): co drugi punkt (1, 3, 5…) to romb tej samej wielkości, aż pod szczyt / koniec ścieżki
+        if (i % 2 === 1 && i < pos.length - 1) {
           const Pr = i ? pos[i - 1] : [0, BCY], N2 = pos[i + 1], l = Math.hypot(N2[0] - Pr[0], N2[1] - Pr[1]), qx = -(N2[1] - Pr[1]) / l, qy = (N2[0] - Pr[0]) / l;
           slot[i] = [1, -1].map((sd, s) => { const id = take(i, 'ab'[s]); Object.assign(get(id), { x: x + qx * OFF * sd, y: y + qy * OFF * sd, par: prev.slice() }); return id; });
         } else { const id = take(i, ''); Object.assign(get(id), { x, y, par: prev.slice() }); slot[i] = [id]; }
@@ -899,18 +900,6 @@ export const upgPos = n => {
         const id = ph(`${p.P}_l${i}`, p.pt); Object.assign(get(id), { x: (A.x + B.x) / 2 + qx * OFF * k, y: (A.y + B.y) / 2 + qy * OFF * k, par: [A.id] });
         B.par.push(id);   // pętla wraca do ścieżki w nodzie i+1
       });
-      // DRUGI ROMB (makieta użytkownika, grudzień 2026): odcinek DIA → DIA+1 każdej ścieżki to romb z dwóch zablokowanych nodów po obu stronach
-      // (wychodzą z noda DIA i schodzą się w DIA+1), bez bezpośredniej linii środkiem. Istniejąca pętla na tym odcinku zostaje jako jeden bok.
-      {
-        const i = DIA, A = get(slot[i][0]), B = get(slot[i + 1][0]), l = Math.hypot(B.x - A.x, B.y - A.y), qx = -(B.y - A.y) / l, qy = (B.x - A.x) / l;
-        const side = id => Math.sign((get(id).x - (A.x + B.x) / 2) * qx + (get(id).y - (A.y + B.y) / 2) * qy);
-        const have = B.par.filter(id => id !== A.id && get(id).par[0] === A.id);   // pętle już stojące na tym odcinku
-        [1, -1].filter(sd => !have.some(id => side(id) === sd)).forEach(sd => {
-          const id = ph(`${p.P}_m${i}${sd > 0 ? 'a' : 'b'}`, p.pt); Object.assign(get(id), { x: (A.x + B.x) / 2 + qx * OFF * sd, y: (A.y + B.y) / 2 + qy * OFF * sd, par: [A.id] });
-          B.par.push(id);
-        });
-        B.par = B.par.filter(id => id !== A.id);   // bez linii środkiem rombu
-      }
       p.end = prev[0];
     });
     Object.assign(get('wg_cap'), { x: APEX[0], y: APEX[1], par: PATHS.map(p => p.end) });   // Endure na wspólnym szczycie
