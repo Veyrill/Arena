@@ -253,7 +253,7 @@ function renderPortrait() {
 }
 // ZAKŁADKI ODBLOKOWYWANE: patrz NAV_LOCK niżej (questy fabuły). recipeFound – czy gracz ma jakikolwiek przepis
 const recipeFound = () => !!(fishing.recipes && Object.keys(fishing.recipes).length) || Object.keys(fishing).some(k => /^recipe[A-Z]/.test(k) && fishing[k]) || inv.some(i => i && i.isRecipe);
-const NAV_GROUPS = [['ADVENTURE', ['exp', 'dun', 'art', 'best']], ['CHARACTER', ['abil', 'upg']], ['PROFESSIONS', ['fish', 'cook', 'craft']], ['', ['set']]];   // grupy w menu ('' = linia oddzielająca)
+const NAV_GROUPS = [['', ['exp', 'upg', 'abil', 'best', 'art', 'fish', 'cook', 'craft', 'dun']], ['', ['set']]];   // kolejność zakładek od góry (bez nagłówków grup – nowa kolejność miesza dawne ADVENTURE / CHARACTER / PROFESSIONS)   // grupy w menu ('' = linia oddzielająca)
 const NAV_ICO = { exp: 'ui/nav/nav_exp.png', dun: 'ui/nav/nav_dun.png', art: 'materials/upgrade_token.png', best: 'ui/nav/nav_best.png', abil: 'skills/abilities/ab_overhead.png', upg: 'ui/ui_skills.png',
   fish: 'fish/fish_carp.png', upgrade: 'fishing_rods/rod1.png', cook: 'ui/nav/nav_cook.png', craft: 'materials/crafting_design.png', set: 'ui/nav/nav_set.png' };   // ikony menu z PixelLab: assets/ui/nav (16 px zapisane ×4, w menu 32 px = ×2); brak wpisu → ⚙️
 // FISHING: widoczny od nauki projektu wędki Stick and String (craft wędki odblokowany); stary zapis – też gdy ma wędkę albo złowił już rybę.
@@ -274,7 +274,7 @@ function buildNav() {
   // Ikony z istniejących grafik (pixel art 16 px ×2, ikony 32 px ×1); Settings – emoji ⚙️, dopóki nie ma grafiki zębatki.
   const nm = Object.fromEntries(NAV), btn = k => `<button data-v="${k}"><span class="navi">${NAV_ICO[k] ? `<img src="${ASSETS_DIR}/${NAV_ICO[k]}" alt="">` : '⚙️'}</span><span class="navn">${nm[k]}</span></button>`;
   $('nav').innerHTML = `<div id="portrait"><div class="pt-face"></div><span class="pt-lv"></span></div><b id="ptname"></b>`   // PORTRET: kółko z głową postaci + poziom (prawy dół)
-    + NAV_GROUPS.map(([g, ks]) => (g ? `<h6 class="navg">${g}</h6>` : '<hr class="navsep">') + ks.map(btn).join('')).join('');
+    + NAV_GROUPS.map(([g, ks], i) => (g ? `<h6 class="navg">${g}</h6>` : i ? '<hr class="navsep">' : '') + ks.map(btn).join('')).join('');   // pierwsza grupa bez nagłówka – bez linii pod portretem
   const sb = document.querySelector('#nav button[data-v=upg]');
   if (sb) sb.addEventListener('mouseenter', () => { spDot = false; sb.classList.remove('new'); });
 }
