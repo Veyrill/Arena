@@ -6,7 +6,7 @@ import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDo
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
 import { DUN_TIX_GIFT, unl, unlInit, storySlots, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
 import { mobXp, winTag } from './combat.js';
-import { renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
+import { againMain, renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, gearLevel, gearMaxLevel, hasRod, isRod, isUpgradable, makeHook, makeRod, previewGear, upgradeCost } from '../fishing.js';
 import { STORY, CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
@@ -707,7 +707,7 @@ function render() {
     $('go').disabled = done ? busy : fightOn ? skipFight : (busy || fishing.active || dcd > 0);
     const tix = view == 'dun' && !done && !fightOn;   // loch przed walką (także po walce – kolejna): AUTO z kosztem jak Fight! (wariant T2) – bilet + 1, bez biletu szary z czerwoną 1
     if (tix) $('go').innerHTML = `Auto ${matIco('dungeon_ticket', 32, 22)}<span${dcd > 0 ? ' class="dno"' : ''}>1</span>`;
-    else $('go').textContent = done ? (expRes.win ? 'Collect' : 'Back') : 'Auto';
+    else $('go').textContent = done ? (againMain() ? 'Fight again' : expRes.win ? 'Collect' : 'Back') : 'Auto';   // wygrana na wyprawie: Fight again (wariant B), Collect – pod spodem (#again)
     $('go').classList.toggle('gotix', tix);
     $('go').dataset.st = !done && !fightOn && !(dcd > 0) ? 'start' : '';   // start = przed walką (atak / umiejętność zaczyna walkę ręcznie, Auto – automatycznie)
     $('go').style.visibility = !done && !fightOn && !m ? 'hidden' : '';   // bez wybranego przeciwnika – brak przycisku (miejsce zostaje)
@@ -717,10 +717,10 @@ function render() {
       sr.hidden = !show;
       if (show) sr.innerHTML = fightOn && seriesTot > 1 ? `<span class="serp">Fight ${seriesRun}/${seriesTot}</span>`
         : Array.from({ length: seriesMax() - 1 }, (_, i) => i + 2).map(n => `<button data-ser="${n}" class="${seriesN() === n ? 'on' : ''}"${busy ? ' disabled' : ''} data-tip="<b>Battle Series</b>Auto fights ${n} times in a row. Loot and rewards are collected together at the end. The series stops if you lose.">${n}x</button>`).join(''); }
-    // FIGHT AGAIN na prawo od Collect (w miejscu Battle Series, które po walce jest ukryte): po wygranej na wyprawie – łup do plecaka + od razu ta sama walka (fight.js)
+    // COLLECT pod Fight again (wariant B): drugorzędny przycisk (styl jak 2x / Battle Series) – łup do plecaka i powrót do wyboru przeciwnika (fight.js, collectExp)
     { let ag = $('again'); if (!ag) { ag = document.createElement('div'); ag.id = 'again';
-        ag.innerHTML = `<button onclick="window.fightAgain()" data-tip="<b>Fight again</b>Collects the loot and starts the next fight with the same enemy.">Fight again</button>`; $('gorow').appendChild(ag); }
-      ag.hidden = !(view == 'exp' && done && expRes.win); if (!ag.hidden) ag.querySelector('button').disabled = busy; }
+        ag.innerHTML = `<button onclick="window.collectExp()" data-tip="<b>Collect</b>Puts the loot in your Backpack and goes back to choosing an enemy.">Collect</button>`; $('gorow').appendChild(ag); }
+      ag.hidden = !againMain(); if (!ag.hidden) ag.querySelector('button').disabled = busy; }
     // PRĘDKOŚĆ WALKI na lewo od Auto: tylko stopnie odblokowane story questami (FSPD_UNL); klik = wybór (zapis w postaci, me.fspd), klik w aktywny = powrót do podstawy (1.5x).
     // Działa od razu, także w trwającej walce (od następnego ruchu). Brak odblokowanych stopni → brak przycisków.
     { const ok = FSPDS.filter(v => v > FSPD_BASE && unl(FSPD_UNL[v]));

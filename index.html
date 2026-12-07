@@ -332,14 +332,14 @@ button.drow:hover{border-color:var(--dc)}
 /* PRZYCISKI AKCJI – wariant B (Pixel 3D): pomarańczowa twarz, jasna krawędź u góry, gruby ciemny cień u dołu, czarna obwódka; po kliknięciu wciśnięty.
    Dotyczy: Train / Choose (Abilities), Fight! (lochy), Fight! / Skip / Collect (#go), Back (#fbackrow, .bkac), Accept (#clsok); MORPH – wersja fioletowa.
    „body” w selektorze – wygrywa ze stylami wstawianymi przez ui.js */
-body :is(.abtrain:not(:disabled),#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok){background:#e8793a;color:#fff;border:2px solid #1a0e08;border-radius:3px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+body :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok){background:#e8793a;color:#fff;border:2px solid #1a0e08;border-radius:3px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
   box-shadow:inset 0 2px 0 #ffb36b,inset 0 -4px 0 #a8461a;text-shadow:1px 1px 0 #6a2a0c;padding-bottom:7px}
 /* WYŚRODKOWANY NAPIS: flex + line-height 1; dół o 2 px większy niż góra, bo dolny cień (4 px) jest grubszy od górnego światła (2 px) – napis stoi na środku pomarańczowej „twarzy” */
-body :is(.abtrain,#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok){display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:7px 16px 9px}
-body :is(.abtrain,#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok):active:not(:disabled){padding-top:9px;padding-bottom:7px}
-body :is(.abtrain:not(:disabled),#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok):hover:not(:disabled){background:#f08a4a;border-color:#1a0e08}
-body :is(.abtrain:not(:disabled),#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok):active:not(:disabled){box-shadow:inset 0 2px 0 #a8461a;padding-top:7px;padding-bottom:5px}
-body :is(.abtrain,#go,#again>button,.dfbtn,#clsok):disabled{opacity:1;background:#8a8090;color:#d8d2dc;border:2px solid #1a0e08;border-radius:3px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;box-shadow:inset 0 2px 0 #aaa2b0,inset 0 -4px 0 #5e5664;text-shadow:none;padding-bottom:7px}
+body :is(.abtrain,#fbackrow button,#go,.dfbtn,.bkac,#clsok){display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:7px 16px 9px}
+body :is(.abtrain,#fbackrow button,#go,.dfbtn,.bkac,#clsok):active:not(:disabled){padding-top:9px;padding-bottom:7px}
+body :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok):hover:not(:disabled){background:#f08a4a;border-color:#1a0e08}
+body :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok):active:not(:disabled){box-shadow:inset 0 2px 0 #a8461a;padding-top:7px;padding-bottom:5px}
+body :is(.abtrain,#go,.dfbtn,#clsok):disabled{opacity:1;background:#8a8090;color:#d8d2dc;border:2px solid #1a0e08;border-radius:3px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;box-shadow:inset 0 2px 0 #aaa2b0,inset 0 -4px 0 #5e5664;text-shadow:none;padding-bottom:7px}
 /* ABILITIES: podzakładki Abilities | Battle Plan */
 .absubs{display:flex;gap:6px;margin-bottom:12px}
 .absub{padding:5px 12px;border:1px solid var(--bd);border-radius:8px;font:inherit;font-weight:700;font-size:14px;color:var(--mut);background:transparent;cursor:url(assets/ui/cursor_t1_hover.png) 1 1,pointer;text-transform:uppercase}
@@ -433,12 +433,12 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .ress{font-size:14px;font-weight:700;letter-spacing:.25em;color:var(--mut)}
 :root:not([data-theme=dark]) .resv.win{color:#e8b54a}
 #gorow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px;margin-top:20px}#gorow #go{margin:0;grid-column:2}   /* AUTO zawsze na środku: 3 kolumny (lewa i prawa tej samej szerokości), przyciski obok nie przesuwają Auto */
-#gorow #fspd{grid-column:1;justify-self:end}#gorow #again{grid-column:2;grid-row:2;justify-self:center;display:flex;margin-top:8px}#gorow #again[hidden]{display:none}   /* FIGHT AGAIN pod Collect, ten sam kolor co #go */#gorow #series{grid-column:3;justify-self:start}#series,#fspd{display:flex;gap:8px;align-items:center}#series[hidden],#fspd[hidden]{display:none}#series .serp{font-weight:800;color:var(--ac)}   /* BATTLE SERIES: 2x / 3x / 4x obok Auto (w jednym wierszu z #go); DEV: prędkość walki #fspd na lewo od Auto */
+#gorow #fspd{grid-column:1;justify-self:end}#gorow #again{grid-column:2;grid-row:2;justify-self:center;display:flex;margin-top:8px}#gorow #again[hidden]{display:none}   /* COLLECT pod Fight again (#go) – drugorzędny, styl jak 2x / Battle Series */#gorow #series{grid-column:3;justify-self:start}#series,#fspd{display:flex;gap:8px;align-items:center}#series[hidden],#fspd[hidden]{display:none}#series .serp{font-weight:800;color:var(--ac)}   /* BATTLE SERIES: 2x / 3x / 4x obok Auto (w jednym wierszu z #go); DEV: prędkość walki #fspd na lewo od Auto */
 /* „MINI AUTO” (mockups/slot_speed.html, V1): małe przyciski jak AUTO – ciemny brąz, aktywny bordowy jak AUTO; złote narożniki z body.lay-new button::before */
-#gorow :is(#series,#fspd) button{height:34px;min-width:52px;padding:0 10px;font-family:inherit;font-size:16px;font-weight:800;line-height:16px;text-transform:uppercase;color:#f6ecd8;background:#4a3d33;border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 #6e5b4b,inset 0 -3px 0 #2b221b}
-#gorow :is(#series,#fspd) button.on{color:#fbf0ea;background:#87434d;box-shadow:inset 0 2px 0 #c07a83,inset 0 -3px 0 #45202a}
-#gorow :is(#series,#fspd) button:hover:not(:disabled){border-color:#000;translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
-#gorow :is(#series,#fspd) button:active:not(:disabled){translate:0 3px;filter:none}
+#gorow :is(#series,#fspd,#again) button{height:34px;min-width:52px;padding:0 10px;font-family:inherit;font-size:16px;font-weight:800;line-height:16px;text-transform:uppercase;color:#f6ecd8;background:#4a3d33;border:2px solid #000;border-radius:3px;box-shadow:inset 0 2px 0 #6e5b4b,inset 0 -3px 0 #2b221b}
+#gorow :is(#series,#fspd,#again) button.on{color:#fbf0ea;background:#87434d;box-shadow:inset 0 2px 0 #c07a83,inset 0 -3px 0 #45202a}
+#gorow :is(#series,#fspd,#again) button:hover:not(:disabled){border-color:#000;translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
+#gorow :is(#series,#fspd,#again) button:active:not(:disabled){translate:0 3px;filter:none}
 #gorow #fspd button.new:not(.on){animation:fspdnew 1.4s ease-in-out infinite}   /* nowy (jeszcze nie kliknięty) stopień prędkości: złota poświata (mockups/fspd_pulse.html, wariant A) */
 @keyframes fspdnew{0%,100%{box-shadow:inset 0 2px 0 #6e5b4b,inset 0 -3px 0 #2b221b,0 0 0 0 #ffd24a00}50%{box-shadow:inset 0 2px 0 #6e5b4b,inset 0 -3px 0 #2b221b,0 0 0 2px #ffd24a,0 0 12px #ffd24a}}
 #gorow #fspd{margin-right:10px}   /* odstęp od Auto (jak kreska w makiecie) */
@@ -699,10 +699,10 @@ body.lay-new .tile.sel{border-color:var(--ac);background:color-mix(in srgb,var(-
 body.lay-new :is(.dpsbig,.dpstot){color:var(--gold)}
 
 /* PRZYCISKI – te same kształty co w Classic (pixel 3D), kolory z palety */
-body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok,#xp-side .xpup:not(:disabled)){background:var(--b1);color:var(--b1tx);border-color:#000;
+body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok,#xp-side .xpup:not(:disabled)){background:var(--b1);color:var(--b1tx);border-color:#000;
   box-shadow:inset 0 2px 0 var(--b1hi),inset 0 -4px 0 var(--b1lo);text-shadow:1px 1px 0 #0009}
-body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok,#xp-side .xpup):hover:not(:disabled){background:var(--b1hov);border-color:#000}
-body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,#again>button,.dfbtn,.bkac,#clsok):active:not(:disabled){box-shadow:inset 0 2px 0 var(--b1lo)}
+body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok,#xp-side .xpup):hover:not(:disabled){background:var(--b1hov);border-color:#000}
+body.lay-new :is(.abtrain:not(:disabled),#fbackrow button,#go,.dfbtn,.bkac,#clsok):active:not(:disabled){box-shadow:inset 0 2px 0 var(--b1lo)}
 body.lay-new :is(#sellbtn,.eq-page-btn,.setopt button,.ctabs button){background:var(--b2);color:var(--b2tx);border:2px solid #000;box-shadow:inset 0 2px 0 var(--b2hi),inset 0 -3px 0 var(--b2lo)}
 body.lay-new :is(#sellbtn,.eq-page-btn,.setopt button,.ctabs button):hover:not(:disabled):not(.on){background:var(--b2hov)}
 body.lay-new :is(#sellbtn.on,.eq-page-btn.on,.setopt button.on,.ctabs button.on,.absub.on){background:var(--sel);color:var(--seltx);border-color:#000;
@@ -918,15 +918,15 @@ body.lay-new #dock #lpq.qpulse img{animation:qpulse 1.4s ease-in-out infinite}
 @keyframes qpulse{0%,100%{filter:drop-shadow(0 0 0 #ffd36b00)}50%{filter:drop-shadow(0 0 7px #ffd36b) brightness(1.15)}}
 /* Efekt Press: przycisk zjeżdża o 3 px przy wciśnięciu, po puszczeniu lekko odbija (skokowo, jak pixel art).
    Lista przycisków musi się zgadzać z PRESS_SEL w js/ui.js. Menu po lewej (Expedition itd.) ma tylko Lift (hover), bez wciskania */
-body.lay-new :is(#dock button,.pvgo,#go,#again>button,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):active:not(:disabled){translate:0 3px}
+body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):active:not(:disabled){translate:0 3px}
 body.lay-new #dock button:active img{filter:brightness(.85)}
 /* Efekt Lift (hover): przycisk unosi się o 2 px z twardym cieniem pod spodem – bez przejścia, od razu (pixel art) */
-body.lay-new :is(#dock button,#nav button,.pvgo,#go,#again>button,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):hover:not(:disabled):not(:active){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
+body.lay-new :is(#dock button,#nav button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus):hover:not(:disabled):not(:active){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}
 body.lay-new #nav button:hover:not(:disabled){translate:0 -2px;filter:brightness(1.15) drop-shadow(0 3px 0 #000b)}   /* menu po lewej: przy kliknięciu zostaje uniesione (bez wciskania) */
 body.lay-new #nav#nav button.on:hover{translate:none;filter:none;color:#ffe9a8}   /* aktywna zakładka menu nie reaguje na najechanie – zostaje złota i na miejscu, żeby było widać, gdzie jesteśmy */
 /* odbicie po puszczeniu: startuje od razu nad docelową pozycją i opada do niej (bez przytrzymania na dole = bez opóźnienia) */
-body.lay-new :is(#dock button,.pvgo,#go,#again>button,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .09s ease-out}
-body.lay-new :is(#dock button,.pvgo,#go,#again>button,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:hover:not(:active){animation-name:pressRelH}
+body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:not(:active){animation:pressRel .09s ease-out}
+body.lay-new :is(#dock button,.pvgo,#go,#skillbar .sk,.lstep,[data-bag],#sellbtn,.popx,.plus).fx-rel:hover:not(:active){animation-name:pressRelH}
 @keyframes pressRel{0%{translate:0 -2px}100%{translate:0 0}}@keyframes pressRelH{0%{translate:0 -4px}100%{translate:0 -2px}}   /* czerwona kropka: quest do odebrania */
 body.lay-new #lcol>.card{flex:none;position:relative!important;width:auto!important;margin:0!important;top:auto!important;left:auto!important}
 body.lay-new #quest-side,body.lay-new #xp-side{position:static!important;width:auto!important;margin:0!important;top:auto!important}
@@ -1134,8 +1134,8 @@ body.lay-new button:not(.plus,.eqsw-a,#skillreset,.popx,#devbtn,#devpbtn,#newgam
 /* PRZYCISKI AKCJI (często klikane: FIGHT, AUTO, Go fishing, Craft, TRAIN, Sell) – czerwone, niezależnie od palety; zwykłe przyciski zostają w kolorach palety.
    Odcienie: jasny pasek u góry +35% bieli, ciemny u dołu −50%, najechanie +12% bieli (podgląd: mockups/przyciski/kolory.html, wariant 2 · Gold) */
 body.lay-new{--act:#87434d;--acthi:#c07a83;--actlo:#45202a;--acthov:#954e58;--acttx:#fbf0ea}   /* czerwone (kolor przycisków palety Mulled Wine); wcześniej złote: #c8962e / #dbbb77 / #644b17 / #cfa347 / #2a1808 */
-body.lay-new :is(.pvgo,#go,#again>button,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled){background:var(--act)!important;color:var(--acttx)!important;border-color:#000!important;box-shadow:inset 0 2px 0 var(--acthi),inset 0 -4px 0 var(--actlo)!important;text-shadow:none!important}
-body.lay-new :is(.pvgo,#go,#again>button,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled):hover{background:var(--acthov)!important;filter:none}
+body.lay-new :is(.pvgo,#go,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled){background:var(--act)!important;color:var(--acttx)!important;border-color:#000!important;box-shadow:inset 0 2px 0 var(--acthi),inset 0 -4px 0 var(--actlo)!important;text-shadow:none!important}
+body.lay-new :is(.pvgo,#go,#fish-toggle-btn,.crgo,.abtrain,#sellbtn):not(:disabled):hover{background:var(--acthov)!important;filter:none}
 body.lay-new #sellbtn.on{background:#6a3039!important;color:#fbf0ea!important;box-shadow:inset 0 4px 0 var(--actlo),inset 0 -2px 0 var(--acthi)!important}   /* Sell włączony (tryb sprzedaży): wciśnięty, ciemniejszy */
 body.lay-new .pvgo:hover:not(:disabled){background:var(--b1hov,var(--b1));filter:brightness(1.1)}
 /* ===== CZCIONKA LICZB (TEST, Settings → Number font): Teko Num / Bebas Neue / Barlow Condensed (SIL OFL, licencje w assets/fonts/*-OFL.txt) – tylko liczby, tekst bez zmian =====

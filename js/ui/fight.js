@@ -285,23 +285,30 @@ function endExp() {   // zamyka ekran wyniku i oddaje niezebrany łup do plecaka
   if (expRes) deliverLoot(expRes.loot);
   delete me.pendLoot; expRes = null;
 }
+// EKRAN WYNIKU WYPRAWY (wariant B, 2026-12-07): po wygranej główny przycisk (#go, w miejscu Auto) = Fight again, pod nim drugorzędny Collect (#again);
+// po przegranej #go = Back. Wyjątki – #go zostaje Collect, bez Fight again: samouczek pierwszej walki (tutFight 3: Collect → plecak → założenie broni)
+// i zaliczony quest 1 (3. Lynx – Collect przenosi na ekran z questem, samouczek pokaże Claim)
+const tutCollect = () => { const S = me.story; return me.tutFight === 3 || !!(S && S.i === 0 && (S.c || 0) >= STORY[0].n && !me.tutClaim); };
+const againMain = () => view == 'exp' && !!expRes && expRes.win && !fightOn && !tutCollect();
+const lootFly = () => expRes && expRes.win ? [...document.querySelectorAll('[data-it^="loot:"]')].filter(c => c.offsetParent).map(c => ({ rect: c.getBoundingClientRect(), item: expRes.loot[+c.dataset.it.split(':')[1]] })).filter(x => x.item) : [];
+// COLLECT / BACK: łup do plecaka, odznaczony przeciwnik (powrót do wyboru); lastMob = null → przy następnym wyborze pełne HP i tarcza
+window.collectExp = () => {
+  if (fightOn || !expRes || view != 'exp') return;
+  const fly = lootFly(); endExp(); setEsel(-1); setLastMob(null);
+  const S = me.story;   // quest 1 fabuły zaliczony (3. Lynx) → od razu na ekran z questem, samouczek pokaże Claim
+  if (S && S.i === 0 && (S.c || 0) >= STORY[0].n && !me.tutClaim) { me.tutClaim = 1; toLands(); return; }
+  render(); flyLoot(fly);   // łup wlatuje do plecaka
+};
+// FIGHT AGAIN: łup do plecaka (jak Collect) i od razu kolejna walka z tym samym przeciwnikiem (z Battle Series)
+window.fightAgain = () => {
+  if (!againMain()) return;
+  const fly = lootFly(); endExp(); setLastMob(null); render(); flyLoot(fly);   // lastMob = null → pełne HP i tarcza jak po zwykłym Collect
+  setTimeout(() => startFight({}), Math.max(0, cdEnd - Date.now()));   // po walce 1 s przerwy (cdEnd) – start, gdy minie
+};
 $('go').onclick = async ev => {
   if (fightOn) { if (!skipFight) { skipFight = true; $('go').disabled = true; doAttack(); } return; }   // AUTO w trakcie walki: gra dalej sama (ruchy wg Battle Plan), z animacjami, o 30% szybciej
-  if (expRes && view == 'exp') { const fly = expRes.win ? [...document.querySelectorAll('[data-it^="loot:"]')].filter(c => c.offsetParent).map(c => ({ rect: c.getBoundingClientRect(), item: expRes.loot[+c.dataset.it.split(':')[1]] })).filter(x => x.item) : [];
-    endExp(); setEsel(-1); setLastMob(null);
-    const S = me.story;   // quest 1 fabuły zaliczony (3. Lynx) → od razu na ekran z questem, samouczek pokaże Claim
-    if (S && S.i === 0 && (S.c || 0) >= STORY[0].n && !me.tutClaim) { me.tutClaim = 1; toLands(); return; }
-    render(); flyLoot(fly); return; }   // Collect: łup wlatuje do plecaka   // Collect (łup → plecak) / Back; lastMob = null → przy następnym wyborze pełne HP i tarcza
+  if (expRes && view == 'exp') return againMain() ? window.fightAgain() : window.collectExp();   // wygrana: Fight again; przegrana / samouczek: Back / Collect
   return startFight(ev);
-};
-// FIGHT AGAIN (2026-12-07): po wygranej na wyprawie – łup do plecaka (jak Collect) i od razu kolejna walka z tym samym przeciwnikiem (z Battle Series)
-// samouczek questa 1 (3. Lynx) – zwykły Collect, żeby samouczek pokazał Claim
-window.fightAgain = () => {
-  if (fightOn || !expRes || !expRes.win || view != 'exp') return;
-  const S = me.story; if (S && S.i === 0 && (S.c || 0) >= STORY[0].n && !me.tutClaim) { $('go').onclick(); return; }
-  const fly = [...document.querySelectorAll('[data-it^="loot:"]')].filter(c => c.offsetParent).map(c => ({ rect: c.getBoundingClientRect(), item: expRes.loot[+c.dataset.it.split(':')[1]] })).filter(x => x.item);
-  endExp(); setLastMob(null); render(); flyLoot(fly);   // lastMob = null → pełne HP i tarcza jak po zwykłym Collect
-  setTimeout(() => startFight({}), Math.max(0, cdEnd - Date.now()));   // po walce 1 s przerwy (cdEnd) – start, gdy minie
 };
 // START WALKI (wyprawa i loch) – dawna druga połowa $('go').onclick; wołane też przez Fight again
 async function startFight(ev) {
@@ -888,4 +895,4 @@ if (devBtn) {
     gameConfirm(msg, DEV ? 'Turn off' : 'Turn on', () => { try { localStorage.setItem('arena_dev', DEV ? '0' : '1'); } catch (e) {} location.reload(); });
   };
 }
-export { debuffPop, eskPop, toLands, renderBest, AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };
+export { againMain, debuffPop, eskPop, toLands, renderBest, AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, card, cdiff, cmpCard, cmpEq, cmpGear, cmpLeft, deadMob, deliverLoot, devBtn, dmgPop, dragPageSwitch, dunRes, endExp, epick, expRes, fightOn, fightTempo, fireFx, flyLoot, fxMs, gameConfirm, healFx, heroIco, isBetter, killFx, mobIco, mobImg, mobPick, moveVal, placeTip, placeTip2, popStack, refreshTip, seriesRun, seriesTot, shiftDown, skipFight, statSum, tip2, tipEl, updateTip };
