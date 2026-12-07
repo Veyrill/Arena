@@ -86,7 +86,8 @@ export function loadGame() {
   }
   inv.length = 0; (s.inv || []).forEach(i => inv.push(i));
   if (typeof s.gold === 'number') window.G_GLOBAL = s.gold;
-  setUpgradeItem(s.upgradeItem || null);
+  // dawny slot Tackle Upgrade (zakładka usunięta 2026-12-07 – ulepszanie założonego sprzętu w Fishing): przedmiot ze slotu wraca do plecaka
+  setUpgradeItem(null); if (s.upgradeItem) inv.push(s.upgradeItem);
   [...inv, ...Object.values(eq1), ...Object.values(eq2), s.upgradeItem].forEach(syncFp);
   setLocUnlocked(s.locUnlocked || 0); setActsUnlocked(!!s.actsUnlocked); setDprog(s.dprog || 0);
   setBuffStrEnd(s.buffStrEnd || 0); setBuffDexEnd(s.buffDexEnd || 0); setDunMsgClosed(!!s.dunMsgClosed);

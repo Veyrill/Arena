@@ -128,34 +128,35 @@ function payUpgrade(level) {
   return true;
 }
 
-export function upgradeRod(renderCallback, sayCallback) {
-  if (!isRod(upgradeItem)) return;
+// it = ulepszany przedmiot: założona wędka / haczyk (Tackle Upgrade w panelu Fishing); domyślnie stary slot ulepszania (upgradeItem)
+export function upgradeRod(renderCallback, sayCallback, it = upgradeItem) {
+  if (!isRod(it)) return;
 
-  const currentRodLevel = gearLevel(upgradeItem);   // poziom z rzadkości tej wędki
+  const currentRodLevel = gearLevel(it);   // poziom z rzadkości tej wędki
   if (currentRodLevel >= MAX_ROD_LEVEL) return;   // blokada: legendarna wędka to (tymczasowo) maksimum
   if (!payUpgrade(currentRodLevel)) return;
 
   fishing.rodLevel = currentRodLevel + 1;   // zostawione dla zgodności (nieużywane do obliczeń)
   const t = rodTier(fishing.rodLevel);
-  upgradeItem.r = t.r;
-  upgradeItem.name = t.name;
-  upgradeItem.fp = t.fp;
+  it.r = t.r;
+  it.name = t.name;
+  it.fp = t.fp;
 
   sayCallback(`Rod upgraded: <b class="t${t.r}">${t.name}</b>!`, 'crit');
   renderCallback();
 }
 
-// Ulepszenie tego, co leży w slocie ulepszania: wędka (jak dotąd) albo haczyk (common → … → mythic)
-export function upgradeGear(renderCallback, sayCallback) {
-  if (isRod(upgradeItem)) return upgradeRod(renderCallback, sayCallback);
-  if (!isHook(upgradeItem)) return;
-  const lvl = gearLevel(upgradeItem);
+// Ulepszenie wędki (jak dotąd) albo haczyka (common → … → mythic); it jak wyżej
+export function upgradeGear(renderCallback, sayCallback, it = upgradeItem) {
+  if (isRod(it)) return upgradeRod(renderCallback, sayCallback, it);
+  if (!isHook(it)) return;
+  const lvl = gearLevel(it);
   if (lvl >= MAX_HOOK_LEVEL) return;   // legendarny haczyk to (tymczasowo) maksimum
   if (!payUpgrade(lvl)) return;
   const t = HOOK_TIERS[lvl + 1];
-  upgradeItem.r = t.r;
-  upgradeItem.name = t.name;
-  upgradeItem.fp = t.fp;
+  it.r = t.r;
+  it.name = t.name;
+  it.fp = t.fp;
   sayCallback(`Hook upgraded: <b class="t${t.r}">${t.name}</b>!`, 'crit');
   renderCallback();
 }

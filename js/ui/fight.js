@@ -440,6 +440,8 @@ function updateTip(x, y, target) {
     const it = t.dataset.it;
     if (it === 'upgrade') i = upgradeItem;
     else if (it === 'upgprev') i = isUpgradable(upgradeItem) ? previewGear(upgradeItem) : null;
+    else if (it.startsWith('eq2:')) i = eq2[it.slice(4)];   // Tackle Upgrade w Fishing: założona wędka / haczyk
+    else if (it.startsWith('tkprev:')) { const g = eq2[it.slice(7)]; i = isUpgradable(g) ? previewGear(g) : null; }   // … i jej wersja po ulepszeniu
     else if (it.startsWith('fixed:')) i = makeFixed(it.split(':')[1]);
     else if (it.startsWith('bag:')) i = makeBag(it.split(':')[1]);   // torba w Crafting → Gear (wiersz Bags)
     else if (it === 'rod:new') i = makeRod();   // wynik przepisu wędki (Crafting → Fishing Gear)
@@ -757,7 +759,7 @@ document.addEventListener('click', e => {
     setEloc(null); setEsel(-1); setDloc(null);
     if (targetView === 'craft') __set_craftTab('eq');   // wejście w Crafting = zakładka Gear
     // automatyczna zmiana setu ekwipunku
-    if (targetView === 'fish' || targetView === 'upgrade') setEquipPage(2);
+    if (targetView === 'fish') setEquipPage(2);
     else if (targetView === 'exp') setEquipPage(1);
     render();
     // ZMIANA ZAKŁADKI (makieta 2A): nowa zakładka wchodzi z przezroczystości i unosi się o 10 px (180 ms); ponowne kliknięcie tej samej – bez animacji
@@ -796,7 +798,7 @@ document.addEventListener('click', e => {
     let nav = null;
     if (q && q.unl) {   // odblokowanie mechaniki + okienko „X unlocked!” + samouczek (fishing_bonus.js / fishing_fx.js)
       me.unl = me.unl || {}; me.unl[q.unl] = 1;
-      nav = { abil: 'abil', upg: 'upg', quests: 'art', tackle: 'upgrade', cook: 'cook', best: 'best' }[q.unl];
+      nav = { abil: 'abil', upg: 'upg', quests: 'art', tackle: 'fish', cook: 'cook', best: 'best' }[q.unl];   // Tackle Upgrade jest w Fishing (ikona w rzędzie zakładek)
       if (q.unl !== 'quests') me.unlPop = { t: q.un, v: nav, ic: q.unIc };   // unIc = własna ikona okienka (Fight Speed)   // Quests + Artifacts mają własne okienko (render.js, questMsgClosed)
       if (q.unl === 'abil' && !me.tutAb) me.tutAb = 1;
       if (q.unl === 'best' && !me.tutBest) me.tutBest = 1;   // Bestiary – nagroda za „Reach 20 Strength” + samouczek Bestiary

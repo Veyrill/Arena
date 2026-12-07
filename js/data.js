@@ -235,7 +235,7 @@ export const STORY = [
   { g: 'Defeat Bear', ic: 'enemies/enemy_bear.png', k: 'kill', mob: 'Bear', n: 1, un: 'Quests', unl: 'quests' },   // razem z Quests odblokowuje Artifacts
   { g: 'Reach Heavy Slash level 3', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 3, un: 'Bestiary', unl: 'best' },
   { g: 'Reach level 10', ic: LV_IC, k: 'lvl', n: 10, un: 'Fight Speed 2x', unl: 'spd15', unIc: 'ui/ft_time.png' },   // przyspieszenie walki (dawniej 2 Dungeon Tickets)
-  { g: 'Catch 20 Crucian Carp', ic: 'fish/fish_carp.png', k: 'fish', fish: 'fish_carp', n: 20, un: 'Tackle Upgrade', unl: 'tackle' },   // 20 karasi = ulepszenie wędki i haczyka (po 10)
+  { g: 'Catch 20 Crucian Carp', ic: 'fish/fish_carp.png', k: 'fish', fish: 'fish_carp', n: 20, un: 'Tackle Upgrade', unl: 'tackle', unIc: 'fishing_rods/rod1.png' },   // 20 karasi = ulepszenie wędki i haczyka (po 10)
   { g: 'Reach 500 health', ic: HP_IC, k: 'hp', n: 500, rw: 'Adventurer Bag', rwIc: 'materials/light_bag.png', bag: 'adventurer' },   // dawniej Cooking (Cooking odblokowuje teraz pierwszy przepis z ryby)
   { g: 'Defeat Necromancer', ic: 'enemies/enemy_necromancer.png', k: 'kill', mob: 'Necromancer', n: 1, ...tix(2) },
   { g: 'Defeat Spiderling', ic: 'enemies/enemy_spiderling.png', k: 'kill', mob: 'Spiderling', n: 1, un: 'Fight Speed 2.5x', unl: 'spd2', unIc: 'ui/ft_time.png' },   // dawniej 1 Upgrade Token

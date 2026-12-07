@@ -241,6 +241,8 @@ window.closeTreeMsg = () => { me.treeMsg = 0; render(); };   // okienko „New P
 window.upgradeRod = () => { upgradeRod(render, t => say(t)); };
 // ulepszenie wędki albo haczyka ze slotu ulepszania (zakładka Tackle Upgrade)
 window.upgradeGear = () => { upgradeGear(render, (t, c) => say(t, c)); };
+// Tackle Upgrade w panelu Fishing: ulepszenie założonej wędki ('weapon') albo haczyka ('hook'); wędki w użyciu (łowienie) nie
+window.upgradeEq = sl => { const it = eq2[sl]; if (!it || busy || (sl === 'weapon' && fishing.active)) return; upgradeGear(render, (t, c) => say(t, c), it); };
 window.removeUpgradeItem = () => {
   if (upgradeItem) {
     inv.push(upgradeItem);

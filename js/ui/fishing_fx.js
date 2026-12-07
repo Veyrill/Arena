@@ -421,7 +421,11 @@ const doubleCatch = () => pct1(fub().dbl + setFx().dbl + gearFx().dbl);   // % p
 if (fishing.skills) for (const id in fishing.skills) if (!FUPG.some(n => n.id === id)) { fishing.sp = (fishing.sp || 0) + fishing.skills[id]; delete fishing.skills[id]; }
 fishing.treeFp = fub().fp;   // start gry: FP z już kupionych węzłów
 let ftOpen = false;   // czy zakładka Skill tree jest otwarta (zamiast zwykłego widoku łowienia)
-window.toggleFishTree = v => { ftOpen = v === undefined ? !ftOpen : v; if (ftOpen) sdOpen = false; render(); };
+window.toggleFishTree = v => { ftOpen = v === undefined ? !ftOpen : v; if (ftOpen) { sdOpen = false; tkOpen = false; } render(); };
+// TACKLE UPGRADE w panelu Fishing (makieta mockups/tackle-fishing, wariant A, 2026-12-07): ikona w rzędzie zakładek otwiera widok ulepszania
+// założonej wędki i haczyka zamiast ryby (jak Skill tree); „Back to fishing” wraca. Dawna osobna zakładka Tackle Upgrade usunięta z menu.
+let tkOpen = false;
+window.toggleTackle = v => { tkOpen = v === undefined ? !tkOpen : v; if (tkOpen) { ftOpen = false; sdOpen = false; } render(); };
 window.buyFishNode = id => {
   const n = FUPG.find(x => x.id === id);
   if (!n || fPanMoved || !fCanBuy(n)) return;
@@ -449,26 +453,27 @@ const rewardTxt = t => [t.sp ? `+${t.sp} Fishing Skill Point` : '', t.fp ? `+${t
 // dolicza n złowionych sztuk i od razu przyznaje osiągnięte progi
 // ===== SAMOUCZEK: ULEPSZ WĘDKĘ =====
 // Start: Claim questu 9 fabuły „Catch 20 Crucian Carp” (fight.js, me.tutRod = 1); TUT_CARP zostaje tylko dla migracji starych zapisów. me.tutRod: brak/0 = nie zaczęty, 1 = trwa, 3 = wędka ulepszona – dymek o haczyku, 2 = ukończony lub pominięty (zapis w save).
-// Dymek (#tutbub) prowadzi krok po kroku: zakładka Tackle Upgrade → przeciągnij wędkę do slotu → złów brakujące karasie → kliknij Upgrade.
-// Po ulepszeniu wędki: dymek przy slocie „Your hook can be upgraded the same way!” – znika po ✕, po wyjściu z zakładki albo po włożeniu haczyka do slotu.
+// Dymek (#tutbub) prowadzi krok po kroku: zakładka Fishing → ikona Tackle Upgrade (wędka w rzędzie ikon) → złów brakujące materiały → kliknij Upgrade przy wędce.
+// Po ulepszeniu wędki: dymek przy haczyku „Your hook can be upgraded the same way!” – znika po ✕, po wyjściu z widoku Tackle Upgrade albo po ulepszeniu haczyka.
 // Koniec: dowolna wędka gracza ma rzadkość ≥ uncommon. Stare zapisy z już ulepszoną wędką – samouczek od razu oznaczony jako ukończony (bez dymka).
 // X w dymku = pomiń samouczek.
 const TUT_CARP = 15;
 const rodUpgraded = () => [...inv, ...Object.values(eq1), ...Object.values(eq2), upgradeItem].some(i => isRod(i) && gearLevel(i) >= 1);
 window.skipTut = () => { me.tutRod = 2; renderTut(); };
-let tutTgt = null, tutSide = 'right';
+let tutTgt = null, tutSide = 'right', tutHook = 0;
 function renderTut() {
   if (!me.tutRod && rodUpgraded()) me.tutRod = 2;
-  if (me.tutRod === 1 && rodUpgraded()) me.tutRod = 3;   // wędka ulepszona → dymek o haczyku
-  if (me.tutRod === 3 && (view !== 'upgrade' || isUpgradable(upgradeItem) && !isRod(upgradeItem))) me.tutRod = 2;   // wyjście z zakładki albo haczyk w slocie = koniec
+  if (me.tutRod === 1 && rodUpgraded()) { me.tutRod = 3; tutHook = gearLevel(eq2.hook); }   // wędka ulepszona → dymek o haczyku
+  if (me.tutRod === 3 && (view !== 'fish' || !tkOpen || gearLevel(eq2.hook) > tutHook)) me.tutRod = 2;   // wyjście z widoku albo ulepszony haczyk = koniec
   let txt = ''; tutTgt = null;
-  if (me.tutRod === 3) { tutTgt = document.querySelector('#body-upgrade [data-upgrade-slot]'); tutSide = 'left'; txt = 'Your <b>hook</b> can be<br>upgraded the same way!'; }
+  if (me.tutRod === 3) { tutTgt = document.querySelector('#tk-hook .slot'); tutSide = 'left'; txt = 'Your <b>hook</b> can be<br>upgraded the same way!'; }
   else if (me.tutRod === 1 && !busy) {
-    const slot = document.querySelector('#body-upgrade [data-upgrade-slot]'), ub = document.querySelector('#body-upgrade button[onclick*="upgradeGear"]');
-    const c = upgradeCost(gearLevel(upgradeItem)), have = (inv.find(x => x.mat && x.sl === c.mat) || {}).qty || 0;
-    if (view !== 'upgrade') { tutTgt = document.querySelector('#nav button[data-v="upgrade"]'); tutSide = 'right'; txt = '<b>Your rod can be upgraded!</b><br>Open Tackle Upgrade.'; }
-    else if (fishing.active) { tutTgt = slot; tutSide = 'left'; txt = 'Stop fishing first.<br>A rod in use cannot be upgraded.'; }
-    else if (!isRod(upgradeItem)) { tutTgt = slot; tutSide = 'left'; txt = upgradeItem ? 'Put your <b>rod</b> here<br>instead of the hook.' : 'Drag your <b>rod</b> here<br>from your equipment.'; }
+    const rod = eq2.weapon, ub = document.querySelector('#tk-rod button.tk-up');
+    const c = upgradeCost(gearLevel(rod)), have = (inv.find(x => x.mat && x.sl === c.mat) || {}).qty || 0;
+    if (view !== 'fish') { tutTgt = document.querySelector('#nav button[data-v="fish"]'); tutSide = 'right'; txt = '<b>Your rod can be upgraded!</b><br>Open Fishing.'; }
+    else if (!tkOpen) { tutTgt = document.querySelector('#tk-tab'); tutSide = 'below'; txt = 'Open <b>Tackle Upgrade</b>.'; }
+    else if (!isRod(rod)) { tutTgt = document.querySelector('#tk-rod'); tutSide = 'below'; txt = 'Equip your <b>rod</b> first<br>(equipment, page Fishing).'; }
+    else if (fishing.active) { tutTgt = ub; tutSide = 'below'; txt = 'Stop fishing first.<br>A rod in use cannot be upgraded.'; }
     else if (ub && have < c.qty) { tutTgt = ub; tutSide = 'below'; txt = `Catch more ${MATS[c.mat].name}:<br><b>${have} / ${c.qty}</b>`; }
     else if (ub) { tutTgt = ub; tutSide = 'below'; txt = 'Click <b>Upgrade</b>!'; }
   }
@@ -511,4 +516,4 @@ export function __set_holdGold(v) { return (holdGold = v); }
 export function __set_holdXp(v) { return (holdXp = v); }
 export function __set_offlineLog(v) { return (offlineLog = v); }
 export function __set_fxQueue(v) { return (fxQueue = v); }
-export { flyMade, DESIGN_KINDS, FUPG, F_KEY_STEP, F_LANE, GUIDE_ICO, HUNTER_SET, KING_SET, LURE_HOOD_ON, PEDIA_TIERS, RCOL, RNAME, SPECIAL_DROPS, TUT_CARP, bannerBusy, bannerQ, checkSetFx, designItem, doubleCatch, fCanBuy, fMaxed, fRank, fReqOk, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, flyFish, flyReward, flyToInv, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, nextBanner, offlineLog, pct1, pediaCount, pediaStep, placeTut, playFx, rareBanner, releaseGold, releaseXp, renderTut, rewardTxt, rodDesignInPool, rodUpgraded, sayMute, sdOpen, setFxShow, setTierPrev, tutSide, tutTgt };
+export { tkOpen, flyMade, DESIGN_KINDS, FUPG, F_KEY_STEP, F_LANE, GUIDE_ICO, HUNTER_SET, KING_SET, LURE_HOOD_ON, PEDIA_TIERS, RCOL, RNAME, SPECIAL_DROPS, TUT_CARP, bannerBusy, bannerQ, checkSetFx, designItem, doubleCatch, fCanBuy, fMaxed, fRank, fReqOk, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, flyFish, flyReward, flyToInv, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, nextBanner, offlineLog, pct1, pediaCount, pediaStep, placeTut, playFx, rareBanner, releaseGold, releaseXp, renderTut, rewardTxt, rodDesignInPool, rodUpgraded, sayMute, sdOpen, setFxShow, setTierPrev, tutSide, tutTgt };

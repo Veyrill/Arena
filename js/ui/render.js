@@ -1,7 +1,7 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
 import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
 import { timberMig, mig1207, isCraftEq, popSet, $, ASSETS_DIR, BAG, BAGS, BAG_CRAFT, bagOf, bagGot, canCraftBag, makeBag, FSPDS, FSPD_BASE, FSPD_UNL, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
-import { pediaCount, DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
+import { tkOpen, pediaCount, DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs, swipeBar } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
 import { DUN_TIX_GIFT, unl, unlInit, storySlots, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
@@ -90,7 +90,7 @@ function render() {
     btn.disabled = busy || (fishing.active && btn.dataset.v === 'exp');
   });
 
-  ['exp', 'art', 'upg', 'abil', 'upgrade', 'dun', 'craft', 'fish', 'cook', 'set', 'best'].forEach(k => {
+  ['exp', 'art', 'upg', 'abil', 'dun', 'craft', 'fish', 'cook', 'set', 'best'].forEach(k => {
     const el = $('v-' + k);
     if (el) el.style.display = (k === view) ? 'block' : 'none';
   });
@@ -212,11 +212,6 @@ function render() {
   const clawCount = (inv.find(x => x.mat && x.sl === 'claw') || {}).qty || 0;
   const canCraft = meatCount >= 2 && clawCount >= 1 && window.G_GLOBAL >= 200;
 
-  // koszt ulepszenia wędki / haczyka (materiał i ilość z upgradeCost, liczone od poziomu przedmiotu w slocie)
-  const upLvl = isUpgradable(upgradeItem) ? gearLevel(upgradeItem) : 0;
-  const upCost = upgradeCost(upLvl), upMat = MATS[upCost.mat], requiredFish = upCost.qty;
-  const carpCount = (inv.find(x => x.mat && x.sl === upCost.mat) || {}).qty || 0;
-  const canUpgradeRod = isUpgradable(upgradeItem) && carpCount >= requiredFish;
 
   // WYTWARZANIE – zakładki: Scrolls i Fishing Gear (Pierścień i Amulet, po 25 FP)
   // zwój: wynik + materiały + złoto (wiersz recipeRow)
@@ -276,42 +271,6 @@ function render() {
   { const nl = $('body-craft').querySelector('.crlist'); if (nl) nl.scrollTop = craftSt; }
   renderCook(); updateCookBar();
 
-  const rodMax = isUpgradable(upgradeItem) && upLvl >= gearMaxLevel(upgradeItem);   // mityczny = koniec ulepszania
-  const prev = isUpgradable(upgradeItem) && !rodMax ? previewGear(upgradeItem) : null;
-  // TACKLE UPGRADE podczas łowienia: wędka łowi (nie da się jej zdjąć ani włożyć do slotu ulepszania) – komunikat wyjaśnia dlaczego
-  const fishingNote = fishing.active ? `
-      <div style="width:100%;padding:6px 8px;border:1px solid var(--ac);border-radius:8px;background:color-mix(in srgb,var(--ac) 12%,var(--card));text-align:center">
-        <b style="color:var(--ac)">Currently fishing...</b><br><small style="color:var(--mut)">Stop fishing to upgrade your rod.</small>
-      </div>` : '';
-  $('body-upgrade').innerHTML = `
-    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%">
-      <div style="display:flex;align-items:flex-start;justify-content:center;gap:12px">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
-          <div class="slot upgrade-drop-slot${upgradeItem ? ' r' + upgradeItem.r : ''}" data-upgrade-slot="1" ${upgradeItem ? 'data-it="upgrade" draggable="true"' : ''} style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative" ${upgradeItem ? `onclick="window.removeUpgradeItem()"` : 'title="Drag a rod or hook here"'}>
-            ${upgradeItem ? ico(upgradeItem) : uiIco('ui_plus', '➕')}
-          </div>
-          <small style="color:var(--mut)">Current</small>
-        </div>
-        <div style="height:64px;display:flex;align-items:center">${uiIco('ui_arrow', '➡️')}</div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
-          <div class="slot${prev ? ' r' + prev.r : ''}" ${prev ? 'data-it="upgprev"' : ''} style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;cursor:default">
-            ${prev ? ico(prev) : rodMax ? '' : uiIco('ui_question', '❔', 32, 'opacity:.4')}
-          </div>
-          <small style="color:var(--mut)">Upgraded</small>
-        </div>
-      </div>${fishingNote}
-      ${upgradeItem && rodMax ? `
-        <div style="width:100%;margin-top:4px;padding-top:8px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:6px">
-          <div class="t5" style="text-align:center;font-weight:700">Max level</div>
-          <button disabled style="width:100%">Upgrade</button>
-        </div>
-      ` : upgradeItem ? `
-        <div style="width:100%;margin-top:4px;padding-top:8px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:6px">
-          <div style="display:flex;align-items:center;gap:4px;${carpCount < requiredFish ? 'color:#e53935' : ''}">${matIco(upCost.mat, 26, 26)}<span>${upMat.name} ${carpCount} / ${requiredFish}</span></div>
-          <button onclick="window.upgradeGear()"${!canUpgradeRod || busy ? ' disabled' : ''} style="width:100%">Upgrade</button>
-        </div>
-      ` : ''}
-    </div>`;
 
   // SPECIAL DROPS: klikany przycisk w prawym górnym rogu panelu łowienia (przy zaznaczonej rybie, która ma specjalne dropy).
   // Kliknięcie otwiera/zamyka okienko z listą dodatkowych łupów z tej ryby (jak z regionu) i szansą w %; okienko zamyka też "X".
@@ -339,7 +298,8 @@ function render() {
   const hookIco = `<img src="${ASSETS_DIR}/fishing_hook/fhook1.png" alt="" style="display:block;width:32px;height:32px;image-rendering:pixelated" onerror="this.outerHTML='<span class=\\'ic\\' style=\\'font-size:22px\\'>🪝</span>'">`;
   // zakładki w prawym górnym rogu panelu łowienia: Skill tree (drzewko umiejętności łowienia) i Special drops
   // ikony (i, drzewko, Special drops) widać dopiero po pierwszym złowionym Crucian Carp (DEV: od razu)
-  const sdTab = !fishTabsOn() ? '' : `<div style="position:absolute;top:6px;right:8px;display:flex;gap:6px">${ftOpen ? `<button onclick="window.toggleFishTree(false)" style="height:40px;padding:0 14px;font-weight:800;font-size:14px;border-radius:8px;background:var(--ac);color:var(--on-ac);border:1px solid var(--ac);box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 45%,transparent)">Back to fishing</button>` : ''}${tabBtn(fbOpen, 'Fishing Bonuses', 'window.toggleFishBonuses()', uiIco('ui_info', 'ℹ️', 32))}${tabBtn(ftOpen, 'Fishing Skill Tree', 'window.toggleFishTree()', uiIco('ui_skills', '⭐', 32), fishSpDot())}</div>`;   // zakładka Special drops usunięta – dropy są na stałe pod rybą (sdCells)
+  const tkOn = unl('tackle'), backBtn = fn => `<button onclick="${fn}" style="height:40px;padding:0 14px;font-weight:800;font-size:14px;border-radius:8px;background:var(--ac);color:var(--on-ac);border:1px solid var(--ac);box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 45%,transparent)">Back to fishing</button>`;
+  const sdTab = !fishTabsOn() && !tkOn ? '' : `<div style="position:absolute;top:6px;right:8px;display:flex;gap:6px">${ftOpen ? backBtn('window.toggleFishTree(false)') : tkOpen ? backBtn('window.toggleTackle(false)') : ''}${fishTabsOn() ? tabBtn(fbOpen, 'Fishing Bonuses', 'window.toggleFishBonuses()', uiIco('ui_info', 'ℹ️', 32)) + tabBtn(ftOpen, 'Fishing Skill Tree', 'window.toggleFishTree()', uiIco('ui_skills', '⭐', 32), fishSpDot()) : ''}${tkOn ? tabBtn(tkOpen, 'Tackle Upgrade', 'window.toggleTackle()', `<img src="${ASSETS_DIR}/fishing_rods/rod1.png" alt="" style="display:block;width:32px;height:32px;image-rendering:pixelated">`).replace('<span ', '<span id="tk-tab" ') : ''}</div>`;   // zakładka Special drops usunięta – dropy są na stałe pod rybą (sdCells)
   // panel łowienia: zamiast poziomu i XP – Twoje FP i wymagane FP zaznaczonej ryby (na czerwono, gdy za mało)
   const selFish = FISH.find(x => x.id === fishing.sel);
   const fpOk = canFish(selFish);
@@ -357,6 +317,23 @@ function render() {
   const treeHead = `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-right:330px"><div><b>Fishing Skill Tree</b></div>`
     + `<div><b>Fishing Skill Points:</b> <b class="t2" style="display:inline">${fishing.sp || 0}</b></div>`
     + `<span data-tip="<b>Reset fishing skills</b>Refunds all purchased skills.<br>Refund: ${fSpent()} Fishing Skill Point${fSpent() === 1 ? '' : 's'}" style="display:inline-flex"><button onclick="window.resetFishTree()"${fSpent() ? '' : ' disabled'} style="font-size:14px">↺ Reset</button></span></div>`;
+  // TACKLE UPGRADE (widok w panelu Fishing, wariant A): założona wędka i haczyk obok siebie – obecny → po ulepszeniu, koszt, Upgrade.
+  // Wędki w użyciu (łowienie trwa) nie da się ulepszyć – przycisk wyszarzony z dymkiem; haczyk można zawsze. Brak sprzętu w slocie – napis.
+  const tkCol = (sl, lab) => {
+    const it = eq2[sl], id = sl === 'weapon' ? 'tk-rod' : 'tk-hook';
+    if (!it) return `<div id="${id}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:30px"><div class="slot" style="width:80px;height:80px;display:flex;align-items:center;justify-content:center;cursor:default">${uiIco('ui_question', '❔', 32, 'opacity:.4')}</div><small style="color:var(--mut)">No ${lab} equipped</small></div>`;
+    const lvl = gearLevel(it), max = lvl >= gearMaxLevel(it), prev = max ? null : previewGear(it), c = upgradeCost(lvl);
+    const have = (inv.find(x => x.mat && x.sl === c.mat) || {}).qty || 0, inUse = sl === 'weapon' && fishing.active;
+    const tile = (x, t, k) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="slot${x ? ' r' + x.r : ''}" ${x ? `data-it="${k}"` : ''} style="width:80px;height:80px;display:flex;align-items:center;justify-content:center;cursor:default">${x ? ico(x) : ''}</div><small style="color:var(--mut)">${t}</small></div>`;
+    return `<div id="${id}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px"><b class="t${it.r}" style="font-size:22px">${it.name}</b>`
+      + `<div style="display:flex;align-items:flex-start;gap:12px">${tile(it, 'Current', 'eq2:' + sl)}<div style="height:80px;display:flex;align-items:center">${uiIco('ui_arrow', '➡️')}</div>${tile(prev, max ? 'Max level' : 'Upgraded', 'tkprev:' + sl)}</div>`
+      + (max ? `<button disabled style="width:200px">Max level</button>`
+        : `<div style="display:flex;align-items:center;gap:6px;${have < c.qty ? 'color:#e53935' : ''}">${matIco(c.mat, 26, 22)}<span>${MATS[c.mat].name} ${have} / ${c.qty}</span></div>`
+          + `<span ${inUse ? 'data-tip="<b>Currently fishing</b>Stop fishing to upgrade your rod."' : ''} style="display:inline-flex"><button class="tk-up" onclick="window.upgradeEq('${sl}')"${have < c.qty || busy || inUse ? ' disabled' : ''} style="width:200px">Upgrade</button></span>`)
+      + `</div>`;
+  };
+  const tackleView = `<div style="padding-right:330px;margin-bottom:18px"><b>Tackle Upgrade</b></div><div style="display:flex;gap:24px;align-items:flex-start;width:100%;padding-bottom:8px">${tkCol('weapon', 'rod')}<div style="width:2px;align-self:stretch;background:var(--bd)"></div>${tkCol('hook', 'hook')}</div>`;
+  if (tkOpen) $('body-fish').innerHTML = sdTab + fbBox + tackleView; else
   if (ftOpen) $('body-fish').innerHTML = sdTab + fbBox + treeHead; else
   // blok z tekstem ma min. wysokość pod ikonami (i / drzewko / haczyk), żeby „Go fishing” (100% szerokości) zawsze zaczynał się PONIŻEJ nich
   $('body-fish').innerHTML = sdTab + fbBox + `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column;gap:8px;${fishTabsOn() ? 'min-height:44px' : ''}"><div><span class="lb" data-tip="<b>Fishing Skill Points</b>Spend them in the Fishing Skill Tree.<br>Gained by reading a Fishing Guide."><b>Fishing Skill Points:</b></span> <b class="t2" style="display:inline">${fishing.sp || 0}</b></div>${fub().glowUnlock ? `<div><span class="lb" data-tip="<b>Fishing Guides</b>Click the fish when it glows to get a Fishing Guide.<br>Each fish gives a limited number."><b>${selFish ? guidesGot(selFish.id) : 0} / ${selFish ? guideCap(selFish.id) : 0}</b> Fishing Guides</span></div>` : ''}</div><button id="fish-toggle-btn" style="background:${fishing.active ? 'var(--ac)' : 'var(--card)'};color:${fishing.active ? '#fff' : 'var(--tx)'};border-color:${fishing.active ? 'var(--ac)' : 'var(--bd)'};font-weight:700;width:100%">${fishing.active ? 'Fishing...' : 'Go fishing'}</button></div>`;
@@ -384,7 +361,7 @@ function render() {
   // dropy pod rybą: przebudowa tylko przy zmianie (bez migania ikon przy każdym braniu)
   let fdEl = $('fish-drops'); if (!fdEl) { fdEl = document.createElement('div'); fdEl.id = 'fish-drops'; fdEl.style.width = '100%'; fishLive.appendChild(fdEl); }
   if (fdEl.dataset.html !== sdCells) { fdEl.dataset.html = sdCells; fdEl.innerHTML = sdCells; }
-  fishLive.style.display = ftOpen ? 'none' : 'flex';   // w zakładce Skill tree chowamy rybę i pasek (łowienie trwa dalej w tle)
+  fishLive.style.display = ftOpen || tkOpen ? 'none' : 'flex';   // w zakładce Skill tree i Tackle Upgrade chowamy rybę i pasek (łowienie trwa dalej w tle)
   renderFishTree();
   const fishToggleBtn = $('fish-toggle-btn');
   if (fishToggleBtn) fishToggleBtn.onclick = toggleFishing;
