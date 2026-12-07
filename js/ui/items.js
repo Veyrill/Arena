@@ -389,7 +389,10 @@ const accWOf = mob => LOCS.some(l => ACC_W_LOCS.includes(l.n) && l.mobs.includes
 const MAT_PITY = 2;
 // PRZEPIS NA EKWIPUNEK (Crafting Design, Crafting → Gear): boss biomu aktu 1 = przepis bossowy na 100% (czyli przy pierwszym zabiciu),
 // zwykły przeciwnik biomu = każdy zwykły przepis osobno CRAFT_EQ_CH (7%, Forest 10% – CRAFT_EQ_CH_LOC); każdy tylko raz (me.cdGot[klucz] po dropie, także gdy jeszcze nie przeczytany)
-// zwraca listę { k, p } (pusta, gdy nic nie zostało do zdobycia)
+// OCHRONA PRZED PECHEM (2026-12-07): każdy zwykły przepis ma osobny licznik walk bez niego (me.cdDry[klucz], liczą się tylko walki z przeciwnikami jego biomu);
+// po CRAFT_EQ_PITY walkach bez przepisu kolejna (10.) daje go na 100%; drop zeruje licznik (przepis i tak wypada tylko raz)
+const CRAFT_EQ_PITY = 9;
+// zwraca listę { k, p } (pusta, gdy nic nie zostało do zdobycia); p = szansa bazowa (lista Drops), ochrona przed pechem – w dropPool
 const eqDesignFor = mob => { const l = LOCS.find(x => x.mobs.includes(mob)); if (!l) return [];
   const boss = l.mobs[l.mobs.length - 1] === mob ? 1 : 0;
   return CRAFT_EQ.filter(r => r.biome === l.n && r.boss === boss && !knowsDesign(r.to) && !(me.cdGot && me.cdGot[r.to]))
@@ -398,7 +401,7 @@ function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walk
   const exp = view == 'exp', P = [], put = (it, crit) => { it.fresh = 1; if (exp) loot.push(it); else inv.push(it); say(`Loot: <b class="t${it.r}">${it.name}</b>`, crit); };
   // projekt wędki Stick and String nie wypada już z przeciwników – nagroda za quest 5 fabuły (STORY)
   if (exp && bannerDropOk(mob)) P.push({ p: BANNER.ch, k: 'banner', give: () => { me.banAct = me.banAct || [0, 0, 0]; me.banAct[bannerAct(mob)] = 1; put(makeBanner(), 'crit'); } });
-  if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
+  if (exp) eqDesignFor(mob).forEach(cd => P.push({ p: ((me.cdDry || {})[cd.k] || 0) >= CRAFT_EQ_PITY ? 1 : cd.p, p0: cd.p, k: 'cdesign', ck: cd.k, give: () => { me.cdGot = me.cdGot || {}; me.cdGot[cd.k] = 1; put(makeDesign(cd.k), 'crit'); } }));
   if (exp) bagDrops(mob, extra).forEach(bk => P.push({ p: BAGS[bk].ch, k: 'bag', bk, give: () => { markBag(bk); put(makeBag(bk), 'crit'); } }));   // torba aktu (raz w grze)
   const mats = (mob.mats || []), mw = mats.reduce((a, x) => a + x[1], 0);   // materiały: jedno losowanie MAT_CH, podział wg szans z data.js
   const own = k => mob.matSolo || k == 'upgrade_token' || k == 'dungeon_ticket' || (mob.bossMat && mob.bossMat[0] == k);   // własne losowanie (token, materiał z bossa) – reszta w jednym losowaniu materiału
@@ -409,7 +412,7 @@ function dropPool(mob, extra = [], loot = []) {   // loot = łup bieżącej walk
 }
 // losowanie łupu z puli dropPool: każdy typ osobno (opis przy GEAR_CH)
 function rollDrops(P) {
-  for (const d of P) if (d.grp !== 'mat') { const hit = Math.random() < d.p; if (d.grp === 'gear') me.gearDry = hit ? 0 : (me.gearDry || 0) + 1; if (d.dry) { me.matDry = me.matDry || {}; me.matDry[d.dry] = hit ? 0 : (me.matDry[d.dry] || 0) + 1; } if (hit) d.give(); }
+  for (const d of P) if (d.grp !== 'mat') { const hit = Math.random() < d.p; if (d.grp === 'gear') me.gearDry = hit ? 0 : (me.gearDry || 0) + 1; if (d.dry) { me.matDry = me.matDry || {}; me.matDry[d.dry] = hit ? 0 : (me.matDry[d.dry] || 0) + 1; } if (d.k === 'cdesign') { me.cdDry = me.cdDry || {}; me.cdDry[d.ck] = hit ? 0 : (me.cdDry[d.ck] || 0) + 1; } if (hit) d.give(); }
   const M = P.filter(d => d.grp === 'mat'); let roll = Math.random();
   if (M.length) { const x = M.find(d => (roll -= d.p) < 0); if (x) x.give(); }
 }

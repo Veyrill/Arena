@@ -138,6 +138,10 @@ LOCS.flatMap(l => l.mobs).forEach((m, i, all) => { m.sl = m.l; m.l = Math.round(
 const FOREST_FX = { Boar: { hp: 115, min: 10, max: 12, arm: 6, crit: 5 }, Deer: { hp: 150, min: 14, max: 20, arm: 8, crit: 5 },
   Wolf: { hp: 200, min: 18, max: 24, arm: 10, crit: 5 }, Bear: { hp: 300, min: 24, max: 30, arm: 13, crit: 5 } };
 LOCS[0].mobs.forEach(m => { if (FOREST_FX[m.n]) m.fx = FOREST_FX[m.n]; });
+// GRAVEYARD (2026-12-07): pierwsze dwa szkielety łatwiejsze od Beara (boss Forest = pierwsze wyzwanie), ale trudniejsze od Wolfa – oddech po bossie;
+// stałe statystyki końcowe jak w Forest (fx); dalsi przeciwnicy Graveyard zostają na wzorze
+const GRAVE_FX = { Skeleton: { hp: 230, min: 18, max: 24, arm: 11, crit: 5 }, 'Skeleton Warrior': { hp: 260, min: 20, max: 26, arm: 12, crit: 5 } };
+LOCS[1].mobs.forEach(m => { if (GRAVE_FX[m.n]) m.fx = GRAVE_FX[m.n]; });
 // Lynx (2026-12-06): stałe HP = 45 (fhp – bez mnożników, jak fx), także w walce samouczka; obrażenia, Armor i reszta dalej ze wzoru
 LOCS[0].mobs.find(m => m.n === 'Lynx').fhp = 45;
 // RUCHY SPECJALNE PRZECIWNIKA (2026-12-05): ruch w swojej turze nr `turn`, potem co `every` tur (liczą się tylko tury, w których przeciwnik działa – ogłuszenie się nie liczy)
