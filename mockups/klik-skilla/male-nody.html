@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Passives – dźwięk małych nodów (makieta)</title>
+<style>
+@font-face{font-family:m6x11;src:url(../../assets/fonts/m6x11.ttf?v=3)}
+body{margin:0;background:#141118;color:#e8dcc4;font:20px m6x11,monospace;padding:14px 28px}
+h1{font-size:30px;margin:0 0 4px}.note{font-size:17px;color:#a39880;max-width:1860px}
+.row{display:flex;gap:12px;margin-top:12px}
+.panel{position:relative;width:352px;height:800px;background:#1f1c24 radial-gradient(#ffffff55 1px,transparent 1.6px) 13px 29px/97px 89px;border:4px solid #000;box-shadow:inset 0 0 0 2px #4b4656;overflow:hidden}
+.panel.shake{animation:shake .28s steps(6)}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}}
+.cap{position:absolute;left:12px;top:10px;font-size:24px;color:#f0dcae;z-index:5}.sub{position:absolute;left:12px;top:38px;font-size:16px;color:#a39880;z-index:5;width:92%}
+.btns{position:absolute;right:10px;bottom:10px;z-index:6;display:flex;gap:6px}
+.btns button{font:16px m6x11;background:#2a2530;color:#e8dcc4;border:2px solid #4b4656;padding:4px 10px;cursor:pointer}
+svg.lines{position:absolute;inset:0;width:100%;height:100%}
+canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
+.n{position:absolute;width:96px;height:96px;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;z-index:2;transition:transform .08s}
+.n.s{width:32px;height:32px}
+.n img{width:100%;height:100%;image-rendering:pixelated;display:block;border-radius:50%}
+.n::before{content:"";position:absolute;border-radius:50%;z-index:-1}
+.n.dis{cursor:default}.n.dis img{filter:grayscale(1) brightness(.42)}
+.n.av::before{inset:-5px;background:#56664f}.n.s.av::before{inset:-3px}
+.n.pa::before{inset:-7px;background:#a9e8c8;box-shadow:0 0 14px 4px #7fe0b380}
+.n.mx::before{inset:-7px;background:#fff1b8;box-shadow:0 0 0 3px #e0a020,0 0 18px 6px #ffcc4499}
+.n.s.mx::before{inset:-4px;box-shadow:0 0 0 2px #e0a020,0 0 10px 3px #ffcc4466}
+.n.av:hover,.n.pa:hover{transform:translate(-50%,-50%) scale(1.08)}
+.n .flash{position:absolute;inset:0;border-radius:50%;background:#fff;opacity:0;pointer-events:none}
+.n.pop{animation:pop .32s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.82)}55%{transform:translate(-50%,-50%) scale(1.22)}100%{transform:translate(-50%,-50%) scale(1)}}
+.n .flash.go{animation:flash .45s ease-out}@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.rk{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:15px;line-height:15px;padding:1px 5px 2px;background:#120d08;border:1px solid #54463b;color:#c2b29b;white-space:nowrap;z-index:3}
+.pa .rk{color:#f0dcae;border-color:#bf9d6e}.mx .rk{color:#ffd84a;border-color:#f2c200}
+</style></head><body>
+<h1>Passives – dźwięk małych nodów (+3 statystyki), 5 wariantów</h1>
+<div class="note">Mały node ma 1 rangę, więc dziś każde kliknięcie gra pełne „bum” wymaksowania i trzęsie planszą. Tu mały node ma własny, lekki dźwięk i mały efekt (połowa wybuchu C, bez trzęsienia). Duże nody zostają jak w grze (S3.4). Klikaj od dołu: 3 małe nody (Strength, Dexterity, Vitality), potem duży. Przyciski w rogu: Str / Dex / Vit = sam dźwięk małego noda.</div>
+<div class="row" id="row"></div>
+<script>
+// ---------- DŹWIĘK (kopie funkcji z js/skillfx.js: env, noise, wTone, softTone, pogłos) ----------
+let AC = null, MG = null, RV = null; const VOL = .7;
+const ac = () => { if (!AC) { AC = new AudioContext(); MG = AC.createGain(); MG.gain.value = VOL; MG.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; };
+const env = (g, t, a, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
+const noise = (c, dur) => { const b = c.createBuffer(1, Math.max(1, c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; return s; };
+const rv = () => { if (RV) return RV; const c = ac(), len = c.sampleRate * 1.6, b = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  const cv = c.createConvolver(); cv.buffer = b; RV = c.createGain(); RV.gain.value = .35; RV.connect(cv).connect(MG); return RV; };
+const wTone = (type, f0, f1, dur, vol, at = 0, wet = 0, filt = 0, atk = .002) => { const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, atk, vol, dur);
+  let n = o; if (filt) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); n = f; }
+  n.connect(g).connect(MG); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(rv()); } o.start(t); o.stop(t + dur + .05); };
+const softTone = (f, dur, vol, at, wet) => wTone('sine', f, 0, dur, vol, at, wet);
+const hiss = (dur, vol, f0, f1, type = 'bandpass', q = 1.2, at = 0, wet = 0) => { const c = ac(), t = c.currentTime + at, n = noise(c, dur), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, dur * .35, vol, dur); n.connect(f).connect(g).connect(MG);
+  if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(rv()); } n.start(t); n.stop(t + dur); };
+const woodTok = (f, v, at = 0) => { wTone('sine', f * 1.5, f, .05, v, at);
+  const c = ac(), t = c.currentTime + at, n = noise(c, .012), fl = c.createBiquadFilter(), g = c.createGain();
+  fl.type = 'bandpass'; fl.Q.value = 3; fl.frequency.setValueAtTime(f * 3, t); fl.frequency.exponentialRampToValueAtTime(f * 2.5, t + .012); env(g, t, .001, v * 1.2, .012);
+  n.connect(fl).connect(g).connect(MG); n.start(t); n.stop(t + .012); };
+// ranga r (1, 2…) – wyższa nuta z każdą rangą
+
+// S3.4 – duże nody (jak w grze)
+const BIG = { rank: r => { wTone('sine', 180, 70, .1, .5); hiss(.06, .14, 2500, 900, 'bandpass', .8); wTone('sine', [1175, 1319, 1568][r - 1] || 1568, 0, .18, .09, .02, .12); },
+  max: () => { wTone('sine', 110, 35, .35, .9); hiss(.12, .4, 4000, 800, 'highpass', .7); hiss(.3, .25, 800, 100, 'lowpass', .7); [784, 1175, 1568].forEach((f, i) => wTone('sine', f, 0, .45, .08, .04 + i * .025, .15)); } };
+// warianty dźwięku MAŁEGO noda; st = 'str' / 'dex' / 'con'
+const ST_F = { str: 784, dex: 988, con: 1175 };
+const SND = [
+  { name: 'M1 – Kropla', sub: 'miękkie, krótkie „plum” opadające w dół + jedna cicha iskierka; najdelikatniejszy',
+    small: st => { wTone('sine', ST_F[st] * 1.6, ST_F[st], .09, .22, 0, .2); softTone(3200 + Math.random() * 800, .05, .025, .04, .4); } },
+  { name: 'M2 – Moneta', sub: 'dwie szybkie jasne nuty w górę, jak podniesienie monety; wyraźnie „nagroda”, ale krótkie',
+    small: st => { const f = ST_F[st]; wTone('triangle', f, 0, .06, .1, 0, .15); wTone('triangle', f * 1.5, 0, .14, .1, .055, .25); } },
+  { name: 'M3 – Szkiełko', sub: 'wysoki, szklany „ting” z krótkim migotaniem; pasuje do iskier efektu C',
+    small: st => { const f = ST_F[st] * 2; wTone('sine', f, 0, .25, .09, 0, .4); wTone('sine', f * 2.76, 0, .1, .025, 0, .3); for (let k = 0; k < 2; k++) softTone(3600 + Math.random() * 1500, .04, .02, .05 + k * .04, .5); } },
+  { name: 'M4 – Mały puf', sub: 'zmniejszone „puf” z dużych nodów (S3.4), wyżej i ciszej, z drewnianym „tok”; najbardziej spójne z dużymi nodami',
+    small: st => { wTone('sine', 260, 110, .07, .3); hiss(.04, .09, 3500, 1500, 'bandpass', .8); woodTok(ST_F[st] * .7, .18, .01); } },
+  { name: 'M5 – Nuta statystyki', sub: 'krótka nuta kalimby: Strength niżej, Dexterity w środku, Vitality wyżej – po dźwięku słychać, jaką statystykę wzięto',
+    small: st => { const f = { str: 523, dex: 659, con: 784 }[st]; softTone(f, .3, .12, 0, .3); softTone(f * 3.1, .05, .03, 0, .2); } },
+];
+const R = f => `../../assets/skills/round/${f}.png`, COL = '#e0483a', CX = 176;
+const NODES = [
+  { x: CX, y: 700, ic: 'skill_rage_within', max: 1, r: 1 },
+  { x: CX, y: 590, ic: 'skill_plus_str', st: 'str', s: 1, max: 1, r: 0 },
+  { x: CX, y: 490, ic: 'skill_plus_dex', st: 'dex', s: 1, max: 1, r: 0 },
+  { x: CX, y: 390, ic: 'skill_plus_vit', st: 'con', s: 1, max: 1, r: 0 },
+  { x: CX, y: 260, ic: 'skill_cruelty', max: 3, r: 0 }];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function panel(S) {
+  const P = document.createElement('div'); P.className = 'panel';
+  P.innerHTML = `<div class="cap">${S.name}</div><div class="sub">${S.sub}</div><svg class="lines"></svg><canvas width="352" height="800"></canvas><div class="btns"><button data-a="str">Str</button><button data-a="dex">Dex</button><button data-a="con">Vit</button><button data-a="x">Reset</button></div>`;
+  const cx = P.querySelector('canvas').getContext('2d'), svg = P.querySelector('svg');
+  let parts = [], rings = [], rays = [], st = NODES.map(n => ({ ...n }));
+  const els = st.map((n, i) => { const e = document.createElement('div'); e.className = 'n' + (n.s ? ' s' : ''); e.style.left = n.x + 'px'; e.style.top = n.y + 'px'; e.innerHTML = `<img src="${R(n.ic)}"><div class="flash"></div>${n.s ? '' : '<div class="rk"></div>'}`; P.append(e); e.onclick = () => click(i); return e; });
+  const avail = i => i === 0 || st[i - 1].r >= st[i - 1].max;
+  function draw() {
+    els.forEach((e, i) => { const n = st[i]; e.className = 'n' + (n.s ? ' s ' : ' ') + (n.r >= n.max ? 'mx' : n.r ? 'pa' : avail(i) ? 'av' : 'dis'); const rk = e.querySelector('.rk'); if (rk) rk.textContent = `${n.r}/${n.max}`; });
+    let s = ''; for (let i = 0; i < st.length - 1; i++) { const a = st[i], b = st[i + 1], on = a.r >= a.max && b.r > 0;
+      s += on ? `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#a9e8c8" stroke-width="4"/>` : `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#4b4656" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`; }
+    svg.innerHTML = s;
+  }
+  const re = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+  function fx(i, big, k) {
+    const n = st[i], e = els[i]; re(e, 'pop'); re(e.querySelector('.flash'), 'go');
+    rings.push({ x: n.x, y: n.y, r: 30 * k, vr: (big ? 8 : 6) * k, a: 1, glow: 1 });
+    rings.push({ x: n.x, y: n.y, r: 48 * k, vr: (big ? 9 : 6) * k, a: .9, w: 6 * k, col: '#ffcc44' });
+    setTimeout(() => rings.push({ x: n.x, y: n.y, r: 48 * k, vr: (big ? 12 : 8) * k, a: .6, w: 3 * k, col: '#ffffff' }), 90);
+    const nr = big ? 16 : 10; for (let q = 0; q < nr; q++) rays.push({ x: n.x, y: n.y, ang: q / nr * 6.28 + rnd(-.1, .1), r0: 40 * k, len: 0, max: rnd(90, big ? 230 : 150) * k, a: 1, w: 4 * k });
+    for (let q = 0; q < (big ? 80 : 35) * (k < 1 ? .6 : 1); q++) { const ang = rnd(0, 6.28), sp = rnd(3, big ? 13 : 8) * k; parts.push({ x: n.x, y: n.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rnd(35, 70), s: [3, 4][q % 2], c: ['#ffd84a', '#ff8a1a', '#fff1b8', COL][q % 4], g: .12 * k }); }
+    if (big && k >= 1) re(P, 'shake');
+  }
+  function click(i) {
+    const n = st[i]; if (!avail(i) || n.r >= n.max) return;
+    n.r++; draw();
+    if (n.s) { fx(i, false, .5); S.small(n.st); }
+    else { const big = n.r >= n.max; fx(i, big, 1); big ? BIG.max() : BIG.rank(n.r); }
+  }
+  ['str', 'dex', 'con'].forEach(k => P.querySelector(`[data-a=${k}]`).onclick = () => S.small(k));
+  P.querySelector('[data-a=x]').onclick = () => { st = NODES.map(n => ({ ...n })); draw(); };
+  P._click = click;
+  (function loop() {
+    cx.clearRect(0, 0, 352, 800);
+    rings = rings.filter(g => g.a > .02); rings.forEach(g => { g.r += g.vr; g.vr *= .93; g.a *= g.glow ? .88 : .94;
+      if (g.glow) { const gr = cx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r); gr.addColorStop(0, `rgba(255,255,255,${g.a})`); gr.addColorStop(.5, `rgba(255,233,160,${g.a * .6})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(g.x, g.y, g.r, 0, 6.28); cx.fill(); }
+      else { cx.globalAlpha = g.a; cx.strokeStyle = g.col; cx.lineWidth = g.w; cx.beginPath(); cx.arc(g.x, g.y, g.r, 0, 6.28); cx.stroke(); cx.globalAlpha = 1; } });
+    rays = rays.filter(r => r.a > .03); rays.forEach(r => { r.len += (r.max - r.len) * .25; r.a *= .9; cx.globalAlpha = r.a; cx.strokeStyle = '#fff6c8'; cx.lineWidth = r.w; cx.beginPath(); cx.moveTo(r.x + Math.cos(r.ang) * r.r0, r.y + Math.sin(r.ang) * r.r0); cx.lineTo(r.x + Math.cos(r.ang) * r.len, r.y + Math.sin(r.ang) * r.len); cx.stroke(); cx.globalAlpha = 1; });
+    parts = parts.filter(p => p.life > 0); parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy = p.vy * .95 + p.g; p.life--; cx.globalAlpha = Math.min(1, p.life / 25); cx.fillStyle = p.c; cx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, p.s, p.s); cx.globalAlpha = 1; });
+    requestAnimationFrame(loop);
+  })();
+  draw(); return P;
+}
+const row = document.getElementById('row'); window.P = SND.map(S => { const p = panel(S); row.append(p); return p; });
+</script></body></html>
