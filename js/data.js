@@ -246,7 +246,7 @@ export const STORY = [
   { g: 'Learn your Ultimate', ic: 'skills/abilities/ab_storm.png', k: 'ult', n: 1, ...tix(2) },
   { g: 'Reach 1100 health', ic: HP_IC, k: 'hp', n: 1100, ...tok(1) },
   { g: 'Defeat Spider Servant', ic: 'enemies/enemy_spider_servant.png', k: 'kill', mob: 'Spider Servant', n: 1, ...tix(2) },
-  { g: 'Reach level 25', ic: LV_IC, k: 'lvl', n: 25, un: 'Fight Speed 3.5x', unl: 'spd3', unIc: 'ui/ft_time.png' },   // dawniej 2 Upgrade Tokeny
+  { g: 'Reach level 25', ic: LV_IC, k: 'lvl', n: 25 },   // 3.5x usunięte (2026-12-07) – nagroda do decyzji;   // dawniej 2 Upgrade Tokeny
   { g: 'Defeat Spider Queen', ic: 'enemies/enemy_spider_queen.png', k: 'kill', mob: 'Spider Queen', n: 1 },   // finał – nagroda do decyzji
 ];
 export const BEST_TIERS = [1, 5, 10, 25, 50];
