@@ -1,6 +1,6 @@
 // sloty ekwipunku, główny render, pętla łowienia, zakładanie i sprzedaż
 import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __set_lvlGo, __set_lvlWait, __set_treeExt, __set_treeKey, clampPan, descAt, dropTip, flashNav, ico, invIco, isMaxed, lastLvl, live, lvlGo, lvlTag, lvlWait, matIco, navLocks, rankOf, renderActSide, renderBuffs, renderFishSide, renderInfo, renderPortrait, reqOk, skillRefund, slotIco, spDot, treeExt, treeKey, xpNeed } from './items.js';
-import { timberMig, isCraftEq, popSet, $, ASSETS_DIR, BAG, BAGS, BAG_CRAFT, bagOf, bagGot, canCraftBag, makeBag, FSPDS, FSPD_UNL, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
+import { timberMig, mig1207, isCraftEq, popSet, $, ASSETS_DIR, BAG, BAGS, BAG_CRAFT, bagOf, bagGot, canCraftBag, makeBag, FSPDS, FSPD_UNL, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
 import { pediaCount, DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs, swipeBar } from './fishing_bonus.js';
 import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
@@ -69,6 +69,7 @@ function fightIntro() {
 }
 function render() {
   timberMig();   // Timber Shield → Wildwood Pendant (projekt nauczony / wylosowany / w plecaku)
+  mig1207();   // craftowany ekwipunek bez wymaganego poziomu + nowy quest „Reach level 3” (przesunięcie postępu fabuły)
   unlInit();   // jednorazowa migracja odblokowań fabuły (stare zapisy)
   storySlots();   // +miejsca w plecaku za zaliczone story questy (2, 4, 10)
   const d = der(), g = gear(), r = Math.round;
@@ -244,7 +245,7 @@ function render() {
     const mats = [...(r.from ? [{ ico: fixedIco(r.from, 32), it: 'fixed:' + r.from, name: FIXED_ITEMS[r.from].name, have: inv.filter(x => x.fixed === r.from).length, need: 1 }] : []),
       ...r.mats.map(([m, q]) => ({ ico: matIco(m, 32, 26), it: 'mat:' + m, name: MATS[m].name, have: matQty(m), need: q }))];
     const eqx = it.crafted ? makeFixed(k) : null, eqR = it.crafted ? CRAFT_EQ.find(x => x.to === k) : null;   // ekwipunek z przepisu: slot, poziom, biom + statystyki
-    return { r: it.r, name: it.name, ico: px => fixedIco(k, px === 'L' ? 64 : 48), it: 'fixed:' + k, eff: it.crafted ? `${slot} · <span style="color:${me.lvl >= it.req ? 'inherit' : 'var(--lack)'}">Requires level ${it.req}</span> · ${eqR.biome}<div class="crst">${dl(eqx)}${stxt(eqx.s)}</div>`
+    return { r: it.r, name: it.name, ico: px => fixedIco(k, px === 'L' ? 64 : 48), it: 'fixed:' + k, eff: it.crafted ? `${slot} · ${eqR.biome}<div class="crst">${dl(eqx)}${stxt(eqx.s)}</div>`
       : `Fishing ${slot} · FP <b class="t2" style="display:inline">${it.fp}</b>` + (sk ? `<br><span style="color:#e69500">Set: ${FISH_SETS[sk].name}</span>` : ''),
       mats, gold: r.gold, can: canCraftGear(k), go: `window.craftGear('${k}')`, key: 'gear:' + k };
   };

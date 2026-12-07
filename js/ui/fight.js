@@ -771,18 +771,18 @@ document.addEventListener('click', e => {
     if (q && q.give === 'rodDesign') { const it = makeDesign('rod'); it.fresh = 1; inv.push(it); fishing.rodDesignGot = true; if (!me.tutCraft) me.tutCraft = 1; say('Quest reward: ' + it.name + ' added to your Backpack'); }   // quest 5: projekt wędki do plecaka
     if (q && q.bag) say(`Quest reward: <b class="t${BAGS[q.bag].r}">${BAGS[q.bag].name}</b> added to your Backpack`, 'crit');   // torbę wkłada storySlots (quests.js) przy render()
     if (q && q.mats) q.mats.forEach(([k, n]) => { for (let j = 0; j < n; j++) giveMatQuiet(k); say(`Quest reward: ${n} ${MATS[k].name}${n > 1 ? 's' : ''}`); });   // Upgrade Tokeny / Dungeon Tickets do plecaka
-    let nav = first ? 'best' : null;
+    let nav = null;
     if (q && q.unl) {   // odblokowanie mechaniki + okienko „X unlocked!” + samouczek (fishing_bonus.js / fishing_fx.js)
       me.unl = me.unl || {}; me.unl[q.unl] = 1;
-      nav = { abil: 'abil', upg: 'upg', quests: 'art', tackle: 'upgrade', cook: 'cook' }[q.unl];
+      nav = { abil: 'abil', upg: 'upg', quests: 'art', tackle: 'upgrade', cook: 'cook', best: 'best' }[q.unl];
       if (q.unl !== 'quests') me.unlPop = { t: q.un, v: nav, ic: q.unIc };   // unIc = własna ikona okienka (Fight Speed)   // Quests + Artifacts mają własne okienko (render.js, questMsgClosed)
       if (q.unl === 'abil' && !me.tutAb) me.tutAb = 1;
+      if (q.unl === 'best' && !me.tutBest) me.tutBest = 1;   // Bestiary – nagroda za „Reach 20 Strength” + samouczek Bestiary
       if (q.unl === 'upg' && !me.tutPas) me.tutPas = 1;
       if (q.unl === 'quests' && !me.tutQs) me.tutQs = 1;
       if (q.unl === 'tackle' && !me.tutRod) me.tutRod = 1;
       if (q.unl === 'cook' && !me.tutCook) me.tutCook = 1;
     }
-    if (first && !me.tutBest) me.tutBest = 1;   // nagroda za quest 1: zakładka Bestiary odblokowana + samouczek Bestiary
     render(); if (nav) flashNav(nav); return; }
   const bs = t.closest('[data-bsel]'); if (bs) { bestSel = bs.dataset.bsel; render(); return; }   // BESTIARY: wybór wpisu
   const ba = t.closest('[data-bact]'); if (ba) { bestAct = +ba.dataset.bact; bestSel = null; render(); return; }   // BESTIARY: zmiana aktu

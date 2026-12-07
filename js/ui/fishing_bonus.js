@@ -22,7 +22,7 @@ import { HOOK_TIERS, ROD_TIERS } from '../fishing.js';
 window.skipFightTut = () => { me.tutFight = 2; renderFightTut(); };
 let ftTgt = null, ftExtra = [], ftMid = 0;   // ftMid: 0 = kroki 4–5 jeszcze nie pokazane, 1 = damage meter odhaczony (Next), 2 = Auto przedstawione (koniec kroków w walce)
 window.ftNext = () => { ftMid++; renderFightTut(); };
-// SAMOUCZEK BESTIARY: me.tutBest = 1 po Claim questa 1 (Defeat 3 Lynx – nagroda: odblokowana zakładka Bestiary), 2 = ukończony / pominięty.
+// SAMOUCZEK BESTIARY: me.tutBest = 1 po Claim questa „Reach 20 Strength” (nagroda: odblokowana zakładka Bestiary), 2 = ukończony / pominięty.
 // Ten sam wygląd co samouczek walki (#tutdim / #tuthole / #tutfb). Krok 1: przycisk Bestiary w menu; 2: lista przeciwników; 3: progi nagród; 4: łączny bonus.
 // btStep (0–2) = krok wewnątrz zakładki, nie jest zapisywany (po wczytaniu gry samouczek wraca do listy przeciwników)
 let btStep = 0;
@@ -47,7 +47,7 @@ window.btNext = () => { if (++btStep > 2) me.tutBest = 2; renderFightTut(); };
 let qsStep = 0;
 window.skipQsTut = () => { me.tutQs = 2; renderFightTut(); };
 window.qsNext = () => { if (++qsStep > 2) me.tutQs = 2; renderFightTut(); };
-// SAMOUCZEK ABILITIES: me.tutAb = 1 po Claim questa 2 fabuły (Have 50 gold – fight.js), 2 = ukończony / pominięty. Wygląd jak samouczek Bestiary.
+// SAMOUCZEK ABILITIES: me.tutAb = 1 po Claim questa „Reach level 3” (fight.js), 2 = ukończony / pominięty. Wygląd jak samouczek Bestiary.
 // Krok 1: Abilities w menu, 2: Train przy Heavy Slash (przed 3 poziomem – „wróć na 3 poziomie”, Next), 3: Rage i Battle Plan (Got it).
 let abStep = 0;   // 1 = gracz kliknął Next w kroku 2 (Heavy Slash jeszcze zablokowany); nie jest zapisywany
 window.skipAbTut = () => { me.tutAb = 2; renderFightTut(); };

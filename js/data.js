@@ -225,9 +225,11 @@ const UT = 'materials/upgrade_token.png', DT = 'materials/dungeon_ticket.png', H
 const tok = n => ({ rw: n + ' Upgrade Token' + (n > 1 ? 's' : ''), rwIc: UT, mats: [['upgrade_token', n]] });
 const tix = n => ({ rw: n + ' Dungeon Tickets', rwIc: DT, mats: [['dungeon_ticket', n]] });
 export const STORY = [
-  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3, un: 'Bestiary' },
+  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3 },   // Bestiary przeniesione na „Reach 20 Strength” (2026-12-07)
   { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50, rw: 'Small Pouch', rwIc: 'materials/light_bag.png', bag: 'pouch' },   // bag = torba do plecaka za quest (BAGS w core.js, daje storySlots w quests.js)
-  { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20, un: 'Abilities', unl: 'abil' },
+  // nowy quest 3 (2026-12-07) – wstawiony w środek listy: stare zapisy przesuwa migracja mig1207 (core.js)
+  { g: 'Reach level 3', ic: LV_IC, k: 'lvl', n: 3, un: 'Abilities', unl: 'abil' },
+  { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20, un: 'Bestiary', unl: 'best' },
   { g: 'Have 2 Wood', ic: 'materials/mat_wood.png', k: 'mat', mat: 'wood', n: 2, rw: 'Traveler Bag', rwIc: 'materials/light_bag.png', bag: 'traveler' },
   { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // give = projekt wędki (samouczek craftingu i łowienia)
   { g: 'Defeat Bear', ic: 'enemies/enemy_bear.png', k: 'kill', mob: 'Bear', n: 1, un: 'Quests', unl: 'quests' },   // razem z Quests odblokowuje Artifacts
@@ -728,29 +730,29 @@ export const makeFixed = k => { const u = FIXED_ITEMS[k]; const o = { sl: u.sl, 
 
 // EKWIPUNEK Z PRZEPISÓW (Crafting → Gear, ID 8001–8015): stałe statystyki, po 3 przepisy na biom aktu 1 (2 zwykłe + 1 bossowy).
 // Zwykły przepis (Uncommon) – Crafting Design z każdego zwykłego przeciwnika biomu (7% osobno na każdy z 2 przepisów, Forest 10%, dopóki nie wypadł); przepis bossowy (Rare) –
-// gwarantowany przy pierwszym zabiciu bossa biomu. Wymagany poziom = poziom bossa biomu. Przepis zostaje po użyciu (można robić kolejne sztuki).
+// gwarantowany przy pierwszym zabiciu bossa biomu. Bez wymaganego poziomu (usunięty 2026-12-07). Przepis zostaje po użyciu (można robić kolejne sztuki).
 // STATYSTYKI I KOSZTY TYMCZASOWE (do dostrojenia): średni losowy przedmiot tej rzadkości na poziomie bossa +10%.
 // img: na razie wygląd zwykłego ekwipunku aktu 1 – docelowo własne sprite'y.
 Object.assign(FIXED_ITEMS, {
   // Timber Shield (8001) – usunięta z przepisów 2026-12-03 (zastąpiona przez Wildwood Pendant); wpis zostaje dla starych zapisów, ID zarezerwowane
-  timber_shield: { sl: 'shield', r: 1, name: 'Timber Shield', crafted: 1, s: { arm: 21, con: 5 }, req: 6, val: 100, img: 'shield/shield_wood.png', e: '🛡️' },
+  timber_shield: { sl: 'shield', r: 1, name: 'Timber Shield', crafted: 1, s: { arm: 21, con: 5 }, val: 100, img: 'shield/shield_wood.png', e: '🛡️' },
   // Wildwood Pendant (8016) – wisior z przepisu Forest (zamiast Timber Shield), żeby amulet był dostępny od początku gry; statystyki TYMCZASOWE
-  wildwood_pendant: { sl: 'amulet', r: 1, name: 'Wildwood Pendant', crafted: 1, s: { str: 3, con: 3 }, req: 6, val: 100, img: 'amulet/amulet_emerald.png', e: '📿' },
-  bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, req: 6, val: 200, img: 'gloves/gloves_fur.png', e: '🧤' },
-  bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, req: 12, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
-  skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], req: 12, val: 300, img: 'weapon/weapon_mace.png', e: '🔨' },
-  frostbound_boots: { sl: 'boots', r: 1, name: 'Frostbound Boots', crafted: 1, s: { arm: 30, dex: 13 }, req: 18, val: 300, img: 'boots/boots_fur.png', e: '👢' },
-  dragonscale_armor: { sl: 'armor', r: 2, name: 'Dragonscale Armor', crafted: 1, s: { arm: 110, con: 15, str: 11 }, req: 18, val: 450, img: 'armor/armor_scale.png', e: '🛡️' },
-  scarab_plate: { sl: 'armor', r: 1, name: 'Scarab Plate', crafted: 1, s: { arm: 92, con: 17 }, req: 24, val: 400, img: 'armor/armor_plate.png', e: '🛡️' },
-  eye_of_the_sphinx: { sl: 'amulet', r: 2, name: 'Eye of the Sphinx', crafted: 1, s: { dex: 20, str: 15 }, req: 24, val: 600, img: 'amulet/amulet_ruby.png', e: '📿' },
-  obsidian_edge: { sl: 'weapon', r: 1, name: 'Obsidian Edge', crafted: 1, s: { str: 22 }, d: [55, 80], req: 30, val: 500, img: 'weapon/weapon_sword.png', e: '🗡️' },
-  ember_ring: { sl: 'ring', r: 2, name: 'Ember Ring', crafted: 1, s: { str: 18, dex: 13, con: 12 }, req: 30, val: 800, img: 'ring/ring_signet.png', e: '💍' },
+  wildwood_pendant: { sl: 'amulet', r: 1, name: 'Wildwood Pendant', crafted: 1, s: { str: 3, con: 3 }, val: 100, img: 'amulet/amulet_emerald.png', e: '📿' },
+  bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, val: 200, img: 'gloves/gloves_fur.png', e: '🧤' },
+  bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
+  skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], val: 300, img: 'weapon/weapon_mace.png', e: '🔨' },
+  frostbound_boots: { sl: 'boots', r: 1, name: 'Frostbound Boots', crafted: 1, s: { arm: 30, dex: 13 }, val: 300, img: 'boots/boots_fur.png', e: '👢' },
+  dragonscale_armor: { sl: 'armor', r: 2, name: 'Dragonscale Armor', crafted: 1, s: { arm: 110, con: 15, str: 11 }, val: 450, img: 'armor/armor_scale.png', e: '🛡️' },
+  scarab_plate: { sl: 'armor', r: 1, name: 'Scarab Plate', crafted: 1, s: { arm: 92, con: 17 }, val: 400, img: 'armor/armor_plate.png', e: '🛡️' },
+  eye_of_the_sphinx: { sl: 'amulet', r: 2, name: 'Eye of the Sphinx', crafted: 1, s: { dex: 20, str: 15 }, val: 600, img: 'amulet/amulet_ruby.png', e: '📿' },
+  obsidian_edge: { sl: 'weapon', r: 1, name: 'Obsidian Edge', crafted: 1, s: { str: 22 }, d: [55, 80], val: 500, img: 'weapon/weapon_sword.png', e: '🗡️' },
+  ember_ring: { sl: 'ring', r: 2, name: 'Ember Ring', crafted: 1, s: { str: 18, dex: 13, con: 12 }, val: 800, img: 'ring/ring_signet.png', e: '💍' },
   // drugi zwykły przepis biomu (ID 8011–8015)
-  wolfhide_cap: { sl: 'helm', r: 1, name: 'Wolfhide Cap', crafted: 1, s: { arm: 19, dex: 5 }, req: 6, val: 100, img: 'helm/helm_hood.png', e: '⛑️' },
-  gravewalker_boots: { sl: 'boots', r: 1, name: 'Gravewalker Boots', crafted: 1, s: { arm: 21, dex: 9 }, req: 12, val: 200, img: 'boots/boots_leather.png', e: '👢' },
-  frostbite_gloves: { sl: 'gloves', r: 1, name: 'Frostbite Gloves', crafted: 1, s: { arm: 35, str: 13 }, req: 18, val: 300, img: 'gloves/gloves_leather.png', e: '🧤' },
-  scarab_helm: { sl: 'helm', r: 1, name: 'Scarab Helm', crafted: 1, s: { arm: 66, con: 9, dex: 8 }, req: 24, val: 400, img: 'helm/helm_helmet.png', e: '⛑️' },
-  magma_gauntlets: { sl: 'gloves', r: 1, name: 'Magma Gauntlets', crafted: 1, s: { arm: 57, str: 22 }, req: 30, val: 500, img: 'gloves/gloves_steel.png', e: '🧤' }
+  wolfhide_cap: { sl: 'helm', r: 1, name: 'Wolfhide Cap', crafted: 1, s: { arm: 19, dex: 5 }, val: 100, img: 'helm/helm_hood.png', e: '⛑️' },
+  gravewalker_boots: { sl: 'boots', r: 1, name: 'Gravewalker Boots', crafted: 1, s: { arm: 21, dex: 9 }, val: 200, img: 'boots/boots_leather.png', e: '👢' },
+  frostbite_gloves: { sl: 'gloves', r: 1, name: 'Frostbite Gloves', crafted: 1, s: { arm: 35, str: 13 }, val: 300, img: 'gloves/gloves_leather.png', e: '🧤' },
+  scarab_helm: { sl: 'helm', r: 1, name: 'Scarab Helm', crafted: 1, s: { arm: 66, con: 9, dex: 8 }, val: 400, img: 'helm/helm_helmet.png', e: '⛑️' },
+  magma_gauntlets: { sl: 'gloves', r: 1, name: 'Magma Gauntlets', crafted: 1, s: { arm: 57, str: 22 }, val: 500, img: 'gloves/gloves_steel.png', e: '🧤' }
 });
 // PRZEPISY: biome = biom aktu 1 (LOCS), boss = przepis z pierwszego zabicia bossa, mats / gold = koszt (TYMCZASOWY)
 // kolejność w biomie = kolejność kafelków w Crafting → Gear (2 zwykłe, potem bossowy)

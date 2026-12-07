@@ -217,7 +217,7 @@ function designTip(k) {
   if (k === 'rod') return `<br><br><b class="t${ROD_TIERS[0].r}" style="display:inline">${ROD_TIERS[0].name}</b><br>Fishing Rod<br>FP: <b class="t2" style="display:inline">${ROD_TIERS[0].fp}</b><br><br>Recipe:<br>• ${gearRecipeOf('rod').mats[0][1]} Wood<br>• ${ROD_DESIGN_GOLD} gold`;
   const it = FIXED_ITEMS[k], rc = gearRecipeOf(k), slot = it.sl === 'lantern' ? 'Lantern' : (SL[it.sl] ? SL[it.sl][1] : it.sl);
   const rcTxt = rc ? `<br><br>Recipe:${rc.from ? `<br>• ${FIXED_ITEMS[rc.from].name}` : ''}` + rc.mats.map(([m, q]) => `<br>• ${q}× ${MATS[m].name}`).join('') + (rc.gold ? `<br>• ${rc.gold} gold` : '') : '';
-  if (it.crafted) { const x = makeFixed(k); return `<br><br><b class="t${it.r}" style="display:inline">${it.name}</b><br>${slot} · Requires level ${it.req}<br>${dl(x)}${stxt(x.s)}` + rcTxt; }   // ekwipunek z przepisu (Crafting → Gear)
+  if (it.crafted) { const x = makeFixed(k); return `<br><br><b class="t${it.r}" style="display:inline">${it.name}</b><br>${slot}<br>${dl(x)}${stxt(x.s)}` + rcTxt; }   // ekwipunek z przepisu (Crafting → Gear)
   const sk = Object.keys(FISH_SETS).find(x => FISH_SETS[x].pieces.includes(k)), S = sk ? FISH_SETS[sk] : null;
   return `<br><br><b class="t${it.r}" style="display:inline">${it.name}</b><br>Fishing ${slot}<br>FP: <b class="t2" style="display:inline">${it.fp}</b>`
     + (S ? `<br><span style="color:#e69500">Set: ${S.name}</span>` + S.bonus.map(b => `<br><span style="color:#3fdc3f">(${b.n}) Set: ${b.d}</span>`).join('') : '')
@@ -245,7 +245,7 @@ const NAV_ICO = { exp: 'ui/nav/nav_exp.png', dun: 'ui/nav/nav_dun.png', art: 'ma
 // CRAFTING: widoczny, gdy jest co wytworzyć – nauczony jakikolwiek Crafting Design (zwoje się nie liczą, są dostępne od początku).
 const fishNavOn = () => knowsDesign('rod') || hasRod() || !!(fishing.caught && Object.keys(fishing.caught).length);
 const craftNavOn = () => !!(fishing.designs && Object.keys(fishing.designs).some(k => fishing.designs[k]));
-const NAV_LOCK = { fish: () => !fishNavOn() && !UNLOCK(), craft: () => !craftNavOn() && !UNLOCK(), abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), best: () => !(me.story && me.story.i >= 1) && !UNLOCK() };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – zawsze widoczne (wejście do lochu nadal od 10 poziomu, DUN.req); Bestiary – quest 1 fabuły (DEV „odblokuj wszystko” pokazuje zawsze)
+const NAV_LOCK = { fish: () => !fishNavOn() && !UNLOCK(), craft: () => !craftNavOn() && !UNLOCK(), abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), best: () => !unl('best') };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – zawsze widoczne (wejście do lochu nadal od 10 poziomu, DUN.req); Bestiary – quest „Reach 20 Strength” (unl 'best')
 function navLocks() {
   for (const k in NAV_LOCK) {
     const hide = NAV_LOCK[k](), b = document.querySelector(`#nav button[data-v="${k}"]`); if (b) b.hidden = hide;
