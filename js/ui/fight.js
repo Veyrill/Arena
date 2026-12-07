@@ -70,8 +70,8 @@ function boltFx(fig) {
   setTimeout(() => { svg.remove(); fl.remove(); }, 260);
 }
 const popStack = new Map();   // postać → [czas ostatniej liczby, ile liczb w serii]
-// TEMPO WALKI: wszystkie pauzy między ruchami ×FIGHT_SLOW (1.3 = o 30% wolniej); wyskok postaci, liczby obrażeń i błysk też wolniejsze o 30%
-const FIGHT_SLOW = 1.3;
+// TEMPO WALKI: wszystkie pauzy między ruchami ×FIGHT_SLOW (1 = bez spowolnienia; było 1.3 – o 30% wolniej, zmiana 2026-12-07: krótsze walki)
+const FIGHT_SLOW = 1;
 // czas animacji umiejętności (ms rzeczywiste, już z tempem) → wartość do `yield` w fightGen (pętla walki mnoży pauzy przez FIGHT_SLOW × tempo)
 const fxMs = ms => ms / (FIGHT_SLOW * (window.FIGHT_TEMPO || 1));
 function dmgPop(fig, v, crit, kind) {
@@ -292,6 +292,19 @@ $('go').onclick = async ev => {
     const S = me.story;   // quest 1 fabuły zaliczony (3. Lynx) → od razu na ekran z questem, samouczek pokaże Claim
     if (S && S.i === 0 && (S.c || 0) >= STORY[0].n && !me.tutClaim) { me.tutClaim = 1; toLands(); return; }
     render(); flyLoot(fly); return; }   // Collect: łup wlatuje do plecaka   // Collect (łup → plecak) / Back; lastMob = null → przy następnym wyborze pełne HP i tarcza
+  return startFight(ev);
+};
+// FIGHT AGAIN (2026-12-07): po wygranej na wyprawie – łup do plecaka (jak Collect) i od razu kolejna walka z tym samym przeciwnikiem (z Battle Series)
+// samouczek questa 1 (3. Lynx) – zwykły Collect, żeby samouczek pokazał Claim
+window.fightAgain = () => {
+  if (fightOn || !expRes || !expRes.win || view != 'exp') return;
+  const S = me.story; if (S && S.i === 0 && (S.c || 0) >= STORY[0].n && !me.tutClaim) { $('go').onclick(); return; }
+  const fly = [...document.querySelectorAll('[data-it^="loot:"]')].filter(c => c.offsetParent).map(c => ({ rect: c.getBoundingClientRect(), item: expRes.loot[+c.dataset.it.split(':')[1]] })).filter(x => x.item);
+  endExp(); setLastMob(null); render(); flyLoot(fly);   // lastMob = null → pełne HP i tarcza jak po zwykłym Collect
+  setTimeout(() => startFight({}), Math.max(0, cdEnd - Date.now()));   // po walce 1 s przerwy (cdEnd) – start, gdy minie
+};
+// START WALKI (wyprawa i loch) – dawna druga połowa $('go').onclick; wołane też przez Fight again
+async function startFight(ev) {
   const mob = curMob(); if (!mob || busy || fishing.active || Date.now() < cdEnd) return;
   if (view == 'dun' && !dunTix()) return;   // loch: bez Dungeon Ticket walka się nie zaczyna
   { const need = view == 'exp' && ev ? seriesN() : 1; if (invFree() < need) { invFullMsg(need); return; } }   // PEŁNY PLECAK: walka się nie zaczyna (1 wolne miejsce na walkę, seria = tyle miejsc, ile walk)
@@ -390,7 +403,7 @@ $('go').onclick = async ev => {
     { const fs = $('fspd'); if (fs && !fs.hidden) me.fspdSeen = [...new Set([...(me.fspdSeen || []), ...[...fs.querySelectorAll('button')].map(b => +b.dataset.dspd)])]; }   // PRĘDKOŚĆ WALKI: nowe stopnie pulsują tylko do końca pierwszej walki (albo do kliknięcia)
     setBusy(false); setCdEnd(Date.now() + 1000); render();
   }
-};
+}
 
 const tipEl = document.createElement('div'); tipEl.id = 'tip'; document.body.appendChild(tipEl);
 
