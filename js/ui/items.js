@@ -199,13 +199,14 @@ window.buyNode = id => {
   me.sp -= SKILL_COST;
   T[id] = (T[id] || 0) + 1;   // +1 ranga
   render();
-  nodeBuyFx(id, T[id], isMaxed(id), node.pt);
+  nodeBuyFx(id, T[id], isMaxed(id), node.pt, node.k === 's' ? Object.keys(node.eff || {})[0] || 'str' : null);
 };
 // EFEKT KUPNA RANGI (skillfx.js): wybuch C na nodzie w kolorze ścieżki + dźwięk S3.4; big = wymaksowany (mocniejszy efekt i dźwięk)
+// st = statystyka małego noda (str / dex / con): wtedy lekki efekt (połowa wybuchu, bez trzęsienia) i dźwięk M4 „Mały puf”
 const NODE_COL = { war: '#e3b452', ber: '#e0483a', exe: '#a35ae0', gua: '#4f96e8' };   // jak FAN_COL w render.js
-function nodeBuyFx(id, rank, big, pt) {
-  nodeSnd(rank, big);
-  const el = document.querySelector(`#treeContent [data-id="${id}"]`); if (el) nodeFx(el, big, NODE_COL[pt] || NODE_COL.war);
+function nodeBuyFx(id, rank, big, pt, st) {
+  nodeSnd(rank, big, st);
+  const el = document.querySelector(`#treeContent [data-id="${id}"]`); if (el) nodeFx(el, big, NODE_COL[pt] || NODE_COL.war, !!st);
 }
 
 const NAV = [['exp', 'Expedition'], ['art', 'Artifacts'], ['craft', 'Crafting'], ['upg', 'Passives'], ['abil', 'Abilities'], ['dun', 'Dungeons'], ['best', 'Bestiary'], ['fish', 'Fishing'], ['upgrade', 'Tackle Upgrade'], ['cook', 'Cooking'], ['set', 'Settings']];   // Tackle = sprzęt wędkarski (wędka + haczyk)

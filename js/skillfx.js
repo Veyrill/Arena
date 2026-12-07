@@ -379,8 +379,12 @@ const SK = {
 // ---------- PASSIVES: KUPNO RANGI NODA (makieta mockups/klik-skilla/dzwieki-s3.html, wybrane 2026-12-07) ----------
 // DŹWIĘK S3.4 „Krótki i suchy”: szybkie „puf” + krótki czysty dźwięk (wyżej z każdą rangą), mało pogłosu – nie męczy przy klikaniu wielu nodów;
 // wymaksowanie = twarde „bum” z trzaskiem i krótki akord. Wysokość losowa ±6% (jak przyciski).
-export function nodeSnd(r, big) { if (!on()) return; try { PR = 1 + (Math.random() - .5) * .12;
-  if (big) { wTone('sine', 110, 35, .35, .9); hiss(.12, .4, 4000, 800, 'highpass', .7); hiss(.3, .25, 800, 100, 'lowpass', .7); [784, 1175, 1568].forEach((f, i) => wTone('sine', f, 0, .45, .08, .04 + i * .025, .15)); }
+// MAŁY NODE (+3 statystyki, 1 ranga) – wariant M4 „Mały puf” (makieta mockups/klik-skilla/male-nody.html, wybrany 2026-12-07):
+// zmniejszone „puf” z S3.4, wyżej i ciszej, z drewnianym „tok” (wysokość zależna od statystyki: Strength / Dexterity / Vitality).
+const NODE_ST_F = { str: 784, dex: 988, con: 1175 };
+export function nodeSnd(r, big, st) { if (!on()) return; try { PR = 1 + (Math.random() - .5) * .12;
+  if (st) { wTone('sine', 260, 110, .07, .3); hiss(.04, .09, 3500, 1500, 'bandpass', .8); woodTok((NODE_ST_F[st] || 784) * .7, .18, .01); }
+  else if (big) { wTone('sine', 110, 35, .35, .9); hiss(.12, .4, 4000, 800, 'highpass', .7); hiss(.3, .25, 800, 100, 'lowpass', .7); [784, 1175, 1568].forEach((f, i) => wTone('sine', f, 0, .45, .08, .04 + i * .025, .15)); }
   else { wTone('sine', 180, 70, .1, .5); hiss(.06, .14, 2500, 900, 'bandpass', .8); wTone('sine', [1175, 1319, 1568][r - 1] || 1568, 0, .18, .09, .02, .12); }
 } catch (e) {} finally { PR = 1; } }
 // EFEKT C „Wybuch” (bez napisów): node podskakuje, ikona błyska na biało, licznik rang pulsuje; na płótnie nad ekranem: kula światła,
@@ -403,9 +407,11 @@ const nfxLoop = () => {
   N.parts = N.parts.filter(p => p.life > 0); N.parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy = p.vy * .95 + p.g; p.life--; cx.globalAlpha = Math.min(1, p.life / 25); cx.fillStyle = p.c; cx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, p.s, p.s); cx.globalAlpha = 1; });
   if (N.parts.length || N.rings.length || N.rays.length) requestAnimationFrame(nfxLoop); else { N.run = false; cx.clearRect(0, 0, W, H); }
 };
-export function nodeFx(el, big, col = '#e0483a') {
+// small = mały node: efekt o połowę mniejszy niż przy dużym nodzie (k jak dla dużego × 0,5), 60% iskier, bez trzęsienia planszy.
+export function nodeFx(el, big, col = '#e0483a', small = false) {
   if (!el || !el.offsetParent) return;
-  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = Math.max(.35, r.width / 96), rnd = (a, b) => a + Math.random() * (b - a);
+  if (small) big = false;
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = small ? Math.max(.25, r.width / 64) : Math.max(.35, r.width / 96), rnd = (a, b) => a + Math.random() * (b - a);
   // node: podskok, biały błysk, puls licznika rang
   el.animate([{ transform: 'translate(-50%,-50%) scale(.82)' }, { transform: 'translate(-50%,-50%) scale(1.22)', offset: .55 }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 320, easing: 'cubic-bezier(.3,1.8,.5,1)' });
   const fl = document.createElement('div'); fl.style.cssText = 'position:absolute;inset:0;border-radius:50%;background:#fff;pointer-events:none;z-index:2'; el.appendChild(fl);
@@ -417,6 +423,6 @@ export function nodeFx(el, big, col = '#e0483a') {
   N.rings.push({ x, y, r: 30 * k, vr: (big ? 8 : 6) * k, a: 1, glow: 1 }, { x, y, r: 48 * k, vr: (big ? 9 : 6) * k, a: .9, w: 6 * k, col: '#ffcc44' });
   setTimeout(() => { N.rings.push({ x, y, r: 48 * k, vr: (big ? 12 : 8) * k, a: .6, w: 3 * k, col: '#ffffff' }); if (!N.run) { N.run = true; requestAnimationFrame(nfxLoop); } }, 90);
   const nr = big ? 16 : 10; for (let i = 0; i < nr; i++) N.rays.push({ x, y, ang: i / nr * 6.28 + rnd(-.1, .1), r0: 40 * k, len: 0, max: rnd(90, big ? 230 : 150) * k, a: 1, w: 4 * k });
-  for (let i = 0; i < (big ? 80 : 35); i++) { const ang = rnd(0, 6.28), sp = rnd(3, big ? 13 : 8) * k; N.parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rnd(35, 70), s: Math.max(2, Math.round([3, 4][i % 2] * k)), c: ['#ffd84a', '#ff8a1a', '#fff1b8', col][i % 4], g: .12 * k }); }
+  for (let i = 0; i < (big ? 80 : 35) * (small ? .6 : 1); i++) { const ang = rnd(0, 6.28), sp = rnd(3, big ? 13 : 8) * k; N.parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rnd(35, 70), s: Math.max(2, Math.round([3, 4][i % 2] * k)), c: ['#ffd84a', '#ff8a1a', '#fff1b8', col][i % 4], g: .12 * k }); }
   if (!N.run) { N.run = true; requestAnimationFrame(nfxLoop); }
 }
