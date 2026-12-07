@@ -260,7 +260,7 @@ const NAV_ICO = { exp: 'ui/nav/nav_exp.png', dun: 'ui/nav/nav_dun.png', art: 'ma
 // CRAFTING: widoczny, gdy jest co wytworzyć – nauczony jakikolwiek Crafting Design (zwoje się nie liczą, są dostępne od początku).
 const fishNavOn = () => knowsDesign('rod') || hasRod() || !!(fishing.caught && Object.keys(fishing.caught).length);
 const craftNavOn = () => !!(fishing.designs && Object.keys(fishing.designs).some(k => fishing.designs[k]));
-const NAV_LOCK = { fish: () => !fishNavOn() && !UNLOCK(), craft: () => !craftNavOn() && !UNLOCK(), abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), best: () => !unl('best') };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – zawsze widoczne (wejście do lochu nadal od 10 poziomu, DUN.req); Bestiary – quest „Reach 20 Strength” (unl 'best')
+const NAV_LOCK = { fish: () => !fishNavOn() && !UNLOCK(), craft: () => !craftNavOn() && !UNLOCK(), abil: () => !unl('abil'), upg: () => !unl('upg'), cook: () => !unl('cook'), upgrade: () => !unl('tackle'), art: () => !unl('quests'), best: () => !unl('best') };   // Abilities, Passives, Quests + Artifacts, Tackle Upgrade, Cooking – nagrody za questy fabuły (unl w quests.js); Dungeons – zawsze widoczne (wejście do lochu nadal od 10 poziomu, DUN.req); Bestiary – quest „Reach Heavy Slash level 3”, Passives – quest „Reach 20 Strength” (unl 'best' / 'upg')
 function navLocks() {
   for (const k in NAV_LOCK) {
     const hide = NAV_LOCK[k](), b = document.querySelector(`#nav button[data-v="${k}"]`); if (b) b.hidden = hide;

@@ -225,15 +225,15 @@ const UT = 'materials/upgrade_token.png', DT = 'materials/dungeon_ticket.png', H
 const tok = n => ({ rw: n + ' Upgrade Token' + (n > 1 ? 's' : ''), rwIc: UT, mats: [['upgrade_token', n]] });
 const tix = n => ({ rw: n + ' Dungeon Tickets', rwIc: DT, mats: [['dungeon_ticket', n]] });
 export const STORY = [
-  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3 },   // Bestiary przeniesione na „Reach 20 Strength” (2026-12-07)
+  { g: 'Defeat 3 Lynx', ic: 'enemies/enemy_lynx.png', k: 'kill', mob: 'Lynx', n: 3 },   // Bestiary: „Reach Heavy Slash level 3” (2026-12-07)
   { g: 'Have 50 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 50, rw: 'Small Pouch', rwIc: 'materials/light_bag.png', bag: 'pouch' },   // bag = torba do plecaka za quest (BAGS w core.js, daje storySlots w quests.js)
   // nowy quest 3 (2026-12-07) – wstawiony w środek listy: stare zapisy przesuwa migracja mig1207 (core.js)
   { g: 'Reach level 3', ic: LV_IC, k: 'lvl', n: 3, un: 'Abilities', unl: 'abil' },
-  { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20, un: 'Bestiary', unl: 'best' },
+  { g: 'Reach 20 Strength', ic: 'ui/stat_str.png', k: 'str', n: 20, un: 'Passives', unl: 'upg' },   // Passives i Bestiary zamienione miejscami (2026-12-07)
   { g: 'Have 2 Wood', ic: 'materials/mat_wood.png', k: 'mat', mat: 'wood', n: 2, rw: 'Traveler Bag', rwIc: 'materials/light_bag.png', bag: 'traveler' },
   { g: 'Have 200 gold', ic: 'ui/ui_coin.png', k: 'gold', n: 200, rw: 'Stick and String Design', rwIc: 'materials/crafting_design.png', give: 'rodDesign' },   // give = projekt wędki (samouczek craftingu i łowienia)
   { g: 'Defeat Bear', ic: 'enemies/enemy_bear.png', k: 'kill', mob: 'Bear', n: 1, un: 'Quests', unl: 'quests' },   // razem z Quests odblokowuje Artifacts
-  { g: 'Reach Heavy Slash level 3', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 3, un: 'Passives', unl: 'upg' },
+  { g: 'Reach Heavy Slash level 3', ic: 'skills/abilities/ab_overhead.png', k: 'ablv', ab: 'overhead', n: 3, un: 'Bestiary', unl: 'best' },
   { g: 'Reach level 10', ic: LV_IC, k: 'lvl', n: 10, un: 'Fight Speed 2x', unl: 'spd15', unIc: 'ui/ft_time.png' },   // przyspieszenie walki (dawniej 2 Dungeon Tickets)
   { g: 'Catch 20 Crucian Carp', ic: 'fish/fish_carp.png', k: 'fish', fish: 'fish_carp', n: 20, un: 'Tackle Upgrade', unl: 'tackle' },   // 20 karasi = ulepszenie wędki i haczyka (po 10)
   { g: 'Reach 500 health', ic: HP_IC, k: 'hp', n: 500, rw: 'Adventurer Bag', rwIc: 'materials/light_bag.png', bag: 'adventurer' },   // dawniej Cooking (Cooking odblokowuje teraz pierwszy przepis z ryby)
