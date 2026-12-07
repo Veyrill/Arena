@@ -144,6 +144,10 @@ const GRAVE_FX = { Skeleton: { hp: 230, min: 18, max: 24, arm: 11, crit: 5 }, 'S
 LOCS[1].mobs.forEach(m => { if (GRAVE_FX[m.n]) m.fx = GRAVE_FX[m.n]; });
 // Lynx (2026-12-06): stałe HP = 45 (fhp – bez mnożników, jak fx), także w walce samouczka; obrażenia, Armor i reszta dalej ze wzoru
 LOCS[0].mobs.find(m => m.n === 'Lynx').fhp = 45;
+// STAŁE XP (2026-12-07, fxp – zamiast wzoru xpWin, potem kara za słabszego przeciwnika w xpOf): Lynx 21 → 12 (przeciwnik z samouczka nie może być
+// najlepszym XP na minutę – wcześniej bił Boara), Bear 91 → 120 (boss Forest i pierwsze wyzwanie ma się opłacać)
+LOCS[0].mobs.find(m => m.n === 'Lynx').fxp = 12;
+LOCS[0].mobs.find(m => m.n === 'Bear').fxp = 120;
 // RUCHY SPECJALNE PRZECIWNIKA (2026-12-05): ruch w swojej turze nr `turn`, potem co `every` tur (liczą się tylko tury, w których przeciwnik działa – ogłuszenie się nie liczy)
 // każdy ruch zapowiadany `warn` tur wcześniej na tabliczce pod paskiem HP wroga (odliczanie 3 → 2 → 1); ruchy jednego przeciwnika ustawiamy tak, żeby zapowiedzi się nie nakładały
 // Bear (boss Forest) – cykl co 6 tur: Double Swipe 4, Dread Howl 7, Double Swipe 10, Dread Howl 13… (1. tura bez zapowiedzi)   Boar – na razie bez ruchów

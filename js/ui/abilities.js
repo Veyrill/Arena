@@ -12,10 +12,15 @@ import { attackSnd, getVol, levelUpSnd, readySnd, setVol, shineFx } from '../ski
 import { getMusVol, setMusVol } from '../music.js';
 // KUPOWANIE STATYSTYK: cena wielomianowa 15 + 3 × n² (n = ile razy ta statystyka była już kupiona): 15, 18, 27, 42, 63 … 10. ≈ 315, 20. ≈ 1215, 30. ≈ 2715
 const cost = k => 15 + 3 * up[k] ** 2;
-// XP za przeciwnika: (poziom×20+10) × 0.7 (Lynx = 21)
+// XP za przeciwnika: (poziom×20+10) × 0.7, wyjątki ze stałym XP (fxp): Lynx 12, Bear 120
 // XP ZA PRZECIWNIKA: m.l × 20 + 10 (xpWin w data.js) × XP_MUL 0.7 – liczbę walk na awans ustawia krzywa xpNeedOf (data.js)
 const XP_MUL = 0.7;   // XP z przeciwników −30% (2026-12-01); próg awansu (xpNeedOf) bez zmian, więc na poziom trzeba ok. 43% więcej walk
-const xpOf = m => Math.round(xpWin(m.l) * XP_MUL);   // także w DEV (Lynx = 21 XP)
+// KARA ZA SŁABSZEGO PRZECIWNIKA (2026-12-07): przeciwnik 2+ poziomy niżej od postaci daje mniej XP – −20% za każdy poziom różnicy
+// (2 poziomy niżej = 60%, 3 = 40%, 4 i więcej = 20%, nie mniej); przeciwnik 1 poziom niżej, równy lub wyższy – pełne XP. Działa też w lochach.
+const XP_LOW_FROM = 2, XP_LOW_STEP = 0.2, XP_LOW_MIN = 0.2;
+const xpLowMul = (m, lvl = me.lvl) => { const d = lvl - m.l; return d < XP_LOW_FROM ? 1 : Math.max(XP_LOW_MIN, 1 - XP_LOW_STEP * d); };
+// fxp = stałe XP z data.js (Lynx 12, Bear 120) zamiast wzoru; lvl = poziom postaci (symulator awansów podaje własny)
+const xpOf = (m, lvl = me.lvl) => Math.max(1, Math.round((m.fxp ?? xpWin(m.l) * XP_MUL) * xpLowMul(m, lvl)));   // także w DEV
 // WARTOŚĆ przedmiotu (sprzedaż, Value w dymku) = 50% wartości bazowej (priceBase); sklep liczy cenę od wartości bazowej, więc ceny w sklepie bez zmian
 const priceBase = i => i.val !== undefined ? i.val : Math.round((4 + me.lvl * 5) * RAR[i.r][1] ** 2);
 const price = i => Math.max(1, Math.round(priceBase(i) * 0.5));

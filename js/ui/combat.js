@@ -455,7 +455,7 @@ function simTypical(L, dw = 0) {
     const mobs = LOCS.flatMap(l => l.mobs), farm = l => mobs.filter(m => m.l <= l).pop() || mobs[0];
     // walki i złoto do poziomu L (zawsze najlepszy przeciwnik do danego poziomu – tak jak w Min to level up)
     let gold = 0, fights = 0; const cum = [0, 0];
-    for (let l = 1; l < L; l++) { const m = farm(l), f = xpNeed(l) / xpOf(m); fights += f; gold += f * m.l * 3; cum[l + 1] = fights; }
+    for (let l = 1; l < L; l++) { const m = farm(l), f = xpNeed(l) / xpOf(m, l); fights += f; gold += f * m.l * 3; cum[l + 1] = fights; }
     for (const k of Object.keys(up)) up[k] = 0;
     for (;;) { const k = ['str', 'dex', 'con'].sort((a, b) => up[a] - up[b])[0], c = cost(k); if (gold < c) break; gold -= c; up[k]++; me[k]++; }
     // sprzęt: dropy z kolejnych walk (fights = wygrane do poziomu L; walka nr j odbywa się na poziomie lvAt(j))
