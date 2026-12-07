@@ -191,8 +191,9 @@ const skillRefund = () => ((upgTree.centerHp ? 1 : 0) + UPG.reduce((a, n) => a +
 window.buyNode = id => {
   if (panMoved || busy) return;
   const node = UPG.find(n => n.id === id), T = upgTree.nodes;
-  // wymagany wymaksowany poprzedni node, brak zablokowanych (ph), ranga poniżej maksimum, co najmniej 1 skill point
-  if (!node || node.ph || isMaxed(id) || !reqOk(node) || me.sp < SKILL_COST) return;
+  // wymagany wymaksowany poprzedni node, ranga poniżej maksimum, co najmniej 1 skill point
+  // nody bez działania (ph: „Coming soon” i puste „Locked”) też przyjmują punkty – na razie bez efektu, ranga się zapisuje
+  if (!node || isMaxed(id) || !reqOk(node) || me.sp < SKILL_COST) return;
   me.sp -= SKILL_COST;
   T[id] = (T[id] || 0) + 1;   // +1 ranga
   render();

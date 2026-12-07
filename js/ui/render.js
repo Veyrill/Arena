@@ -424,7 +424,8 @@ function render() {
   const corners = [];   // (dawniej zablokowany róg – przy jednej gałęzi niepotrzebny)   // zablokowany róg (lewa góra); prawy dół i lewy dół zajęły nowe odnogi
   const lockTip = '<b>Locked</b><br>Coming in future updates';
   // node jest dostępny dopiero po kupieniu poprzedniego (req), przy wystarczającej ilości złota
-  const nst = n => isMaxed(n.id) ? 'bought' : (n.ph || !reqOk(n) || me.sp < SKILL_COST || busy) ? (T[n.id] ? 'bought' : 'disabled') : 'avail';
+  // nody ph („Coming soon” / „Locked”) też można kupić (bez efektu) – liczy się tylko wymaganie, ranga i skill pointy
+  const nst = n => isMaxed(n.id) ? 'bought' : (!reqOk(n) || me.sp < SKILL_COST || busy) ? (T[n.id] ? 'bought' : 'disabled') : 'avail';
   const ln = (a, b, cls) => `<line x1="${X + a.x}" y1="${Y + a.y}" x2="${X + b.x}" y2="${Y + b.y}" class="upg-line ${cls}"></line>`;
   // MACKI: linie od finałów do Torment oplatają dwie splecione, fioletowe macki (sinusoidy po obu stronach linii,
   // zbiegające się przy końcach). Przygaszone, dopóki Torment nie jest kupiony; po zakupie świecą.
@@ -480,9 +481,9 @@ function render() {
   // wyraźnie oddzielona sekcja "Next rank:", koszt na zielono (tylko gdy można jeszcze dokupić)
   const tipOf = n => {
     // nowy skill bez działania (soon): nazwa, ranga, opis 1. rangi i szary dopisek „Coming soon”
-    if (n.soon) return skTitle(n.n) + (n.k === 'b' ? skRank(`Rank 0/${n.max || 1}`) : '') + skDesc(descAt(n, 1)) + `<div style='margin-top:12px;color:#a39880'>Coming soon</div>`;
-    // łącznik między ścieżkami (placeholder): „Locked” + wymaganie – oba sąsiednie skille wymaksowane
-    if (n.ph) return n.reqN === 2 && n.reqAny ? lockTip + `<br><br>Requires: ${n.reqAny.map(id => (P0[id] || {}).n).join(' and ')} (max rank)` : lockTip;
+    if (n.soon) return skTitle(n.n) + (n.k === 'b' ? skRank(`Rank ${rankOf(n.id)}/${n.max || 1}`) : '') + skDesc(descAt(n, 1)) + `<div style='margin-top:12px;color:#a39880'>Coming soon</div>` + (isMaxed(n.id) ? '' : skCost);
+    // pusty „Locked” (bez działania): ranga + koszt; łącznik między ścieżkami – dodatkowo wymaganie (oba sąsiednie skille wymaksowane)
+    if (n.ph) return (n.reqN === 2 && n.reqAny ? lockTip + `<br><br>Requires: ${n.reqAny.map(id => (P0[id] || {}).n).join(' and ')} (max rank)` : lockTip) + `<br>Rank ${rankOf(n.id)}/${n.max || 1}` + (isMaxed(n.id) ? '' : skCost);
     const r = rankOf(n.id), mx = n.max || 1, big = n.k === 'b';
     // etykieta w prawym górnym rogu dymka: "Debuff" (fioletowa – Sunder, Withering, Curse of the Void) albo "Buff" (zielona – Terror)
     const lab = n.debuff ? ['Debuff', '#c58bff'] : n.buff ? ['Buff', '#5fcf70'] : null;
@@ -500,8 +501,8 @@ function render() {
     // licznik rang (np. 1/3, 1/1) w prawym dolnym rogu każdego dużego noda: ciemne tło, wyraźna obwódka;
     // złoty = wymaksowany, biały = częściowo kupiony, szary = nic nie kupione
     const rk = rankOf(n.id), mx = n.max || 1, bcol = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880';
-    // WARRIOR: licznik rang (.rk, np. 1/3) pod dużym nodem – także przy „Coming soon”, bez pustych „Locked”
-    const badge = fan ? (n.k === 'b' && (!n.ph || n.soon) ? `<div class="rk">${rk}/${mx}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
+    // WARRIOR: licznik rang (.rk, np. 1/3) pod każdym dużym nodem – także przy „Coming soon” i pustych „Locked”
+    const badge = fan ? (n.k === 'b' ? `<div class="rk">${rk}/${mx}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
     return `<div class="${ncls(n, st)}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph && !n.soon ? '' : n.ic}</span>${badge}</div>`;
   }).join('') + corners.map(([x, y]) => `<div class="upg-node disabled" style="left:${X + x}px;top:${Y + y}px" data-tip="${lockTip}"><span class="ic"></span></div>`).join('');
   const centerState = isBought ? 'bought' : (me.sp < SKILL_COST || busy ? 'disabled' : 'avail');
