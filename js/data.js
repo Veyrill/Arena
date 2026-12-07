@@ -860,7 +860,7 @@ export const upgPos = n => {
   // Obecne skille ścieżki stoją po kolei od Blade Control (romb bierze 2 kolejne); wolne miejsca = zablokowane nody „Locked” (ph, bez ikony).
   // Odległości (px): odstęp nodów STEP 285, odsunięcie rombu / pętli OFF 165, Blade Control y = -765, szczyt y = -3450.
   {
-    const STEP = 285, OFF = 165, BCY = -765, APEX = [0, -3450];
+    const STEP = 285, OFF = 165, BCY = -765, APEX = [0, -3450], DIA = 2;   // DIA = odcinek ścieżki zamieniony w drugi romb (node 2 → node 3)
     const get = id => W.find(q => q.id === id);
     const ph = (id, pt) => { W.push({ id, br: 'warrior', pt, x: 0, y: 0, par: [], k: 'b', ic: '', n: 'Locked', d: 'Coming in future updates', eff: {}, max: 3, ph: 1 }); return id; };
     // START DRZEWKA (makieta mockups/drzewko-start, układ B): romb 6 nodów – Fortitude → Determination / Mounting Fury →
@@ -899,6 +899,18 @@ export const upgPos = n => {
         const id = ph(`${p.P}_l${i}`, p.pt); Object.assign(get(id), { x: (A.x + B.x) / 2 + qx * OFF * k, y: (A.y + B.y) / 2 + qy * OFF * k, par: [A.id] });
         B.par.push(id);   // pętla wraca do ścieżki w nodzie i+1
       });
+      // DRUGI ROMB (makieta użytkownika, grudzień 2026): odcinek DIA → DIA+1 każdej ścieżki to romb z dwóch zablokowanych nodów po obu stronach
+      // (wychodzą z noda DIA i schodzą się w DIA+1), bez bezpośredniej linii środkiem. Istniejąca pętla na tym odcinku zostaje jako jeden bok.
+      {
+        const i = DIA, A = get(slot[i][0]), B = get(slot[i + 1][0]), l = Math.hypot(B.x - A.x, B.y - A.y), qx = -(B.y - A.y) / l, qy = (B.x - A.x) / l;
+        const side = id => Math.sign((get(id).x - (A.x + B.x) / 2) * qx + (get(id).y - (A.y + B.y) / 2) * qy);
+        const have = B.par.filter(id => id !== A.id && get(id).par[0] === A.id);   // pętle już stojące na tym odcinku
+        [1, -1].filter(sd => !have.some(id => side(id) === sd)).forEach(sd => {
+          const id = ph(`${p.P}_m${i}${sd > 0 ? 'a' : 'b'}`, p.pt); Object.assign(get(id), { x: (A.x + B.x) / 2 + qx * OFF * sd, y: (A.y + B.y) / 2 + qy * OFF * sd, par: [A.id] });
+          B.par.push(id);
+        });
+        B.par = B.par.filter(id => id !== A.id);   // bez linii środkiem rombu
+      }
       p.end = prev[0];
     });
     Object.assign(get('wg_cap'), { x: APEX[0], y: APEX[1], par: PATHS.map(p => p.end) });   // Endure na wspólnym szczycie
