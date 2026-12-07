@@ -375,3 +375,48 @@ const SK = {
     k.at(800, () => knock(k, 18)); k.at(950, () => { stunStars(k); icon(k, k.fm, 'skills/curses/debuff_stun', 1100); });
     return { hits: [800], end: 1150 }; }
 };
+
+// ---------- PASSIVES: KUPNO RANGI NODA (makieta mockups/klik-skilla/dzwieki-s3.html, wybrane 2026-12-07) ----------
+// DŹWIĘK S3.4 „Krótki i suchy”: szybkie „puf” + krótki czysty dźwięk (wyżej z każdą rangą), mało pogłosu – nie męczy przy klikaniu wielu nodów;
+// wymaksowanie = twarde „bum” z trzaskiem i krótki akord. Wysokość losowa ±6% (jak przyciski).
+export function nodeSnd(r, big) { if (!on()) return; try { PR = 1 + (Math.random() - .5) * .12;
+  if (big) { wTone('sine', 110, 35, .35, .9); hiss(.12, .4, 4000, 800, 'highpass', .7); hiss(.3, .25, 800, 100, 'lowpass', .7); [784, 1175, 1568].forEach((f, i) => wTone('sine', f, 0, .45, .08, .04 + i * .025, .15)); }
+  else { wTone('sine', 180, 70, .1, .5); hiss(.06, .14, 2500, 900, 'bandpass', .8); wTone('sine', [1175, 1319, 1568][r - 1] || 1568, 0, .18, .09, .02, .12); }
+} catch (e) {} finally { PR = 1; } }
+// EFEKT C „Wybuch” (bez napisów): node podskakuje, ikona błyska na biało, licznik rang pulsuje; na płótnie nad ekranem: kula światła,
+// dwie fale (złota, biała), promienie gwiazdy i kolorowe iskry (kwadraty, lekka grawitacja). big = wymaksowanie: więcej wszystkiego + trzęsienie planszy.
+// Płótno (position:fixed, cały ekran, bez klikania) tworzone raz; pętla rysowania działa tylko, gdy są cząstki. Rozmiar efektu × przybliżenie planszy (k).
+let NFX = null;
+const nfxCanvas = () => {
+  if (NFX) return NFX;
+  const c = document.createElement('canvas'); c.id = 'node-fx'; c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9000';
+  document.body.appendChild(c); NFX = { c, cx: c.getContext('2d'), parts: [], rings: [], rays: [], run: false }; return NFX;
+};
+const nfxLoop = () => {
+  const N = NFX, { c, cx } = N, dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  N.rings = N.rings.filter(g => g.a > .02); N.rings.forEach(g => { g.r += g.vr; g.vr *= .93; g.a *= g.glow ? .88 : .94;
+    if (g.glow) { const gr = cx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r); gr.addColorStop(0, `rgba(255,255,255,${g.a})`); gr.addColorStop(.5, `rgba(255,233,160,${g.a * .6})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(g.x, g.y, g.r, 0, 6.28); cx.fill(); }
+    else { cx.globalAlpha = g.a; cx.strokeStyle = g.col; cx.lineWidth = g.w; cx.beginPath(); cx.arc(g.x, g.y, g.r, 0, 6.28); cx.stroke(); cx.globalAlpha = 1; } });
+  N.rays = N.rays.filter(r => r.a > .03); N.rays.forEach(r => { r.len += (r.max - r.len) * .25; r.a *= .9; cx.globalAlpha = r.a; cx.strokeStyle = '#fff6c8'; cx.lineWidth = r.w; cx.beginPath(); cx.moveTo(r.x + Math.cos(r.ang) * r.r0, r.y + Math.sin(r.ang) * r.r0); cx.lineTo(r.x + Math.cos(r.ang) * r.len, r.y + Math.sin(r.ang) * r.len); cx.stroke(); cx.globalAlpha = 1; });
+  N.parts = N.parts.filter(p => p.life > 0); N.parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy = p.vy * .95 + p.g; p.life--; cx.globalAlpha = Math.min(1, p.life / 25); cx.fillStyle = p.c; cx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, p.s, p.s); cx.globalAlpha = 1; });
+  if (N.parts.length || N.rings.length || N.rays.length) requestAnimationFrame(nfxLoop); else { N.run = false; cx.clearRect(0, 0, W, H); }
+};
+export function nodeFx(el, big, col = '#e0483a') {
+  if (!el || !el.offsetParent) return;
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = Math.max(.35, r.width / 96), rnd = (a, b) => a + Math.random() * (b - a);
+  // node: podskok, biały błysk, puls licznika rang
+  el.animate([{ transform: 'translate(-50%,-50%) scale(.82)' }, { transform: 'translate(-50%,-50%) scale(1.22)', offset: .55 }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 320, easing: 'cubic-bezier(.3,1.8,.5,1)' });
+  const fl = document.createElement('div'); fl.style.cssText = 'position:absolute;inset:0;border-radius:50%;background:#fff;pointer-events:none;z-index:2'; el.appendChild(fl);
+  fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }).finished.then(() => fl.remove());
+  const rk = el.querySelector('.rk'); if (rk) rk.animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.6)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 300 });
+  if (big) { const tc = document.getElementById('treeContainer'); if (tc) tc.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: i === 5 ? 'none' : `translate(${(i % 2 ? -1 : 1) * 4}px,${(i % 3 - 1) * 2}px)` })), { duration: 280, easing: 'steps(6)' }); }
+  // płótno: kula światła, fale, promienie, iskry
+  const N = nfxCanvas();
+  N.rings.push({ x, y, r: 30 * k, vr: (big ? 8 : 6) * k, a: 1, glow: 1 }, { x, y, r: 48 * k, vr: (big ? 9 : 6) * k, a: .9, w: 6 * k, col: '#ffcc44' });
+  setTimeout(() => { N.rings.push({ x, y, r: 48 * k, vr: (big ? 12 : 8) * k, a: .6, w: 3 * k, col: '#ffffff' }); if (!N.run) { N.run = true; requestAnimationFrame(nfxLoop); } }, 90);
+  const nr = big ? 16 : 10; for (let i = 0; i < nr; i++) N.rays.push({ x, y, ang: i / nr * 6.28 + rnd(-.1, .1), r0: 40 * k, len: 0, max: rnd(90, big ? 230 : 150) * k, a: 1, w: 4 * k });
+  for (let i = 0; i < (big ? 80 : 35); i++) { const ang = rnd(0, 6.28), sp = rnd(3, big ? 13 : 8) * k; N.parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: rnd(35, 70), s: Math.max(2, Math.round([3, 4][i % 2] * k)), c: ['#ffd84a', '#ff8a1a', '#fff1b8', col][i % 4], g: .12 * k }); }
+  if (!N.run) { N.run = true; requestAnimationFrame(nfxLoop); }
+}

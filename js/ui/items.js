@@ -11,6 +11,7 @@ import { xpNeedOf, makeFixed, CRAFT_EQ, CRAFT_EQ_CH, CRAFT_EQ_CH_LOC, ACTS, ACT_
 import { ENEMY_HP, HP_MUL, buffDexEnd, buffStrEnd, busy, currentZoom, der, eact, fishing, foodBuff, inv, locUnlocked, me, mstats, panMoved, panX, panY, setPanX, setPanY, setView, upgTree, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, hasRod } from '../fishing.js';
 import { armorRed } from '../combat.js';
+import { nodeFx, nodeSnd } from '../skillfx.js';   // efekt i dźwięk kupna rangi w Passives
 // OBRAŻENIA BRONI: średnia = (5 + poziom × 1.5) × 1.3 × losowo 0.8–1.2; ROZRZUT losowy: max = min × 1.05…1.9
 // (np. 34-36 albo 34-65 przy tym samym poziomie). Średnia nie zależy od rozrzutu – wąska broń ma wyższe minimum, szeroka niższe.
 function wpnDmg(lvl) { const avg = (5 + lvl * 1.5) * 1.3 * 0.9 * R(0.8, 1.2),   /* ×0.9: broń −10% obrażeń (poza bronią z lochów) */ k = R(1.05, 1.9), mn = 2 * avg / (1 + k); return [Math.max(1, Math.round(mn)), Math.max(2, Math.round(mn * k))]; }   // deklaracja funkcji – dostępna też w migracji na górze pliku
@@ -172,6 +173,7 @@ window.buyUpg = (id) => {
     upgTree.nodes[id] = 1;
   }
   render();
+  nodeBuyFx(id === 'centerHp' ? 'center' : id, 1, true);   // Fortitude ma 1 rangę – od razu wymaksowany
 };
 
 // czy węzeł jest kupiony; 'center' = "Surprise Attack" (trzymane osobno w upgTree.centerHp)
@@ -197,7 +199,14 @@ window.buyNode = id => {
   me.sp -= SKILL_COST;
   T[id] = (T[id] || 0) + 1;   // +1 ranga
   render();
+  nodeBuyFx(id, T[id], isMaxed(id), node.pt);
 };
+// EFEKT KUPNA RANGI (skillfx.js): wybuch C na nodzie w kolorze ścieżki + dźwięk S3.4; big = wymaksowany (mocniejszy efekt i dźwięk)
+const NODE_COL = { war: '#e3b452', ber: '#e0483a', exe: '#a35ae0', gua: '#4f96e8' };   // jak FAN_COL w render.js
+function nodeBuyFx(id, rank, big, pt) {
+  nodeSnd(rank, big);
+  const el = document.querySelector(`#treeContent [data-id="${id}"]`); if (el) nodeFx(el, big, NODE_COL[pt] || NODE_COL.war);
+}
 
 const NAV = [['exp', 'Expedition'], ['art', 'Artifacts'], ['craft', 'Crafting'], ['upg', 'Passives'], ['abil', 'Abilities'], ['dun', 'Dungeons'], ['best', 'Bestiary'], ['fish', 'Fishing'], ['upgrade', 'Tackle Upgrade'], ['cook', 'Cooking'], ['set', 'Settings']];   // Tackle = sprzęt wędkarski (wędka + haczyk)
 // spDot: czerwona kropka przy zakładce Skills, gdy są skill pointy do wydania. Znika po najechaniu myszką,
