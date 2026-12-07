@@ -911,6 +911,14 @@ export const upgPos = n => {
       [A.x, A.y, A.par, A.pi, B.x, B.y, B.par, B.pi] = [B.x, B.y, B.par.map(sw), B.pi, A.x, A.y, A.par.map(sw), A.pi];
       W.forEach(q => { if (q !== A && q !== B) q.par = q.par.map(sw); });
     }
+    // ZAMIANA MIEJSC (2026-12-07): Reinforcements idzie do Berserkera (miejsce Unstoppable, 3. punkt ścieżki), Unstoppable („Coming soon”)
+    // do startowego rombu (prawy górny, między Mounting Fury a Blade Control). Skille, opisy i efekty bez zmian; zamiana pozycji,
+    // rodziców, numeru punktu (pi) i ścieżki (pt = kolor linii i statystyka małych nodów); nody wychodzące z jednego wychodzą z drugiego.
+    {
+      const A = get('wt_rf'), B = get('wb_t2_2'), sw = id => id === A.id ? B.id : id === B.id ? A.id : id;
+      [A.x, A.y, A.par, A.pi, A.pt, B.x, B.y, B.par, B.pi, B.pt] = [B.x, B.y, B.par.map(sw), B.pi, B.pt, A.x, A.y, A.par.map(sw), A.pi, A.pt];
+      W.forEach(q => { if (q !== A && q !== B) q.par = q.par.map(sw); });
+    }
   }
   // MAŁE NODY: na każdej linii rodzic → dziecko jeden mały node w połowie wolnego odcinka (między krawędziami ikon: duże 96 px, Fortitude 96 px).
   // Statystyka: Berserker Dexterity, Executioner Strength, Guardian Vitality; pień na zmianę (Strength / Dexterity / Vitality), linia od Fortitude: Vitality.
@@ -921,7 +929,7 @@ export const upgPos = n => {
   // WSPÓLNY MAŁY NODE na skrzyżowaniu skosów startu (Determination → Reinforcements i Mounting Fury → Steady Swing): jeden czerwony plus
   // (Lesser Vitality) w punkcie przecięcia; wychodzi z Determination lub Mounting Fury (wystarczy jeden), prowadzi do Steady Swing i Reinforcements
   const XID = 'ws_t_x_war', XA = W.find(q => q.id === 'wt_det'), XB = W.find(q => q.id === 'wt_mf');
-  const XSH = { wt_ss: 'wt_mf', wt_rf: 'wt_det' };   // dziecko: rodzic, którego skos idzie przez wspólny node
+  const XSH = { wt_ss: 'wt_mf', wb_t2_2: 'wt_det' };   // dziecko: rodzic, którego skos idzie przez wspólny node (wb_t2_2 = Unstoppable na miejscu Reinforcements)
   W.push({ id: XID, br: 'warrior', pt: 'war', from: XA.id, fromX: [XB.id], reqAny: [XA.id, XB.id], reqN: 1, x: r4((XA.x + XB.x) / 2), y: r4((XA.y + W.find(q => q.id === 'wt_ss').y) / 2), k: 's', ic: RIC(PLUS.con[0]), n: 'Lesser ' + PLUS.con[1], d: '+3 ' + PLUS.con[1], eff: { con: 3 } });
   W.slice().forEach(B => {
     if (B.id === XID) return;
