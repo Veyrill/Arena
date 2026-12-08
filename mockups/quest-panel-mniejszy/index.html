@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Mniejszy panel questa – warianty</title>
+<style>
+@font-face{font-family:m6x11;src:url(../../assets/fonts/m6x11.ttf)}
+html,body{margin:0;background:#141210;color:#f0e6d2;font:20px/1.2 m6x11,monospace;overflow:hidden}
+#bar{position:fixed;top:0;left:0;right:0;height:44px;display:flex;gap:10px;align-items:center;padding:0 14px;background:#2a231a;border-bottom:2px solid #4a4038;z-index:2}
+#bar button{font:inherit;color:#f0e6d2;background:#3a3026;border:2px solid #000;box-shadow:0 0 0 2px #6b5a44;padding:4px 12px;cursor:pointer}
+#bar button.on{background:#5c7a3a}
+#bar span{color:#c9bca4;margin-left:12px}
+#stage{position:absolute;top:46px;left:0;transform-origin:0 0}
+iframe{width:1920px;height:1080px;border:0;display:block;background:#000}
+</style></head><body>
+<div id="bar">
+  <b style="color:#ffd36b">Panel questa:</b>
+  <button data-v="0">Obecny</button><button data-v="A">A – mapa rośnie</button><button data-v="B">B – karty na środku</button><button data-v="C">C – quest pod mapą</button><button data-v="D">D – kompakt</button>
+  <span id="opis"></span>
+</div>
+<div id="stage"><iframe id="g"></iframe></div>
+<script>
+// MAKIETA (2026-12-08): prawdziwa gra (układ New, slot 1) w ramce 1920×1080; wariant panelu questa (#v-story) doklejany jako CSS – kod gry bez zmian
+const OPIS = { 0: 'Teraz: 539 px wysokości, treść 190 px.',
+  A: 'Quest 280 px. Panel krain zabiera resztę miejsca, karty zostają u góry.',
+  B: 'Quest 280 px. Panel krain zabiera resztę miejsca, karty wyśrodkowane w pionie.',
+  C: 'Quest 280 px tuż pod krainami, wolne tło pod spodem (nad paskiem XP).',
+  D: 'Quest 220 px, mniejsza ramka z przeciwnikiem (96 px) i ciaśniejszy tekst. Krainy rosną, karty na środku.' };
+const Q = 'body.lay-new #mcol>#v-story#v-story';
+const CSS = {
+  A: `${Q}{flex:0 0 280px;height:280px} body.lay-new #mcol>#v-exp{flex:1 1 auto}`,
+  B: `${Q}{flex:0 0 280px;height:280px} body.lay-new #mcol>#v-exp{flex:1 1 auto;display:flex;flex-direction:column} body.lay-new #v-exp #body-exp{flex:1;display:flex;flex-direction:column;justify-content:center}`,
+  C: `${Q}{flex:0 0 280px;height:280px} body.lay-new #mcol>#v-exp{flex:0 0 auto}`,
+  D: `${Q}{flex:0 0 220px;height:220px} body.lay-new #mcol>#v-exp{flex:1 1 auto;display:flex;flex-direction:column} body.lay-new #v-exp #body-exp{flex:1;display:flex;flex-direction:column;justify-content:center}
+      #v-story .sbox{width:112px!important;height:112px!important} #v-story .sbox img{width:96px!important;height:96px!important}
+      #v-story .sq{grid-template-columns:112px 520px!important;gap:32px!important} #v-story .stx{gap:10px!important}`
+};
+const g = document.getElementById('g'); let cur = 'A';
+try { sessionStorage.setItem('arena_slot', '1'); localStorage.setItem('arena_layout', 'new'); } catch (e) {}
+g.src = '../../index.html';
+function apply() {
+  const d = g.contentDocument; if (!d || !d.getElementById('v-story')) return setTimeout(apply, 300);
+  d.getElementById('qmk-css')?.remove();
+  document.querySelectorAll('#bar button').forEach(b => b.classList.toggle('on', b.dataset.v === cur)); document.getElementById('opis').textContent = OPIS[cur];
+  if (cur === '0') return;
+  const st = d.createElement('style'); st.id = 'qmk-css'; st.textContent = CSS[cur]; d.head.append(st);
+}
+g.addEventListener('load', () => setTimeout(apply, 1200));
+document.querySelectorAll('#bar button').forEach(b => b.onclick = () => { cur = b.dataset.v; apply(); });
+const fit = () => { const k = Math.min(1, innerWidth / 1920, (innerHeight - 46) / 1080); document.getElementById('stage').style.transform = `scale(${k})`; }; addEventListener('resize', fit); fit();
+</script>
+</body></html>
