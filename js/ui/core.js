@@ -21,7 +21,9 @@ const weaponSprite = i => WEAPON_SPRITES.includes(i.ic) ? i.ic : /Axe/.test(i.na
 const AMULET_SPRITES = ['amulet_emerald', 'amulet_frost', 'amulet_ruby'];
 // Grafiki zbroi w assets/armor (nazwy plików bez .png) – pixel art 16×16, jak reszta przedmiotów.
 // AKT 1: pixel art 16×16 (plik 64×64); grafika wynika z nazwy zbroi (Tunic / Chainmail / Cuirass), stare zapisy też dostają nową grafikę wg nazwy.
-const ARMOR_SPRITES = ['armor_tunic', 'armor_chainmail', 'armor_cuirass', 'armor_plate', 'armor_scale', 'armor_brigandine'];   // akt 2: Plate Armor / Scale Mail / Brigandine
+const ARMOR_SPRITES = ['armor_tunic', 'armor_chainmail', 'armor_cuirass', 'armor_vest', 'armor_hide', 'armor_studded', 'armor_tabard', 'armor_lamellar', 'armor_breastplate', 'armor_plate', 'armor_scale', 'armor_brigandine'];   // akt 1 (+6 nowych 2026-12-08) i akt 2: Plate Armor / Scale Mail / Brigandine
+// nazwa → grafika dla zbroi bez pola ic (nowe wyglądy aktu 1)
+const ARMOR_BY_NAME = [[/Leather Vest/, 'armor_vest'], [/Hide Armor/, 'armor_hide'], [/Studded Leather/, 'armor_studded'], [/Tabard/, 'armor_tabard'], [/Lamellar/, 'armor_lamellar'], [/Breastplate/, 'armor_breastplate']];
 // Grafiki hełmów w assets/helm – AKT 1, pixel art 16×16; grafika wg nazwy (Hood / Cap / Helmet), stare zapisy (tile000…) też wg nazwy.
 const HELM_SPRITES = ['helm_hood', 'helm_cap', 'helm_helmet', 'helm_kettle', 'helm_fur', 'helm_wolf', 'helm_coif', 'helm_circlet', 'helm_nasal', 'helm_bucket', 'helm_knight', 'helm_drake', 'helm_shadow'];   // akt 1 (+7 nowych 2026-12-08) i akt 2: Knight / Drake / Shadow Helm
 // nazwa → grafika dla przedmiotów bez pola ic; nowe nazwy sprawdzane przed /Hood/ i /Cap/ (Wolf Hood to nie Hood)
@@ -34,7 +36,7 @@ const TRINKET_SPRITES = ['trinket_chalice', 'trinket_stone', 'trinket_clover'];
 const trinketSprite = i => TRINKET_SPRITES.includes(i.ic) ? i.ic : /Chalice/.test(i.name || '') ? 'trinket_chalice' : /Clover/.test(i.name || '') ? 'trinket_clover' : 'trinket_stone';
 const ringSprite = i => RING_SPRITES.includes(i.ic) ? i.ic : /Band/.test(i.name || '') ? 'ring_band' : /Signet/.test(i.name || '') ? 'ring_signet' : 'ring_ring';
 const helmSprite = i => HELM_SPRITES.includes(i.ic) ? i.ic : (HELM_BY_NAME.find(([re]) => re.test(i.name || '')) || [])[1] || (/Knight Helm/.test(i.name || '') ? 'helm_knight' : /Drake Helm/.test(i.name || '') ? 'helm_drake' : /Shadow Helm/.test(i.name || '') ? 'helm_shadow' : /Hood/.test(i.name || '') ? 'helm_hood' : /Cap/.test(i.name || '') ? 'helm_cap' : 'helm_helmet');
-const armorSprite = i => ARMOR_SPRITES.includes(i.ic) ? i.ic : /Plate Armor/.test(i.name || '') ? 'armor_plate' : /Scale Mail/.test(i.name || '') ? 'armor_scale' : /Brigandine/.test(i.name || '') ? 'armor_brigandine' : /Chainmail/.test(i.name || '') ? 'armor_chainmail' : /Cuirass/.test(i.name || '') ? 'armor_cuirass' : 'armor_tunic';
+const armorSprite = i => ARMOR_SPRITES.includes(i.ic) ? i.ic : (ARMOR_BY_NAME.find(([re]) => re.test(i.name || '')) || [])[1] || (/Plate Armor/.test(i.name || '') ? 'armor_plate' : /Scale Mail/.test(i.name || '') ? 'armor_scale' : /Brigandine/.test(i.name || '') ? 'armor_brigandine' : /Chainmail/.test(i.name || '') ? 'armor_chainmail' : /Cuirass/.test(i.name || '') ? 'armor_cuirass' : 'armor_tunic');
 // Grafiki butów w assets/boots (nazwy plików bez .png). Buty z dropu losują jedną z nich.
 const BOOTS_SPRITES = ['boots_leather', 'boots_steel', 'boots_fur'];
 // Grafiki rękawic w assets/gloves (nazwy plików bez .png). Rękawice z dropu losują jedną z nich.

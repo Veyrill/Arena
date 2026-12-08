@@ -21,14 +21,15 @@ export const P=a=>a[I(0,a.length-1)];
 
 export const SL={weapon:['🗡️','Weapon'],helm:['⛑️','Helmet'],armor:['🦺','Armor'],shield:['🛡️','Shield'],boots:['👢','Boots'],ring:['💍','Ring'],amulet:['📿','Amulet'],trinket:['🧿','Talisman'],gloves:['🧤','Gloves']};
 // NAZWY = GRAFIKI: każda nazwa ma dokładnie jedną grafikę (ui.js → NAME_SPRITE), więc wygląd przedmiotu zawsze pasuje do nazwy. Akt 1: po 3 na slot.
-export const NAMES={weapon:['Sword','Axe','Mace'],helm:['Helmet','Hood','Cap','Kettle Hat','Fur Hat','Wolf Hood','Chain Coif','Circlet','Nasal Helm','Bucket Helm'],armor:['Chainmail','Cuirass','Tunic'],boots:['Leather Boots','Steel Boots','Fur Boots'],ring:['Ring','Signet','Band'],amulet:['Emerald Amulet','Frost Amulet','Ruby Amulet'],trinket:['Chalice','Stone of Hope','Lucky Clover'],shield:['Wooden Shield','Ruby Shield','Emerald Shield'],gloves:['Leather Gloves','Steel Gauntlets','Fur Mittens']};
+export const NAMES={weapon:['Sword','Axe','Mace'],helm:['Helmet','Hood','Cap','Kettle Hat','Fur Hat','Wolf Hood','Chain Coif','Circlet','Nasal Helm','Bucket Helm'],armor:['Chainmail','Cuirass','Tunic','Leather Vest','Hide Armor','Studded Leather','Tabard','Lamellar','Breastplate'],boots:['Leather Boots','Steel Boots','Fur Boots'],ring:['Ring','Signet','Band'],amulet:['Emerald Amulet','Frost Amulet','Ruby Amulet'],trinket:['Chalice','Stone of Hope','Lucky Clover'],shield:['Wooden Shield','Ruby Shield','Emerald Shield'],gloves:['Leather Gloves','Steel Gauntlets','Fur Mittens']};
 // WYGLĄD PRZEDMIOTÓW WG AKTU (tylko nazwa i grafika – statystyki bez zmian). ACT_NAMES[a] = nazwy losowane w akcie a (0 = akt 1).
 // Slot bez nazw w danym akcie → nazwy z najbliższego wcześniejszego aktu (np. akt 3 bez własnych zbroi → zbroje z aktu 2).
 export const ACT_NAMES=[NAMES,{armor:['Plate Armor','Scale Mail','Brigandine'],shield:['Knight Shield','Drake Shield','Shadow Shield'],helm:['Knight Helm','Drake Helm','Shadow Helm']},{}];
-// HEŁMY AKTU 1 (2026-12-08): od Rare w górę (r >= 2) tylko Nasal Helm / Bucket Helm; Common i Uncommon – pozostałe 8 wyglądów
-export const HELM_HI=['Nasal Helm','Bucket Helm'];
+// WYGLĄDY AKTU 1 WG RZADKOŚCI (2026-12-08): od Rare w górę (r >= 2) tylko wyglądy z HI_NAMES; Common i Uncommon – pozostałe wyglądy z NAMES
+// hełmy: Nasal Helm / Bucket Helm; zbroje: Breastplate
+export const HI_NAMES={helm:['Nasal Helm','Bucket Helm'],armor:['Breastplate']};
 export const namesFor=(act,sl,r)=>{let L=NAMES[sl];for(let a=Math.min(act||0,ACT_NAMES.length-1);a>=0;a--)if(ACT_NAMES[a][sl]){L=ACT_NAMES[a][sl];break;}
-  if(sl==='helm'&&L===NAMES.helm&&r!=null)return r>=2?HELM_HI:L.filter(n=>!HELM_HI.includes(n));return L;};
+  const H=HI_NAMES[sl];if(H&&L===NAMES[sl]&&r!=null)return r>=2?H:L.filter(n=>!H.includes(n));return L;};
 // 6 rzadkości: common, uncommon, rare, epic, legendary (złota ramka), mythic (czerwona ramka)
 export const RAR=[['Common',1],['Uncommon',1.4],['Rare',1.9],['Epic',2.6],['Legendary',3.4],['Mythic',4.4]];
 export const ST={str:'Strength',dex:'Dexterity',con:'Vitality',dmg:'Damage',arm:'Armor'};

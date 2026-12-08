@@ -74,6 +74,12 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 1041 | Circlet (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
 | 1042 | Nasal Helm (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
 | 1043 | Bucket Helm (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
+| 1044 | Leather Vest (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1045 | Hide Armor (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1046 | Studded Leather (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1047 | Tabard (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1048 | Lamellar (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1049 | Breastplate (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
 
 ## Dungeon
 

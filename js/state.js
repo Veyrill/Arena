@@ -69,6 +69,13 @@ export let inv = DEV ? [
   { sl: 'helm', r: 1, name: 'Uncommon Circlet', ic: 'helm_circlet', s: { arm: 10, dex: 4 } },
   { sl: 'helm', r: 2, name: 'Rare Nasal Helm', ic: 'helm_nasal', s: { arm: 15, str: 5, con: 4 } },
   { sl: 'helm', r: 2, name: 'Rare Bucket Helm', ic: 'helm_bucket', s: { arm: 15, con: 5, dex: 4 } },
+  // akt 1 – nowe zbroje (2026-12-08): 5 × Uncommon, Breastplate jako Rare
+  { sl: 'armor', r: 1, name: 'Uncommon Leather Vest', ic: 'armor_vest', s: { arm: 14, con: 4 } },
+  { sl: 'armor', r: 1, name: 'Uncommon Hide Armor', ic: 'armor_hide', s: { arm: 14, str: 4 } },
+  { sl: 'armor', r: 1, name: 'Uncommon Studded Leather', ic: 'armor_studded', s: { arm: 14, dex: 4 } },
+  { sl: 'armor', r: 1, name: 'Uncommon Tabard', ic: 'armor_tabard', s: { arm: 14, con: 4 } },
+  { sl: 'armor', r: 1, name: 'Uncommon Lamellar', ic: 'armor_lamellar', s: { arm: 14, str: 4 } },
+  { sl: 'armor', r: 2, name: 'Rare Breastplate', ic: 'armor_breastplate', s: { arm: 21, str: 5, con: 4 } },
   makeFixed('chitin_carapace'),             // zbroja z lochu Chitin Carapace (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('silkstep_boots'),              // buty z lochu Silkstep Boots (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('spider_eye_charm'),
