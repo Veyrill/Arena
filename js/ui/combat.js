@@ -220,7 +220,7 @@ function* fightGen(mob, io) {
            rageBar -= ab.cost; abCd[act] = ab.cd; if (UI) { setRage(rageBar); questEv('abil'); if (ab.cost > 0) questEv('rage', ab.cost); } say(`<b>${ab.n}!</b> (${ab.gain ? '+' + ab.gain : '−' + ab.cost} Rage)`, 'crit'); }
         firstHit = false;
         pTurns++;   // DPS METER: Twoja tura
-        let abDealt = 0, stopMs = 0, critDealt = 0;   // critDealt: obrażenia z krytyków tej tury (Overflow)
+        let abDealt = 0, stopMs = 0, critDealt = 0;   // critDealt: obrażenia z krytyków tej tury (Vampiric Strikes)
           // stopMs: suma zamrożeń klatki (hit-stop) z trafień tej tury; suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
         const hrec = { k: ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm: 0, cr: false }; if (UI) dpsHist.push(hrec);   // HISTORIA RUCHÓW (panel DPS)
         // ANIMACJA UMIEJĘTNOŚCI (skillfx.js): bohater rusza od razu, obrażenia liczone dopiero w chwili trafienia (fx.hits); bez animacji – stary wyskok
@@ -253,14 +253,14 @@ function* fightGen(mob, io) {
             say(`<b>${ab.n}</b> heals you for <b>${hv}</b> health.`, 'crit'); upd();
           }
         }
-        // Overflow: leczenie za U.critLs% obrażeń z krytyków tej tury (także umiejętności i każdy cios Bladestorm), nie ponad maks. HP
+        // Vampiric Strikes: leczenie za U.critLs% obrażeń z krytyków tej tury (także umiejętności i każdy cios Bladestorm), nie ponad maks. HP
         if (U.critLs && ph > 0 && critDealt > 0) {
           const hv = Math.max(0, Math.min(p.hp - ph, Math.round(critDealt * U.critLs / 100)));
           if (hv > 0) {
             yield 200;
             if (UI) { healFx(fp); dmgPop(fp, hv, false, 'heal'); }
             { const h0 = ph; if (UI) for (let i = 1; i <= 8; i++) { ph = Math.round(h0 + hv * i / 8); upd(); yield 35; } ph = h0 + hv; }
-            say(`<b>Overflow</b> heals you for <b>${hv}</b> health.`, 'crit'); upd();
+            say(`<b>Vampiric Strikes</b> heals you for <b>${hv}</b> health.`, 'crit'); upd();
           }
         }
         if (ab && ab.markD && mh > 0) { markD = ab.markD; deb.mdeath = { tip: `Your next hit against it deals ${markD}% more damage` }; renderDebuffs(deb); }   // Marking Strike

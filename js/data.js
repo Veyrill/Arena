@@ -818,7 +818,7 @@ export const upgPos = n => {
   const soon = (id, pt, xy, par, ic, n, d, max = 3, extra = {}) => node(id, pt, xy, par, ic, n, d, {}, max, { ph: 1, soon: 1, ...extra });
   // pień
   node('wt_det', 'war', [0, -180], ['center'], 'skill_determination', 'Determination', r => `Your first attack in combat deals ${10 * r}% more damage`, { firstDmg: 10 });
-  node('wt_ss', 'war', [-180, -340], ['wt_det'], 'skill_steady_swing', 'Steady Swing', r => `Heavy Slash and its morphs cost ${5 * r} less Rage`, { ohCut: 5 });
+  node('wt_ss', 'war', [-180, -340], ['wt_det'], 'skill_steady_swing', 'Steady Swing', r => `Heavy Slash and its morphs cost ${2 * r} less Rage`, { ohCut: 2 });   // 2026-12-08: 2 / 4 / 6 (było 5 / 10 / 15)
   node('wt_mf', 'war', [0, -340], ['wt_det'], 'skill_mounting_fury', 'Mounting Fury', r => `Your basic attacks generate ${r + 1} more Rage`, { rageGen: 1 }, 3, { buff: 1 });
   node('wt_rf', 'war', [180, -340], ['wt_det'], 'skill_reinforcements', 'Reinforcements', r => `Call to Arms and its morphs last ${r} more turn${r > 1 ? 's' : ''}`, { furyExt: 1 }, 3, { buff: 1 });
   node('wt_bc', 'war', BC, ['wt_ss', 'wt_mf', 'wt_rf'], 'skill_blade_control', 'Blade Control', r => `Your Ultimate costs ${5 * r} less Rage`, { ultCut: 5 });
@@ -830,7 +830,7 @@ export const upgPos = n => {
     node('wb_t2_2', P, f(1, 1), ['wb_gate'], 'skill_unstoppable', 'Unstoppable', r => `When the enemy hits you with a critical hit, gain ${10 * r} Rage`, { critRage: 10 });   // działa od 2026-12-08 (było Coming soon); ikona: byk (PixelLab, arkusz w PIXELLAB/skills)
     node('wb_t3_0', P, f(2, -1), ['wb_t2_0'], 'skill_bloodlust', 'Bloodlust', r => `Your critical hits deal ${10 * r}% more damage`, { critBonus: 10 });
     soon('wb_t3_1', P, f(2, 0), ['wb_t2_1'], 'skill_battle_fury', 'Echo Strike', r => `Your basic attacks have a ${5 * r}% chance to strike twice`);
-    node('wb_t3_2', P, f(2, 1), ['wb_t2_2'], 'skill_overcharge', 'Overflow', r => `Your critical hits heal you for ${5 * r}% of the damage dealt`, { critLs: 5 });   // działa od 2026-12-08: lifesteal na krytykach (było Coming soon: +obrażenia powyżej 80 Rage)
+    node('wb_t3_2', P, f(2, 1), ['wb_t2_2'], 'skill_overcharge', 'Vampiric Strikes', r => `Your critical hits heal you for ${5 * r}% of the damage dealt`, { critLs: 5 });   // działa od 2026-12-08: lifesteal na krytykach (dawniej Overflow) (było Coming soon: +obrażenia powyżej 80 Rage)
     node('wb_t4_0', P, f(3, -0.5), ['wb_t3_0', 'wb_t3_1'], 'skill_battle_fervor', 'Battle Fervor', r => `Critical hits with Heavy Slash and its morphs have a ${10 * r}% chance to stun the enemy for 1 turn`, { hsStun: 10 }, 3, { debuff: 1 });   // od 2026-12-08: stun przy krytyku Heavy Slash (było: +1% obrażeń za każdy cios, maks. 5 stosów)
     soon('wb_t4_1', P, f(3, 0.5), ['wb_t3_1', 'wb_t3_2'], 'curse_frailty', 'Reckless Swing', 'You deal 20% more damage, but also take 10% more damage', 1);
     soon('wb_cap', P, f(4, 0), ['wb_t4_0', 'wb_t4_1'], 'ab_fury_cry', 'Rampage', 'Your Ultimate can be used twice per combat', 1, { cap: 1 }); }
