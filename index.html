@@ -160,6 +160,13 @@ body.lay-new #nav#nav .navc{left:-12px;right:auto;top:-10px}   /* New layout: ik
 .xpbar.lvlup{box-shadow:0 0 8px 2px #8e44adaa}
 .xpbar.lvlup::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);animation:xpshine .9s ease-out}
 @keyframes xpshine{to{left:110%}}.xpbar i{display:block;height:100%;width:0;background:#8e44ad;transition:width .4s}
+/* PASEK XP NA DOLE EKRANU (układ Classic, 2026-12-08, makieta mockups/pasek-xp-dol – wariant A w złocie): cienki pasek jak w MMO przez całą szerokość ekranu,
+   10 klocków, złote wypełnienie jak w układzie Full screen; napis Level / XP zostaje w karcie ekwipunku. Ten sam element (#xpf) – animacje XP i level-upu bez zmian */
+body:not(.lay-new) #xpbar{position:fixed;left:0;right:0;bottom:0;z-index:55;height:12px;margin:0;border-radius:0;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 #6b5a44}
+body:not(.lay-new) #xpbar i{background:linear-gradient(#fff0b8 0 2px,#e8c25a 2px 8px,#b8862a 8px)}
+body:not(.lay-new) #xpbar::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#000 calc(10% - 2px) 10%)}
+body:not(.lay-new) #xpbar.lvlup{box-shadow:0 0 10px 2px #e8c25aaa}
+body:not(.lay-new){padding-bottom:14px}
 .stats div{display:flex;justify-content:space-between;align-items:center;padding:1px 0;border-bottom:1px solid var(--bd);position:relative}
 .lb{cursor:url(assets/ui/cursor_t1.png) 1 1,help;text-decoration:underline dotted var(--mut);text-underline-offset:3px}
 /* PANEL STATYSTYK (wariant E): nagłówki sekcji, kropki od nazwy do wartości, duże pogrubione liczby (zwykła czcionka gry) */
@@ -1431,7 +1438,7 @@ body[data-font] #v-story#v-story .sgoal{font-size:44px!important}body[data-font]
   <div id="buffs-container" style="margin-top:8px"></div>
   <div class="money"><div class="gold" id="gold"></div><div class="spbox" id="sp" hidden></div></div>
   <div id="lvl" style="margin-top:6px"></div>
-  <div class="xpbar"><i id="xpf"></i></div>
+  <div class="xpbar" id="xpbar"><i id="xpf"></i></div>
   <div class="stats" id="stats"></div>
 </div>
 <div>
