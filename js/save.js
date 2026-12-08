@@ -54,7 +54,7 @@ export function saveGame() {
   if (disabled) return;
   addPlayed();
   const s = {
-    v: SAVE_VER, xpv: 2, tv: 7, t: Date.now(), played,   // xpv 2 = płynna krzywa XP (xpNeedOf); tv 3 = drzewko Passives w układzie „15” (3 ścieżki schodzące się na szczycie); tv 4 = start drzewka jako romb 6 nodów; tv 5 = drugi romb na każdej ścieżce; tv 6 = romby na całej długości ścieżek; tv 7 = Reinforcements i Unstoppable zamienione miejscami
+    v: SAVE_VER, xpv: 2, tv: 8, t: Date.now(), played,   // xpv 2 = płynna krzywa XP (xpNeedOf); tv 3 = drzewko Passives w układzie „15” (3 ścieżki schodzące się na szczycie); tv 4 = start drzewka jako romb 6 nodów; tv 5 = drugi romb na każdej ścieżce; tv 6 = romby na całej długości ścieżek; tv 7 = Reinforcements i Unstoppable zamienione miejscami; tv 8 = węzeł w środku startowego rombu zamiast linii na krzyż
     me, eq1, eq2, inv, gold: window.G_GLOBAL, up, upgTree, fishing, upgradeItem,
     locUnlocked, actsUnlocked, dprog, buffStrEnd, buffDexEnd, dunMsgClosed, foodBuff
   };
@@ -79,7 +79,8 @@ export function loadGame() {
   // tv 5: drugi romb na każdej ścieżce – zniknęły małe nody na środkowych liniach, też pełny zwrot
   // tv 6: ścieżki z rombami co drugi punkt (aż do szczytu), bez pętli – też pełny zwrot
   // tv 7: Reinforcements i Unstoppable zamienione miejscami – małe nody przy nich mają nowe id, też pełny zwrot
-  if ((s.tv || 0) < 7) {
+  // tv 8: start drzewka – węzeł w środku rombu zamiast skosów na krzyż i bocznych małych nodów, też pełny zwrot
+  if ((s.tv || 0) < 8) {
     const back = (upgTree.centerHp || 0) + Object.values(upgTree.nodes || {}).reduce((a, r) => a + (+r || 0), 0);
     upgTree.centerHp = 0; upgTree.nodes = {};
     if (back) { me.sp = (me.sp || 0) + back; me.treeMsg = back; }

@@ -868,7 +868,7 @@ export const upgPos = n => {
     const get = id => W.find(q => q.id === id);
     const ph = (id, pt) => { W.push({ id, br: 'warrior', pt, x: 0, y: 0, par: [], k: 'b', ic: '', n: 'Locked', d: 'Coming in future updates', eff: {}, max: 3, ph: 1 }); return id; };
     // START DRZEWKA (makieta mockups/drzewko-start, układ B): romb 6 nodów – Fortitude → Determination / Mounting Fury →
-    // Steady Swing / Reinforcements (każdy z OBOMA niżej; skosy krzyżują się we wspólnym małym nodzie, czerwony plus) → Blade Control (z obu niżej)
+    // Steady Swing / Reinforcements (każdy z OBOMA niżej przez jeden węzeł w środku, bez linii na krzyż) → Blade Control (z obu niżej)
     Object.assign(get('wt_det'), { x: -190, y: -255, par: ['center'] });
     Object.assign(get('wt_mf'), { x: 190, y: -255, par: ['center'] });
     Object.assign(get('wt_ss'), { x: -190, y: -510, par: ['wt_det', 'wt_mf'] });
@@ -930,15 +930,14 @@ export const upgPos = n => {
   const half = () => 48, r4 = x => Math.round(x / 4) * 4;   // promień dużego noda i Fortitude (96 px)
   let ti = 0;
   W.forEach(B => { B.x = r4(B.x); B.y = r4(B.y); });
-  // WSPÓLNY MAŁY NODE na skrzyżowaniu skosów startu (Determination → Reinforcements i Mounting Fury → Steady Swing): jeden czerwony plus
-  // (Lesser Vitality) w punkcie przecięcia; wychodzi z Determination lub Mounting Fury (wystarczy jeden), prowadzi do Steady Swing i Reinforcements
+  // WĘZEŁ W ŚRODKU rombu startu (2026-12-08, wariant B – zamiast linii na krzyż i pionowych linii po bokach): jeden mały node (Lesser Vitality)
+  // pośrodku; wychodzi z Determination lub Mounting Fury (wystarczy jeden), a Steady Swing i Unstoppable wychodzą tylko z niego (bez małych nodów po drodze)
   const XID = 'ws_t_x_war', XA = W.find(q => q.id === 'wt_det'), XB = W.find(q => q.id === 'wt_mf');
-  const XSH = { wt_ss: 'wt_mf', wb_t2_2: 'wt_det' };   // dziecko: rodzic, którego skos idzie przez wspólny node (wb_t2_2 = Unstoppable na miejscu Reinforcements)
+  const XKID = new Set(['wt_ss', 'wb_t2_2']);   // dzieci węzła (wb_t2_2 = Unstoppable na miejscu Reinforcements)
   W.push({ id: XID, br: 'warrior', pt: 'war', from: XA.id, fromX: [XB.id], reqAny: [XA.id, XB.id], reqN: 1, x: r4((XA.x + XB.x) / 2), y: r4((XA.y + W.find(q => q.id === 'wt_ss').y) / 2), k: 's', ic: RIC(PLUS.con[0]), n: 'Lesser ' + PLUS.con[1], d: '+3 ' + PLUS.con[1], eff: { con: 3 } });
   W.slice().forEach(B => {
     if (B.id === XID) return;
-    const ps = B.par.map(pid => {
-      if (XSH[B.id] === pid) return XID;
+    const ps = XKID.has(B.id) ? [XID] : B.par.map(pid => {
       const A = pid === 'center' ? C0 : W.find(q => q.id === pid), dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy);
       const t = (half(A) + (l - half(A) - half(B)) / 2) / l, id = 'ws_' + B.id.slice(1) + '_' + (pid === 'center' ? 'center' : pid.slice(1)) + '_' + B.pt;   // np. ws_g_cap_b_cap_gua (litera ścieżki rozróżnia końce Rampage / Final Judgement)
       const st = pid === 'center' ? 'con' : B.pt === 'war' ? TST[ti++ % 3] : ST[B.pt];
