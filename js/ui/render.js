@@ -474,7 +474,10 @@ function render() {
   // has = kupiona co najmniej 1 ranga (aureola), lock = pusty zablokowany node bez ikony (miejsce na przyszły skill)
   // skille „Coming soon” (soon) też bez ikony – puste kółko jak Locked (2026-12-07; dawne zastępcze ikony innych skilli zostają w data.js na później)
   // max = wymaksowany (ramka C: jasnozłota aureola z pomarańczowym konturem, makieta mockups/drzewko-start)
-  const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''}${rankOf(n.id) ? ' has' : ''}${isMaxed(n.id) ? ' max' : ''}${n.ph && !n.soon ? ' lock' : ''} ${st}`;
+  // near = pasek rang widoczny (2026-12-08): node ma rangę, da się go kupić albo dzieli go od niego jeden mały node, który już da się kupić –
+  // dalsze nody bez pustych pasków
+  const near = n => !!(rankOf(n.id) || reqOk(n) || [n.req, ...(n.reqAny || [])].some(id => { const q = id && UPG.find(u => u.id === id); return q && q.k === 's' && reqOk(q); }));
+  const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.k === 'b' && near(n) ? ' near' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''}${rankOf(n.id) ? ' has' : ''}${isMaxed(n.id) ? ' max' : ''}${n.ph && !n.soon ? ' lock' : ''} ${st}`;
   const rkSeg = (r, m) => Array.from({ length: m }, (_, i) => `<i${i < r ? ' class="on"' : ''}></i>`).join('');   // segmenty paska rang (kupione = złote)
   const nodes = shown.map(n => {
     const st = nst(n);
@@ -490,7 +493,7 @@ function render() {
   const brTxt = r => `Start each combat with ${CENTER_RAGE * r} Rage`;
   const centerTip = skTitle('Battle Ready') + skRank(`Rank ${cRank}/${CENTER_MAX}`) + skDesc(brTxt(Math.max(1, cRank)))
     + (isBought && !cMax ? skNext(brTxt(cRank + 1)) : '') + (cMax ? '' : skCost);
-  const cCls = `upg-node center-node${isBought ? ' has' : ''}${cMax ? ' max' : ''} ${centerState}`;
+  const cCls = `upg-node center-node near${isBought ? ' has' : ''}${cMax ? ' max' : ''} ${centerState}`;
 
   // przycisk resetu skilli: aktywny tylko, gdy coś jest kupione (i nie trwa walka)
   const rb = $('skillreset'), refund = skillRefund();

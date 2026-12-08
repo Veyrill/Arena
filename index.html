@@ -616,6 +616,7 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .fan .upg-node.has .ring{background-image:url(assets/skills/round/ring/ring_has.png)}
 .fan .upg-node.max .ring{background-image:url(assets/skills/round/ring/ring_max.png)}
 .fan .upg-node:is(.lock,.soon) .ring{display:none}
+.fan .upg-node:not(.near) .rkbar{display:none}   /* pasek tylko przy nodach w zasięgu (klasa near w render.js) */
 .fan .rkbar{position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);display:flex;gap:3px;padding:3px;background:#0c0a0f;z-index:1}
 .fan .rkbar i{width:30px;height:9px;background:#2a2530}
 .fan .upg-node.avail:not(.has) .rkbar i{background:#3c4a37}
