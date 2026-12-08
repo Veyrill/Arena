@@ -233,7 +233,7 @@ export function ub() {
   // mark = ranga Curse of the Void, rend = Soul Sunder (1/1), dexPct = % Dexterity z Unholy Grace, agony = Torment (1/1)
   // firstDmg = % dodatkowych obrażeń pierwszego ataku w walce (Determination, 10% za rangę)
   // strEff = dodatkowe obrażenia za punkt Strength (Brutal Force), warcry = War Cry (1/1), critBonus = % obrażeń krytyka (Bloodlust), endure = Endure (1/1)
-  // critEff = dodatkowy % krytyka za punkt Dexterity (Cruelty), rage = ranga Rage Within (0.2% obrażeń za każdy stracony 1% zdrowia na rangę)
+  // critEff = dodatkowy % krytyka za punkt Dexterity (Killer Instinct), rage = ranga Rage Within (0.2% obrażeń za każdy stracony 1% zdrowia na rangę)
   // hsStun = szansa (%) na ogłuszenie wroga przy krytyku Heavy Slash i morphów (Skull Rattler, 10 za rangę), critLs = % obrażeń krytyka jako leczenie (Vampiric Strikes, 5 za rangę)
   // vitEff = dodatkowe HP za punkt Vitality (Headstrong), armPct = % pancerza z przedmiotów (Thick Skin); hpPct sumuje Shadow Prayers i Iron Will
   // barrier = % maks. HP jako tarcza na start walki (Elemental Barrier, 1.67% za rangę – 5% przy 3/3)
@@ -265,7 +265,7 @@ export const ENEMY_HP = 0.7, ENEMY_STR = -2;
 // Szybszy wzór (było K 13 / C 75): 50% osiągasz, gdy Dexterity = CRIT_K × poziom + CRIT_C (np. 30 poziom: 230 Dex, 80 poziom: 530 Dex).
 // NADWYŻKA DEXTERITY: każdy punkt Dex ponad próg 50% = +0.1 pkt proc. obrażeń krytyka (CRIT_OVER) – bazowo krytyk ×1.8 (180%),
 // np. 300 Dex ponad próg → ×2.1. Tylko gracz (wrogowie mają stałą szansę i ×1.8).
-// Cruelty: Dexterity liczy się mocniej do krytyka (+8.33% za rangę, +25% przy 3/3) – także do nadwyżki.
+// Killer Instinct (dawniej Cruelty): Dexterity liczy się mocniej do krytyka (+8.33% za rangę, +25% przy 3/3) – także do nadwyżki.
 export const CRIT_K = 6, CRIT_C = 50, CRIT_CAP = 50, CRIT_BASE = 1.8, CRIT_OVER = 0.001;
 // BONUSY SETOWE (sprzęt bojowy, eq1 + ewentualnie porównywany przedmiot): { crit, critDmg, arm }
 export function gearSetFx(over) {
@@ -319,7 +319,7 @@ export function der(over) {
     max: wmax * strMul * dmgMul,
     arm: Math.round((g.arm + sb.arm) * (1 + ((u.armPct || 0) + bb.arm) / 100)),   // + Bestiary (% pancerza z przedmiotów)   // Thick Skin: +10% pancerza z przedmiotów; sb.arm = bonus setowy (np. Chitin 3/3: +100)
     armSet: sb.arm,
-    critDex: d * (1 + (u.critEff || 0) * 2.5),          // Dexterity liczona do krytyka (Cruelty: ×1.0833 za rangę → ×1.25 przy 3/3)
+    critDex: d * (1 + (u.critEff || 0) * 2.5),          // Dexterity liczona do krytyka (Killer Instinct: ×1.0833 za rangę → ×1.25 przy 3/3)
     critOver: Math.max(0, Math.round(d * (1 + (u.critEff || 0) * 2.5) - (CRIT_K * me.lvl + CRIT_C))),   // Dexterity ponad próg 50%
     critMul: CRIT_BASE + sb.critDmg / 100 + CRIT_OVER * Math.max(0, d * (1 + (u.critEff || 0) * 2.5) - (CRIT_K * me.lvl + CRIT_C)),   // mnożnik krytyka gracza (×1.8 + set + nadwyżka)
     critSet: sb.crit, critDmgSet: sb.critDmg,   // bonusy setowe (np. Forgotten 2/3: +5% krytyka, 3/3: +5% obrażeń krytyka)

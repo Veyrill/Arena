@@ -825,7 +825,7 @@ export const upgPos = n => {
   // BERSERKER (lewo)
   { const f = arc(145), P = 'ber';
     node('wb_gate', P, f(0, 0), ['wt_bc'], 'skill_rage_within', 'Rage Within', r => `For every 1% of health lost, deal ${+(0.2 * r).toFixed(1)}% more damage`, { rage: 1 }, 3, { buff: 1 });
-    node('wb_t2_0', P, f(1, -1), ['wb_gate'], 'skill_cruelty', 'Cruelty', r => `Dexterity counts ${v(r * 25 / 3)}% more toward critical hit chance`, { critEff: 1 / 30 });
+    node('wb_t2_0', P, f(1, -1), ['wb_gate'], 'skill_killer_instinct', 'Killer Instinct', r => `Dexterity counts ${v(r * 25 / 3)}% more toward critical hit chance`, { critEff: 1 / 30 });   // 2026-12-08: dawniej Cruelty (nowa nazwa i ikona, działanie bez zmian)
     node('wb_t2_1', P, f(1, 0), ['wb_gate'], 'skill_blood_frenzy', 'Blood Frenzy', r => `While below 50% health, your critical hit chance is increased by ${5 * r}%`, { frenzy: 5 });   // działa od 2026-12-08 (było Coming soon, próg 30%); ikona: demon z PixelLab (arkusz w PIXELLAB/skills)
     node('wb_t2_2', P, f(1, 1), ['wb_gate'], 'skill_unstoppable', 'Unstoppable', r => `When the enemy hits you with a critical hit, gain ${10 * r} Rage`, { critRage: 10 });   // działa od 2026-12-08 (było Coming soon); ikona: byk (PixelLab, arkusz w PIXELLAB/skills)
     node('wb_t3_0', P, f(2, -1), ['wb_t2_0'], 'skill_bloodlust', 'Bloodlust', r => `Your critical hits deal ${10 * r}% more damage`, { critBonus: 10 });
