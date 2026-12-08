@@ -141,9 +141,9 @@ const quoteOf = i => i.unique ? UNIQUES[i.unique].quote
   : i.r === 5 && i.isFishGear && i.sl === 'weapon' ? 'Even the abyss bites, if you wait long enough.'
   : i.r === 5 && i.isFishGear && i.sl === 'hook' ? 'Once it bites, it never lets go.' : '';
 const quoteLine = i => quoteOf(i) ? `<br><i style="color:${UNIQUE_COLOR};opacity:.9">"${quoteOf(i)}"</i>` : '';
-// DYMEK SPRZĘTU (wariant B): nagłówek z ikoną w ramce w kolorze rzadkości, obok nazwa i typ (Weapon, Helmet…).
+// DYMEK SPRZĘTU (wariant B): nagłówek = nazwa i typ (Weapon, Helmet…); ikona przedmiotu w ramce usunięta 2026-12-08.
 // Znacznik <!--ghd--> = koniec nagłówka: moveVal (fight.js) wstawia tam podpowiedź „Hold Shift to compare” i rozpoznaje po nim dymek sprzętu (styl w index.html).
-const gearHead = i => `<div class="ghd"><div class="gic t${i.r}">${sizeIco(i, 48)}</div><div><b class="t${i.r}">${i.name}</b>${uniqueTag(i)}<span class="gty">${SL[i.sl] ? SL[i.sl][1] : ''}</span></div></div><!--ghd-->`;
+const gearHead = i => `<div class="ghd"><div><b class="t${i.r}">${i.name}</b>${uniqueTag(i)}<span class="gty">${SL[i.sl] ? SL[i.sl][1] : ''}</span></div></div><!--ghd-->`;
 const reqLine = i => i.req ? `<span style="color:${me.lvl >= i.req ? 'var(--tx)' : 'var(--lack)'}">Requires level ${i.req}</span><br>` : '';
 const cardRaw = i => i.mat ? `<b class="t${i.r || 0}">${i.name}${i.qty > 1 ? ' ×' + i.qty : ''}</b><br>Material${MATS[i.sl].desc ? '<br>' + MATS[i.sl].desc : ''}<br>Source: ${MATS[i.sl].source}<br>Value: ${price(i)}` :
   i.isBag ? `<b class="t${i.r}">${i.name}</b><br>Use: <span class="t1" style="font-weight:700">+${bagOf(i).slots} backpack slots</span> (${invCap() === Infinity ? 'unlimited' : invCap() + ' → ' + (invCap() + bagOf(i).slots)})<br><small style="color:var(--mut)">Click to use</small>` :
