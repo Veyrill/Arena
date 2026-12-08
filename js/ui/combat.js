@@ -348,6 +348,8 @@ function* fightGen(mob, io) {
           // Elemental Barrier: tarcza pochłania obrażenia (najpierw tarcza, potem zdrowie)
           const ab = Math.min(sh, dm); if (ab > 0) { sh -= ab; say(`Elemental Barrier absorbs <b>${ab}</b>${sh ? ` (${sh} left)` : ' – the shield breaks!'}`, 'miss'); }
           ph -= dm - ab; phMin = Math.min(phMin, ph);   // QUEST: najniższe HP w walce
+          // Unstoppable (Berserker): krytyk wroga w Ciebie = +10 / 20 / 30 Rage (maks. 100)
+          if (hit.crit && U.critRage && ph > 0) { rageBar = Math.min(RAGE_MAX, rageBar + U.critRage); if (UI) setRage(rageBar); say(`<b>Unstoppable!</b> +${U.critRage} Rage`, 'crit'); }
           if (UI) { if (ab) dmgPop(fp, ab, false, 'shield'); if (!ab || dm > ab) dmgPop(fp, dm - ab, hit.crit, 'in'); hurtSnd(hit.crit); hurtFx(fp, hit.crit); } } upd(); }   // koniec serii ciosów (Double Swipe)   // dźwięk i feedback otrzymanych obrażeń: błysk + odrzut (krytyk wroga – mocniej)   // pochłonięte – niebieska liczba   // fm = wróg wyskakuje do ataku; liczba obrażeń nad Tobą
         // Endure: pierwszy raz, gdy HP spadnie do zera – powrót z 30% maks. HP (raz na walkę)
         if (ph <= 0 && U.endure && !endured) {
