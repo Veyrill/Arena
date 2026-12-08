@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Passives – ciemniejsze tło (makieta)</title>
+<style>
+/* Makieta 2026-12-08: obecne tło planszy Passives (fiolet + kropki co 97×89 px, CSS jak w index.html) w kilku stopniach przyciemnienia.
+   Na tle ten sam fragment drzewka co w mockups/passives-tlo/index.html. */
+@font-face{font-family:'m6x11';src:url(../../assets/fonts/m6x11.ttf?v=3) format('truetype')}
+body{margin:0;background:#141118;color:#d8ccb8;font:16px m6x11,monospace;padding:16px 24px}
+h1{font-size:32px;font-weight:400;margin:0 0 2px;color:#f0dcae}
+.sub{color:#9a8f80;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(3,560px);gap:14px 22px;justify-content:center}
+.v b{font-size:32px;font-weight:400;color:#f0dcae;line-height:30px}.v span{color:#a99d8b;margin-left:8px}
+.board{position:relative;width:560px;height:438px;border:4px solid #000;overflow:hidden;margin-top:4px;
+  background:var(--bg) radial-gradient(var(--dot) 1px,transparent 1.6px) 13px 29px/97px 89px;box-shadow:inset 0 0 0 2px var(--edge)}
+.board svg{position:absolute;inset:0}
+.n{position:absolute;width:64px;height:64px;transform:translate(-50%,-50%)}
+.n img,.n i.ring{position:absolute;inset:0;width:64px;height:64px;image-rendering:pixelated}
+.n i.ring{background:url(../../assets/skills/round/ring/ring_lk.png) 0 0/100% 100%}
+.n.av i.ring{background-image:url(../../assets/skills/round/ring/ring_av.png)}.n.has i.ring{background-image:url(../../assets/skills/round/ring/ring_has.png)}.n.max i.ring{background-image:url(../../assets/skills/round/ring/ring_max.png)}
+.n.lk img{filter:grayscale(1) brightness(.42)}
+.n .bar{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);display:flex;gap:2px;padding:2px;background:#0c0a0f}
+.n .bar i{width:20px;height:6px;background:#2a2530}.n.av:not(.has) .bar i{background:#3c4a37}.n .bar i.on{background:#f2c200;box-shadow:inset 0 -2px 0 #c08400}.n.max .bar{box-shadow:0 0 0 2px #c08400}
+.s{position:absolute;width:32px;height:32px;transform:translate(-50%,-50%)}.s img{width:32px;height:32px;image-rendering:pixelated}.s.lk img{filter:grayscale(1) brightness(.42)}
+.sp{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:3px 10px;background:#120d08;border:2px solid #54463b;color:#c2b29b;font-size:16px;white-space:nowrap}
+</style></head><body>
+<h1>Passives – ciemniejsze tło</h1>
+<div class="sub">Ten sam fiolet z kropkami, coraz ciemniej. Kropki i obwódka planszy ściemniane razem z tłem (w E kropki zostają jak teraz).</div>
+<div class="grid" id="grid"></div>
+<script>
+// [nazwa, opis, kolor tła, kropki, wewnętrzna obwódka]
+const V = [
+  ['Teraz', 'obecne (#1f1c24)', '#1f1c24', '#ffffff55', '#4b4656'],
+  ['A', '−15% (#1a1820)', '#1a1820', '#ffffff4a', '#433f4e'],
+  ['B', '−30% (#16141b)', '#16141b', '#ffffff40', '#3c3846'],
+  ['C', '−45% (#121016)', '#121016', '#ffffff36', '#35323e'],
+  ['D', '−60% (#0e0d11)', '#0e0d11', '#ffffff2c', '#2e2b36'],
+  ['E', 'jak C, kropki jak teraz', '#121016', '#ffffff55', '#35323e'],
+];
+// fragment drzewka (skala 0.55 pozycji z gry, ikony 64 px = 32 × 2)
+const S = .55, OX = 280, OY = 372;
+const N = [[0, 0, 'skill_battle_ready', 'max', 3], [-190, -192, 'skill_determination', 'max', 3], [190, -192, 'skill_mounting_fury', 'lk', 0, 1],
+  [-190, -576, 'skill_steady_swing', 'has', 1], [190, -576, 'skill_unstoppable', 'av', 0], [0, -765, 'skill_blade_control', 'lk', 0]];
+const SM = [[-95, -96, 'skill_plus_vit', 'max'], [95, -96, 'skill_plus_vit', 'av'], [0, -384, 'skill_plus_vit', 'max'], [-95, -670, 'skill_plus_str', 'lk'], [95, -670, 'skill_plus_dex', 'lk']];
+const E = [[[0, 0], [-95, -96], 1], [[-95, -96], [-190, -192], 1], [[0, 0], [95, -96], 0], [[95, -96], [190, -192], 0], [[-190, -192], [0, -384], 1], [[190, -192], [0, -384], 0],
+  [[0, -384], [-190, -576], 1], [[0, -384], [190, -576], 0], [[-190, -576], [-95, -670], 0], [[-95, -670], [0, -765], 0], [[190, -576], [95, -670], 0], [[95, -670], [0, -765], 0], [[0, -765], [-160, -900], 0], [[0, -765], [160, -900], 0]];
+const P = ([x, y]) => [OX + x * S, OY + y * S];
+const tree = () => `<svg width="560" height="438">${E.map(([a, b, on]) => { const [x1, y1] = P(a), [x2, y2] = P(b); return on ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#a9e8c8" stroke-width="3"/>` : `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a8494" stroke-width="2" stroke-dasharray="4 6" opacity=".6"/>`; }).join('')}</svg>`
+  + SM.map(([x, y, f, s]) => { const [a, b] = P([x, y]); return `<div class="s ${s}" style="left:${a}px;top:${b}px"><img src="../../assets/skills/round/${f}.png"></div>`; }).join('')
+  + N.map(([x, y, f, s, r, nobar]) => { const [a, b] = P([x, y]); return `<div class="n ${s}${r ? ' has' : ''}" style="left:${a}px;top:${b}px"><img src="../../assets/skills/round/${f}.png"><i class="ring"></i>${s === 'lk' && !nobar ? '' : `<div class="bar">${[0, 1, 2].map(i => `<i${i < r ? ' class="on"' : ''}></i>`).join('')}</div>`}</div>`; }).join('')
+  + `<div class="sp">1 Skill Point to spend</div>`;
+document.getElementById('grid').innerHTML = V.map(([t, d, bg, dot, edge]) => `<div class="v"><b>${t}</b><span>${d}</span><div class="board" style="--bg:${bg};--dot:${dot};--edge:${edge}">${tree()}</div></div>`).join('');
+</script>
+</body></html>
