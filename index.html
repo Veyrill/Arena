@@ -607,8 +607,20 @@ body.lay-new #loot .lr img{width:32px;height:32px;flex:none;image-rendering:pixe
 .fan .upg-node.avail:not(.has)::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:#56664f;z-index:-1}
 .fan .upg-node.small.avail:not(.has)::before{inset:-3px}
 .fan .upg-node .upg-badge{display:none}
-.fan .rk{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:15px;line-height:15px;padding:1px 5px 2px;background:#120d08;border:1px solid #54463b;color:#c2b29b;white-space:nowrap;z-index:1}
-.fan .upg-node.has .rk{color:#f0dcae;border-color:#bf9d6e}.fan .upg-node.max .rk{color:#ffd84a;border-color:#f2c200}
+/* DUŻE NODY (wariant K3, makieta mockups/passives-nody/kola.html, 2026-12-08): bez gładkiego koła CSS pod ikoną (wystawało nierówno spod pikselowego
+   pierścienia) – kolor stanu ma sam pierścień: nakładka assets/skills/round/ring (32 px, ×3): szary = zablokowany, szałwiowy = dostępny,
+   brązowy = kupiona część rang, złoty = wymaksowany. Pod nodem pasek rang (.rkbar) z segmentów zamiast etykiety 0/3. Małe nody bez zmian. */
+.fan .upg-node:not(.small)::before{content:none!important}
+.fan .upg-node .ring{position:absolute;inset:0;background:url(assets/skills/round/ring/ring_lk.png) 0 0/100% 100%;image-rendering:pixelated;pointer-events:none}
+.fan .upg-node.avail .ring{background-image:url(assets/skills/round/ring/ring_av.png)}
+.fan .upg-node.has .ring{background-image:url(assets/skills/round/ring/ring_has.png)}
+.fan .upg-node.max .ring{background-image:url(assets/skills/round/ring/ring_max.png)}
+.fan .upg-node:is(.lock,.soon) .ring{display:none}
+.fan .rkbar{position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);display:flex;gap:3px;padding:3px;background:#0c0a0f;z-index:1}
+.fan .rkbar i{width:30px;height:9px;background:#2a2530}
+.fan .upg-node.avail:not(.has) .rkbar i{background:#3c4a37}
+.fan .rkbar i.on{background:#f2c200;box-shadow:inset 0 -3px 0 #c08400}
+.fan .upg-node.max .rkbar{box-shadow:0 0 0 3px #c08400}
 /* LICZNIK SKILL POINTÓW (Passives, wariant C): pasek na środku dolnej krawędzi planszy, nie przesuwa się z drzewkiem; przy 0 – szary napis */
 .sp-bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 12px;background:#15131ae6;border:2px solid #a9e8c8;outline:2px solid #000;font-size:22px;color:#f0dcae;white-space:nowrap;pointer-events:none}
 .sp-bar img{width:32px;height:32px;image-rendering:pixelated;display:block}

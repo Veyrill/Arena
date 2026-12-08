@@ -475,13 +475,14 @@ function render() {
   // skille „Coming soon” (soon) też bez ikony – puste kółko jak Locked (2026-12-07; dawne zastępcze ikony innych skilli zostają w data.js na później)
   // max = wymaksowany (ramka C: jasnozłota aureola z pomarańczowym konturem, makieta mockups/drzewko-start)
   const ncls = (n, st) => `upg-node${n.k == 's' ? ' small' : ''}${n.cap ? ' cap' : ''}${n.soon ? ' soon' : ''}${rankOf(n.id) ? ' has' : ''}${isMaxed(n.id) ? ' max' : ''}${n.ph && !n.soon ? ' lock' : ''} ${st}`;
+  const rkSeg = (r, m) => Array.from({ length: m }, (_, i) => `<i${i < r ? ' class="on"' : ''}></i>`).join('');   // segmenty paska rang (kupione = złote)
   const nodes = shown.map(n => {
     const st = nst(n);
     // licznik rang (np. 1/3, 1/1) w prawym dolnym rogu każdego dużego noda: ciemne tło, wyraźna obwódka;
     // złoty = wymaksowany, biały = częściowo kupiony, szary = nic nie kupione
     const rk = rankOf(n.id), mx = n.max || 1, bcol = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880';
-    // WARRIOR: licznik rang (.rk, np. 1/3) pod każdym dużym nodem – także przy „Coming soon” i pustych „Locked”
-    const badge = fan ? (n.k === 'b' ? `<div class="rk">${rk}/${mx}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
+    // WARRIOR (wariant K3, 2026-12-08): pierścień w kolorze stanu (.ring) i pasek rang z segmentów (.rkbar) pod każdym dużym nodem – także przy „Coming soon” i pustych „Locked”
+    const badge = fan ? (n.k === 'b' ? `<i class="ring"></i><div class="rkbar">${rkSeg(rk, mx)}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
     return `<div class="${ncls(n, st)}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph ? '' : n.ic}</span>${badge}</div>`;
   }).join('') + corners.map(([x, y]) => `<div class="upg-node disabled" style="left:${X + x}px;top:${Y + y}px" data-tip="${lockTip}"><span class="ic"></span></div>`).join('');
   // BATTLE READY (środkowy node, 3 rangi): stan jak przy innych nodach z rangami – częściowo kupiony bez punktów = „bought” (aureola), nie szary
@@ -513,21 +514,21 @@ function render() {
       el.className = ncls(n, st);
       el.dataset.tip = tipOf(n);
       el.removeAttribute('onclick'); el.onclick = st == 'avail' ? () => window.buyNode(n.id) : null;
-      const rkEl = el.querySelector('.rk'); if (rkEl) rkEl.textContent = `${rankOf(n.id)}/${n.max || 1}`;
+      const rkEl = el.querySelector('.rkbar'); if (rkEl) rkEl.innerHTML = rkSeg(rankOf(n.id), n.max || 1);
       const b = el.querySelector('.rkb');
       if (b) { const rk = rankOf(n.id), mx = n.max || 1, c = rk >= mx ? '#f2c200' : rk ? '#ffffff' : '#a39880'; b.textContent = `${rk}/${mx}`; b.style.borderColor = c; b.style.color = c; }
     });
     const ce = tcOld.querySelector('[data-id="center"]');
     if (ce) {
       ce.className = cCls; ce.dataset.tip = centerTip;
-      const crk = ce.querySelector('.rk'); if (crk) crk.textContent = `${cRank}/${CENTER_MAX}`;
+      const crk = ce.querySelector('.rkbar'); if (crk) crk.innerHTML = rkSeg(cRank, CENTER_MAX);
       ce.removeAttribute('onclick'); ce.onclick = centerState == 'avail' ? () => window.buyUpg('centerHp') : null;
       const ub0 = ce.querySelector('.upg-badge'); if (ub0) ub0.style.display = isBought ? 'none' : '';
     }
     tcOld.style.transform = `translate(${panX}px,${panY}px) scale(${currentZoom})`;
   } else {
   __set_treeKey(key);
-  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="${cCls}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${fan ? `<img src="${ASSETS_DIR}/skills/round/skill_battle_ready.png" alt="">` : SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div>${fan ? `<div class="rk">${cRank}/${CENTER_MAX}</div>` : ''}</div>${nodes}</div></div>`;
+  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="${cCls}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${fan ? `<img src="${ASSETS_DIR}/skills/round/skill_battle_ready.png" alt="">` : SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div>${fan ? `<i class="ring"></i><div class="rkbar">${rkSeg(cRank, CENTER_MAX)}</div>` : ''}</div>${nodes}</div></div>`;
   }
 
   const container = $('treeContainer');
