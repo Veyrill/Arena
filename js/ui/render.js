@@ -140,9 +140,10 @@ function render() {
     bar.classList.remove('lvlup'); void bar.offsetWidth; bar.classList.add('lvlup');
     setTimeout(() => bar.classList.remove('lvlup'), 1100);
     // mała animacja przy napisie „Level N”: złote pulsowanie napisu + wylatujące w górę „LVL UP! +1 Skill Point”
-    const L = LAY_NEW && $('xplv') ? $('xplv') : $('lvl'); L.classList.remove('lvlpop'); void L.offsetWidth; L.classList.add('lvlpop');
+    const xlv = LAY_NEW && $('xplv'), L = xlv && xlv.offsetParent ? xlv : $('lvl'); L.classList.remove('lvlpop'); void L.offsetWidth; L.classList.add('lvlpop');
     setTimeout(() => L.classList.remove('lvlpop'), 1400);
-    const rc = L.getBoundingClientRect();
+    let rc = L.getBoundingClientRect();
+    if (LAY_NEW && !(xlv && xlv.offsetParent)) { const b = bar.getBoundingClientRect(); rc = { left: b.left + b.width / 2 - 48, top: b.top - 110, width: 96, height: 96 }; }   // odznaka ukryta (cienki pasek XP na dole): wybuch nad środkiem paska
     // duży napis „LVL UP!” + pod nim przyrost każdej statystyki (bez Skill Point – licznik SP i tak się zmienia)
     const dl = showLvl - lastLvl;
     charLvlSnd();   // dźwięk awansu postaci (Kalimba) – razem z animacją
