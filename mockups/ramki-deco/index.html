@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Makieta – ramki art deco w ekwipunku (5 wariantow)</title>
+<style>
+@font-face{font-family:m6x11;src:url(../../assets/fonts/m6x11.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1d1812;color:#f0e6d2;font-family:m6x11,monospace;font-size:16px;width:1920px;min-height:1080px;padding:28px 34px}
+h1{font-size:32px;font-weight:400;letter-spacing:2px;color:#e3c27a;text-align:center;margin-bottom:4px}
+.sub{text-align:center;color:#a8957a;margin-bottom:22px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.card{background:#231c14;border:2px solid #3a2f21;padding:16px 14px 18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.card h2{font-size:24px;font-weight:400;color:#e3c27a;letter-spacing:1px}
+.card .d{color:#a8957a;text-align:center;line-height:1.25;min-height:60px}
+/* ekwipunek: uklad jak w grze (3 kolumny, Armor na 2 rzedy) */
+.eq{display:grid;grid-template-columns:repeat(3,72px);grid-auto-rows:72px;gap:9px;grid-template-areas:". helm amul" "weap armo shie" "glov armo ring" "rin2 boot trin"}
+.sl{position:relative;display:flex;align-items:center;justify-content:center}
+.sl svg{position:absolute;inset:0;width:100%;height:100%;shape-rendering:crispEdges}
+.sl img{position:relative;width:48px;height:48px;image-rendering:pixelated}
+.sl img.ph{filter:grayscale(1) brightness(.3);opacity:.28}
+.sl.tall img{width:64px;height:64px}
+.bp{display:grid;grid-template-columns:repeat(5,54px);grid-auto-rows:54px;gap:4px}
+.bp .sl img{width:36px;height:36px}
+.lbl{color:#7d6c55;font-size:14px;margin-top:-6px}
+.zoom{display:flex;gap:10px;align-items:flex-end}
+.zoom .sl img{width:96px;height:96px}
+</style>
+</head>
+<body>
+<h1>RAMKI ART DECO – EKWIPUNEK I PLECAK</h1>
+<div class="sub">5 wariantow · piksel ramki = 3 px jak piksel ikon (slot 72 px = 24 piksele, plecak 54 px = 18) · kolor linii = rzadkosc (r0 brazowy … r5 czerwony), puste sloty przygaszone</div>
+<div class="row" id="row"></div>
+
+<script>
+// Paleta: a = glowna linia, b = ciemniejsza linia wewnetrzna, c = rozjasnienie, k = czern, f = tlo slotu
+const RAR={e:'#5e4a2c',r0:'#a8875a',r1:'#5fcf70',r2:'#6aa5ff',r3:'#c685f5',r4:'#f2c200',r5:'#e53935'};
+const FILL='#16110b';
+function mix(h,t,p){const n=s=>parseInt(s,16),c=[1,3,5].map(i=>n(h.substr(i,2))),d=[1,3,5].map(i=>n(t.substr(i,2)));return '#'+c.map((v,i)=>Math.round(v+(d[i]-v)*p).toString(16).padStart(2,'0')).join('')}
+function pal(r){const a=RAR[r];return {a,b:mix(a,'#000000',.5),c:mix(a,'#ffffff',.45),k:'#0b0805',f:FILL}}
+
+// ---- 5 wariantow: profil krawedzi (od zewnatrz do srodka), naroznik 6x6 (lewy gorny), ozdoba na srodku krawedzi ----
+const V=[
+ {id:'A',name:'Ziggurat',d:'Schodkowe narozniki jak w budynkach art deco, podwojna linia: jasna zewnetrzna, ciemna wewnetrzna.',
+  edge:'afb',
+  corner:['....aa','....af','..aaaf','..afff','aaafff','afffff'].map((r,y)=>y===2?'..acbb':y===3?'..afff':r),
+  fix:c=>{c[3]='..afff';c[4]='aaabff';c[5]='afbfff';return c}},
+ {id:'B',name:'Corner Studs',d:'Pelna ramka z kwadratowymi cwiekami w rogach; wewnetrzna linia wchodzi w cwiek. Najspokojniejsza.',
+  edge:'afb',
+  corner:['aaaaaa','accccf','acaacb','acaacf','accccf','afbfff']},
+ {id:'C',name:'Sunburst',d:'Wachlarze promieni w rogach (motyw slonca z art deco), luk laczy sie z wewnetrzna linia.',
+  edge:'afb', corner:'fan'},
+ {id:'D',name:'Octagon',d:'Sciete narozniki (osmiokat) i romb na srodku kazdej krawedzi. Najbardziej jak klejnot.',
+  edge:'afb',
+  corner:['...aaa','..afff','.affbb','affbff','afbfff','afbfff'],
+  mid:['..a..','.a.a.','a.c.a','.a.a.','..a..'], midOff:-1},
+ {id:'E',name:'Crossed Lines',d:'Bez pelnej ramki: krzyzujace sie, wystajace linie w rogach + cienka ciemna linia po bokach. Najlzejsza.',
+  edge:'.b',
+  corner:['.a.a..','aaaaaa','.a.a..','aaaa..','.a.a..','.a....']},
+];
+
+// naroznik-wachlarz liczony z promienia
+function fanCorner(n){const R=n-1.6,o=[];for(let y=0;y<n;y++){let s='';for(let x=0;x<n;x++){const d=Math.hypot(x,y),t=Math.atan2(y,x)*180/Math.PI;
+ let ch='f';if(x===0||y===0)ch='a';else if(Math.abs(d-R)<.6)ch='a';
+ else if(d<R-.6&&d>1.2&&[18,45,72].some(a=>Math.abs(t-a)<(a===45?6:7)))ch=(Math.round(t)===45?'c':'b');
+ if(y===2&&x>=R+.6)ch='b';if(x===2&&y>=R+.6)ch='b';s+=ch}o.push(s)}return o}
+
+// Ramka W x H (w pikselach ramki) jako SVG
+function frame(v,W,H,r){
+ const P=pal(r),g=Array.from({length:H},()=>Array(W).fill(null));
+ const set=(x,y,ch)=>{if(ch&&ch!=='.'&&x>=0&&y>=0&&x<W&&y<H)g[y][x]=ch};
+ const D=v.edge.length;
+ for(let y=D;y<H-D;y++)for(let x=D;x<W-D;x++)g[y][x]='f';
+ // krawedzie
+ for(let i=0;i<D;i++){const ch=v.edge[i];for(let x=0;x<W;x++){set(x,i,ch);set(x,H-1-i,ch)}for(let y=0;y<H;y++){set(i,y,ch);set(W-1-i,y,ch)}}
+ // narozniki (n x n, wzor lustrzany na 4 rogi)
+ let c=v.corner==='fan'?fanCorner(W>=24?8:6):v.corner.slice();const n=c.length;if(v.fix)c=v.fix(c);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const ch=c[y][x];
+  for(const [X,Y] of [[x,y],[W-1-x,y],[x,H-1-y],[W-1-x,H-1-y]]){g[Y][X]=ch==='.'?null:ch}}
+ // ozdoba na srodku krawedzi (romb) – gora/dol i boki
+ if(v.mid){const m=v.mid,mw=m[0].length,mh=m.length,o=v.midOff||0;
+  const cx=Math.floor((W-mw)/2),cy=Math.floor((H-mw)/2);
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const ch=m[y][x];if(ch==='.')continue;
+   set(cx+x,y+o,ch);set(cx+x,H-1-y-o,ch);set(y+o,cy+x,ch);set(W-1-y-o,cy+x,ch)}}
+ let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+ for(let y=0;y<H;y++){let x=0;while(x<W){const ch=g[y][x];if(!ch){x++;continue}let e=x;while(e+1<W&&g[y][e+1]===ch)e++;
+  s+=`<rect x="${x}" y="${y}" width="${e-x+1}" height="1" fill="${P[ch]}"/>`;x=e+1}}
+ return s+'</svg>'}
+
+const A='../../assets/';
+const EQ=[ // [obszar, ikona, rzadkosc albo e = pusty]
+ ['helm','helm/helm_helmet.png','r2'],['amul','amulet/amulet_ruby.png','e'],['weap','weapon/weapon_sword.png','r4'],
+ ['armo','armor/armor_plate.png','r3',1],['shie','shield/shield_knight.png','r1'],['glov','gloves/gloves_leather.png','e'],
+ ['ring','ring/ring_signet.png','e'],['rin2','ring/ring_band.png','r5'],['boot','boots/boots_steel.png','r0'],['trin','trinket/trinket_clover.png','e']];
+const BP=[['weapon/weapon_axe.png','r0'],['materials/catfish_scale.png','r1'],['fish/fish_barracuda.png','r2'],['helm/helm_drake.png','r3'],['shield/shield_ruby.png','r4'],
+ ['amulet/amulet_frost.png','r5'],['food/cooked_carp.png','r1'],['boots/boots_fur.png','r0'],[null,'e'],[null,'e']];
+
+const row=document.getElementById('row');
+for(const v of V){
+ const el=document.createElement('div');el.className='card';
+ let eq='';for(const [ar,ic,r,tall] of EQ){const H=tall?51:24;
+  eq+=`<div class="sl${tall?' tall':''}" style="grid-area:${ar}">${frame(v,24,H,r)}<img class="${r==='e'?'ph':''}" src="${A+ic}"></div>`}
+ let bp='';for(const [ic,r] of BP)bp+=`<div class="sl">${frame(v,18,18,r)}${ic?`<img src="${A+ic}">`:''}</div>`;
+ el.innerHTML=`<h2>${v.id} · ${v.name}</h2><div class="d">${v.d}</div>
+  <div class="eq">${eq}</div><div class="lbl">ekwipunek (72 px)</div>
+  <div class="bp">${bp}</div><div class="lbl">plecak (54 px)</div>
+  <div class="zoom"><div class="sl" style="width:144px;height:144px">${frame(v,24,24,'r4')}<img src="${A}weapon/weapon_sword.png"></div>
+  <div class="sl" style="width:144px;height:144px">${frame(v,24,24,'e')}</div></div><div class="lbl">podglad x2 (Legendary / pusty)</div>`;
+ row.appendChild(el)}
+</script>
+</body>
+</html>
