@@ -823,7 +823,7 @@ export const upgPos = n => {
     node('wb_gate', P, f(0, 0), ['wt_bc'], 'skill_rage_within', 'Rage Within', r => `For every 1% of health lost, deal ${+(0.2 * r).toFixed(1)}% more damage`, { rage: 1 }, 3, { buff: 1 });
     node('wb_t2_0', P, f(1, -1), ['wb_gate'], 'skill_cruelty', 'Cruelty', r => `Dexterity counts ${v(r * 25 / 3)}% more toward critical hit chance`, { critEff: 1 / 30 });
     soon('wb_t2_1', P, f(1, 0), ['wb_gate'], 'skill_relentless_fury', 'Blood Frenzy', r => `While below 30% health, your critical hit chance is increased by ${5 * r}%`);
-    node('wb_t2_2', P, f(1, 1), ['wb_gate'], 'skill_war_cry', 'Unstoppable', r => `When the enemy hits you with a critical hit, gain ${10 * r} Rage`, { critRage: 10 });   // działa od 2026-12-08 (było Coming soon); ikona tymczasowo jak War Cry
+    node('wb_t2_2', P, f(1, 1), ['wb_gate'], 'skill_unstoppable', 'Unstoppable', r => `When the enemy hits you with a critical hit, gain ${10 * r} Rage`, { critRage: 10 });   // działa od 2026-12-08 (było Coming soon); ikona: byk (PixelLab, PIXELLAB/ikony_skilli)
     node('wb_t3_0', P, f(2, -1), ['wb_t2_0'], 'skill_bloodlust', 'Bloodlust', r => `Your critical hits deal ${10 * r}% more damage`, { critBonus: 10 });
     soon('wb_t3_1', P, f(2, 0), ['wb_t2_1'], 'skill_battle_fury', 'Echo Strike', r => `Your basic attacks have a ${5 * r}% chance to strike twice`);
     soon('wb_t3_2', P, f(2, 1), ['wb_t2_2'], 'skill_overcharge', 'Overflow', r => `While above 80 Rage, your attacks deal ${10 * r}% more damage`);
