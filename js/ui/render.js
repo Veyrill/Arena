@@ -3,7 +3,7 @@ import { dl, stxt, MAX_LVL, NAV_ICO, SKILL_COST, __set_lastLvl, __set_live, __se
 import { timberMig, mig1207, isCraftEq, popSet, $, ASSETS_DIR, BAG, BAGS, BAG_CRAFT, bagOf, bagGot, canCraftBag, makeBag, FSPDS, FSPD_BASE, FSPD_UNL, BAG_SLOTS, BANNER, DISHES, GEAR_RECIPES, INV_START, LAY_NEW, PULSE_FROM, PULSE_TO, SCROLLS, UNLOCK, __set_bagPage, __set_craftQty, actsOn, bagPage, canCraftGear, canCraftScroll, craftQty, craftSel, craftTab, curDun, dProgOf, dunLvlOk, dunProg, eatFood, gearRecipeOf, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, invCap, invFree, invFullMsg, knowsRecipe, locOpen, matQty, mobOpen, newRecipes, renderCook, scrollIco, setHead, spIco, uiIco, updateCookBar, useScroll } from './core.js';
 import { tkOpen, pediaCount, DESIGN_KINDS, HUNTER_SET, KING_SET, LURE_HOOD_ON, SPECIAL_DROPS, __set_holdGold, __set_sdOpen, checkSetFx, designItem, fSpent, fbOpen, fishSpDot, fishTabsOn, floatText, ftOpen, fub, fxLayer, fxQueue, holdGold, holdXp, knowsDesign, levelUpBurst, makeDesign, makeRecipe, releaseGold, renderTut, sayMute, sdOpen } from './fishing_fx.js';
 import { CHEST, addCatch, catchRange, catchSecs, catchTimeTip, effBycatch, effDouble, effPulse, effTreasure, effTriple, fishBonusRows, fishT, frailHp, giveChest, isBoss, openChest, renderDebuffs, renderFightTut, renderFishTree, renderPBuffs, swipeBar } from './fishing_bonus.js';
-import { FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
+import { RAGE_MAX, FIGHTBOX, __set_dpsHist, __set_heroBackT, abLvl, ultOf, abTrainable, applySettings, cost, dfight, dpsHist, dsel, dview, esc, heroBackT, hpPct, loreHtml, price, renderAbilTab, renderAtkSlot, renderBarAbils, renderSettings, renderXpSide, setDps, setRage } from './abilities.js';
 import { DUN_TIX_GIFT, unl, unlInit, storySlots, curMob, dunDrops, dunFightBtn, dunTix, fmtCd, questEv, renderArt, renderQuestSide, seriesMax, seriesN } from './quests.js';
 import { mobXp, winTag } from './combat.js';
 import { againMain, renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
@@ -72,6 +72,8 @@ function render() {
   mig1207();   // craftowany ekwipunek bez wymaganego poziomu + nowy quest „Reach level 3” (przesunięcie postępu fabuły)
   unlInit();   // jednorazowa migracja odblokowań fabuły (stare zapisy)
   storySlots();   // +miejsca w plecaku za zaliczone story questy (2, 4, 10)
+  // RAGE PRZED WALKĄ (2026-12-08): poza walką pasek Rage pokazuje, z iloma Rage zaczniesz następną walkę (Battle Ready: 10 za rangę)
+  if (!fightOn && !busy) { const v = Math.min(RAGE_MAX, CENTER_RAGE * (upgTree.centerHp || 0)), f = $('rg1'), t = $('rgp1'); if (f) f.style.width = v / RAGE_MAX * 100 + '%'; if (t) t.textContent = v; }
   const d = der(), g = gear(), r = Math.round;
 
   document.querySelectorAll('#nav button').forEach(btn => {
