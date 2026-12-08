@@ -780,6 +780,10 @@ export const CRAFT_EQ_CH_LOC = { Forest: 0.10 };   // wyjątki wg biomu (Forest 
 // GAŁĘZIE KLAS w drzewku Passives: prawy górny róg = Warlock (klątwy), prawy dolny = Warrior (Determination), lewy dolny = Mage (żywioły).
 // Gracz widzi tylko gałąź swojej klasy, ułożoną poziomo w prawo od środka: 3 małe nody pnia w linii prostej, środkowy tor na wysokości środka.
 export const upgBranch = n => n.br ? n.br : n.x < 0 ? 'mage' : n.y < 0 ? 'warlock' : 'warrior';
+// ŚRODKOWY NODE drzewka (pierwszy, wprowadzający): Battle Ready – start walki z 10 / 20 / 30 Rage (3 rangi, 1 SP za rangę).
+// Zastąpił Fortitude (+5% maks. HP, 1 ranga) 2026-12-08. Ranga trzymana w upgTree.centerHp (stara nazwa zostaje dla zgodności zapisów).
+// Dalsze nody wymagają wymaksowania (3/3) – node uczy zasady „wymaksuj, żeby otworzyć kolejne”.
+export const CENTER_MAX = 3, CENTER_RAGE = 10;
 const UPG_ROW = 170;   // odstęp między ścieżkami drzewka Passives (px)
 const UPG_TRUNK = ['v1', 'v2', 'v3', 'lw1', 'lw2', 'lw3'];
 export const upgPos = n => {

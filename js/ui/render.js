@@ -9,7 +9,7 @@ import { mobXp, winTag } from './combat.js';
 import { againMain, renderBest, cmpGear, deadMob, dunRes, endExp, expRes, fightOn, heroIco, mobIco, mobImg, mobPick, refreshTip, seriesRun, seriesTot, skipFight } from './fight.js';
 import { CRIT_C, CRIT_CAP, CRIT_K, HP_MUL, busy, currentZoom, der, dloc, dunMsgClosed, eact, eloc, eq1, eq2, equipPage, esel, fishing, gear, inv, lastMob, locUnlocked, me, mstats, panX, panY, sellMode, setCurrentZoom, setEquipPage, setLastMob, setPanDrag, setPanMoved, setPanX, setPanY, setShowInfo, setShowNoRodMsg, showNoRodMsg, ub, up, upgTree, upgradeItem, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, gearLevel, gearMaxLevel, hasRod, isRod, isUpgradable, makeHook, makeRod, previewGear, upgradeCost } from '../fishing.js';
-import { STORY, CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
+import { CENTER_MAX, CENTER_RAGE, STORY, CRAFT_EQ, LOCS, ACTS, ACT_START, ALL_LOCS, DEV, DUNS, FISH, FISH_SETS, FIXED_ITEMS, I, MATS, SKILL_ICON_CENTER, SL, UPG, makeFixed, makeUnique, upgBranch, upgPos } from '../data.js';
 import { ARMOR_K, armorRed } from '../combat.js';
 import { saveGame } from '../save.js';
 import { charLvlSnd } from '../skillfx.js';
@@ -377,7 +377,7 @@ function render() {
   applySettings(); if (view === 'set') renderSettings();   // SETTINGS
   renderPortrait(); navLocks();
 
-  const isBought = upgTree.centerHp > 0;
+  const cRank = upgTree.centerHp || 0, isBought = cRank > 0, cMax = cRank >= CENTER_MAX;   // Battle Ready: ranga 0–3
   // elementy dymka skilli (kolory jak w WoW: złoty opis, biały nagłówek "Next rank:", zielony koszt)
   const skTitle = t => `<b style='font-size:23px;margin-bottom:2px'>${t}</b>`;
   const skRank = t => `<div style='color:#a39880;font-size:15px;margin-bottom:6px'>${t}</div>`;
@@ -484,15 +484,19 @@ function render() {
     const badge = fan ? (n.k === 'b' ? `<div class="rk">${rk}/${mx}</div>` : '') : n.k === 'b' && !n.ph ? `<div class="rkb" style="position:absolute;right:-9px;bottom:-9px;min-width:26px;padding:1px 4px;border-radius:7px;background:#120d08;border:1.5px solid ${bcol};color:${bcol};font-size:14px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 0 4px #000;z-index:1">${rk}/${mx}</div>` : '';
     return `<div class="${ncls(n, st)}" data-id="${n.id}" style="left:${X + n.x}px;top:${Y + n.y}px" data-tip="${tipOf(n)}"${st == 'avail' ? ` onclick="window.buyNode('${n.id}')"` : ''}><span class="ic">${n.ph ? '' : n.ic}</span>${badge}</div>`;
   }).join('') + corners.map(([x, y]) => `<div class="upg-node disabled" style="left:${X + x}px;top:${Y + y}px" data-tip="${lockTip}"><span class="ic"></span></div>`).join('');
-  const centerState = isBought ? 'bought' : (me.sp < SKILL_COST || busy ? 'disabled' : 'avail');
-  const centerTip = skTitle('Fortitude') + skRank(`Rank ${isBought ? 1 : 0}/1`) + skDesc('Maximum health +5%.') + (isBought ? '' : skCost);
+  // BATTLE READY (środkowy node, 3 rangi): stan jak przy innych nodach z rangami – częściowo kupiony bez punktów = „bought” (aureola), nie szary
+  const centerState = cMax ? 'bought' : (me.sp < SKILL_COST || busy) ? (isBought ? 'bought' : 'disabled') : 'avail';
+  const brTxt = r => `Start each combat with ${CENTER_RAGE * r} Rage`;
+  const centerTip = skTitle('Battle Ready') + skRank(`Rank ${cRank}/${CENTER_MAX}`) + skDesc(brTxt(Math.max(1, cRank)))
+    + (isBought && !cMax ? skNext(brTxt(cRank + 1)) : '') + (cMax ? '' : skCost);
+  const cCls = `upg-node center-node${isBought ? ' has' : ''}${cMax ? ' max' : ''} ${centerState}`;
 
   // przycisk resetu skilli: aktywny tylko, gdy coś jest kupione (i nie trwa walka)
   const rb = $('skillreset'), refund = skillRefund();
   if (rb) {
     rb.disabled = busy || refund === 0;
     // dymek w stylu opisów przedmiotów (obsługiwany przez wspólny system data-tip, działa też na wyłączonym przycisku)
-    $('skillresetw').dataset.tip = `<b>Reset skills</b>Refunds all purchased skills, including "Fortitude".<br>Refund: ${refund} skill point${refund === 1 ? '' : 's'}` + (busy ? '<br>Unavailable during combat' : refund ? '' : '<br>No skills purchased');
+    $('skillresetw').dataset.tip = `<b>Reset skills</b>Refunds all purchased skills, including "Battle Ready".<br>Refund: ${refund} skill point${refund === 1 ? '' : 's'}` + (busy ? '<br>Unavailable during combat' : refund ? '' : '<br>No skills purchased');
   }
 
   // ikona środkowego skilla (piorun) z assets/skills – SKILL_ICON_CENTER z data.js (gdy brak pliku: ⚡)
@@ -515,14 +519,15 @@ function render() {
     });
     const ce = tcOld.querySelector('[data-id="center"]');
     if (ce) {
-      ce.className = `upg-node center-node${isBought ? ' has max' : ''} ${centerState}`; ce.dataset.tip = centerTip;
+      ce.className = cCls; ce.dataset.tip = centerTip;
+      const crk = ce.querySelector('.rk'); if (crk) crk.textContent = `${cRank}/${CENTER_MAX}`;
       ce.removeAttribute('onclick'); ce.onclick = centerState == 'avail' ? () => window.buyUpg('centerHp') : null;
       const ub0 = ce.querySelector('.upg-badge'); if (ub0) ub0.style.display = isBought ? 'none' : '';
     }
     tcOld.style.transform = `translate(${panX}px,${panY}px) scale(${currentZoom})`;
   } else {
   __set_treeKey(key);
-  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="upg-node center-node${isBought ? ' has max' : ''} ${centerState}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${fan ? `<img src="${ASSETS_DIR}/skills/round/skill_surprise.png" alt="">` : SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div></div>${nodes}</div></div>`;
+  $('body-upg').innerHTML = `<div class="upg-tree-container${fan ? ' fan' : ''}" id="treeContainer"><div class="upg-tree-content" id="treeContent" style="left:50%;top:50%;width:${BW}px;height:${BH}px;margin:${FC - Y}px 0 0 ${-X}px;transform-origin:${X}px ${Y - FC}px;transform:translate(${panX}px,${panY}px) scale(${currentZoom})"><svg class="upg-svg-lines" id="treeLines" viewBox="0 0 ${BW} ${BH}">${lines}</svg><div class="${cCls}" data-id="center" style="top:${Y}px;left:${X}px" data-tip="${centerTip}"${centerState == 'avail' ? ` onclick="window.buyUpg('centerHp')"` : ''}><span class="ic">${fan ? `<img src="${ASSETS_DIR}/skills/round/skill_surprise.png" alt="">` : SKILL_ICON_CENTER}</span><div class="upg-badge"${isBought ? ' style="display:none"' : ''}>1</div>${fan ? `<div class="rk">${cRank}/${CENTER_MAX}</div>` : ''}</div>${nodes}</div></div>`;
   }
 
   const container = $('treeContainer');

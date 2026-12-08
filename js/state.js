@@ -130,7 +130,7 @@ export let inv = DEV ? [
 ] : [];
 export let G = DEV ? 100000 : 0;
 export let up = { str: 0, dex: 0, con: 0 };
-// centerHp = środkowy skill "Surprise Attack" (nazwa zmiennej zostaje dla zgodności): 1 = kupiony
+// centerHp = ranga środkowego skilla Battle Ready (0–3; nazwa zmiennej zostaje dla zgodności – dawniej Surprise Attack / Fortitude, 1 = kupiony)
 export let upgTree = { centerHp: 0, nodes: {} };
 // sel = id zaznaczonej ryby do łowienia (domyślnie Crucian Carp)
 // Brak poziomu i XP łowienia: dostęp do ryby zależy tylko od FP (FISH[].fp w data.js). DEV: każda ryba dostępna (canFish w fishing.js).
@@ -267,8 +267,8 @@ export function der(over) {
   const hpPer = 4 + (u.vitEff || 0);   // HP za punkt Vitality (Headstrong: 4 → 5 przy 3/3)
   const baseHp = 40 + c * hpPer + me.lvl * 10;
   const foodPct = Date.now() < foodBuff.end ? foodBuff.pct : 0;   // jedzenie: +5…35% maks. HP (sumuje się z % ze skilli)
-  const fortPct = upgTree.centerHp ? 5 : 0;   // Fortitude (środkowy skill drzewka, dawniej Surprise Attack): +5% maks. HP
-  const finalHp = Math.round(baseHp * HP_MUL * (1 + ((u.hpPct || 0) + foodPct + fortPct + bb.hp) / 100));   // × HP_MUL (1.7)   // Shadow Prayers i Iron Will: po +6.67% / 13.33% / 20% maks. HP
+  // (Fortitude +5% maks. HP usunięty 2026-12-08 – środkowy node to teraz Battle Ready, Rage na start walki w combat.js)
+  const finalHp = Math.round(baseHp * HP_MUL * (1 + ((u.hpPct || 0) + foodPct + bb.hp) / 100));   // × HP_MUL (1.7)   // Shadow Prayers i Iron Will: po +6.67% / 13.33% / 20% maks. HP
   const dmgMul = (1 + (u.edmg || 0) / 100) * (1 + bb.dmg / 100);   // Bestiary: osobny mnożnik obrażeń
   // OBRAŻENIA = obrażenia broni × (1 + Strength / 100): każdy punkt Strength = +1% obrażeń broni.
   // Brutal Force podnosi to do +1.1% za punkt przy 3/3. Bez broni: pięści 1–2.

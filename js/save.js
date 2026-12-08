@@ -80,7 +80,7 @@ export function loadGame() {
   // tv 6: ścieżki z rombami co drugi punkt (aż do szczytu), bez pętli – też pełny zwrot
   // tv 7: Reinforcements i Unstoppable zamienione miejscami – małe nody przy nich mają nowe id, też pełny zwrot
   if ((s.tv || 0) < 7) {
-    const back = (upgTree.centerHp ? 1 : 0) + Object.values(upgTree.nodes || {}).reduce((a, r) => a + (+r || 0), 0);
+    const back = (upgTree.centerHp || 0) + Object.values(upgTree.nodes || {}).reduce((a, r) => a + (+r || 0), 0);
     upgTree.centerHp = 0; upgTree.nodes = {};
     if (back) { me.sp = (me.sp || 0) + back; me.treeMsg = back; }
   }

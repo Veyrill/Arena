@@ -7,7 +7,7 @@ import { bestBeatenMob, dfight, price, showLastFight } from './abilities.js';
 import { render, say } from './render.js';
 import { diffColor } from './combat.js';
 import { dunRes, expRes, fightOn, mobIco } from './fight.js';
-import { xpNeedOf, makeFixed, CRAFT_EQ, CRAFT_EQ_CH, CRAFT_EQ_CH_LOC, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
+import { CENTER_MAX, xpNeedOf, makeFixed, CRAFT_EQ, CRAFT_EQ_CH, CRAFT_EQ_CH_LOC, ACTS, ACT_START, ALL_LOCS, FISH, FISH_LOCKED, FISH_SETS, FIXED_ITEMS, I, LOCS, MATS, P, R, RAR, SL, ST, UNIQUES, UPG, namesFor } from '../data.js';
 import { ENEMY_HP, HP_MUL, buffDexEnd, buffStrEnd, busy, currentZoom, der, eact, fishing, foodBuff, inv, locUnlocked, me, mstats, panMoved, panX, panY, setPanX, setPanY, setView, upgTree, view } from '../state.js';
 import { ROD_TIERS, canFish, fishPower, hasRod } from '../fishing.js';
 import { armorRed } from '../combat.js';
@@ -165,30 +165,31 @@ const MAX_LVL = 80;
 // XP NA AWANS: płynna krzywa z data.js (xpNeedOf) – Lv1: 60 (2 × Lynx), Lv10: 680, Lv30: 2740, Lv79: 7950
 const xpNeed = xpNeedOf;
 window.buyUpg = (id) => {
-  if (busy || panMoved || me.sp < SKILL_COST || (id === 'centerHp' && upgTree.centerHp)) return;
+  if (busy || panMoved || me.sp < SKILL_COST || (id === 'centerHp' && upgTree.centerHp >= CENTER_MAX)) return;
   me.sp -= SKILL_COST;
   if (id === 'centerHp') {
-    upgTree.centerHp = 1;
+    upgTree.centerHp = (upgTree.centerHp || 0) + 1;   // Battle Ready: +1 ranga (maks. CENTER_MAX)
   } else {
     upgTree.nodes[id] = 1;
   }
   render();
-  nodeBuyFx(id === 'centerHp' ? 'center' : id, 1, true);   // Fortitude ma 1 rangę – od razu wymaksowany
+  if (id === 'centerHp') nodeBuyFx('center', upgTree.centerHp, upgTree.centerHp >= CENTER_MAX);   // mocniejszy efekt przy 3/3
+  else nodeBuyFx(id, 1, true);
 };
 
-// czy węzeł jest kupiony; 'center' = "Surprise Attack" (trzymane osobno w upgTree.centerHp)
+// czy węzeł jest kupiony; 'center' = Battle Ready (ranga trzymana osobno w upgTree.centerHp)
 const hasNode = id => id === 'center' ? upgTree.centerHp > 0 : !!upgTree.nodes[id];
 // RANGI: upgTree.nodes[id] = kupiona ranga (0..max). maxOf = liczba rang noda (domyślnie 1).
-const rankOf = id => id === 'center' ? (upgTree.centerHp ? 1 : 0) : (upgTree.nodes[id] || 0);
-const maxOf = id => id === 'center' ? 1 : ((UPG.find(u => u.id === id) || {}).max || 1);
+const rankOf = id => id === 'center' ? (upgTree.centerHp || 0) : (upgTree.nodes[id] || 0);
+const maxOf = id => id === 'center' ? CENTER_MAX : ((UPG.find(u => u.id === id) || {}).max || 1);
 const isMaxed = id => rankOf(id) >= maxOf(id);
 // opis noda dla danej rangi (d może być tekstem albo funkcją rangi)
 const descAt = (n, r) => typeof n.d === 'function' ? n.d(Math.max(1, r)) : n.d;
 // wymagania: poprzedni node WYMAKSOWANY (req) albo co najmniej reqN wymaksowanych z listy reqAny (Death Sentence: 2 z 3)
 const reqOk = n => n.reqAny ? n.reqAny.filter(isMaxed).length >= (n.reqN || 1) : (!n.req || isMaxed(n.req));
 
-// zwrot przy resecie: po 1 skill poincie za każdy kupiony skill (łącznie z "Surprise Attack")
-const skillRefund = () => ((upgTree.centerHp ? 1 : 0) + UPG.reduce((a, n) => a + (upgTree.nodes[n.id] || 0), 0)) * SKILL_COST;   // 1 SP za każdą rangę
+// zwrot przy resecie: po 1 skill poincie za każdą kupioną rangę (łącznie z Battle Ready)
+const skillRefund = () => ((upgTree.centerHp || 0) + UPG.reduce((a, n) => a + (upgTree.nodes[n.id] || 0), 0)) * SKILL_COST;   // 1 SP za każdą rangę
 
 window.buyNode = id => {
   if (panMoved || busy) return;

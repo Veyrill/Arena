@@ -9,7 +9,7 @@ import { AUTO_SPEED, FIGHT_SLOW, FIGHT_TAKT, boltFx, debuffPop, dmgPop, eskPop, 
 import { CRIT_CAP, der, eq1, equipPage, me, mstats, setEquipPage, ub, up, upgTree } from '../state.js';
 import { dreadHowlSnd, hitSnd, hurtFx, hurtSnd, impactFx, playSkill } from '../skillfx.js';
 import { hit } from '../combat.js';
-import { DEV, DUN, LOCS, UPG, makeFixed } from '../data.js';
+import { CENTER_MAX, CENTER_RAGE, DEV, DUN, LOCS, UPG, makeFixed } from '../data.js';
 // ===== RDZEŃ WALKI =====
 // Jedna logika walki dla prawdziwej walki i dla symulacji (szansa wygranej w DEV). Generator: `yield ms` = pauza animacji.
 // io.sim = true → bez ekranu, logu i animacji, przeciwnik zawsze z prawdziwym HP; wynik w io.res = { ph, mh, rounds }.
@@ -28,7 +28,7 @@ function* fightGen(mob, io) {
     // pasek HP gracza: stała skala = maks. HP + tarcza ze startu – tarcza działa jak dodatkowe zdrowie (niebieska końcówka skraca się jak HP);
     // napis = HP + tarcza / maks. HP (np. 1100/1000)
     const upd = !UI ? () => {} : () => { if (live) { live.hp = Math.max(0, mh); renderInfo(mob); } { const hw = Math.max(0, ph) / barTot * 100; $('hp1').style.width = hw + '%'; $('sh1').style.left = hw + '%'; $('sh1').style.width = sh / barTot * 100 + '%'; } $('hp2').style.width = Math.max(0, mh / M.hp * 100) + '%'; $('ht1').textContent = Math.max(0, Math.round(ph + sh)) + '/' + p.hp; $('ht2').textContent = Math.max(0, Math.round(mh)) + '/' + Math.round(M.hp); hpPct(1, ph, p.hp); hpPct(2, mh, M.hp); };
-    let rageBar = 0; if (UI) { setRage(0); swipeBar(null); }   // RAGE: nowa walka = pusty pasek
+    let rageBar = Math.min(RAGE_MAX, CENTER_RAGE * (upgTree.centerHp || 0)); if (UI) { setRage(rageBar); swipeBar(null); }   // RAGE: nowa walka = pusty pasek; Battle Ready (środek drzewka): +10 Rage na start za rangę
     const abCd = {}; io.cd = abCd;   // ABILITIES: odnowienia w tej walce (tury)
     // DPS METER: rejestr obrażeń zadanych wrogowi wg źródła (bez nadwyżki ponad pozostałe HP) i licznik Twoich tur
     const dmgBy = {}; let pTurns = 0;
@@ -431,7 +431,7 @@ const simReward = (m, exp) => ({ xp: Math.round(xpOf(m) * (1 + (exp ? tupVal('lo
 //    złoto = walki potrzebne na każdy poziom × złoto za wygraną z najlepszego przeciwnika do tego poziomu;
 //  • sprzęt: start = Rusty Sword; potem KAŻDA wygrana walka po drodze losuje drop jak w grze (szansa na przedmiot z dropPool, przedmiot z mk()
 //    na poziomie postaci w chwili walki, pierwszy łup = Common broń z samouczka); gracz zakłada przedmiot, jeśli jest lepszy (suma statystyk / obrażenia);
-//  • Passives: wszystkie skill pointy (L − 1), kupowane po kolei wg drzewka (Fortitude, potem ścieżki od góry);
+//  • Passives: wszystkie skill pointy (L − 1), kupowane po kolei wg drzewka (Battle Ready 3/3, potem ścieżki od góry);
 //  • umiejętności: wszystkie dostępne do poziomu L (jeden Ultimate – pierwszy z listy), poziom umiejętności z liczby użyć ≈ 2 na walkę od nauki;
 //  • loch Spider's Den (dw = wygrane z każdym przeciwnikiem lochu, 0 = bez lochu): od 10 poziomu, po kolei Spiderling → Spider Servant → Spider Queen;
 //    przeciwnik liczy się, jeśli postać zbudowana do tej chwili ma z nim min. 30% wygranych (40 próbnych walk) – przegrane nie mają przerwy 1 h, więc gracz próbuje do skutku;
@@ -473,7 +473,7 @@ function simTypical(L, dw = 0) {
     me.lvl = L;
     // Passives
     upgTree.centerHp = 0; upgTree.nodes = {};
-    if (me.sp >= SKILL_COST) { me.sp -= SKILL_COST; upgTree.centerHp = 1; }
+    while (me.sp >= SKILL_COST && upgTree.centerHp < CENTER_MAX) { me.sp -= SKILL_COST; upgTree.centerHp++; }   // Battle Ready do 3/3
     for (let g = 0; g < 500 && me.sp >= SKILL_COST; g++) { const n = UPG.find(n => !n.ph && !isMaxed(n.id) && reqOk(n)); if (!n) break; me.sp -= SKILL_COST; upgTree.nodes[n.id] = (upgTree.nodes[n.id] || 0) + 1; }
     // umiejętności
     me.abils = {}; me.bar = {}; me.abLv = {}; me.abXp = {};
