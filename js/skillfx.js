@@ -407,7 +407,7 @@ const nfxLoop = () => {
   N.parts = N.parts.filter(p => p.life > 0); N.parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy = p.vy * .95 + p.g; p.life--; cx.globalAlpha = Math.min(1, p.life / 25); cx.fillStyle = p.c; cx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, p.s, p.s); cx.globalAlpha = 1; });
   if (N.parts.length || N.rings.length || N.rays.length) requestAnimationFrame(nfxLoop); else { N.run = false; cx.clearRect(0, 0, W, H); }
 };
-// small = mały node: efekt o połowę mniejszy niż przy dużym nodzie (k jak dla dużego × 0,5), 60% iskier, bez trzęsienia planszy.
+// small = mały node: efekt o połowę mniejszy niż przy dużym nodzie (k jak dla dużego × 0,5), 60% iskier. Trzęsienie planszy przy dużym nodzie usunięte 2026-12-08.
 export function nodeFx(el, big, col = '#e0483a', small = false) {
   if (!el || !el.offsetParent) return;
   if (small) big = false;
@@ -417,7 +417,6 @@ export function nodeFx(el, big, col = '#e0483a', small = false) {
   const fl = document.createElement('div'); fl.style.cssText = 'position:absolute;inset:0;border-radius:50%;background:#fff;pointer-events:none;z-index:2'; el.appendChild(fl);
   fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' }).finished.then(() => fl.remove());
   const rk = el.querySelector('.rk'); if (rk) rk.animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.6)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 300 });
-  if (big) { const tc = document.getElementById('treeContainer'); if (tc) tc.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: i === 5 ? 'none' : `translate(${(i % 2 ? -1 : 1) * 4}px,${(i % 3 - 1) * 2}px)` })), { duration: 280, easing: 'steps(6)' }); }
   // płótno: kula światła, fale, promienie, iskry
   const N = nfxCanvas();
   N.rings.push({ x, y, r: 30 * k, vr: (big ? 8 : 6) * k, a: 1, glow: 1 }, { x, y, r: 48 * k, vr: (big ? 9 : 6) * k, a: .9, w: 6 * k, col: '#ffcc44' });
