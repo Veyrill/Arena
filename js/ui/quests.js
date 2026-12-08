@@ -241,6 +241,7 @@ const NAME_SPRITE = {
   Band: 'ring_band', Ring: 'ring_ring', Signet: 'ring_signet',
   Chalice: 'trinket_chalice', 'Stone of Hope': 'trinket_stone', 'Lucky Clover': 'trinket_clover',
   'Leather Boots': 'boots_leather', 'Steel Boots': 'boots_steel', 'Fur Boots': 'boots_fur',
+  'Work Boots': 'boots_work', 'Hide Boots': 'boots_hide', 'Studded Boots': 'boots_studded', 'Chain Boots': 'boots_chain', 'Laced Boots': 'boots_laced', 'Hobnail Boots': 'boots_hobnail', 'Iron Greaves': 'boots_greaves',   // akt 1 – nowe buty (2026-12-08)
   'Leather Gloves': 'gloves_leather', 'Steel Gauntlets': 'gloves_steel', 'Fur Mittens': 'gloves_fur',
   'Chain Gloves': 'gloves_chain', 'Hide Gloves': 'gloves_hide', 'Knuckle Gloves': 'gloves_knuckle', 'Riding Gloves': 'gloves_riding', 'Iron Gauntlets': 'gloves_iron',   // akt 1 – nowe rękawice (2026-12-08)
   'Wooden Shield': 'shield_wood', 'Ruby Shield': 'shield_ruby', 'Emerald Shield': 'shield_emerald',

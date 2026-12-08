@@ -82,6 +82,14 @@ export let inv = DEV ? [
   { sl: 'gloves', r: 1, name: 'Uncommon Knuckle Gloves', ic: 'gloves_knuckle', s: { arm: 6, str: 4 } },
   { sl: 'gloves', r: 1, name: 'Uncommon Riding Gloves', ic: 'gloves_riding', s: { arm: 6, dex: 4 } },
   { sl: 'gloves', r: 2, name: 'Rare Iron Gauntlets', ic: 'gloves_iron', s: { arm: 9, str: 5, dex: 4 } },
+  // akt 1 – nowe buty (2026-12-08): 6 × Uncommon, Iron Greaves jako Rare
+  { sl: 'boots', r: 1, name: 'Uncommon Work Boots', ic: 'boots_work', s: { arm: 6, con: 4 } },
+  { sl: 'boots', r: 1, name: 'Uncommon Hide Boots', ic: 'boots_hide', s: { arm: 6, dex: 4 } },
+  { sl: 'boots', r: 1, name: 'Uncommon Studded Boots', ic: 'boots_studded', s: { arm: 6, str: 4 } },
+  { sl: 'boots', r: 1, name: 'Uncommon Chain Boots', ic: 'boots_chain', s: { arm: 6, con: 4 } },
+  { sl: 'boots', r: 1, name: 'Uncommon Laced Boots', ic: 'boots_laced', s: { arm: 6, dex: 4 } },
+  { sl: 'boots', r: 1, name: 'Uncommon Hobnail Boots', ic: 'boots_hobnail', s: { arm: 6, str: 4 } },
+  { sl: 'boots', r: 2, name: 'Rare Iron Greaves', ic: 'boots_greaves', s: { arm: 9, str: 5, dex: 4 } },
   makeFixed('chitin_carapace'),             // zbroja z lochu Chitin Carapace (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('silkstep_boots'),              // buty z lochu Silkstep Boots (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('spider_eye_charm'),

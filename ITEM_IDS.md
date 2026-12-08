@@ -85,6 +85,13 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 1052 | Knuckle Gloves (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
 | 1053 | Riding Gloves (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
 | 1054 | Iron Gauntlets (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
+| 1055 | Work Boots (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1056 | Hide Boots (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1057 | Studded Boots (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1058 | Chain Boots (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1059 | Laced Boots (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1060 | Hobnail Boots (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1061 | Iron Greaves (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
 
 ## Dungeon
 

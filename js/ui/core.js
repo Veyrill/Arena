@@ -38,7 +38,7 @@ const ringSprite = i => RING_SPRITES.includes(i.ic) ? i.ic : /Band/.test(i.name 
 const helmSprite = i => HELM_SPRITES.includes(i.ic) ? i.ic : (HELM_BY_NAME.find(([re]) => re.test(i.name || '')) || [])[1] || (/Knight Helm/.test(i.name || '') ? 'helm_knight' : /Drake Helm/.test(i.name || '') ? 'helm_drake' : /Shadow Helm/.test(i.name || '') ? 'helm_shadow' : /Hood/.test(i.name || '') ? 'helm_hood' : /Cap/.test(i.name || '') ? 'helm_cap' : 'helm_helmet');
 const armorSprite = i => ARMOR_SPRITES.includes(i.ic) ? i.ic : (ARMOR_BY_NAME.find(([re]) => re.test(i.name || '')) || [])[1] || (/Plate Armor/.test(i.name || '') ? 'armor_plate' : /Scale Mail/.test(i.name || '') ? 'armor_scale' : /Brigandine/.test(i.name || '') ? 'armor_brigandine' : /Chainmail/.test(i.name || '') ? 'armor_chainmail' : /Cuirass/.test(i.name || '') ? 'armor_cuirass' : 'armor_tunic');
 // Grafiki butów w assets/boots (nazwy plików bez .png). Buty z dropu losują jedną z nich.
-const BOOTS_SPRITES = ['boots_leather', 'boots_steel', 'boots_fur'];
+const BOOTS_SPRITES = ['boots_leather', 'boots_steel', 'boots_fur', 'boots_work', 'boots_hide', 'boots_studded', 'boots_chain', 'boots_laced', 'boots_hobnail', 'boots_greaves'];   // +7 nowych w akcie 1 (2026-12-08)
 // Grafiki rękawic w assets/gloves (nazwy plików bez .png). Rękawice z dropu losują jedną z nich.
 const GLOVES_SPRITES = ['gloves_leather', 'gloves_steel', 'gloves_fur', 'gloves_chain', 'gloves_hide', 'gloves_knuckle', 'gloves_riding', 'gloves_iron'];   // +5 nowych w akcie 1 (2026-12-08)
 // Grafiki tarcz w assets/shield (nazwy plików bez .png). Tarcza z dropu losuje jedną z nich.

@@ -38,6 +38,8 @@ regI(1000, 'Equipment', 'Rusty Sword', () => ({ sl: 'weapon', r: 0, name: 'Rusty
 ['Leather Vest', 'Hide Armor', 'Studded Leather', 'Tabard', 'Lamellar', 'Breastplate'].forEach((b, k) => regI(1044 + k, 'Equipment (random stats)', b, (r = 0) => mk([r], 'armor', b), { sl: 'armor', base: b, rar: true }));
 // akt 1 – nowe rękawice (1050–1054, 2026-12-08); przy dropie Iron Gauntlets tylko od Rare, reszta tylko Common / Uncommon
 ['Chain Gloves', 'Hide Gloves', 'Knuckle Gloves', 'Riding Gloves', 'Iron Gauntlets'].forEach((b, k) => regI(1050 + k, 'Equipment (random stats)', b, (r = 0) => mk([r], 'gloves', b), { sl: 'gloves', base: b, rar: true }));
+// akt 1 – nowe buty (1055–1061, 2026-12-08); przy dropie Iron Greaves tylko od Rare, reszta tylko Common / Uncommon
+['Work Boots', 'Hide Boots', 'Studded Boots', 'Chain Boots', 'Laced Boots', 'Hobnail Boots', 'Iron Greaves'].forEach((b, k) => regI(1055 + k, 'Equipment (random stats)', b, (r = 0) => mk([r], 'boots', b), { sl: 'boots', base: b, rar: true }));
 ['forgotten_edge', 'forgotten_cuirass', 'forgotten_pendant', 'forgotten_aegis'].forEach((k, n) => regI(2001 + n, 'Dungeon', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));
 ['chitin_carapace', 'silkstep_boots', 'spider_eye_charm'].forEach((k, n) => regI(2005 + n, 'Dungeon', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));   // zestaw pająka (Spider Servant)
 ['widow_spear', 'widow_ring', 'widowgrip_gauntlets', 'widow_helm'].forEach((k, n) => regI(2008 + n, 'Dungeon', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));   // zestaw Widow (Spider Queen)
