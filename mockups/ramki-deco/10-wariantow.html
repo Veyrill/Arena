@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Makieta – ramki slotow, 10 wariantow</title>
+<style>
+@font-face{font-family:m6x11;src:url(../../assets/fonts/m6x11.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1d1812;color:#f0e6d2;font-family:m6x11,monospace;font-size:15px;width:1920px;height:1080px;overflow:hidden;padding:14px 22px}
+h1{font-size:26px;font-weight:400;letter-spacing:2px;color:#e3c27a;text-align:center}
+.sub{text-align:center;color:#a8957a;margin:2px 0 10px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:#231c14;border:2px solid #3a2f21;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.card h2{font-size:20px;font-weight:400;color:#e3c27a;letter-spacing:1px}
+.card .d{color:#a8957a;text-align:center;line-height:1.15;min-height:50px;font-size:14px}
+.body{display:flex;gap:8px;align-items:flex-start}
+/* ekwipunek: uklad jak w grze (3 kolumny, Armor na 2 rzedy); slot 84 px = 28 pikseli ramki po 3 px */
+.eq{display:grid;grid-template-columns:repeat(3,84px);grid-auto-rows:84px;gap:6px;grid-template-areas:". helm amul" "weap armo shie" "glov armo ring" "rin2 boot trin"}
+.sl{position:relative;display:flex;align-items:center;justify-content:center}
+.sl svg{position:absolute;inset:0;width:100%;height:100%;shape-rendering:crispEdges}
+.sl img{position:relative;width:48px;height:48px;image-rendering:pixelated}
+.sl img.ph{filter:grayscale(1) brightness(.3);opacity:.28}
+.sl.tall img{width:64px;height:64px}
+/* plecak: pole 66 px = 22 piksele ramki */
+.bp{display:grid;grid-template-columns:66px;grid-auto-rows:66px;gap:6px}
+.bp .sl img{width:36px;height:36px}
+</style>
+</head>
+<body>
+<h1>RAMKI SLOTOW – 10 WARIANTOW</h1>
+<div class="sub">slot ekwipunku 84 px (bylo 72, +2 piksele ramki z kazdej strony) · pole plecaka 66 px (bylo 54) · piksel ramki = 3 px · kolor linii = rzadkosc r0–r5, puste sloty przygaszone · po prawej kazdej karty: pola plecaka</div>
+<div class="row" id="row"></div>
+
+<script>
+// Paleta: a = glowna linia, b = ciemniejsza, c = rozjasnienie, k = czern, f = tlo slotu, '.' = przezroczyste
+const RAR={e:'#5e4a2c',r0:'#a8875a',r1:'#5fcf70',r2:'#6aa5ff',r3:'#c685f5',r4:'#f2c200',r5:'#e53935'};
+const FILL='#16110b';
+function mix(h,t,p){const n=s=>parseInt(s,16),c=[1,3,5].map(i=>n(h.substr(i,2))),d=[1,3,5].map(i=>n(t.substr(i,2)));return '#'+c.map((v,i)=>Math.round(v+(d[i]-v)*p).toString(16).padStart(2,'0')).join('')}
+function pal(r){const a=RAR[r];return {a,b:mix(a,'#000000',.5),c:mix(a,'#ffffff',.45),k:'#0b0805',f:FILL}}
+
+// naroznik wypukly (luk) – gotyk
+function roundCorner(n){const R=n-1,o=[];for(let y=0;y<n;y++){let s='';for(let x=0;x<n;x++){const d=Math.hypot(x-R,y-R);
+ s+=d>R+.5?'.':d>R-.5?'a':Math.abs(d-(R-2))<.5?'b':'f'}o.push(s)}return o}
+// naroznik wklesly (bilet)
+function concaveCorner(n,R){const o=[];for(let y=0;y<n;y++){let s='';for(let x=0;x<n;x++){const d=Math.hypot(x,y);let ch;
+ if(d<R-.5)ch='.';else if(d<R+.5)ch='a';else if((y===0||x===0))ch='a';else if(Math.abs(d-(R+2))<.5)ch='b';else if((y===2||x===2)&&d>R+2)ch='b';else ch='f';s+=ch}o.push(s)}return o}
+
+const V=[
+ {name:'Greek Key',src:'meander z antycznych obramowan',d:'Linia wewnetrzna zawija sie w kwadratowa spirale w kazdym rogu.',
+  edge:['b','f','a'],corner:['bbbbbbb','baaaaaf','bffffaa','baaafaf','bafffaf','baaaaaf','bfaffff']},
+ {name:'Gothic Arch',src:'gotyckie okna, Gothic Pixel UI',d:'Gorne rogi zaokraglone jak luk okna, dolne proste z kwadratowymi stopkami.',
+  edge:['a','f','b'],corner:'round9',cornerB:['ccaaa','ccfff','affbb','afbff','afbff']},
+ {name:'Iron Rivets',src:'ramki piiixl, okute skrzynie',d:'Gruba okuta plyta z nitami w rogach i na srodku bokow, swiatlo z lewej gory.',
+  edge:['k','a','a','b'],corner:['kkkkkk','kaaaaa','kaabaa','kabcbb','kaabaf','kaabff'],mid:['...','.b.','bcb','.b.'],shade:1},
+ {name:'Quatrefoil',src:'czworoliscie z ramek piiixl',d:'Maly kwiat 3x3 w kazdym rogu, cienka ciemna linia wewnetrzna.',
+  edge:['a','f','b'],corner:['aaaaaa','abcbff','acacbb','abcbff','afbfff','afbfff']},
+ {name:'Ticket',src:'wklesle rogi biletow i etykiet',d:'Wciete do srodka (wklesle) rogi, podwojna linia biegnie wzdluz wciecia.',
+  edge:['a','f','b'],corner:'concave'},
+ {name:'Nouveau Curl',src:'Pixel Art Nouveau UI',d:'Zaokraglony rog, wewnetrzna linia zwija sie w lok wokol jasnego paczka.',
+  edge:['a','f','b'],corner:['..aaaaa','.afffff','afaaabb','afacfff','afaffff','afbffff','afbffff']},
+ {name:'Celtic Ring',src:'celtyckie wezly i pierscienie',d:'Dwie linie po bokach, a w rogach zamykaja sie w pierscien wystajacy poza slot.',
+  edge:['.','a','f','a'],corner:['.aaa...','afffaaa','afcfaff','afffaaa','.aaafff','.afafff','.afafff']},
+ {name:'Step Pyramid',src:'schodkowe motywy azteckie i egipskie',d:'Schodkowa piramida na srodku kazdego boku, w rogach jasny punkt.',
+  edge:['a','f','b'],corner:['aaaa','acff','afbb','afbf'],mid:['.......','.aaaaa.','..aca..','...a...']},
+ {name:'Banded',src:'sfazowane ramki piiixl',d:'Scieta (osmiokatna) wstega z trzech linii: jasna, ciemna, jasna.',
+  edge:['a','b','a','f'],corner:['...aaa','..abbb','.abaaa','abafff','abafff','abafff']},
+ {name:'Pearl Beads',src:'perlowe obramowania, bizuteria',d:'Rzad perelek wzdluz bokow i wieksza perla w kazdym rogu.',
+  edge:['a','f','c.','f'],corner:['aaaaa','affff','afccf','afccf','affff']},
+];
+
+// Ramka W x H (piksele ramki) jako SVG
+function frame(v,W,H,r){
+ const P=pal(r),g=Array.from({length:H},()=>Array(W).fill(null));
+ const set=(x,y,ch)=>{if(ch&&ch!=='.'&&x>=0&&y>=0&&x<W&&y<H)g[y][x]=ch};
+ const D=v.edge.length;
+ for(let y=D;y<H-D;y++)for(let x=D;x<W-D;x++)g[y][x]='f';
+ // krawedzie (wzor powtarzany wzdluz boku)
+ for(let i=0;i<D;i++){const p=v.edge[i],L=p.length;
+  for(let x=0;x<W;x++){set(x,i,p[x%L]);set(x,H-1-i,p[x%L])}for(let y=0;y<H;y++){set(i,y,p[y%L]);set(W-1-i,y,p[y%L])}}
+ // narozniki: gora (i dol, jesli brak cornerB)
+ const gen=c=>c==='round9'?roundCorner(9):c==='concave'?concaveCorner(7,4):c;
+ const put=(c,top)=>{const n=c.length;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const ch=c[y][x];
+  const pts=top?[[x,y],[W-1-x,y]]:[[x,H-1-y],[W-1-x,H-1-y]];for(const [X,Y] of pts)g[Y][X]=ch==='.'?null:ch}};
+ const cT=gen(v.corner),cB=v.cornerB?gen(v.cornerB):cT;put(cT,1);put(cB,0);
+ // ozdoba na srodku bokow
+ if(v.mid){const m=v.mid,mw=m[0].length,mh=m.length,o=v.midOff||0,cx=Math.floor((W-mw)/2),cy=Math.floor((H-mw)/2);
+  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const ch=m[y][x];if(ch==='.')continue;
+   set(cx+x,y+o,ch);set(cx+x,H-1-y-o,ch);set(y+o,cy+x,ch);set(W-1-y-o,cy+x,ch)}}
+ // swiatlo z lewej gory: prawa dolna polowa ciemniejsza
+ if(v.shade)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ch=g[y][x];if(!ch||ch==='f'||ch==='k')continue;
+  if(x/W+y/H>1.02)g[y][x]=ch==='c'?'a':ch==='a'?'b':ch;}
+ let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+ for(let y=0;y<H;y++){let x=0;while(x<W){const ch=g[y][x];if(!ch){x++;continue}let e=x;while(e+1<W&&g[y][e+1]===ch)e++;
+  s+=`<rect x="${x}" y="${y}" width="${e-x+1}" height="1" fill="${P[ch]}"/>`;x=e+1}}
+ return s+'</svg>'}
+
+const A='../../assets/';
+const EQ=[ // [obszar, ikona, rzadkosc albo e = pusty, wysoki]
+ ['helm','helm/helm_helmet.png','r2'],['amul','amulet/amulet_ruby.png','e'],['weap','weapon/weapon_sword.png','r4'],
+ ['armo','armor/armor_plate.png','r3',1],['shie','shield/shield_knight.png','r1'],['glov','gloves/gloves_leather.png','e'],
+ ['ring','ring/ring_signet.png','e'],['rin2','ring/ring_band.png','r5'],['boot','boots/boots_steel.png','r0'],['trin','trinket/trinket_clover.png','e']];
+const BP=[['weapon/weapon_axe.png','r0'],['fish/fish_barracuda.png','r2'],['helm/helm_drake.png','r3'],['amulet/amulet_frost.png','r5'],[null,'e']];
+
+const row=document.getElementById('row');
+V.forEach((v,i)=>{
+ const el=document.createElement('div');el.className='card';
+ let eq='';for(const [ar,ic,r,tall] of EQ){
+  eq+=`<div class="sl${tall?' tall':''}" style="grid-area:${ar}">${frame(v,28,tall?58:28,r)}<img class="${r==='e'?'ph':''}" src="${A+ic}"></div>`}
+ let bp='';for(const [ic,r] of BP)bp+=`<div class="sl">${frame(v,22,22,r)}${ic?`<img src="${A+ic}">`:''}</div>`;
+ el.innerHTML=`<h2>${i+1} · ${v.name}</h2><div class="d">${v.d}<br><span style="color:#6f604b">insp.: ${v.src}</span></div>
+  <div class="body"><div class="eq">${eq}</div><div class="bp">${bp}</div></div>`;
+ row.appendChild(el)});
+</script>
+</body>
+</html>
