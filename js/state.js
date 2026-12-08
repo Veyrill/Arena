@@ -76,6 +76,12 @@ export let inv = DEV ? [
   { sl: 'armor', r: 1, name: 'Uncommon Tabard', ic: 'armor_tabard', s: { arm: 14, con: 4 } },
   { sl: 'armor', r: 1, name: 'Uncommon Lamellar', ic: 'armor_lamellar', s: { arm: 14, str: 4 } },
   { sl: 'armor', r: 2, name: 'Rare Breastplate', ic: 'armor_breastplate', s: { arm: 21, str: 5, con: 4 } },
+  // akt 1 – nowe rękawice (2026-12-08): 4 × Uncommon, Iron Gauntlets jako Rare
+  { sl: 'gloves', r: 1, name: 'Uncommon Chain Gloves', ic: 'gloves_chain', s: { arm: 6, con: 4 } },
+  { sl: 'gloves', r: 1, name: 'Uncommon Hide Gloves', ic: 'gloves_hide', s: { arm: 6, dex: 4 } },
+  { sl: 'gloves', r: 1, name: 'Uncommon Knuckle Gloves', ic: 'gloves_knuckle', s: { arm: 6, str: 4 } },
+  { sl: 'gloves', r: 1, name: 'Uncommon Riding Gloves', ic: 'gloves_riding', s: { arm: 6, dex: 4 } },
+  { sl: 'gloves', r: 2, name: 'Rare Iron Gauntlets', ic: 'gloves_iron', s: { arm: 9, str: 5, dex: 4 } },
   makeFixed('chitin_carapace'),             // zbroja z lochu Chitin Carapace (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('silkstep_boots'),              // buty z lochu Silkstep Boots (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('spider_eye_charm'),

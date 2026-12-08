@@ -40,7 +40,7 @@ const armorSprite = i => ARMOR_SPRITES.includes(i.ic) ? i.ic : (ARMOR_BY_NAME.fi
 // Grafiki butów w assets/boots (nazwy plików bez .png). Buty z dropu losują jedną z nich.
 const BOOTS_SPRITES = ['boots_leather', 'boots_steel', 'boots_fur'];
 // Grafiki rękawic w assets/gloves (nazwy plików bez .png). Rękawice z dropu losują jedną z nich.
-const GLOVES_SPRITES = ['gloves_leather', 'gloves_steel', 'gloves_fur'];
+const GLOVES_SPRITES = ['gloves_leather', 'gloves_steel', 'gloves_fur', 'gloves_chain', 'gloves_hide', 'gloves_knuckle', 'gloves_riding', 'gloves_iron'];   // +5 nowych w akcie 1 (2026-12-08)
 // Grafiki tarcz w assets/shield (nazwy plików bez .png). Tarcza z dropu losuje jedną z nich.
 const SHIELD_SPRITES = ['shield_wood', 'shield_ruby', 'shield_emerald', 'shield_knight', 'shield_drake', 'shield_shadow'];   // akt 2: Knight / Drake / Shadow Shield
 

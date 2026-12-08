@@ -80,6 +80,11 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 1047 | Tabard (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
 | 1048 | Lamellar (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
 | 1049 | Breastplate (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
+| 1050 | Chain Gloves (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1051 | Hide Gloves (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1052 | Knuckle Gloves (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1053 | Riding Gloves (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1054 | Iron Gauntlets (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
 
 ## Dungeon
 
