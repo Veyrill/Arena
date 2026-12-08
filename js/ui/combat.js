@@ -266,9 +266,9 @@ function* fightGen(mob, io) {
         if (ab && ab.markD && mh > 0) { markD = ab.markD; deb.mdeath = { tip: `Your next hit against it deals ${markD}% more damage` }; renderDebuffs(deb); }   // Marking Strike
         if (ab && ab.crip && mh > 0) { cripT = ab.cripT; cripP = ab.crip; deb.crip = { st: cripT, tip: `Deals ${cripP}% less damage<br>Turns left: ${cripT}` }; renderDebuffs(deb); }   // Crippling Strike
         if (ab && ab.stunT && mh > 0) { stunT = ab.stunT; deb.stun = { st: stunT, tip: `Loses its turn<br>Turns left: ${stunT}` }; renderDebuffs(deb); }   // Earthshaker: ogłuszenie
-        // Battle Fervor: krytyk Heavy Slash (i morphów) → U.hsStun% szansy, że wróg traci następną turę
+        // Skull Rattler: krytyk Heavy Slash (i morphów) → U.hsStun% szansy, że wróg traci następną turę
         if (act === 'overhead' && ab && hit.crit && U.hsStun && mh > 0 && Math.random() * 100 < U.hsStun) {
-          stunT = Math.max(stunT, 1); deb.stun = { st: stunT, tip: `Loses its turn<br>Turns left: ${stunT}` }; renderDebuffs(deb); say(`<b>Battle Fervor!</b> ${mob.n} is stunned.`, 'crit'); }
+          stunT = Math.max(stunT, 1); deb.stun = { st: stunT, tip: `Loses its turn<br>Turns left: ${stunT}` }; renderDebuffs(deb); say(`<b>Skull Rattler!</b> ${mob.n} is stunned.`, 'crit'); }
         // Lightning Bolt: +1 stos po ataku; przy 5 stosach piorun (15% / 30% / 45% średnich obrażeń, bez redukcji pancerza), potem 1 stos
         if (bolt && mh > 0) {
           bolt++;

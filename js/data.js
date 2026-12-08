@@ -831,7 +831,7 @@ export const upgPos = n => {
     node('wb_t3_0', P, f(2, -1), ['wb_t2_0'], 'skill_bloodlust', 'Bloodlust', r => `Your critical hits deal ${10 * r}% more damage`, { critBonus: 10 });
     soon('wb_t3_1', P, f(2, 0), ['wb_t2_1'], 'skill_battle_fury', 'Echo Strike', r => `Your basic attacks have a ${5 * r}% chance to strike twice`);
     node('wb_t3_2', P, f(2, 1), ['wb_t2_2'], 'skill_vampiric_strikes', 'Vampiric Strikes', r => `Your critical hits heal you for ${5 * r}% of the damage dealt`, { critLs: 5 });   // działa od 2026-12-08: lifesteal na krytykach (dawniej Overflow) (było Coming soon: +obrażenia powyżej 80 Rage)
-    node('wb_t4_0', P, f(3, -0.5), ['wb_t3_0', 'wb_t3_1'], 'skill_battle_fervor', 'Battle Fervor', r => `Critical hits with Heavy Slash and its morphs have a ${10 * r}% chance to stun the enemy for 1 turn`, { hsStun: 10 }, 3, { debuff: 1 });   // od 2026-12-08: stun przy krytyku Heavy Slash (było: +1% obrażeń za każdy cios, maks. 5 stosów)
+    node('wb_t4_0', P, f(3, -0.5), ['wb_t3_0', 'wb_t3_1'], 'skill_skull_rattler', 'Skull Rattler', r => `Critical hits with Heavy Slash and its morphs have a ${10 * r}% chance to stun the enemy for 1 turn`, { hsStun: 10 }, 3, { debuff: 1 });   // od 2026-12-08: stun przy krytyku Heavy Slash, dawniej Battle Fervor (było: +1% obrażeń za każdy cios, maks. 5 stosów)
     soon('wb_t4_1', P, f(3, 0.5), ['wb_t3_1', 'wb_t3_2'], 'curse_frailty', 'Reckless Swing', 'You deal 20% more damage, but also take 10% more damage', 1);
     soon('wb_cap', P, f(4, 0), ['wb_t4_0', 'wb_t4_1'], 'ab_fury_cry', 'Rampage', 'Your Ultimate can be used twice per combat', 1, { cap: 1 }); }
   // EXECUTIONER (środek)
@@ -913,7 +913,7 @@ export const upgPos = n => {
       p.end = prev[0];
     });
     Object.assign(get('wg_cap'), { x: APEX[0], y: APEX[1], par: PATHS.map(p => p.end) });   // Endure na wspólnym szczycie
-    // DEMO: Battle Fervor (gotowy skill) zamienia się miejscem z Echo Strike („Coming soon”) – najwyższy node Berserkera, który zostaje w demie
+    // DEMO: Skull Rattler, dawniej Battle Fervor (gotowy skill) zamienia się miejscem z Echo Strike („Coming soon”) – najwyższy node Berserkera, który zostaje w demie
     // (górna część drzewka jest w demie ucięta, niżej przy UPG.push). Zamiana pozycji i rodziców; nody, które wychodziły z jednego, wychodzą z drugiego.
     if (DEMO) {
       const A = get('wb_t4_0'), B = get('wb_t3_1'), sw = id => id === A.id ? B.id : id === B.id ? A.id : id;
