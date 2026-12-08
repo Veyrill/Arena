@@ -690,7 +690,7 @@ function render() {
         if (u0.water) pv.water = { st: 1, tip: `Stacks: 1/${N}<br>At ${N} stacks you heal for ${+u0.water.toFixed(2)}% of your maximum health` };
         renderPBuffs(pv); }
       $('hp1').style.width = d.hp / tot * 100 + '%'; $('sh1').style.left = d.hp / tot * 100 + '%'; $('sh1').style.width = sh0 / tot * 100 + '%';
-      $('hp2').style.width = (h0 / Math.round(s.hp) * 100) + '%'; $('ht1').textContent = tot + '/' + d.hp; $('ht2').textContent = h0 + '/' + Math.round(s.hp); hpPct(1, d.hp, d.hp); hpPct(2, h0, Math.round(s.hp)); setRage(0); swipeBar(null); }
+      $('hp2').style.width = (h0 / Math.round(s.hp) * 100) + '%'; $('ht1').textContent = tot + '/' + d.hp; $('ht2').textContent = h0 + '/' + Math.round(s.hp); hpPct(1, d.hp, d.hp); hpPct(2, h0, Math.round(s.hp)); setRage(Math.min(RAGE_MAX, CENTER_RAGE * (upgTree.centerHp || 0)));   /* podgląd przeciwnika: Rage na start walki (Battle Ready), było 0 */ swipeBar(null); }
   }
   { const dcd = view == 'dun' && m && dsel >= 0 && !dunTix() ? 1 : 0;   // loch: brak Dungeon Ticket → przycisk nieaktywny (czerwona 1 przy bilecie)
     const done = expRes && !fightOn;   // wyprawa po walce: Collect (wygrana) / Back (przegrana)
