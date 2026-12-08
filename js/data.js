@@ -869,10 +869,11 @@ export const upgPos = n => {
     const ph = (id, pt) => { W.push({ id, br: 'warrior', pt, x: 0, y: 0, par: [], k: 'b', ic: '', n: 'Locked', d: 'Coming in future updates', eff: {}, max: 3, ph: 1 }); return id; };
     // START DRZEWKA (makieta mockups/drzewko-start, układ B): romb 6 nodów – Fortitude → Determination / Mounting Fury →
     // Steady Swing / Reinforcements (każdy z OBOMA niżej przez jeden węzeł w środku, bez linii na krzyż) → Blade Control (z obu niżej)
-    Object.assign(get('wt_det'), { x: -190, y: -255, par: ['center'] });
-    Object.assign(get('wt_mf'), { x: 190, y: -255, par: ['center'] });
-    Object.assign(get('wt_ss'), { x: -190, y: -510, par: ['wt_det', 'wt_mf'] });
-    Object.assign(get('wt_rf'), { x: 190, y: -510, par: ['wt_det', 'wt_mf'] });
+    // wysokości (2026-12-08): dwa równe romby ok. 380 × 384 – Battle Ready 0, Det / MF −192, węzeł −384, Steady Swing / Unstoppable −576, Blade Control −765 (było −255 / −510, romby ściśnięte w środku)
+    Object.assign(get('wt_det'), { x: -190, y: -192, par: ['center'] });
+    Object.assign(get('wt_mf'), { x: 190, y: -192, par: ['center'] });
+    Object.assign(get('wt_ss'), { x: -190, y: -576, par: ['wt_det', 'wt_mf'] });
+    Object.assign(get('wt_rf'), { x: 190, y: -576, par: ['wt_det', 'wt_mf'] });
     Object.assign(get('wt_bc'), { x: 0, y: BCY, par: ['wt_ss', 'wt_rf'] });
     const L9 = P => [`${P}_gate`, `${P}_t2_0`, `${P}_t2_1`, `${P}_t2_2`, `${P}_t3_0`, `${P}_t3_1`, `${P}_t3_2`, `${P}_t4_0`, `${P}_t4_1`];
     const PATHS = [
