@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>shot</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}iframe{border:0;width:1920px;height:1080px;display:block}</style>
+</head><body>
+<script>
+// Strona tylko do zrzutow PNG (Edge headless): wgrywa zapis testowy i wstrzykuje CSS wariantu
+const SAVE = {"v":1,"xpv":2,"tv":8,"t":1796766895706,"played":3591524,"me":{"lvl":1,"xp":36,"str":10,"dex":10,"con":10,"sp":0,"eprog":{"0":1},"migTimber":1,"mig1207":1,"unlV":1,"unl":{"tackle":1,"cook":1,"upg":1,"abil":1},"best":{"Lynx":{"k":3,"t":1}},"tutRod":2,"bar":{},"fspd":1.5,"cls":"warrior","name":"Test","tutFight":2,"firstWpn":1,"story":{"i":0,"c":3},"tutPas":2,"abLv":{"decap":1},"plan":[],"cdDry":{"wildwood_pendant":2,"wolfhide_cap":2},"matDry":{"meat":1,"wood":2},"gearDry":0,"treeMsg":6},"eq1":{"weapon":{"sl":"weapon","r":0,"name":"Rusty Sword","ic":"sword_bronze","rust":1,"s":{},"d":[4,6],"dv":2}},"eq2":{},"inv":[],"gold":100009,"up":{"str":0,"dex":0,"con":0},"upgTree":{"centerHp":3,"nodes":{"ws_t_det_center_war":1,"wt_det":3,"ws_t_x_war":1,"wt_ss":1}},"fishing":{"active":false,"startAt":0,"nextAt":0,"rodLevel":0,"sel":"fish_carp","hookGiven":false,"sp":999,"guides":{},"caught":{},"skills":{},"treeFp":0},"upgradeItem":null,"locUnlocked":0,"actsUnlocked":false,"dprog":0,"buffStrEnd":0,"buffDexEnd":0,"dunMsgClosed":false,"foodBuff":{"kind":null,"pct":0,"end":0}};
+SAVE.t = Date.now();
+localStorage.arena_save_dev_1 = JSON.stringify(SAVE);
+localStorage.arena_dev = '1'; localStorage.arena_layout = 'new';
+localStorage.arena_font = 'm6x11'; localStorage.arena_font_v = '3'; localStorage.arena_numf = 'm6x11';
+sessionStorage.arena_slot = '1';
+const H = { A: 320, B: 280, C: 240 }[new URLSearchParams(location.search).get('v')];
+const f = document.createElement('iframe'); f.src = '../../index.html';
+f.onload = () => { if (!H) return; const st = f.contentDocument.createElement('style');
+  st.textContent = `body.lay-new #mcol>#v-story#v-story{flex:0 0 ${H}px!important;height:${H}px!important;max-height:${H}px}`;
+  f.contentDocument.head.appendChild(st); };
+document.body.appendChild(f);
+</script></body></html>
