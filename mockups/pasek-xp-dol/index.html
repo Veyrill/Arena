@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Pasek XP na dole ekranu – warianty</title>
+<style>
+@font-face{font-family:m6x11;src:url(../../assets/fonts/m6x11.ttf)}
+html,body{margin:0;background:#141210;color:#f0e6d2;font:20px/1.2 m6x11,monospace;overflow:hidden}
+#bar{position:fixed;top:0;left:0;right:0;height:44px;display:flex;gap:10px;align-items:center;padding:0 14px;background:#2a231a;border-bottom:2px solid #4a4038;z-index:2}
+#bar button{font:inherit;color:#f0e6d2;background:#3a3026;border:2px solid #000;box-shadow:0 0 0 2px #6b5a44;padding:4px 12px;cursor:pointer}
+#bar button.on{background:#5c7a3a}
+#bar span{color:#c9bca4;margin-left:12px}
+#stage{position:absolute;top:46px;left:0;transform-origin:0 0}
+iframe{width:1920px;height:1080px;border:0;display:block;background:#000}
+</style></head><body>
+<div id="bar">
+  <b style="color:#ffd36b">Pasek XP na dole:</b>
+  <button data-v="0">Obecny</button><button data-v="A">A – cienki MMO</button><button data-v="B">B – gruby z napisem</button><button data-v="C">C – złote klocki i odznaka</button>
+  <span id="opis"></span>
+</div>
+<div id="stage"><iframe id="g"></iframe></div>
+<script>
+// MAKIETA (2026-12-08): prawdziwa gra (slot 1 z tej przeglądarki) w ramce 1920×1080; wariant paska XP doklejany do strony gry (bez zmian w kodzie gry)
+const OPIS = { 0: 'Pasek pod ekwipunkiem (jak teraz).', A: '12 px przez całą szerokość ekranu, 10 klocków, bez napisu (liczby w dymku po najechaniu). Napis Level / XP zostaje w karcie.',
+  B: '24 px przez całą szerokość, pikselowa ramka, napis „Level · XP” na środku paska. Z karty znika napis i stary pasek.',
+  C: 'Szerokość kolumn gry (1180 px), złote klocki jak w układzie Full screen, okrągła odznaka poziomu na środku. Z karty znika napis i stary pasek.' };
+const CSS = {
+  A: `#xpb{position:fixed;left:0;right:0;bottom:0;height:12px;z-index:50;background:#0b0805;border-top:2px solid #000;box-shadow:inset 0 1px 0 #6b5a44}
+      #xpb i{display:block;height:100%;background:linear-gradient(#c9a6ff,#7a45d6 60%,#5a2fc0)}
+      #xpb::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#000 calc(10% - 2px) 10%)}
+      body{padding-bottom:14px} #devbtn{bottom:22px!important}`,
+  B: `#xpb{position:fixed;left:0;right:0;bottom:0;height:24px;z-index:50;background:#1a140f;border-top:2px solid #000;box-shadow:0 -2px 0 #6b5a44}
+      #xpb i{display:block;height:100%;background:linear-gradient(#c9a6ff 0 3px,#8e44ad 3px 16px,#5a2fc0 16px)}
+      #xpb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:normal;font-size:18px;color:#fff;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000}
+      .card>#lvl,.card>.xpbar{display:none!important} body{padding-bottom:28px} #devbtn{bottom:34px!important}`,
+  C: `#xpb{position:fixed;bottom:8px;height:22px;z-index:50;border-radius:12px;border:2px solid #000;box-shadow:0 0 0 2px #6b5a44,0 0 0 4px #000;background:#1a140f;overflow:visible}
+      #xpb .in{position:absolute;inset:0;border-radius:10px;overflow:hidden}
+      #xpb i{display:block;height:100%;background:linear-gradient(#fff0b8 0 3px,#e8c25a 3px 13px,#b8862a 13px)}
+      #xpb .in::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 5px),#1a140f calc(10% - 5px) 10%)}
+      #xpb .lv{position:absolute;left:calc(50% - 26px);bottom:-6px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;
+        background:radial-gradient(circle at 50% 35%,#a68a5c,#6b5434 60%,#3d2f1d);border:3px solid #000;box-shadow:0 0 0 2px #6b5a44,0 0 0 4px #000;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000;z-index:2}
+      #xpb .nr{position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;font-size:16px;color:#fff;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000;z-index:1}
+      .card>#lvl,.card>.xpbar{display:none!important} body{padding-bottom:48px} #devbtn{bottom:44px!important}`
+};
+const g = document.getElementById('g'); let cur = 'B';
+try { sessionStorage.setItem('arena_slot', '1'); } catch (e) {}   // od razu gra (slot 1), bez ekranu startowego
+g.src = '../../index.html';
+function apply() {
+  const d = g.contentDocument; if (!d || !d.getElementById('lvl')) return setTimeout(apply, 300);
+  d.getElementById('xpmk-css')?.remove(); d.getElementById('xpb')?.remove();
+  document.querySelectorAll('#bar button').forEach(b => b.classList.toggle('on', b.dataset.v === cur)); document.getElementById('opis').textContent = OPIS[cur];
+  if (cur === '0') return;
+  const st = d.createElement('style'); st.id = 'xpmk-css'; st.textContent = CSS[cur]; d.head.append(st);
+  const t = d.getElementById('lvl').textContent, m = t.match(/Level (\d+) · XP (\d+)\/(\d+)/) || [0, 1, 0, 1], pct = Math.min(100, m[2] / m[3] * 100);
+  const b = d.createElement('div'); b.id = 'xpb'; b.title = `Level ${m[1]} · ${m[2]} / ${m[3]} XP`;
+  if (cur === 'A') b.innerHTML = `<i style="width:${pct}%"></i>`;
+  if (cur === 'B') b.innerHTML = `<i style="width:${pct}%"></i><b>Level ${m[1]} · ${m[2]} / ${m[3]} XP</b>`;
+  if (cur === 'C') { const w = d.querySelector('.wrap').getBoundingClientRect(); Object.assign(b.style, { left: w.left + 10 + 'px', width: w.width - 20 + 'px' });
+    b.innerHTML = `<div class="in"><i style="width:${pct}%"></i></div><span class="lv">${m[1]}</span><span class="nr">${m[2]} / ${m[3]}</span>`; }
+  d.body.append(b);
+}
+g.addEventListener('load', () => setTimeout(apply, 1200));
+document.querySelectorAll('#bar button').forEach(b => b.onclick = () => { cur = b.dataset.v; apply(); });
+const fit = () => { const k = Math.min(1, innerWidth / 1920, (innerHeight - 46) / 1080); document.getElementById('stage').style.transform = `scale(${k})`; }; addEventListener('resize', fit); fit();
+</script>
+</body></html>
