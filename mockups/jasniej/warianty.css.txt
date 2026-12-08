@@ -1,0 +1,17 @@
+/* Makieta "podjasnienie gry" (uklad New) – CSS wstrzykiwany do gry dla zrzutow. Obecne kolory: --bg #1b1612, panele --pa #3a3029 -> --pb #2d251f, --card #33291f */
+
+/* A – jasniejszy mur: tylko tlo (mur x1.6 jasniej, slabsza winieta), panele bez zmian */
+A:
+html:has(body.lay-new[data-bgk=brick])::before{filter:brightness(1.6);background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.35) 100%),url(assets/ui/bg/bg_brick_wall.png) 0 0/1920px 1080px repeat!important}
+
+/* B – jasniejsze panele i mur: panele ok. +12 w kazdym kanale, mur x1.35 */
+B:
+body.lay-new{--pa:#483c33!important;--pb:#3a3029!important;--card:#40352a!important;--bd:#65564a!important}
+body.lay-new #v-story{background:#41362d!important}
+html:has(body.lay-new[data-bgk=brick])::before{filter:brightness(1.35);background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.45) 100%),url(assets/ui/bg/bg_brick_wall.png) 0 0/1920px 1080px repeat!important}
+
+/* C – cieple i jasne: panele w kolorze jasniejszego drewna (+24), mur x1.8, bez winiety */
+C:
+body.lay-new{--pa:#584a3d!important;--pb:#483c31!important;--card:#4e4134!important;--bd:#7a6855!important}
+body.lay-new #v-story{background:#504236!important}
+html:has(body.lay-new[data-bgk=brick])::before{filter:brightness(1.8);background:url(assets/ui/bg/bg_brick_wall.png) 0 0/1920px 1080px repeat!important}
