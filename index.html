@@ -1236,15 +1236,13 @@ body:not(.hpv-off) .arena .bar .hpv{left:8px}
 /* TŁO STRONY (TEST, Settings → Background): czarne tło za panelami; panele i ich wnętrza (--bg w środku wierszy) bez zmian */
 body.lay-new[data-bgk=black]{background:#000}
 body.lay-new[data-bgk=black] :is(#xpdock,#dock){background:#000}
-/* ŚCIANA Z CEGIEŁ (Settings → Background → Brick wall, wariant F1): kafelek 32×16 ×3 (assets/ui/bg/bg_brick.png) + winieta na html::before,
-   ciepła poświata pochodni w dolnych rogach migocze na html::after (4 kroki, 1,2 s); body i doki przezroczyste, żeby ściana była widoczna między panelami */
+/* ŚCIANA Z CEGIEŁ (Settings → Background → Brick wall): jeden obraz muru 640×360 ×3 (assets/ui/bg/bg_brick_wall.png, generator mockups/tlo-cegly/gen.py) + winieta na html::before,
+   bez poświaty pochodni w rogach; body i doki przezroczyste, żeby ściana była widoczna między panelami */
 body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]){background:transparent}
 body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]) :is(#xpdock,#dock){background:transparent}
 html:has(body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2])){background:#0b0a09}
 html:has(body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]))::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;image-rendering:pixelated}
-html:has(body.lay-new[data-bgk=brick])::before{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_brick.png) 0 0/96px 48px repeat}
-html:has(body.lay-new[data-bgk=brick])::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:bgtorch 1.2s steps(4) infinite;
-  background:radial-gradient(520px 520px at 0% 100%,rgba(255,140,40,.16),transparent 70%),radial-gradient(520px 520px at 100% 100%,rgba(255,140,40,.16),transparent 70%)}
+html:has(body.lay-new[data-bgk=brick])::before{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_brick_wall.png) 0 0/1920px 1080px repeat}   /* mur bez powtórzeń: 640×360 ×3, każda cegła w innym odcieniu (wariant A z mockups/tlo-cegly) */
 /* POZOSTAŁE TŁA (Settings → Background, warianty z mockups/tlo/tla.html), wszystkie kafelki ×3:
    cobble = A2 bruk 48×48, diamond = A3 romby 16×16, stitch = E3 ścieg 8×8 (same kafelki, bez efektów),
    blocks = F2 duże bloki kamienne 48×32 + winieta + zimne światło księżyca u góry (bez migotania),
