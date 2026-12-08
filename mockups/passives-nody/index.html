@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Passives – nody bez okręgu (makieta)</title>
+<style>
+/* Makieta 2026-12-08: nody Passives bez okręgu, stany pusty / niepełny / pełny. 1 piksel ikony = 3 px (ikony 32 px natywnie, plik ×4 → 96 px). */
+@font-face{font-family:'m6x11';src:url(../../assets/fonts/m6x11.ttf?v=3) format('truetype')}
+body{margin:0;background:#141118;color:#d8ccb8;font:16px m6x11,monospace;padding:24px 40px}
+h1{font-size:32px;font-weight:400;margin:0 0 4px;color:#f0dcae}
+.sub{color:#9a8f80;margin-bottom:18px}
+.row{display:grid;grid-template-columns:260px repeat(5,1fr);align-items:center;background:#1f1c24 radial-gradient(#ffffff40 1px,transparent 1.6px) 13px 29px/97px 89px;border:4px solid #000;box-shadow:inset 0 0 0 2px #4b4656;margin-bottom:14px;padding:18px 16px 26px}
+.lab b{display:block;font-size:32px;font-weight:400;color:#f0dcae;line-height:30px}.lab span{color:#a99d8b}
+.head{display:grid;grid-template-columns:260px repeat(5,1fr);text-align:center;color:#c2b29b;margin:0 0 6px;padding:0 20px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:9px}
+img{image-rendering:pixelated;display:block}
+.ico{width:96px;height:96px;position:relative}
+.ico img{width:96px;height:96px}
+.gray{filter:grayscale(1) brightness(.42)}.dim{filter:grayscale(1) brightness(.75)}
+/* licznik rang jak w grze */
+.rk{font-size:15px;line-height:15px;padding:1px 5px 2px;background:#120d08;border:1px solid #54463b;color:#c2b29b}
+.rk.has{color:#f0dcae;border-color:#bf9d6e}.rk.max{color:#ffd84a;border-color:#f2c200}
+/* kropki rang: kwadraty 9 px (3 piksele ikony) */
+.pips{display:flex;gap:6px}.pips i{width:9px;height:9px;background:#2a2530;box-shadow:0 0 0 3px #0c0a0f}
+.pips i.on{background:#f2c200;box-shadow:0 0 0 3px #0c0a0f,inset -3px -3px 0 #c08400}
+.pips.av i{background:#3c4a37}
+/* TERAZ: okrągła ikona + gładkie koło CSS pod spodem (to ono wygląda krzywo) */
+.now{position:relative}.now.av::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:#56664f;z-index:0}
+.now.has::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:#a9e8c8;z-index:0}
+.now.max::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:#fff1b8;box-shadow:0 0 0 3px #e0a020;z-index:0}
+.now img{position:relative;z-index:1}
+/* A: kwadratowa ramka pikselowa (3 px kolor stanu + 3 px czarny kontur) */
+.fa{padding:3px;background:var(--f);box-shadow:0 0 0 3px #0c0a0f}
+.fa.lk{--f:#3a3644}.fa.av{--f:#6f8466}.fa.has{--f:#bf9d6e}.fa.max{--f:#f2c200;box-shadow:0 0 0 3px #0c0a0f,0 0 0 6px #c08400}
+/* B: bez ramki – sam obrys ikony (max: złoty obrys pikselowy) */
+.fb.av img{filter:grayscale(1) brightness(.8) drop-shadow(3px 0 0 #6f8466) drop-shadow(-3px 0 0 #6f8466) drop-shadow(0 3px 0 #6f8466) drop-shadow(0 -3px 0 #6f8466)}
+.fb.max img{filter:drop-shadow(3px 0 0 #f2c200) drop-shadow(-3px 0 0 #f2c200) drop-shadow(0 3px 0 #f2c200) drop-shadow(0 -3px 0 #f2c200)}
+/* C: kolor wypełnia ikonę od dołu (1/3, 2/3, pełna) */
+.fc{padding:3px;background:#0c0a0f}.fc .top{position:absolute;left:3px;top:3px}
+.fc .line{position:absolute;left:3px;width:96px;height:3px;background:#ffd84a}
+.fc.max{background:#f2c200;box-shadow:0 0 0 3px #0c0a0f}
+/* D: ścięte rogi (schodki co 3 px) + pasek z 3 segmentów */
+.fd{padding:6px;background:var(--f);clip-path:var(--oct)}.fd .in{clip-path:var(--oct2)}
+.fd.lk{--f:#3a3644}.fd.av{--f:#6f8466}.fd.has{--f:#bf9d6e}.fd.max{--f:#f2c200}
+.bar{display:flex;gap:3px;padding:3px;background:#0c0a0f}.bar i{width:30px;height:9px;background:#2a2530}.bar i.on{background:#f2c200;box-shadow:inset 0 -3px 0 #c08400}
+.bar.av i{background:#3c4a37}
+.note{color:#8f8576;margin-top:6px;max-width:1300px}
+</style></head><body>
+<h1>Passives – nody bez okręgu</h1>
+<div class="sub">Kolumny: zablokowany · dostępny 0/3 · niepełny 1/3 · niepełny 2/3 · pełny 3/3. Ikony kwadratowe z assets/skills/curses, skala ×3 (bez ułamków).</div>
+<div class="head"><div></div><div>Locked</div><div>Available 0/3</div><div>1/3</div><div>2/3</div><div>Maxed 3/3</div></div>
+<div id="rows"></div>
+<div class="note">Teraz: pod pikselową okrągłą ikoną leży gładkie koło CSS (inset −5 / −7 px) – ma inną krawędź niż pikselowy pierścień, więc wystaje nierówno i node wygląda na krzywy. Do tego przybliżenie drzewka kółkiem myszy skaluje piksele o ułamki.</div>
+<script>
+const IC = ['skill_unstoppable', 'skill_determination', 'skill_mounting_fury', 'skill_steady_swing', 'skill_battle_ready'];
+const ST = [['lk', 0], ['av', 0], ['has', 1], ['has', 2], ['max', 3]];
+const sq = f => `../../assets/skills/curses/${f}.png`, rd = f => `../../assets/skills/round/${f}.png`;
+const pips = (r, s) => `<div class="pips ${s === 'av' ? 'av' : ''}">${[0, 1, 2].map(i => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</div>`;
+const bar = (r, s) => `<div class="bar ${s === 'av' ? 'av' : ''}">${[0, 1, 2].map(i => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</div>`;
+const rk = (r, s) => `<div class="rk ${s === 'max' ? 'max' : r ? 'has' : ''}">${r}/3</div>`;
+// ośmiokąt ze schodkowymi rogami (kroki co 3 px) – pikselowo ostry, bez skosów
+const oct = (w, k) => { const p = []; for (let i = 0; i < k; i++) p.push([3 * (k - i), 3 * i], [3 * (k - i), 3 * (i + 1)]);
+  const pts = []; p.forEach(([x, y]) => pts.push([x, y])); const tl = pts.slice().reverse().map(([x, y]) => [y, x]);
+  const corner = [...tl.reverse()];
+  const all = [];
+  corner.forEach(([x, y]) => all.push(`${x}px ${y}px`));
+  corner.slice().reverse().forEach(([x, y]) => all.push(`${w - x}px ${y}px`));
+  corner.forEach(([x, y]) => all.push(`${w - x}px ${w - y}px`).toString());
+  corner.slice().reverse().forEach(([x, y]) => all.push(`${x}px ${w - y}px`));
+  return `polygon(${all.join(',')})`; };
+document.documentElement.style.setProperty('--oct', oct(108, 3));
+document.documentElement.style.setProperty('--oct2', oct(96, 2));
+const V = [
+  ['Teraz', 'okrągła ikona + koło CSS', (f, s, r) => `<div class="ico now ${s === 'lk' ? '' : s}"><img class="${s === 'lk' ? 'gray' : ''}" src="${rd(f)}"></div>${rk(r, s)}`],
+  ['A', 'kwadratowa ramka, kolor = stan, kropki rang', (f, s, r) => `<div class="fa ${s}"><div class="ico"><img class="${s === 'lk' ? 'gray' : s === 'av' ? 'dim' : ''}" src="${sq(f)}"></div></div>${pips(r, s)}`],
+  ['B', 'bez ramki, sama ikona i kropki', (f, s, r) => `<div class="fb ${s}"><div class="ico"><img class="${s === 'lk' ? 'gray' : ''}" src="${sq(f)}"></div></div>${pips(r, s)}`],
+  ['C', 'kolor wypełnia ikonę od dołu', (f, s, r) => { const h = [0, 33, 63, 96][r];
+    return `<div class="fc ${s}" style="position:relative"><div class="ico"><img class="${s === 'lk' ? 'gray' : 'dim'}" src="${sq(f)}"></div>${r ? `<img class="top" src="${sq(f)}" style="width:96px;height:96px;clip-path:inset(${96 - h}px 0 0 0)">` : ''}${r && r < 3 ? `<div class="line" style="top:${3 + 96 - h}px"></div>` : ''}</div>${rk(r, s)}`; }],
+  ['D', 'ścięte rogi, pasek z 3 segmentów', (f, s, r) => `<div class="fd ${s}"><div class="in"><div class="ico"><img class="${s === 'lk' ? 'gray' : s === 'av' ? 'dim' : ''}" src="${sq(f)}"></div></div></div>${bar(r, s)}`],
+];
+document.getElementById('rows').innerHTML = V.map(([t, d, fn]) => `<div class="row"><div class="lab"><b>${t}</b><span>${d}</span></div>${ST.map(([s, r], i) => `<div class="cell">${fn(IC[i], s, r)}</div>`).join('')}</div>`).join('');
+</script>
+</body></html>
