@@ -88,76 +88,6 @@ const STORNS = [['clasp', 'Clasp'], ['rule', 'Rule'], ['step', 'Step'], ['off', 
 const FBGS = [['loc', 'By location'], ['classic', 'Classic'], ['bricks', 'Bricks'], ['dungeon', 'Dungeon'], ['arena', 'Arena'], ['forest', 'Forest'], ['olive', 'Olive forest'], ['plum', 'Plum forest']];
 document.body.dataset.fbg = (() => { try { const v = localStorage.getItem('arena_fbg'); return FBGS.some(x => x[0] === v) ? v : 'loc'; } catch (e) { return 'loc'; } })();
 document.body.dataset.storn = (() => { try { const v = localStorage.getItem('arena_storn'); return STORNS.some(x => x[0] === v) ? v : 'clasp'; } catch (e) { return 'clasp'; } })();
-// TŁO PASSIVES (TEST, Settings → Passives background, 2026-12-08, makieta mockups/passives-tlo): now = dawny fiolet z kropkami (CSS),
-// pozostałe rysowane pikselowo na canvasie (1 piksel = 3 px) pod rozmiar planszy; tło stoi w miejscu przy przesuwaniu drzewka; localStorage 'arena_pbg'
-const PBGS = [['now', 'Classic'], ['sky', 'Night sky'], ['stone', 'Stone floor'], ['wood', 'War table'], ['parch', 'Parchment'], ['rune', 'Rune circle'], ['dusk', 'Dusk'], ['cave', 'Crystal cave']];
-document.body.dataset.pbg = (() => { try { const v = localStorage.getItem('arena_pbg'); return PBGS.some(x => x[0] === v) ? v : 'now'; } catch (e) { return 'now'; } })();
-const pbgCache = {};
-function pbgDraw(k, W, H) {
-  const rng = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
-  const dith = (x, y, t) => t > BAY[(y & 3) * 4 + (x & 3)];   // dithering Bayera 4×4: true = drugi kolor (t 0..1)
-  const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-  const sx = W / 150, sy = H / 146, n = a => Math.round(a * sx * sy);   // makieta 150 × 146 px – pozycje i liczby elementów skalowane do planszy
-  const vign = (px, py, m = 1) => { const dx = (px - W / 2) / (W / 2), dy = (py - H / 2) / (H / 2); return Math.max(0, Math.min(1, (Math.hypot(dx, dy) - .55) * 1.6 * m)); };
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'), d = ctx.createImageData(W, H);
-  const put = (px, py, col) => { px |= 0; py |= 0; if (px < 0 || py < 0 || px >= W || py >= H) return; const i = (py * W + px) * 4, q = hex(col); d.data[i] = q[0]; d.data[i + 1] = q[1]; d.data[i + 2] = q[2]; d.data[i + 3] = 255; };
-  const all = f => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, f(x, y)); };
-  const r = rng(7);
-  if (k === 'sky') {   // nocne niebo: granat, mgławica z ditheringu, gwiazdy
-    all((x, y) => { const neb = Math.max(0, 1 - Math.hypot((x - 40 * sx - y * .5) / (34 * sx), (y - 50 * sy) / (60 * sy))) * .8 + Math.max(0, 1 - Math.hypot((x - 120 * sx) / (40 * sx), (y - 110 * sy) / (30 * sy))) * .6;
-      let q = dith(x, y, y / H * .9) ? '#1a1530' : '#121a2c'; if (dith(x, y, neb * .7)) q = '#2a2348'; if (dith(x, y, neb * .35 - .05)) q = '#3a2f5c'; if (dith(x, y, vign(x, y))) q = '#0b0d18'; return q; });
-    for (let i = 0; i < n(170); i++) { const x = r() * W, y = r() * H, b = r(); put(x, y, b > .85 ? '#fff4d0' : b > .5 ? '#9fb0d8' : '#5d6890'); }
-    for (let i = 0; i < n(9); i++) { const x = r() * W | 0, y = r() * H | 0; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b], j) => put(x + a, y + b, j ? '#8aa0d0' : '#ffffff')); }
-  } else if (k === 'stone') {   // kamienna posadzka: płyty z fugą, pęknięcia
-    const T = 18, tone = {};
-    all((x, y) => { const row = Math.floor(y / T), off = row % 2 ? T / 2 : 0, col = Math.floor((x + off) / T), key = row + ',' + col; if (!(key in tone)) tone[key] = r();
-      const lx = (x + off) % T, ly = y % T, t = tone[key]; let q = t > .66 ? '#2c2a30' : t > .33 ? '#28262c' : '#252328';
-      if (lx === 0 || ly === 0) q = '#141216'; else if (lx === 1 || ly === 1) q = '#36333b'; if (dith(x, y, vign(x, y, 1.2))) q = '#121014'; return q; });
-    for (let i = 0; i < n(7); i++) { let x = r() * W | 0, y = r() * H | 0; for (let s2 = 0; s2 < 9; s2++) { put(x, y, '#18161b'); x += r() > .5 ? 1 : 0; y += r() > .4 ? 1 : -1; } }
-  } else if (k === 'wood') {   // stół wojenny: deski ze słojami, łączenia, gwoździe
-    const P = 12, pl = []; for (let i = 0; i <= H / P; i++) pl.push({ o: r() * 40, t: r(), cut: (20 + r() * 110) * sx | 0 });
-    all((x, y) => { const p = pl[Math.floor(y / P)], ly = y % P, g = Math.sin((x + p.o) / 9 + ly * 1.3 + Math.sin(x / 23) * 2);
-      let q = p.t > .5 ? '#3a2a1e' : '#35261b'; if (g > .75) q = '#2e2017'; else if (g < -.85) q = '#433022';
-      if (ly === 0) q = '#160f0a'; if (ly === 1) q = '#4a3626'; if (x === p.cut && ly) q = '#160f0a'; if (dith(x, y, vign(x, y, 1.1))) q = '#170f0a'; return q; });
-    for (let i = 0; i < H / P; i++) [pl[i].cut + 3, pl[i].cut - 4].forEach(nx => { const ny = i * P + 4; put(nx, ny, '#6b5a4a'); put(nx + 1, ny, '#2a1d14'); put(nx, ny + 1, '#2a1d14'); });
-  } else if (k === 'parch') {   // pergamin: jasny papier, plamy, przypalone brzegi
-    all((x, y) => { const st = Math.max(0, 1 - Math.hypot((x - 30 * sx) / (25 * sx), (y - 100 * sy) / (20 * sy))) + Math.max(0, 1 - Math.hypot((x - 118 * sx) / (22 * sx), (y - 35 * sy) / (18 * sy)));
-      let q = '#b9a27a'; if (dith(x, y, .25 + Math.sin(x / 7 + y / 11) * .1)) q = '#b29a71'; if (dith(x, y, st * .6)) q = '#a68c62';
-      const v = vign(x, y, 1.6); if (dith(x, y, v)) q = '#8a6c45'; if (dith(x, y, v - .45)) q = '#4a3420'; return q; });
-    for (let i = 0; i < n(120); i++) put(r() * W, r() * H, '#9c8459');
-  } else if (k === 'rune') {   // runiczny krąg: łupek, koncentryczne kręgi i znaki (środek nisko, jak Battle Ready po otwarciu drzewka)
-    const cx = W / 2, cy = H * .82, u = Math.min(sx, sy);
-    all((x, y) => { const dd = Math.hypot(x - cx, y - cy); let q = dith(x, y, .3) ? '#1c1b22' : '#1a1920';
-      if (dith(x, y, Math.max(0, 1 - dd / (55 * u)) * .8)) q = '#23222c';
-      [40, 46, 85, 88, 130].forEach((R, j) => { if (Math.abs(dd - R * u) < .55) q = j === 1 || j === 3 ? '#34313f' : '#2b2935'; });
-      const a = Math.atan2(y - cy, x - cx), tick = Math.abs(((a / Math.PI * 24) % 1 + 1) % 1 - .5) < .07;
-      if (dd > 40 * u && dd < 46 * u && tick) q = '#4a4458'; if (dith(x, y, vign(x, y))) q = '#111016'; return q; });
-    for (let i = 0; i < n(40); i++) put(r() * W, r() * H, '#3b3747');
-  } else if (k === 'dusk') {   // zmierzch nad polem bitwy: gradient nieba, wzgórza, iskry, flagi
-    const hill = x => 112 * sy + Math.sin(x / 13) * 6 + Math.sin(x / 5) * 2, hill2 = x => 124 * sy + Math.sin(x / 9 + 2) * 5;
-    all((x, y) => { const t = y / H; let q = '#1b1426'; if (dith(x, y, (t - .3) * 1.6)) q = '#2b1a2e'; if (dith(x, y, (t - .6) * 2.2)) q = '#4a2630';
-      if (y > hill(x)) q = '#140f18'; if (y > hill2(x)) q = '#0d0a10'; if (dith(x, y, vign(x, y) * .8)) q = '#0f0b14'; return q; });
-    for (let i = 0; i < n(40); i++) { const x = r() * W, y = (40 + r() * 80) * sy; put(x, y, r() > .5 ? '#ff9a4a' : '#d0603a'); if (r() > .6) put(x, y + 1, '#7a3028'); }
-    [[22 * sx | 0, 1], [128 * sx | 0, -1]].forEach(([fx, s2]) => { const by = hill(fx) | 0; for (let q = 0; q < 14; q++) put(fx, by - q, '#0d0a10'); for (let q = 0; q < 6; q++) for (let j = 0; j < 4 - (q > 3); j++) put(fx + s2 * (1 + j), by - 13 + q, '#0d0a10'); });
-  } else if (k === 'cave') {   // jaskinia: ciemna skała, kryształy przy brzegach
-    all((x, y) => { const v = Math.sin(x / 6 + Math.sin(y / 9) * 2) + Math.sin(y / 7 + x / 15); let q = v > 1 ? '#1d1f26' : v < -1 ? '#15161c' : '#191a21'; if (dith(x, y, vign(x, y, 1.3))) q = '#0e0f13'; return q; });
-    const cr = (bx, by, h, dir) => { for (let q = 0; q < h; q++) { const w = Math.max(0, 2 - (q > h - 3 ? q - (h - 3) : 0)); for (let j = -w; j <= w; j++) put(bx + j + (dir * q / 3 | 0), by - q, j < 0 ? '#3fb0a0' : j === 0 ? '#9ef0dc' : '#1f6e68'); } };
-    [[8, 140, 14, -1], [15, 143, 9, 1], [138, 30, 12, 1], [144, 36, 7, -1], [130, 144, 10, -1], [4, 40, 8, 1]].forEach(([x, y, h, dir]) => cr(x * sx | 0, y * sy | 0, h, dir));
-    for (let i = 0; i < n(30); i++) put(r() * W, r() * H, '#2a4a50');
-  }
-  ctx.putImageData(d, 0, 0); return c.toDataURL();
-}
-// nakłada wybrane tło na planszę Passives (el = #treeContainer); 'now' = tło z CSS
-function paintTreeBg(el) {
-  if (!el) return; const k = document.body.dataset.pbg;
-  if (k === 'now' || !el.classList.contains('fan')) { el.style.background = ''; el.style.imageRendering = ''; delete el.dataset.pbgKey; return; }
-  const W = Math.ceil(el.clientWidth / 3), H = Math.ceil(el.clientHeight / 3); if (!W || !H) return;
-  const key = k + W + 'x' + H; if (el.dataset.pbgKey === key) return;
-  const url = pbgCache[key] || (pbgCache[key] = pbgDraw(k, W, H));
-  el.dataset.pbgKey = key; el.style.imageRendering = 'pixelated';
-  el.style.background = `#000 url(${url}) 0 0 / ${W * 3}px ${H * 3}px no-repeat`;
-}
 // RAMKI SLOTÓW EKWIPUNKU (TEST, Settings → Slot frames, układ New): 'on' (domyślnie) = ramki PixelLab w kolorze rzadkości, 'off' = dawne sloty; localStorage 'arena_slotf'
 document.body.dataset.slotf = (() => { try { return localStorage.getItem('arena_slotf') === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; } })();
 const NUMFS = [['teko', 'Teko'], ['bebas', 'Bebas Neue'], ['barlow', 'Barlow Condensed'], ['pixeloid', 'Pixeloid Sans'], ['pixelop', 'Pixel Operator'], ['m5x7', 'm5x7'], ['m6x11', 'm6x11'], ['cascadia', 'Same as text']];
@@ -767,4 +697,4 @@ document.head.insertAdjacentHTML('beforeend', '<style>@keyframes fishpulse{0%,10
 export function __set_bagPage(v) { return (bagPage = v); }
 export function __set_craftQty(v) { return (craftQty = v); }
 export function __set_craftTab(v) { return (craftTab = v); }
-export { PBGS, paintTreeBg, timberMig, mig1207, FSPDS, FSPD_BASE, FSPD_UNL, BAGS, BAG_CRAFT, bagKey, bagOf, bagDrops, bagGot, markBag, canCraftBag, isCraftEq, $, AMULET_SPRITES, ARMOR_SPRITES, ASSETS_DIR, BAG, BAG_SLOTS, BANNER, BGKS, BOOTS_SPRITES, COOK_MAX, COOK_QTY, CRAFT_FISH, CRAFT_FISH_FP, DESIGN_IMG, DISHES, EMO, EMO_CUT, EMO_HAS, FBGS, FONT, FONTS, FOOD_MIN, GEAR_RECIPES, GLOVES_SPRITES, GUIDE, HELM_SPRITES, INV_START, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NAVSZS, NUMFS, PRESS_SEL, PULSE_CHANCE, PULSE_FROM, PULSE_TO, RECIPES, RING_SPRITES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, STORNS, TRINKET_SPRITES, UNLOCK, WEAPON_SPRITES, actsOn, addCookXp, armorSprite,  bagPage, bannerAct, bannerDropOk, canCook, canCraftFish, canCraftGear, canCraftScroll, cookLvl, cookLvlOk, cookNeed, cookShown, cookXp, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, deEmoji, dishIco, dunLvlOk, dunProg, eatFood, fishGlowing, gearRecipeOf, giveGuide, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, hasFixed, helmSprite, invCap, invFree, invFullMsg, knowsRecipe, locOpen, makeBag, makeBanner, makeCraftFish, makeDish, matQty, matRow, mobOpen, newRecipeTimers, newRecipes, noEmo, popClosing, popKey, popPlace, popSet, pressRel, recipeRow, recipeRowCompact, renderCook, ringSprite, savedAt, scrollIco, scrollKind, setDProgOf, setHead, slp, spIco, trinketSprite, uiIco, updateCookBar, useScroll, weaponSprite };
+export { timberMig, mig1207, FSPDS, FSPD_BASE, FSPD_UNL, BAGS, BAG_CRAFT, bagKey, bagOf, bagDrops, bagGot, markBag, canCraftBag, isCraftEq, $, AMULET_SPRITES, ARMOR_SPRITES, ASSETS_DIR, BAG, BAG_SLOTS, BANNER, BGKS, BOOTS_SPRITES, COOK_MAX, COOK_QTY, CRAFT_FISH, CRAFT_FISH_FP, DESIGN_IMG, DISHES, EMO, EMO_CUT, EMO_HAS, FBGS, FONT, FONTS, FOOD_MIN, GEAR_RECIPES, GLOVES_SPRITES, GUIDE, HELM_SPRITES, INV_START, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NAVSZS, NUMFS, PRESS_SEL, PULSE_CHANCE, PULSE_FROM, PULSE_TO, RECIPES, RING_SPRITES, ROD_DESIGN_CH, ROD_DESIGN_GOLD, SCROLLS, SHIELD_SPRITES, STORNS, TRINKET_SPRITES, UNLOCK, WEAPON_SPRITES, actsOn, addCookXp, armorSprite,  bagPage, bannerAct, bannerDropOk, canCook, canCraftFish, canCraftGear, canCraftScroll, cookLvl, cookLvlOk, cookNeed, cookShown, cookXp, craftQty, craftSel, craftTab, curDun, dKey, dProgOf, deEmoji, dishIco, dunLvlOk, dunProg, eatFood, fishGlowing, gearRecipeOf, giveGuide, giveMat, giveMatQuiet, goldAmt, goldIco, goldTgt, guideCap, guidesGot, hasFixed, helmSprite, invCap, invFree, invFullMsg, knowsRecipe, locOpen, makeBag, makeBanner, makeCraftFish, makeDish, matQty, matRow, mobOpen, newRecipeTimers, newRecipes, noEmo, popClosing, popKey, popPlace, popSet, pressRel, recipeRow, recipeRowCompact, renderCook, ringSprite, savedAt, scrollIco, scrollKind, setDProgOf, setHead, slp, spIco, trinketSprite, uiIco, updateCookBar, useScroll, weaponSprite };
