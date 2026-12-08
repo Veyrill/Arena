@@ -195,6 +195,12 @@ function* fightGen(mob, io) {
           else delete pbuf.rage;
           renderPBuffs(pbuf);
         }
+        // Blood Frenzy: poniżej 50% zdrowia +5% / 10% / 15% szansy na krytyk (ponad limit 50%, jak Curse of the Void); ikona na pasku buffów, gdy działa
+        if (U.frenzy) {
+          if (ph < p.hp * 0.5) { A = Object.assign({}, A, { crit: A.crit + U.frenzy }); pbuf.frenzy = { tip: `Critical hit chance +${U.frenzy}%<br>While below 50% health` }; }
+          else delete pbuf.frenzy;
+          renderPBuffs(pbuf);
+        }
         if (fervor) { const f = 1 + U.fervor * fervor / 100; A = Object.assign({}, A, { min: A.min * f, max: A.max * f }); }
         // Exposed Weakness: min. 2 klątwy na wrogu (Burning się nie liczy) → +U.expose% obrażeń; ikona na wrogu, gdy aktywne
         if (U.expose) {
