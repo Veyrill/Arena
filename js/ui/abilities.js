@@ -60,7 +60,7 @@ function renderAtkSlot() {
   const s = atkSlot(); if (!s) return;
   const w = eq1.weapon, key = (w ? 'w:' + (w.name || '') + (w.ic || '') + (w.img || '') : 'fist');
   // OPIS ZWYKŁEGO ATAKU (dymek na slocie 1) – jak przy umiejętnościach; obrażenia = aktualne obrażenia postaci
-  { const d = der(); s.dataset.tip = `<b>Attack</b>Cost: none<br>Generates: ${RAGE_HIT + rageGenB()} Rage<br>Cooldown: none<br>Strikes with your ${w ? 'weapon' : 'fists'} for ${Math.round(d.min)}–${Math.round(d.max)} damage. Uses your turn.<br>Use it when you have no Rage for abilities.`; s.removeAttribute('title'); }
+  { const d = der(); s.dataset.tip = `<b>Attack</b>Cost: none<br>Generates: ${RAGE_HIT + rageGenB()} Rage<br>Cooldown: none<br>Strikes with your ${w ? 'weapon' : 'fists'} for <b style="display:inline;font-size:inherit;color:#ff8080">${Math.round(d.min)}–${Math.round(d.max)}</b> damage. Uses your turn.<br>Use it when you have no Rage for abilities.`; s.removeAttribute('title'); }
   if (s.dataset.k === key) return; s.dataset.k = key;
   s.classList.add('atk');
   s.innerHTML = (w ? sizeIco(w, 64) : fistIco(64)) + '<span class="kb">1</span>';   // broń 16 px ×4 = 64 px (jak ikony umiejętności 32 px ×2)
