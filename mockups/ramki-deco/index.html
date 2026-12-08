@@ -14,14 +14,14 @@ h1{font-size:32px;font-weight:400;letter-spacing:2px;color:#e3c27a;text-align:ce
 .card h2{font-size:24px;font-weight:400;color:#e3c27a;letter-spacing:1px}
 .card .d{color:#a8957a;text-align:center;line-height:1.25;min-height:60px}
 /* ekwipunek: uklad jak w grze (3 kolumny, Armor na 2 rzedy) */
-.eq{display:grid;grid-template-columns:repeat(3,72px);grid-auto-rows:72px;gap:9px;grid-template-areas:". helm amul" "weap armo shie" "glov armo ring" "rin2 boot trin"}
+.eq{display:grid;grid-template-columns:repeat(3,96px);grid-auto-rows:96px;gap:9px;grid-template-areas:". helm amul" "weap armo shie" "glov armo ring" "rin2 boot trin"}
 .sl{position:relative;display:flex;align-items:center;justify-content:center}
 .sl svg{position:absolute;inset:0;width:100%;height:100%;shape-rendering:crispEdges}
 .sl img{position:relative;width:48px;height:48px;image-rendering:pixelated}
 .sl img.ph{filter:grayscale(1) brightness(.3);opacity:.28}
 .sl.tall img{width:64px;height:64px}
-.bp{display:grid;grid-template-columns:repeat(5,54px);grid-auto-rows:54px;gap:4px}
-.bp .sl img{width:36px;height:36px}
+.bp{display:grid;grid-template-columns:repeat(4,78px);grid-auto-rows:78px;gap:6px}
+.bp .sl img{width:48px;height:48px}
 .lbl{color:#7d6c55;font-size:14px;margin-top:-6px}
 .zoom{display:flex;gap:10px;align-items:flex-end}
 .zoom .sl img{width:96px;height:96px}
@@ -29,7 +29,7 @@ h1{font-size:32px;font-weight:400;letter-spacing:2px;color:#e3c27a;text-align:ce
 </head>
 <body>
 <h1>RAMKI ART DECO – EKWIPUNEK I PLECAK</h1>
-<div class="sub">5 wariantow · piksel ramki = 3 px jak piksel ikon (slot 72 px = 24 piksele, plecak 54 px = 18) · kolor linii = rzadkosc (r0 brazowy … r5 czerwony), puste sloty przygaszone</div>
+<div class="sub">5 wariantow · piksel ramki = 3 px jak piksel ikon (ekwipunek 96 px = 32 piksele, plecak 78 px = 26; ikona zawsze 48 px) · kolor linii = rzadkosc (r0 brazowy … r5 czerwony), puste sloty przygaszone</div>
 <div class="row" id="row"></div>
 
 <script>
@@ -98,14 +98,12 @@ const BP=[['weapon/weapon_axe.png','r0'],['materials/catfish_scale.png','r1'],['
 const row=document.getElementById('row');
 for(const v of V){
  const el=document.createElement('div');el.className='card';
- let eq='';for(const [ar,ic,r,tall] of EQ){const H=tall?51:24;
-  eq+=`<div class="sl${tall?' tall':''}" style="grid-area:${ar}">${frame(v,24,H,r)}<img class="${r==='e'?'ph':''}" src="${A+ic}"></div>`}
- let bp='';for(const [ic,r] of BP)bp+=`<div class="sl">${frame(v,18,18,r)}${ic?`<img src="${A+ic}">`:''}</div>`;
+ let eq='';for(const [ar,ic,r,tall] of EQ){const H=tall?67:32;
+  eq+=`<div class="sl${tall?' tall':''}" style="grid-area:${ar}">${frame(v,32,H,r)}<img class="${r==='e'?'ph':''}" src="${A+ic}"></div>`}
+ let bp='';for(const [ic,r] of BP)bp+=`<div class="sl">${frame(v,26,26,r)}${ic?`<img src="${A+ic}">`:''}</div>`;
  el.innerHTML=`<h2>${v.id} · ${v.name}</h2><div class="d">${v.d}</div>
-  <div class="eq">${eq}</div><div class="lbl">ekwipunek (72 px)</div>
-  <div class="bp">${bp}</div><div class="lbl">plecak (54 px)</div>
-  <div class="zoom"><div class="sl" style="width:144px;height:144px">${frame(v,24,24,'r4')}<img src="${A}weapon/weapon_sword.png"></div>
-  <div class="sl" style="width:144px;height:144px">${frame(v,24,24,'e')}</div></div><div class="lbl">podglad x2 (Legendary / pusty)</div>`;
+  <div class="eq">${eq}</div><div class="lbl">ekwipunek (slot 96 px, bylo 72)</div>
+  <div class="bp">${bp}</div><div class="lbl">plecak (pole 78 px, bylo 55)</div>`;
  row.appendChild(el)}
 </script>
 </body>
