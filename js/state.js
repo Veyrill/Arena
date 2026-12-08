@@ -61,6 +61,14 @@ export let inv = DEV ? [
   { sl: 'helm', r: 3, name: 'Epic Knight Helm', ic: 'helm_knight', s: { arm: 40, con: 8, str: 6 } },
   { sl: 'helm', r: 3, name: 'Epic Drake Helm', ic: 'helm_drake', s: { arm: 40, dex: 8, con: 6 } },
   { sl: 'helm', r: 3, name: 'Epic Shadow Helm', ic: 'helm_shadow', s: { arm: 40, str: 8, dex: 6 } },
+  // akt 1 – nowe hełmy (2026-12-08): 5 × Uncommon, Nasal / Bucket jako Rare
+  { sl: 'helm', r: 1, name: 'Uncommon Kettle Hat', ic: 'helm_kettle', s: { arm: 10, con: 4 } },
+  { sl: 'helm', r: 1, name: 'Uncommon Fur Hat', ic: 'helm_fur', s: { arm: 10, dex: 4 } },
+  { sl: 'helm', r: 1, name: 'Uncommon Wolf Hood', ic: 'helm_wolf', s: { arm: 10, str: 4 } },
+  { sl: 'helm', r: 1, name: 'Uncommon Chain Coif', ic: 'helm_coif', s: { arm: 10, con: 4 } },
+  { sl: 'helm', r: 1, name: 'Uncommon Circlet', ic: 'helm_circlet', s: { arm: 10, dex: 4 } },
+  { sl: 'helm', r: 2, name: 'Rare Nasal Helm', ic: 'helm_nasal', s: { arm: 15, str: 5, con: 4 } },
+  { sl: 'helm', r: 2, name: 'Rare Bucket Helm', ic: 'helm_bucket', s: { arm: 15, con: 5, dex: 4 } },
   makeFixed('chitin_carapace'),             // zbroja z lochu Chitin Carapace (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('silkstep_boots'),              // buty z lochu Silkstep Boots (rare, Spider Servant, wymaga 21 poziomu)
   makeFixed('spider_eye_charm'),

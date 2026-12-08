@@ -48,7 +48,7 @@ function mk(pool, fSl, fBase, act, accW = 1) {   // fSl / fBase = wymuszony slot
     keys.forEach((k, n) => { const v = n === keys.length - 1 ? left : Math.max(1, Math.min(left - (keys.length - 1 - n), Math.round(pool * w[n] / sw))); s[k] = v; left -= v; });
   }
   // po angielsku przymiotnik stoi przed rzeczownikiem: "Rare Sword"
-  const base = fBase || P(namesFor(act, sl)), o = { sl, r, name: (r ? RAR[r][0] + ' ' : '') + base, s, d };
+  const base = fBase || P(namesFor(act, sl, r)), o = { sl, r, name: (r ? RAR[r][0] + ' ' : '') + base, s, d };
   if (d) o.dv = 3;   // wersja wzoru obrażeń broni (migracja starych zapisów); 3 = −10% obrażeń
   o.ic = NAME_SPRITE[base] || 0;   // grafika zgodna z nazwą (tabela NAME_SPRITE)
   return o;

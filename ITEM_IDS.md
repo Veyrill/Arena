@@ -67,6 +67,13 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 1034 | Knight Helm (akt 2, rzadkość przy spawnie) |
 | 1035 | Drake Helm (akt 2, rzadkość przy spawnie) |
 | 1036 | Shadow Helm (akt 2, rzadkość przy spawnie) |
+| 1037 | Kettle Hat (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1038 | Fur Hat (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1039 | Wolf Hood (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1040 | Chain Coif (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1041 | Circlet (akt 1, rzadkość przy spawnie; drop: Common / Uncommon) |
+| 1042 | Nasal Helm (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
+| 1043 | Bucket Helm (akt 1, rzadkość przy spawnie; drop: Rare i wyżej) |
 
 ## Dungeon
 

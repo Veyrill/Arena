@@ -32,6 +32,8 @@ regI(1000, 'Equipment', 'Rusty Sword', () => ({ sl: 'weapon', r: 0, name: 'Rusty
 ['Knight Shield', 'Drake Shield', 'Shadow Shield'].forEach((b, k) => regI(1031 + k, 'Equipment (random stats)', b, (r = 0) => mk([r], 'shield', b), { sl: 'shield', base: b, rar: true }));
 // akt 2 – hełmy (1034–1036)
 ['Knight Helm', 'Drake Helm', 'Shadow Helm'].forEach((b, k) => regI(1034 + k, 'Equipment (random stats)', b, (r = 0) => mk([r], 'helm', b), { sl: 'helm', base: b, rar: true }));
+// akt 1 – nowe hełmy (1037–1043, 2026-12-08); przy dropie Nasal / Bucket tylko od Rare, reszta tylko Common / Uncommon
+['Kettle Hat', 'Fur Hat', 'Wolf Hood', 'Chain Coif', 'Circlet', 'Nasal Helm', 'Bucket Helm'].forEach((b, k) => regI(1037 + k, 'Equipment (random stats)', b, (r = 0) => mk([r], 'helm', b), { sl: 'helm', base: b, rar: true }));
 ['forgotten_edge', 'forgotten_cuirass', 'forgotten_pendant', 'forgotten_aegis'].forEach((k, n) => regI(2001 + n, 'Dungeon', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));
 ['chitin_carapace', 'silkstep_boots', 'spider_eye_charm'].forEach((k, n) => regI(2005 + n, 'Dungeon', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));   // zestaw pająka (Spider Servant)
 ['widow_spear', 'widow_ring', 'widowgrip_gauntlets', 'widow_helm'].forEach((k, n) => regI(2008 + n, 'Dungeon', FIXED_ITEMS[k].name, () => makeFixed(k), { fixed: k }));   // zestaw Widow (Spider Queen)

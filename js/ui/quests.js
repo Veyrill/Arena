@@ -235,6 +235,7 @@ const NAME_SPRITE = {
   Tunic: 'armor_tunic', Chainmail: 'armor_chainmail', Cuirass: 'armor_cuirass',
   'Plate Armor': 'armor_plate', 'Scale Mail': 'armor_scale', Brigandine: 'armor_brigandine',   // akt 2
   Hood: 'helm_hood', Cap: 'helm_cap', Helmet: 'helm_helmet',
+  'Kettle Hat': 'helm_kettle', 'Fur Hat': 'helm_fur', 'Wolf Hood': 'helm_wolf', 'Chain Coif': 'helm_coif', Circlet: 'helm_circlet', 'Nasal Helm': 'helm_nasal', 'Bucket Helm': 'helm_bucket',   // akt 1 – nowe hełmy (2026-12-08)
   'Knight Helm': 'helm_knight', 'Drake Helm': 'helm_drake', 'Shadow Helm': 'helm_shadow',   // akt 2
   Band: 'ring_band', Ring: 'ring_ring', Signet: 'ring_signet',
   Chalice: 'trinket_chalice', 'Stone of Hope': 'trinket_stone', 'Lucky Clover': 'trinket_clover',
