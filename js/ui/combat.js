@@ -128,7 +128,7 @@ function* fightGen(mob, io) {
     // MARK OF SHADOWS: każdy Twój cios +U.mark% szansy na krytyk (maks. 5 stosów), może przekroczyć limit 50%
     // szansa na krytyk w walce = min(limit 50%, wzór z Dexterity i poziomu) + Curse of the Void
     // RAGE WITHIN: za każdy stracony 1% zdrowia (pełne procenty od maks. HP) +0.2% / 0.4% / 0.6% obrażeń – liczone od nowa przy każdym Twoim ataku
-    let mark = 0, critCap = CRIT_CAP, fervor = 0;
+    let mark = 0, critCap = CRIT_CAP;
     const rageLost = () => Math.max(0, Math.min(100, Math.floor((1 - Math.max(0, ph) / p.hp) * 100)));   // % straconego zdrowia (0–100)
     const rageBonus = () => U.rage ? Math.round(0.2 * U.rage * rageLost() * 10) / 10 : 0;   // % dodatkowych obrażeń
     const updCrit = () => { p.crit = Math.min(critCap, p.critRaw) + (p.critSet || 0) + (U.mark || 0) * mark; };   // + bonus setowy (ponad limit)
@@ -187,7 +187,6 @@ function* fightGen(mob, io) {
         if (intimT > 0) { const f = 1 - mob.esk.p / 100; A = Object.assign({}, A, { min: A.min * f, max: A.max * f }); intimT--;
           if (intimT) pbuf.intim = { st: intimT, tip: intimTip() }; else delete pbuf.intim; renderPBuffs(pbuf); }
         if (firstHit && U.firstDmg) { const f = 1 + U.firstDmg / 100; A = Object.assign({}, A, { min: A.min * f, max: A.max * f }); }
-        // Battle Fervor: +U.fervor% obrażeń za każdy wcześniejszy cios w walce (maks. 5 stosów)
         // Rage Within: bonus wg aktualnie straconego zdrowia; ikona na pasku buffów tylko gdy bonus > 0
         if (U.rage) {
           const rb = rageBonus();
@@ -201,7 +200,6 @@ function* fightGen(mob, io) {
           else delete pbuf.frenzy;
           renderPBuffs(pbuf);
         }
-        if (fervor) { const f = 1 + U.fervor * fervor / 100; A = Object.assign({}, A, { min: A.min * f, max: A.max * f }); }
         // Exposed Weakness: min. 2 klątwy na wrogu (Burning się nie liczy) → +U.expose% obrażeń; ikona na wrogu, gdy aktywne
         if (U.expose) {
           const on = Object.keys(deb).filter(k => k !== 'expose' && k !== 'burn' && k !== 'stun' && k !== 'rend').length >= 2;
@@ -222,7 +220,8 @@ function* fightGen(mob, io) {
            rageBar -= ab.cost; abCd[act] = ab.cd; if (UI) { setRage(rageBar); questEv('abil'); if (ab.cost > 0) questEv('rage', ab.cost); } say(`<b>${ab.n}!</b> (${ab.gain ? '+' + ab.gain : '−' + ab.cost} Rage)`, 'crit'); }
         firstHit = false;
         pTurns++;   // DPS METER: Twoja tura
-        let abDealt = 0, stopMs = 0;   // stopMs: suma zamrożeń klatki (hit-stop) z trafień tej tury; suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
+        let abDealt = 0, stopMs = 0, critDealt = 0;   // critDealt: obrażenia z krytyków tej tury (Overflow)
+          // stopMs: suma zamrożeń klatki (hit-stop) z trafień tej tury; suma obrażeń umiejętności (Skullsplitter: krwawienie od tej sumy)
         const hrec = { k: ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm: 0, cr: false }; if (UI) dpsHist.push(hrec);   // HISTORIA RUCHÓW (panel DPS)
         // ANIMACJA UMIEJĘTNOŚCI (skillfx.js): bohater rusza od razu, obrażenia liczone dopiero w chwili trafienia (fx.hits); bez animacji – stary wyskok
         const fx = UI ? playSkill(ab ? ab.n : 'Attack', fp, fm, { gain: ab && ab.gain }) : null;   // zwykły atak też ma animację (doskok + małe cięcie)
@@ -230,12 +229,9 @@ function* fightGen(mob, io) {
         for (let h = 0, nh = ab && ab.hits || 1; h < nh && mh > 0; h++) {   // Bladestorm: 3 ciosy, każdy z osobną szansą na krytyk
           if (h) yield fx && fx.hits[h] ? fxMs(fx.hits[h] - fx.hits[h - 1]) : 230;
           // dźwięk trafienia (retro, skillfx.js) – w chwili ciosu, bo dopiero teraz wiadomo, czy był krytyk; każde cięcie Bladestorm osobno
-          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) { questEv('crit'); if (++fCrits === 3) questEv('crit3'); } abDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { if (fx && dm > 0) stopMs += impactFx(fp, fm, hit.crit); dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); if (mh <= 0) killFx(fm, mob, stopMs); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
+          const dm = hit('You', mob.n, A, M, fx ? null : fp, (t, c) => say(t, c)); if (UI) hitSnd(ab ? ab.n : 'Attack', hit.crit); if (UI && hit.crit) { questEv('crit'); if (++fCrits === 3) questEv('crit3'); } abDealt += Math.min(dm, Math.max(0, mh)); if (hit.crit) critDealt += Math.min(dm, Math.max(0, mh)); hrec.dm += dm; hrec.cr = hrec.cr || hit.crit; mh -= dr(ab ? ab.n : execute ? 'Death Sentence' : 'Attack', dm); if (UI) { if (fx && dm > 0) stopMs += impactFx(fp, fm, hit.crit); dmgPop(fm, dm, hit.crit, ab ? 'ab' : 'out'); upd(); if (mh <= 0) killFx(fm, mob, stopMs); }   // pasek HP wroga spada od razu przy trafieniu (nie dopiero po powrocie bohatera)   // umiejętność: żółta liczba (krytyk – żółta w formacie krytyka)   // QUEST: krytyk = +1 do questa
           // BLADESTORM: każdy cios oprócz ostatniego liczy się osobno dla pasywek „za cios / za krytyk” (ostatni obsługuje kod niżej, jak przy zwykłym ataku);
-          // nowe stosy Battle Fervor działają już od następnego ciosu tej samej serii
           if (h < nh - 1 && mh > 0) {
-            const boost = (f0, f1) => { A = Object.assign({}, A, { min: A.min * f1 / f0, max: A.max * f1 / f0 }); };
-            if (U.fervor && fervor < 5) { boost(1 + U.fervor * fervor / 100, 1 + U.fervor * (fervor + 1) / 100); fervor++; pbuf.fervor = { st: fervor, tip: `Damage +${U.fervor * fervor}% (${fervor}/5)` }; renderPBuffs(pbuf); }
             if (U.mark && mark < 5) { mark++; updCrit(); deb.mark = { st: mark, tip: `Your critical hit chance against the enemy: +${U.mark * mark}% (${mark}/5)` }; curses(); }
             if (U.lacerate && hit.crit) { bleed = Math.min(bleedMax, bleed + 1); bleedT = bleedDur; deb.bleed = bleedInfo(); renderDebuffs(deb); }
           }
@@ -257,9 +253,22 @@ function* fightGen(mob, io) {
             say(`<b>${ab.n}</b> heals you for <b>${hv}</b> health.`, 'crit'); upd();
           }
         }
+        // Overflow: leczenie za U.critLs% obrażeń z krytyków tej tury (także umiejętności i każdy cios Bladestorm), nie ponad maks. HP
+        if (U.critLs && ph > 0 && critDealt > 0) {
+          const hv = Math.max(0, Math.min(p.hp - ph, Math.round(critDealt * U.critLs / 100)));
+          if (hv > 0) {
+            yield 200;
+            if (UI) { healFx(fp); dmgPop(fp, hv, false, 'heal'); }
+            { const h0 = ph; if (UI) for (let i = 1; i <= 8; i++) { ph = Math.round(h0 + hv * i / 8); upd(); yield 35; } ph = h0 + hv; }
+            say(`<b>Overflow</b> heals you for <b>${hv}</b> health.`, 'crit'); upd();
+          }
+        }
         if (ab && ab.markD && mh > 0) { markD = ab.markD; deb.mdeath = { tip: `Your next hit against it deals ${markD}% more damage` }; renderDebuffs(deb); }   // Marking Strike
         if (ab && ab.crip && mh > 0) { cripT = ab.cripT; cripP = ab.crip; deb.crip = { st: cripT, tip: `Deals ${cripP}% less damage<br>Turns left: ${cripT}` }; renderDebuffs(deb); }   // Crippling Strike
         if (ab && ab.stunT && mh > 0) { stunT = ab.stunT; deb.stun = { st: stunT, tip: `Loses its turn<br>Turns left: ${stunT}` }; renderDebuffs(deb); }   // Earthshaker: ogłuszenie
+        // Battle Fervor: krytyk Heavy Slash (i morphów) → U.hsStun% szansy, że wróg traci następną turę
+        if (act === 'overhead' && ab && hit.crit && U.hsStun && mh > 0 && Math.random() * 100 < U.hsStun) {
+          stunT = Math.max(stunT, 1); deb.stun = { st: stunT, tip: `Loses its turn<br>Turns left: ${stunT}` }; renderDebuffs(deb); say(`<b>Battle Fervor!</b> ${mob.n} is stunned.`, 'crit'); }
         // Lightning Bolt: +1 stos po ataku; przy 5 stosach piorun (15% / 30% / 45% średnich obrażeń, bez redukcji pancerza), potem 1 stos
         if (bolt && mh > 0) {
           bolt++;
@@ -295,8 +304,6 @@ function* fightGen(mob, io) {
           pbuf.fire = { st: fire, tip: fireTip() };
           renderPBuffs(pbuf);
         }
-        // Battle Fervor: stos po każdym ciosie (działa od następnego)
-        if (U.fervor && fervor < 5) { fervor++; pbuf.fervor = { st: fervor, tip: `Damage +${U.fervor * fervor}% (${fervor}/5)` }; renderPBuffs(pbuf); }
         // Sunder: każdy Twój cios zdejmuje sPer% pancerza wroga (ranga 1/2/3: 1% / 3% / 5%), maks. 3 stosy (3% / 9% / 15%);
         // (Exposed Weakness nie zmienia już limitu – daje +15% obrażeń przy min. 2 klątwach)
         if (sPer && sunder < sMax && mh > 0) { sunder++; deb.sunder = { st: sunder, tip: `Armor -${sPer * sunder}% (${sunder}/${sMax})` }; curses(); }
