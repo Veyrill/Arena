@@ -1,6 +1,6 @@
 // zakup statystyk, pasek HP, umiejętności, Battle Plan, Settings, DPS, Rage, panel lochu
 import { DEBUFFS } from './fishing_bonus.js';
-import { $, ASSETS_DIR, BGKS, FBGS, FONTS, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NAVSZS, NUMFS, STORNS, curDun, dKey } from './core.js';
+import { PBGS, paintTreeBg, $, ASSETS_DIR, BGKS, FBGS, FONTS, LAY, LAY_FS, LAY_NEW, LVBS, LVFS, NAVSZS, NUMFS, STORNS, curDun, dKey } from './core.js';
 import { curMob } from './quests.js';
 import { rankOf, sizeIco } from './items.js';
 import { render, say } from './render.js';
@@ -443,6 +443,9 @@ function renderSettings() {
     + `<div class="setopt"><button data-fsm="0" class="${isFull() ? '' : 'on'}">Windowed</button><button data-fsm="1" class="${isFull() ? 'on' : ''}">Fullscreen</button></div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Layout (test)</b><small>Classic or full screen panels with the fight in the middle. The page reloads.</small></div>`
     + `<div class="setopt"><button data-lay="classic" class="${LAY === 'classic' ? 'on' : ''}">Classic</button><button data-lay="fs" class="${LAY_FS ? 'on' : ''}">Full screen</button><button data-lay="new" class="${LAY_NEW ? 'on' : ''}">New</button></div></div>`
+    // TŁO PASSIVES (test, 2026-12-08): tło planszy drzewka, localStorage 'arena_pbg' (generator w core.js)
+    + `<div class="setrow" style="margin-top:8px"><div><b>Passives background (test)</b><small>Background of the Passives board. Changes right away.</small></div>`
+    + `<div class="setopt" style="flex-wrap:wrap">${PBGS.map(([k, n]) => `<button data-pbg="${k}" class="${document.body.dataset.pbg === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Font (test)</b><small>Pick the most readable font. Changes right away.</small></div>`
     + `<div class="setopt">${FONTS.map(([k, n]) => `<button data-font="${k}" class="${document.body.dataset.font === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`
     + `<div class="setrow" style="margin-top:8px"><div><b>Number font (test)</b><small>Font of numbers (stats, gold, XP, health, damage). Text keeps its font. Changes right away.</small></div>`
@@ -495,6 +498,10 @@ document.addEventListener('click', e => {   // Settings → Menu size: zmiana od
 document.addEventListener('click', e => {   // Settings → Stats ornaments (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-storn]'); if (!b) return;   // button – body też ma data-storn
   document.body.dataset.storn = b.dataset.storn; try { localStorage.setItem('arena_storn', b.dataset.storn); } catch (er) {} renderSettings();
+});
+document.addEventListener('click', e => {   // Settings → Passives background (test): zmiana od razu
+  const b = e.target.closest && e.target.closest('button[data-pbg]'); if (!b) return;   // button – body też ma data-pbg
+  document.body.dataset.pbg = b.dataset.pbg; try { localStorage.setItem('arena_pbg', b.dataset.pbg); } catch (er) {} renderSettings(); paintTreeBg($('treeContainer'));
 });
 document.addEventListener('click', e => {   // Settings → Fight background (test): zmiana od razu
   const b = e.target.closest && e.target.closest('button[data-fbg]'); if (!b) return;   // button – body też ma data-fbg
