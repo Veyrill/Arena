@@ -21,7 +21,9 @@ export const P=a=>a[I(0,a.length-1)];
 
 export const SL={weapon:['🗡️','Weapon'],helm:['⛑️','Helmet'],armor:['🦺','Armor'],shield:['🛡️','Shield'],boots:['👢','Boots'],ring:['💍','Ring'],amulet:['📿','Amulet'],trinket:['🧿','Talisman'],gloves:['🧤','Gloves']};
 // NAZWY = GRAFIKI: każda nazwa ma dokładnie jedną grafikę (ui.js → NAME_SPRITE), więc wygląd przedmiotu zawsze pasuje do nazwy. Akt 1: po 3 na slot.
-export const NAMES={weapon:['Sword','Axe','Mace'],helm:['Helmet','Hood','Cap','Kettle Hat','Fur Hat','Wolf Hood','Chain Coif','Circlet','Nasal Helm','Bucket Helm'],armor:['Chainmail','Cuirass','Tunic','Leather Vest','Hide Armor','Studded Leather','Tabard','Lamellar','Breastplate'],boots:['Leather Boots','Steel Boots','Fur Boots','Work Boots','Hide Boots','Studded Boots','Chain Boots','Laced Boots','Hobnail Boots','Iron Greaves'],ring:['Ring','Signet','Band'],amulet:['Emerald Amulet','Frost Amulet','Ruby Amulet'],trinket:['Chalice','Stone of Hope','Lucky Clover'],shield:['Wooden Shield','Ruby Shield','Emerald Shield'],gloves:['Leather Gloves','Steel Gauntlets','Fur Mittens','Chain Gloves','Hide Gloves','Knuckle Gloves','Riding Gloves','Iron Gauntlets']};
+// 2026-12-09: Wolf Hood (helm_wolf) i Hide Gloves (gloves_hide) wyjęte z losowania – ich grafiki mają Wolfhide Cap i Bearclaw Gauntlets z przepisów;
+// stare sztuki z zapisów zachowują wygląd (HELM_BY_NAME / NAME_SPRITE w ui), ID 1039 / 1051 w Panelu zostają
+export const NAMES={weapon:['Sword','Axe','Mace'],helm:['Helmet','Hood','Cap','Kettle Hat','Fur Hat','Chain Coif','Circlet','Nasal Helm','Bucket Helm'],armor:['Chainmail','Cuirass','Tunic','Leather Vest','Hide Armor','Studded Leather','Tabard','Lamellar','Breastplate'],boots:['Leather Boots','Steel Boots','Fur Boots','Work Boots','Hide Boots','Studded Boots','Chain Boots','Laced Boots','Hobnail Boots','Iron Greaves'],ring:['Ring','Signet','Band'],amulet:['Emerald Amulet','Frost Amulet','Ruby Amulet'],trinket:['Chalice','Stone of Hope','Lucky Clover'],shield:['Wooden Shield','Ruby Shield','Emerald Shield'],gloves:['Leather Gloves','Steel Gauntlets','Fur Mittens','Chain Gloves','Knuckle Gloves','Riding Gloves','Iron Gauntlets']};
 // WYGLĄD PRZEDMIOTÓW WG AKTU (tylko nazwa i grafika – statystyki bez zmian). ACT_NAMES[a] = nazwy losowane w akcie a (0 = akt 1).
 // Slot bez nazw w danym akcie → nazwy z najbliższego wcześniejszego aktu (np. akt 3 bez własnych zbroi → zbroje z aktu 2).
 export const ACT_NAMES=[NAMES,{armor:['Plate Armor','Scale Mail','Brigandine'],shield:['Knight Shield','Drake Shield','Shadow Shield'],helm:['Knight Helm','Drake Helm','Shadow Helm']},{}];
@@ -742,7 +744,7 @@ Object.assign(FIXED_ITEMS, {
   timber_shield: { sl: 'shield', r: 1, name: 'Timber Shield', crafted: 1, s: { arm: 21, con: 5 }, val: 100, img: 'shield/shield_wood.png', e: '🛡️' },
   // Wildwood Pendant (8016) – wisior z przepisu Forest (zamiast Timber Shield), żeby amulet był dostępny od początku gry; statystyki TYMCZASOWE
   wildwood_pendant: { sl: 'amulet', r: 1, name: 'Wildwood Pendant', crafted: 1, s: { str: 3, con: 3 }, val: 100, img: 'amulet/amulet_emerald.png', e: '📿' },
-  bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, val: 200, img: 'gloves/gloves_fur.png', e: '🧤' },
+  bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, val: 200, img: 'gloves/gloves_hide.png', e: '🧤' },
   // Bone Helm (8003) – usunięty z przepisów 2026-12-09 (zastąpiony przez Bone Ring 8017); wpis zostaje dla starych zapisów, ID zarezerwowane
   bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
   // Bone Ring (8017) – pierścień z przepisu Graveyard (zamiast Bone Helm); bez pancerza jak inne pierścienie (pancerz hełmu → Strength); statystyki TYMCZASOWE
@@ -755,7 +757,7 @@ Object.assign(FIXED_ITEMS, {
   obsidian_edge: { sl: 'weapon', r: 1, name: 'Obsidian Edge', crafted: 1, s: { str: 22 }, d: [55, 80], val: 500, img: 'weapon/weapon_sword.png', e: '🗡️' },
   ember_ring: { sl: 'ring', r: 2, name: 'Ember Ring', crafted: 1, s: { str: 18, dex: 13, con: 12 }, val: 800, img: 'ring/ring_signet.png', e: '💍' },
   // drugi zwykły przepis biomu (ID 8011–8015)
-  wolfhide_cap: { sl: 'helm', r: 1, name: 'Wolfhide Cap', crafted: 1, s: { arm: 19, dex: 5 }, val: 100, img: 'helm/helm_hood.png', e: '⛑️' },
+  wolfhide_cap: { sl: 'helm', r: 1, name: 'Wolfhide Cap', crafted: 1, s: { arm: 19, dex: 5 }, val: 100, img: 'helm/helm_wolf.png', e: '⛑️' },
   gravewalker_boots: { sl: 'boots', r: 1, name: 'Gravewalker Boots', crafted: 1, s: { arm: 21, dex: 9 }, val: 200, img: 'boots/boots_leather.png', e: '👢' },
   frostbite_gloves: { sl: 'gloves', r: 1, name: 'Frostbite Gloves', crafted: 1, s: { arm: 35, str: 13 }, val: 300, img: 'gloves/gloves_leather.png', e: '🧤' },
   scarab_helm: { sl: 'helm', r: 1, name: 'Scarab Helm', crafted: 1, s: { arm: 66, con: 9, dex: 8 }, val: 400, img: 'helm/helm_helmet.png', e: '⛑️' },
