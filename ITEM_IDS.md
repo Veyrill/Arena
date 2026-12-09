@@ -292,7 +292,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6310 | Crafting Design: Stick and String (nagroda za quest 5 fabuły – Have 200 gold; wcześniej drop z Forest; crafting: 2 Wood + 200 złota) |
 | 6311 | ~~Crafting Design: Timber Shield~~ (usunięty – zastąpiony przez 6326, ID zarezerwowane) |
 | 6312 | Crafting Design: Bearclaw Gauntlets (pierwsze zabicie Bear) |
-| 6313 | Crafting Design: Bone Helm (Graveyard 5%) |
+| 6313 | ~~Crafting Design: Bone Helm~~ (usunięty – zastąpiony przez 6327, ID zarezerwowane) |
 | 6314 | Crafting Design: Skullcrusher (pierwsze zabicie Necromancer) |
 | 6315 | Crafting Design: Frostbound Boots (Tundra 5%) |
 | 6316 | Crafting Design: Dragonscale Armor (pierwsze zabicie Ice Dragon) |
@@ -306,6 +306,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 6324 | Crafting Design: Scarab Helm (Desert 5%) |
 | 6325 | Crafting Design: Magma Gauntlets (Volcano 5%) |
 | 6326 | Crafting Design: Wildwood Pendant (Forest 7%) |
+| 6327 | Crafting Design: Bone Ring (Graveyard 7%) |
 
 ## Other
 
@@ -380,7 +381,7 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 |---|---|
 | 8001 | ~~Timber Shield~~ (usunięty z przepisów 2026-12-03 – zastąpiony przez Wildwood Pendant 8016; stare sztuki działają, ID zarezerwowane) |
 | 8002 | Bearclaw Gauntlets (Rare; przepis: pierwsze zabicie Bear) |
-| 8003 | Bone Helm (Uncommon; przepis: Graveyard 5%) |
+| 8003 | ~~Bone Helm~~ (usunięty z przepisów 2026-12-09 – zastąpiony przez Bone Ring 8017; stare sztuki działają, ID zarezerwowane) |
 | 8004 | Skullcrusher (Rare; przepis: pierwsze zabicie Necromancer) |
 | 8005 | Frostbound Boots (Uncommon; przepis: Tundra 5%) |
 | 8006 | Dragonscale Armor (Rare; przepis: pierwsze zabicie Ice Dragon) |
@@ -394,3 +395,4 @@ Każdy rodzaj przedmiotu ma stałe ID (niewidoczne w grze). Spawn: tryb DEV → 
 | 8014 | Scarab Helm (Uncommon; przepis: Desert 5%) |
 | 8015 | Magma Gauntlets (Uncommon; przepis: Volcano 5%) |
 | 8016 | Wildwood Pendant (Uncommon, amulet; przepis: Forest 7%, zamiast Timber Shield) |
+| 8017 | Bone Ring (Uncommon, pierścień; przepis: Graveyard 7%, zamiast Bone Helm) |

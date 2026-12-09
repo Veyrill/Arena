@@ -743,7 +743,10 @@ Object.assign(FIXED_ITEMS, {
   // Wildwood Pendant (8016) – wisior z przepisu Forest (zamiast Timber Shield), żeby amulet był dostępny od początku gry; statystyki TYMCZASOWE
   wildwood_pendant: { sl: 'amulet', r: 1, name: 'Wildwood Pendant', crafted: 1, s: { str: 3, con: 3 }, val: 100, img: 'amulet/amulet_emerald.png', e: '📿' },
   bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, val: 200, img: 'gloves/gloves_fur.png', e: '🧤' },
+  // Bone Helm (8003) – usunięty z przepisów 2026-12-09 (zastąpiony przez Bone Ring 8017); wpis zostaje dla starych zapisów, ID zarezerwowane
   bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
+  // Bone Ring (8017) – pierścień z przepisu Graveyard (zamiast Bone Helm); bez pancerza jak inne pierścienie (pancerz hełmu → Strength); statystyki TYMCZASOWE
+  bone_ring: { sl: 'ring', r: 1, name: 'Bone Ring', crafted: 1, s: { con: 9, str: 5 }, val: 200, img: 'ring/ring_band.png', e: '💍' },
   skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], val: 300, img: 'weapon/weapon_mace.png', e: '🔨' },
   frostbound_boots: { sl: 'boots', r: 1, name: 'Frostbound Boots', crafted: 1, s: { arm: 30, dex: 13 }, val: 300, img: 'boots/boots_fur.png', e: '👢' },
   dragonscale_armor: { sl: 'armor', r: 2, name: 'Dragonscale Armor', crafted: 1, s: { arm: 110, con: 15, str: 11 }, val: 450, img: 'armor/armor_scale.png', e: '🛡️' },
@@ -764,7 +767,7 @@ export const CRAFT_EQ = [
   { biome: 'Forest', to: 'wildwood_pendant', boss: 0, mats: [['meat', 3], ['wood', 3]], gold: 100 },   // dawniej Timber Shield
   { biome: 'Forest', to: 'wolfhide_cap', boss: 0, mats: [['meat', 4], ['wood', 3]], gold: 50 },
   { biome: 'Forest', to: 'bearclaw_gauntlets', boss: 1, mats: [['claw', 2], ['wood', 5]], gold: 150 },
-  { biome: 'Graveyard', to: 'bone_helm', boss: 0, mats: [['bone', 6]], gold: 200 },
+  { biome: 'Graveyard', to: 'bone_ring', boss: 0, mats: [['bone', 6]], gold: 200 },   // dawniej Bone Helm
   { biome: 'Graveyard', to: 'gravewalker_boots', boss: 0, mats: [['bone', 8]], gold: 100 },
   { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['skull', 2], ['bone', 8]], gold: 400 },
   // dalsze biomy (2026-12-01): zwykły materiał rośnie do 15 w Volcano (maks. 15 sztuk jednego materiału); materiał z bossa: Graveyard 2 … Volcano 5 (+1 na biom); złoto: 1. przepis +100, 2. +50, bossowy +250 na biom

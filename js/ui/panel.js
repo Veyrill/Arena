@@ -103,6 +103,9 @@ CRAFT_EQ_KEYS2.forEach((k, n) => regI(6321 + n, 'Crafting Design', makeDesign(k)
 // Wildwood Pendant (przepis Forest zamiast Timber Shield – 8001 / 6311 zarezerwowane): przedmiot 8016, projekt 6326
 regI(8016, 'Crafted gear', FIXED_ITEMS.wildwood_pendant.name, () => makeFixed('wildwood_pendant'), { fixed: 'wildwood_pendant' });
 regI(6326, 'Crafting Design', makeDesign('wildwood_pendant').name, () => makeDesign('wildwood_pendant'), { design: 'wildwood_pendant' });
+// Bone Ring (przepis Graveyard zamiast Bone Helm – 8003 / 6313 zostają dla starych zapisów): przedmiot 8017, projekt 6327
+regI(8017, 'Crafted gear', FIXED_ITEMS.bone_ring.name, () => makeFixed('bone_ring'), { fixed: 'bone_ring' });
+regI(6327, 'Crafting Design', makeDesign('bone_ring').name, () => makeDesign('bone_ring'), { design: 'bone_ring' });
 regI(6401, 'Other', GUIDE.name, () => ({ isGuide: 1, sl: 'guide', r: GUIDE.r, name: GUIDE.name, qty: 1, val: GUIDE.val, s: {} }), { guide: true, stack: true });
 regI(6402, 'Other', CHEST.name, () => makeChest(), { chest: true, stack: true });
 regI(6403, 'Other', BANNER.name, () => makeBanner(), { banner: true });   // War Banner – Battle Series +1
