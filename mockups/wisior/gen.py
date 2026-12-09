@@ -5,6 +5,15 @@ import colorsys, os
 D = os.path.dirname(os.path.abspath(__file__))
 base = Image.open(os.path.join(D, '..', '..', 'assets', 'amulet', 'amulet_wildwood.png')).convert('RGBA').resize((16, 16), Image.NEAREST)
 
+# BEZ PRZEBLYSKOW: jasne piksele na sznurku (wskazane recznie) dostaja kolor sznurka – najciemniejszy z sasiadow, ktory sam nie jest blyskiem
+GLINTS = [(6, 2), (8, 2), (10, 5), (4, 6), (11, 6)]
+bp = base.load()
+for x, y in GLINTS:
+    nb = [bp[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+          if 0 <= x + dx < 16 and 0 <= y + dy < 16 and bp[x + dx, y + dy][3] and (x + dx, y + dy) not in GLINTS]
+    nb.sort(key=lambda p: sum(p[:3]))
+    bp[x, y] = nb[len(nb) // 2]   # mediana jasnosci sasiadow – kolor sznurka, nie kontur
+
 def bright(im, k, sat=1.0, lift=0):
     """Rozjasnienie: mnoznik jasnosci k (HSV value), nasycenie sat, lift = podniesienie najciemniejszych tonow"""
     out = im.copy(); px = out.load()
