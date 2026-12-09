@@ -748,8 +748,8 @@ Object.assign(FIXED_ITEMS, {
   // Bone Helm (8003) – usunięty z przepisów 2026-12-09 (zastąpiony przez Bone Ring 8017); wpis zostaje dla starych zapisów, ID zarezerwowane
   bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
   // Bone Ring (8017) – pierścień z przepisu Graveyard (zamiast Bone Helm); bez pancerza jak inne pierścienie (pancerz hełmu → Strength); statystyki TYMCZASOWE
-  bone_ring: { sl: 'ring', r: 1, name: 'Bone Ring', crafted: 1, s: { con: 9, str: 5 }, val: 200, img: 'ring/ring_band.png', e: '💍' },
-  skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], val: 300, img: 'weapon/weapon_mace.png', e: '🔨' },
+  bone_ring: { sl: 'ring', r: 1, name: 'Bone Ring', crafted: 1, s: { con: 9, str: 5 }, val: 200, img: 'ring/ring_bone.png', e: '💍' },
+  skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], val: 300, img: 'weapon/weapon_skullcrusher.png', e: '🔨' },
   frostbound_boots: { sl: 'boots', r: 1, name: 'Frostbound Boots', crafted: 1, s: { arm: 30, dex: 13 }, val: 300, img: 'boots/boots_fur.png', e: '👢' },
   dragonscale_armor: { sl: 'armor', r: 2, name: 'Dragonscale Armor', crafted: 1, s: { arm: 110, con: 15, str: 11 }, val: 450, img: 'armor/armor_scale.png', e: '🛡️' },
   scarab_plate: { sl: 'armor', r: 1, name: 'Scarab Plate', crafted: 1, s: { arm: 92, con: 17 }, val: 400, img: 'armor/armor_plate.png', e: '🛡️' },
@@ -758,7 +758,7 @@ Object.assign(FIXED_ITEMS, {
   ember_ring: { sl: 'ring', r: 2, name: 'Ember Ring', crafted: 1, s: { str: 18, dex: 13, con: 12 }, val: 800, img: 'ring/ring_signet.png', e: '💍' },
   // drugi zwykły przepis biomu (ID 8011–8015)
   wolfhide_cap: { sl: 'helm', r: 1, name: 'Wolfhide Cap', crafted: 1, s: { arm: 19, dex: 5 }, val: 100, img: 'helm/helm_wolf.png', e: '⛑️' },
-  gravewalker_boots: { sl: 'boots', r: 1, name: 'Gravewalker Boots', crafted: 1, s: { arm: 21, dex: 9 }, val: 200, img: 'boots/boots_leather.png', e: '👢' },
+  gravewalker_boots: { sl: 'boots', r: 1, name: 'Gravewalker Boots', crafted: 1, s: { arm: 21, dex: 9 }, val: 200, img: 'boots/boots_gravewalker.png', e: '👢' },
   frostbite_gloves: { sl: 'gloves', r: 1, name: 'Frostbite Gloves', crafted: 1, s: { arm: 35, str: 13 }, val: 300, img: 'gloves/gloves_leather.png', e: '🧤' },
   scarab_helm: { sl: 'helm', r: 1, name: 'Scarab Helm', crafted: 1, s: { arm: 66, con: 9, dex: 8 }, val: 400, img: 'helm/helm_helmet.png', e: '⛑️' },
   magma_gauntlets: { sl: 'gloves', r: 1, name: 'Magma Gauntlets', crafted: 1, s: { arm: 57, str: 22 }, val: 500, img: 'gloves/gloves_steel.png', e: '🧤' }
