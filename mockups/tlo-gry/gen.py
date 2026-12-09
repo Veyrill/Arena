@@ -1,7 +1,7 @@
 # Generator tla gry (uklad New, zamiast muru z cegiel). Natywnie 320x180, w grze x6 = 1920x1080.
 # Malo detali: duze plamy, schodkowe gradienty z ditheringiem Bayera, niski kontrast (tlo lezy pod panelami).
 # Widac glownie dol ekranu (pod srodkowym panelem) i prawy dolny rog – tam jest najwiecej ksztaltow.
-# Uzycie: python gen.py  -> bg_A.png, bg_B.png, bg_C.png (potem node shots.js -> zrzuty w grze)
+# Uzycie: python gen.py  -> bg_A.png … bg_G.png (potem node shots.js -> zrzuty w grze)
 import math, os, random
 from PIL import Image
 
@@ -86,9 +86,112 @@ def var_c(rng):
     return im
 
 
+def fill_ridge(px, r, col, top=None):
+    c = hexc(col)
+    for x in range(W):
+        for y in range(max(0, int(r[x])), H): px[x, y] = c
+
+
+def sky(px, ramp, k, p=1.6):
+    r = [hexc(c) for c in ramp]
+    for y in range(H):
+        for x in range(W): px[x, y] = pick(r, (y / k) ** p, x, y)
+
+
+def var_d(rng):
+    # D: jaskinia – ciemna skala, sople z sufitu, nierowne dno, cieple swiatlo od dolu (ognisko poza kadrem)
+    im = Image.new('RGB', (W, H)); px = im.load()
+    rock = [hexc(c) for c in ('#0c0907', '#120d0a', '#19120d', '#221810', '#2d1f14', '#3a2818')]
+    for y in range(H):
+        for x in range(W):
+            d = math.hypot((x - W * 0.55) / 1.6, y - H * 1.05)
+            px[x, y] = pick(rock, 0.15 + 0.75 * max(0.0, 1 - d / 140) ** 1.5, x, y)
+    top = hexc('#0a0706'); x = -4
+    while x < W:   # sople: odwrocone trojkaty
+        h = rng.randint(8, 34) if rng.random() < .6 else rng.randint(3, 10); w = rng.randint(4, 9)
+        for yy in range(h):
+            half = int(w * (1 - yy / h))
+            for xx in range(x - half, x + half + 1):
+                if 0 <= xx < W: px[xx, yy] = top
+        x += rng.randint(6, 16)
+    for xx in range(W): px[xx, 0] = top; px[xx, 1] = top
+    fill_ridge(px, ridge(rng, 166, 5, ((0.03, 1), (0.08, .5), (0.2, .25))), '#0e0a08')
+    for _ in range(7):   # stalagmity na dnie
+        x0, h, w = rng.randrange(W), rng.randint(6, 14), rng.randint(6, 10)
+        for yy in range(h):
+            half = int(w * yy / h)
+            for xx in range(x0 - half, x0 + half + 1):
+                if 0 <= xx < W and 0 <= 166 - h + yy < H: px[xx, 166 - h + yy] = hexc('#0e0a08')
+    return im
+
+
+def var_e(rng):
+    # E: jezioro noca (motyw lowienia) – niebo, ciemny brzeg na horyzoncie, woda z poziomymi refleksami
+    im = Image.new('RGB', (W, H)); px = im.load()
+    sky(px, ('#0b0d14', '#10131c', '#151a24', '#1b222c', '#222b34', '#2a343a'), 112)
+    fill_ridge(px, ridge(rng, 112, 5, ((0.02, 1), (0.05, .5), (0.13, .2))), '#0f1216')
+    water = [hexc(c) for c in ('#0b0e13', '#0f1319', '#13191f', '#182027')]
+    for y in range(116, H):
+        for x in range(W): px[x, y] = pick(water, 0.75 - 0.6 * (y - 116) / (H - 116), x, y)
+    for xx in range(W): px[xx, 115] = hexc('#0f1216')
+    for _ in range(60):   # refleksy: krotkie poziome kreski, gesciej po prawej (tam tlo widac)
+        y = rng.randint(118, H - 2); x0 = int(W * (0.45 + 0.55 * rng.random() ** 0.6)); ln = rng.randint(3, 14)
+        c = hexc(rng.choice(('#26313a', '#2e3a42')))
+        for xx in range(x0 - ln // 2, x0 + ln // 2):
+            if 0 <= xx < W: px[xx, y] = c
+    return im
+
+
+def var_f(rng):
+    # F: pagorki i zamek – cieply zmierzch, dwa pasma lagodnych wzgorz, sylwetka zamku na dalszym wzgorzu (prawy dol)
+    im = Image.new('RGB', (W, H)); px = im.load()
+    sky(px, ('#0e0c0e', '#141012', '#1b1515', '#231b17', '#2d2219', '#38291c'), 130)
+    far = ridge(rng, 132, 7, ((0.012, 1), (0.03, .4)))
+    fill_ridge(px, far, '#1d1a15')
+    cx = 262; base = int(far[cx]) + 2; c = hexc('#151310')
+    def rect(x0, y0, w, h):
+        for yy in range(y0, y0 + h):
+            for xx in range(x0, x0 + w):
+                if 0 <= xx < W and 0 <= yy < H: px[xx, yy] = c
+    rect(cx - 14, base - 10, 28, 10)                       # mur
+    for tx, th in ((-16, 17), (-3, 22), (11, 15)):         # wieze
+        rect(cx + tx, base - th, 6, th)
+        for k in (0, 2, 4): rect(cx + tx + k, base - th - 1, 1, 1)   # blanki
+    for k in range(-14, 14, 3): rect(cx + k, base - 11, 2, 1)
+    fill_ridge(px, ridge(rng, 152, 6, ((0.014, 1), (0.035, .5))), '#141310')
+    fill_ridge(px, ridge(rng, 168, 4, ((0.02, 1), (0.05, .4))), '#0d0c0a')
+    return im
+
+
+def var_g(rng):
+    # G: ruiny – mgla, ziemia, polamane kolumny i jeden lezacy blok (sylwetki)
+    im = Image.new('RGB', (W, H)); px = im.load()
+    sky(px, ('#0d0c0c', '#121110', '#181614', '#1f1c18', '#27231d', '#302a22'), 140)
+    ground = 160; c = hexc('#100e0c'); c2 = hexc('#1a1714')
+    fill_ridge(px, ridge(rng, ground, 2, ((0.03, 1), (0.09, .5))), '#100e0c')
+    def col(x0, h, w, cc, broken):
+        for yy in range(ground - h, ground + 2):
+            for xx in range(x0, x0 + w):
+                if 0 <= xx < W and 0 <= yy < H: px[xx, yy] = cc
+        for xx in range(x0 - 1, x0 + w + 1):   # glowica / baza o 1 px szersza
+            for yy in (ground - h, ground):
+                if 0 <= xx < W and 0 <= yy < H: px[xx, yy] = cc
+        if broken:   # ulamany szczyt: schodkowo zjedzony
+            for i in range(w):
+                for yy in range(ground - h, ground - h + rng.randint(0, 5)):
+                    if 0 <= x0 + i < W: px[x0 + i, yy] = px[x0 + i, max(0, ground - h - 6)]
+    for x0, h, w, cc, br in ((24, 52, 13, c2, 1), (78, 28, 12, c2, 1), (236, 62, 14, c2, 0),
+                             (4, 36, 14, c, 1), (200, 44, 15, c, 1), (290, 72, 16, c, 0)):
+        col(x0, h, w, cc, br)
+    for yy in range(ground - 6, ground):   # lezacy blok
+        for xx in range(150, 178): px[xx, yy] = c
+    return im
+
+
 if __name__ == '__main__':
     # JASNOSC: pod winieta gry ciemne palety znikaly – mnoznik jasnosci na koniec (odcienie bez zmian)
-    for k, fn, seed, mul in (('A', var_a, 5, 1.9), ('B', var_b, 9, 1.7), ('C', var_c, 4, 1.9)):
+    for k, fn, seed, mul in (('A', var_a, 5, 1.9), ('B', var_b, 9, 1.7), ('C', var_c, 4, 1.9),
+                             ('D', var_d, 2, 1.8), ('E', var_e, 6, 1.9), ('F', var_f, 8, 1.9), ('G', var_g, 3, 1.9)):
         im = fn(random.Random(seed)).point(lambda v: min(255, int(v * mul)))
         im.save(os.path.join(HERE, f'bg_{k}.png'))
     print('ok')

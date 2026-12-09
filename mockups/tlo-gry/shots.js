@@ -1,9 +1,10 @@
-// Zrzuty gry (uklad New, 1920x1080) z kazdym wariantem tla zamiast muru. Uruchom: npx electron mockups/tlo-gry/shots.js
+// Zrzuty gry (uklad New, 1920x1080) z kazdym wariantem tla zamiast muru. Uruchom: npx electron mockups/tlo-gry/shots.js [--only=D,E]
 const path = require('path');
 const fs = require('fs');
 const L = require('../../tools/trailer/lib');
 const HERE = __dirname;
-const VARS = [['0_obecne', null], ['A', 'bg_A.png'], ['B', 'bg_B.png'], ['C', 'bg_C.png']];
+const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const VARS = [['0_obecne', null], ...'ABCDEFG'.split('').map(k => [k, `bg_${k}.png`])].filter(([k]) => !ONLY.length || ONLY.includes(k));
 L.app.whenReady().then(async () => {
   const win = L.makeWin();
   for (const [k, f] of VARS) {
