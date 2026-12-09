@@ -743,7 +743,7 @@ Object.assign(FIXED_ITEMS, {
   // Timber Shield (8001) – usunięta z przepisów 2026-12-03 (zastąpiona przez Wildwood Pendant); wpis zostaje dla starych zapisów, ID zarezerwowane
   timber_shield: { sl: 'shield', r: 1, name: 'Timber Shield', crafted: 1, s: { arm: 21, con: 5 }, val: 100, img: 'shield/shield_wood.png', e: '🛡️' },
   // Wildwood Pendant (8016) – wisior z przepisu Forest (zamiast Timber Shield), żeby amulet był dostępny od początku gry; statystyki TYMCZASOWE
-  wildwood_pendant: { sl: 'amulet', r: 1, name: 'Wildwood Pendant', crafted: 1, s: { str: 3, con: 3 }, val: 100, img: 'amulet/amulet_emerald.png', e: '📿' },
+  wildwood_pendant: { sl: 'amulet', r: 1, name: 'Wildwood Pendant', crafted: 1, s: { str: 3, con: 3 }, val: 100, img: 'amulet/amulet_wildwood.png', e: '📿' },
   bearclaw_gauntlets: { sl: 'gloves', r: 2, name: 'Bearclaw Gauntlets', crafted: 1, s: { arm: 21, str: 6, con: 4 }, val: 200, img: 'gloves/gloves_hide.png', e: '🧤' },
   // Bone Helm (8003) – usunięty z przepisów 2026-12-09 (zastąpiony przez Bone Ring 8017); wpis zostaje dla starych zapisów, ID zarezerwowane
   bone_helm: { sl: 'helm', r: 1, name: 'Bone Helm', crafted: 1, s: { arm: 35, con: 9 }, val: 200, img: 'helm/helm_cap.png', e: '⛑️' },
