@@ -750,8 +750,8 @@ Object.assign(FIXED_ITEMS, {
   // Bone Ring (8017) – pierścień z przepisu Graveyard (zamiast Bone Helm); bez pancerza jak inne pierścienie (pancerz hełmu → Strength); statystyki TYMCZASOWE
   bone_ring: { sl: 'ring', r: 1, name: 'Bone Ring', crafted: 1, s: { con: 9, str: 5 }, val: 200, img: 'ring/ring_bone.png', e: '💍' },
   skullcrusher: { sl: 'weapon', r: 2, name: 'Skullcrusher', crafted: 1, s: { str: 11, con: 7 }, d: [27, 39], val: 300, img: 'weapon/weapon_skullcrusher.png', e: '🔨' },
-  frostbound_boots: { sl: 'boots', r: 1, name: 'Frostbound Boots', crafted: 1, s: { arm: 30, dex: 13 }, val: 300, img: 'boots/boots_fur.png', e: '👢' },
-  dragonscale_armor: { sl: 'armor', r: 2, name: 'Dragonscale Armor', crafted: 1, s: { arm: 110, con: 15, str: 11 }, val: 450, img: 'armor/armor_scale.png', e: '🛡️' },
+  frostbound_boots: { sl: 'boots', r: 1, name: 'Frostbound Boots', crafted: 1, s: { arm: 30, dex: 13 }, val: 300, img: 'boots/boots_frostbound.png', e: '👢' },
+  dragonscale_armor: { sl: 'armor', r: 2, name: 'Dragonscale Armor', crafted: 1, s: { arm: 110, con: 15, str: 11 }, val: 450, img: 'armor/armor_dragonscale.png', e: '🛡️' },
   scarab_plate: { sl: 'armor', r: 1, name: 'Scarab Plate', crafted: 1, s: { arm: 92, con: 17 }, val: 400, img: 'armor/armor_plate.png', e: '🛡️' },
   eye_of_the_sphinx: { sl: 'amulet', r: 2, name: 'Eye of the Sphinx', crafted: 1, s: { dex: 20, str: 15 }, val: 600, img: 'amulet/amulet_ruby.png', e: '📿' },
   obsidian_edge: { sl: 'weapon', r: 1, name: 'Obsidian Edge', crafted: 1, s: { str: 22 }, d: [55, 80], val: 500, img: 'weapon/weapon_sword.png', e: '🗡️' },
@@ -762,7 +762,7 @@ Object.assign(FIXED_ITEMS, {
   // Frostbite Gloves (8013) – usunięte z przepisów 2026-12-09 (zastąpione przez Mammoth Tusk Charm 8018); wpis zostaje dla starych zapisów, ID zarezerwowane
   frostbite_gloves: { sl: 'gloves', r: 1, name: 'Frostbite Gloves', crafted: 1, s: { arm: 35, str: 13 }, val: 300, img: 'gloves/gloves_leather.png', e: '🧤' },
   // Mammoth Tusk Charm (8018) – talizman z przepisu Tundra (zamiast Frostbite Gloves); bez pancerza (pancerz rękawic → Dexterity); statystyki TYMCZASOWE
-  mammoth_charm: { sl: 'trinket', r: 1, name: 'Mammoth Tusk Charm', crafted: 1, s: { str: 13, dex: 8 }, val: 300, img: 'trinket/trinket_stone.png', e: '🦣' },
+  mammoth_charm: { sl: 'trinket', r: 1, name: 'Mammoth Tusk Charm', crafted: 1, s: { str: 13, dex: 8 }, val: 300, img: 'trinket/trinket_mammoth.png', e: '🦣' },
   scarab_helm: { sl: 'helm', r: 1, name: 'Scarab Helm', crafted: 1, s: { arm: 66, con: 9, dex: 8 }, val: 400, img: 'helm/helm_helmet.png', e: '⛑️' },
   magma_gauntlets: { sl: 'gloves', r: 1, name: 'Magma Gauntlets', crafted: 1, s: { arm: 57, str: 22 }, val: 500, img: 'gloves/gloves_steel.png', e: '🧤' }
 });
