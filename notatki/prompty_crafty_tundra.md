@@ -22,13 +22,13 @@ White fur boots with pale blue ice crystals on the cuffs. Soft fur texture, ligh
 ```
 - Zapis w grze: `assets/boots/boots_frostbound.png`
 
-## 2. Frostbite Gloves – rękawice, Uncommon (ID 8013)
-- Style reference: `PIXELLAB/gloves_ref/gloves_leather_16.png`
+## 2. Mammoth Tusk Charm – talizman, Uncommon (ID 8018, zamiast Frostbite Gloves)
+- Style reference: `PIXELLAB/trinket_ref/trinket_stone_16.png`
 - Prompt:
 ```
-Light blue leather gloves covered with white frost. Icy fingertips and a fur-trimmed wrist. Black thick outline.
+Small curved mammoth tusk charm hanging on a leather cord. Ivory tusk with a few carved runes. Black thick outline.
 ```
-- Zapis w grze: `assets/gloves/gloves_frostbite.png`
+- Zapis w grze: `assets/trinket/trinket_mammoth.png`
 
 ## 3. Dragonscale Armor – zbroja, Rare, przepis z bossa Ice Dragon (ID 8006)
 - Style reference: `PIXELLAB/armor_ref/armor_scale_16.png`
@@ -41,5 +41,5 @@ Chest armor made of icy blue dragon scales. Overlapping scales with a bright fro
 ## Wskazówki
 
 - Motyw biomu: lód i szron – jasny błękit i biel, ale z ciemnym konturem, żeby nie zlewały się w jedną jasną plamę.
-- Frostbound Boots (futro) i Frostbite Gloves (skóra) powinny różnić się materiałem, nie tylko kolorem.
+- Mammoth Tusk Charm: kość słoniowa = ciepła biel / beż, nie czysta biel – inaczej zleje się z lodowymi przedmiotami.
 - Dragonscale Armor jest Rare – wyraźne łuski, może mieć jeden jaśniejszy odblask na piersi.

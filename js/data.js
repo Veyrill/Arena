@@ -759,7 +759,10 @@ Object.assign(FIXED_ITEMS, {
   // drugi zwykły przepis biomu (ID 8011–8015)
   wolfhide_cap: { sl: 'helm', r: 1, name: 'Wolfhide Cap', crafted: 1, s: { arm: 19, dex: 5 }, val: 100, img: 'helm/helm_wolf.png', e: '⛑️' },
   gravewalker_boots: { sl: 'boots', r: 1, name: 'Gravewalker Boots', crafted: 1, s: { arm: 21, dex: 9 }, val: 200, img: 'boots/boots_gravewalker.png', e: '👢' },
+  // Frostbite Gloves (8013) – usunięte z przepisów 2026-12-09 (zastąpione przez Mammoth Tusk Charm 8018); wpis zostaje dla starych zapisów, ID zarezerwowane
   frostbite_gloves: { sl: 'gloves', r: 1, name: 'Frostbite Gloves', crafted: 1, s: { arm: 35, str: 13 }, val: 300, img: 'gloves/gloves_leather.png', e: '🧤' },
+  // Mammoth Tusk Charm (8018) – talizman z przepisu Tundra (zamiast Frostbite Gloves); bez pancerza (pancerz rękawic → Dexterity); statystyki TYMCZASOWE
+  mammoth_charm: { sl: 'trinket', r: 1, name: 'Mammoth Tusk Charm', crafted: 1, s: { str: 13, dex: 8 }, val: 300, img: 'trinket/trinket_stone.png', e: '🦣' },
   scarab_helm: { sl: 'helm', r: 1, name: 'Scarab Helm', crafted: 1, s: { arm: 66, con: 9, dex: 8 }, val: 400, img: 'helm/helm_helmet.png', e: '⛑️' },
   magma_gauntlets: { sl: 'gloves', r: 1, name: 'Magma Gauntlets', crafted: 1, s: { arm: 57, str: 22 }, val: 500, img: 'gloves/gloves_steel.png', e: '🧤' }
 });
@@ -774,7 +777,7 @@ export const CRAFT_EQ = [
   { biome: 'Graveyard', to: 'skullcrusher', boss: 1, mats: [['skull', 2], ['bone', 8]], gold: 400 },
   // dalsze biomy (2026-12-01): zwykły materiał rośnie do 15 w Volcano (maks. 15 sztuk jednego materiału); materiał z bossa: Graveyard 2 … Volcano 5 (+1 na biom); złoto: 1. przepis +100, 2. +50, bossowy +250 na biom
   { biome: 'Tundra', to: 'frostbound_boots', boss: 0, mats: [['frost_shard', 9]], gold: 300 },
-  { biome: 'Tundra', to: 'frostbite_gloves', boss: 0, mats: [['frost_shard', 11]], gold: 150 },
+  { biome: 'Tundra', to: 'mammoth_charm', boss: 0, mats: [['frost_shard', 11]], gold: 150 },   // dawniej Frostbite Gloves
   { biome: 'Tundra', to: 'dragonscale_armor', boss: 1, mats: [['ice_dragon_scale', 3], ['frost_shard', 11]], gold: 650 },
   { biome: 'Desert', to: 'scarab_plate', boss: 0, mats: [['scarab_shell', 12]], gold: 400 },
   { biome: 'Desert', to: 'scarab_helm', boss: 0, mats: [['scarab_shell', 13]], gold: 200 },
