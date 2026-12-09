@@ -4,7 +4,7 @@ const fs = require('fs');
 const L = require('../../tools/trailer/lib');
 const HERE = __dirname;
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
-const VARS = [['0_obecne', null], ...'ABCDEFG'.split('').map(k => [k, `bg_${k}.png`])].filter(([k]) => !ONLY.length || ONLY.includes(k));
+const VARS = [['0_obecne', null], ...'ABCDEFGHIJKLMNOPQ'.split('').map(k => [k, `bg_${k}.png`])].filter(([k]) => !ONLY.length || ONLY.includes(k));
 L.app.whenReady().then(async () => {
   const win = L.makeWin();
   for (const [k, f] of VARS) {
