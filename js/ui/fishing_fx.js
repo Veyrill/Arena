@@ -272,7 +272,7 @@ const DESIGN_KINDS = ['seasoned_cap', 'seasoned_parka', 'seasoned_wellies', 'sea
 const designItem = k => k === 'rod' ? { r: ROD_TIERS[0].r, name: ROD_TIERS[0].name, fp: ROD_TIERS[0].fp, sl: 'weapon' } : FIXED_ITEMS[k];   // dane przedmiotu wynikowego
 const makeDesign = k => ({ isDesign: 1, kind: k, sl: 'design', r: designItem(k).r, name: `Crafting Design: ${designItem(k).name}`, val: k === 'rod' ? 50 : designItem(k).r >= 3 ? 200 : 100, s: {} });
 const rodDesignInPool = () => !(fishing.rodDesignGot || (fishing.designs && fishing.designs.rod));
-const knowsDesign = k => !!(fishing.designs && fishing.designs[k]);
+const knowsDesign = k => DEV || !!(fishing.designs && fishing.designs[k]);   // DEV: wszystkie projekty (Crafting → Gear / Fishing) odkryte
 // komplet Sea Raider (epic) – z Żabnicy (Anglerfish) wypadają PROJEKTY Crafting Design do tych przedmiotów (po 10%, każdy jednorazowo, flaga: fishing['design_' + klucz]),
 // tak jak projekty Seasoned Angler z Suma. Przedmioty wykonuje się potem w Crafting → Fishing Gear: część Seasoned Angler + 5 Light of Anglerfish (GEAR_RECIPES).
 const HUNTER_SET = ['hunter_helmet', 'hunter_parka', 'hunter_wellies', 'hunter_lantern'];

@@ -565,7 +565,7 @@ function eatFood(n) {
   say(`Ate <b class="t${i.r}">${d.name}</b>: +${d.hp}% max Health for ${FOOD_MIN} minutes.` + (had && had !== i.kind ? ` (replaces ${DISHES[had].name})` : ''), 'crit');
   render(); dispatchEvent(new Event('arena:ate'));   // animacja ikony buffa (items.js)
 }
-const knowsRecipe = k => !!(fishing.recipes && fishing.recipes[k]);
+const knowsRecipe = k => DEV || !!(fishing.recipes && fishing.recipes[k]);   // DEV: wszystkie przepisy Cooking odkryte
 // WYMAGANY POZIOM GOTOWANIA (DISHES[].lvl): 1 / 3 / 6 / 10 / 15 / 20 / 25. Przepis da się poznać zawsze, ugotować – dopiero od tego poziomu.
 const cookLvlOk = k => (fishing.cookLvl || 1) >= (DISHES[k].lvl || 1);
 const makeDish = k => ({ isFood: 1, kind: k, sl: 'food', r: RECIPES[k].r, name: DISHES[k].name, qty: 1, val: Math.round(MATS[DISHES[k].fish].val * COOK_QTY * 1.2), s: {} });
