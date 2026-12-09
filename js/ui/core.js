@@ -67,9 +67,9 @@ const FONT = (() => { try { if (localStorage.getItem('arena_font_v') !== '3') { 
 document.body.dataset.font = FONT;
 // CZCIONKA LICZB (TEST, Settings → Number font): m6x11 jak tekst (domyślna) / Teko Num – Teko z cyframi równej szerokości / Bebas Neue / Barlow Condensed (assets/fonts, SIL OFL) dla liczb – statystyki, podgląd przeciwnika, złoto, XP, paski HP, liczby obrażeń;
 // tekst zostaje w czcionce z „Font”. localStorage 'arena_numf' = 'teko' / 'bebas' / 'barlow' / 'cascadia' (bez zmiany)
-// TŁO STRONY (TEST, Settings → Background, układ New): ściana z cegieł z pochodniami (domyślnie, wariant F1 z mockups/tlo/tla.html), czarne albo kolor palety; localStorage 'arena_bgk'
-const BGKS = [['brick', 'Brick wall'], ['bricks2', 'Small bricks'], ['blocks', 'Stone blocks'], ['cobble', 'Cobblestone'], ['diamond', 'Diamond tiles'], ['stitch', 'Stitch'], ['black', 'Black'], ['palette', 'Palette color']];
-document.body.dataset.bgk = (() => { try { const v = localStorage.getItem('arena_bgk'); return BGKS.some(x => x[0] === v) ? v : 'brick'; } catch (e) { return 'brick'; } })();
+// TŁO STRONY (TEST, Settings → Background, układ New): nocny las (domyślnie, wariant H z mockups/tlo-gry), ściana z cegieł z pochodniami (wariant F1 z mockups/tlo/tla.html), czarne albo kolor palety; localStorage 'arena_bgk'
+const BGKS = [['night', 'Night forest'], ['brick', 'Brick wall'], ['bricks2', 'Small bricks'], ['blocks', 'Stone blocks'], ['cobble', 'Cobblestone'], ['diamond', 'Diamond tiles'], ['stitch', 'Stitch'], ['black', 'Black'], ['palette', 'Palette color']];
+document.body.dataset.bgk = (() => { try { const v = localStorage.getItem('arena_bgk'); return BGKS.some(x => x[0] === v) ? v : 'night'; } catch (e) { return 'night'; } })();
 // ODZNAKA POZIOMU NA PASKU XP (TEST, Settings → Level badge, układ New): 'circle' = dotychczasowe koło, a–h = ramki z PixelLab (assets/ui/level); localStorage 'arena_lvb'
 const LVBS = [['circle', 'Circle'], ['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E'], ['f', 'F'], ['g', 'G'], ['h', 'H']];
 document.body.dataset.lvb = (() => { try { const v = localStorage.getItem('arena_lvb'); return LVBS.some(x => x[0] === v) ? v : 'd'; } catch (e) { return 'd'; } })();

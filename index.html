@@ -1238,10 +1238,13 @@ body.lay-new[data-bgk=black]{background:#000}
 body.lay-new[data-bgk=black] :is(#xpdock,#dock){background:#000}
 /* ŚCIANA Z CEGIEŁ (Settings → Background → Brick wall): jeden obraz muru 640×360 ×3 (assets/ui/bg/bg_brick_wall.png, generator mockups/tlo-cegly/gen.py) + winieta na html::before,
    bez poświaty pochodni w rogach; body i doki przezroczyste, żeby ściana była widoczna między panelami */
-body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]){background:transparent}
-body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]) :is(#xpdock,#dock){background:transparent}
-html:has(body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2])){background:#0b0a09}
-html:has(body.lay-new:is([data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]))::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;image-rendering:pixelated}
+body.lay-new:is([data-bgk=night],[data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]){background:transparent}
+body.lay-new:is([data-bgk=night],[data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]) :is(#xpdock,#dock){background:transparent}
+html:has(body.lay-new:is([data-bgk=night],[data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2])){background:#0b0a09}
+html:has(body.lay-new:is([data-bgk=night],[data-bgk=brick],[data-bgk=cobble],[data-bgk=diamond],[data-bgk=stitch],[data-bgk=blocks],[data-bgk=bricks2]))::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;image-rendering:pixelated}
+/* NOCNY LAS (Settings → Background → Night forest, domyślne): krajobraz jak w Melvor Idle – nocny las, góry i zorza pod panelami;
+   obraz 320×180 ×6 (assets/ui/bg/bg_night_forest.png, wariant H z mockups/tlo-gry/gen.py), dół obrazu zawsze widoczny (cover od dołu) + ta sama winieta */
+html:has(body.lay-new[data-bgk=night])::before{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_night_forest.png) center bottom/cover no-repeat}
 html:has(body.lay-new[data-bgk=brick])::before{background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.6) 100%),url(assets/ui/bg/bg_brick_wall.png) 0 0/1920px 1080px repeat}   /* mur bez powtórzeń: 640×360 ×3, każda cegła w innym odcieniu (wariant A z mockups/tlo-cegly) */
 /* POZOSTAŁE TŁA (Settings → Background, warianty z mockups/tlo/tla.html), wszystkie kafelki ×3:
    cobble = A2 bruk 48×48, diamond = A3 romby 16×16, stitch = E3 ścieg 8×8 (same kafelki, bez efektów),
